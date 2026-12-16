@@ -58,7 +58,7 @@ const Armory=({$,data,panel,icon,btn,hint,row,art,tone,quality,properties,mode})
    return {filtered,total:list.length}
  }
  function itemLine(c,o,rows){
-   const effects=Compare.effects(o),n=effects.length;
+   const effects=Compare.effects(o,c.set.hero),n=effects.length;
    const subtitle=o.initial?(grade(o)==='Départ'?'Pièce de départ':'Au départ · '+grade(o)):grade(o)+' · '+(n>1?n+' effets':effects[0]||'Aucun bonus');
    return control(o.initial?'initialGear':(c.field?'found':'item')+o.id,
      glyph(o)+'<span class="wardName"><strong>'+name(o)+protect(o)+'</strong><small>'+subtitle+'</small></span>'+
@@ -118,10 +118,10 @@ const Armory=({$,data,panel,icon,btn,hint,row,art,tone,quality,properties,mode})
      '<td><span><b aria-label="'+(good?'Gain':'Perte')+'">'+(good?'↑':'↓')+'</b> '+delta+'</span></td></tr>').join('')+
     '</tbody></table>'
  }
- function effects(a,b){
+ function effects(a,b,hero){
    const heading=o=>'<strong style="--tone:'+accent(o)+'">'+name(o)+'</strong>';
    const forge=o=>'<small>'+(o?.level?'Forge +'+o.level+' incluse':'')+'</small>';
-   const pairs=Compare.pairedEffects(a,b);
+   const pairs=Compare.pairedEffects(a,b,hero);
    const cell=value=>value?'<span>'+value+'</span>':'<span class="absent" aria-label="Sans cet effet">—</span>';
    if(!pairs.length)pairs.push(['Aucun bonus','Aucun bonus']);
    return '<div class="wardEffects">'+heading(a)+heading(b)+pairs.map(([x,y])=>cell(x)+cell(y)).join('')+
@@ -136,7 +136,7 @@ const Armory=({$,data,panel,icon,btn,hint,row,art,tone,quality,properties,mode})
    const heads='<div class="wardPair">'+part(a,wornLabel(a))+'<i class="swap">'+arrow+'</i>'+part(o,restore?'Départ':'Sélection')+'</div>';
    const summary='<div class="wardReading"><div class="wardSwitch">'+tab('Stats','Sur le héros')+tab('Items','Effets des pièces')+'</div>'+
      '<div class="wardScroll" id="gearStats">'+(focus.view==='Stats'?table(rows):
-       effects(a,o))+'</div></div>';
+       effects(a,o,c.set.hero))+'</div></div>';
    let note='',main='',second='';
    if(examples){
      note='Exemple · Ton équipement reste inchangé.';
@@ -151,6 +151,7 @@ const Armory=({$,data,panel,icon,btn,hint,row,art,tone,quality,properties,mode})
      main=btn('equip'+o.id,'Équiper',true);
      second=btn('managePiece','Gérer')
    }
+   if(!note&&c.set.hero===2&&slot===0)note='Les bonus de lame renforcent les tirs de Lyra.';
    if(!note&&rows.some(r=>['speed','cd','dash'].includes(r.key)))note='Une durée plus courte est un gain.';
    const heading=title('Comparer',(examples?'Exemple':c.hero)+' · '+RPG.slots[slot],pager,'Retour');
    const body='<div class="wardCompare"><section class="wardVisual">'+heads+balance(rows)+'</section>'+summary+'</div>';
@@ -158,10 +159,10 @@ const Armory=({$,data,panel,icon,btn,hint,row,art,tone,quality,properties,mode})
  }
  function manage(c,o,back){
    const worn=c.set.gear[o.id%3][0]===o.id,cost=RPG.forgeCosts[o.level];
-   const forge=cost?'<div class="wardForge"><small>Forge · Rang '+o.level+' / 3</small><strong>Prochain rang · '+RPG.upgradeText(o,o.level+1)+'</strong>'+
+   const forge=cost?'<div class="wardForge"><small>Forge · Rang '+o.level+' / 3</small><strong>Prochain rang · '+RPG.upgradeText(o,o.level+1,c.set.hero)+'</strong>'+
      btn('forge'+o.id,'Renforcer · '+cost+' fragments',true,data.shards<cost)+(data.shards<cost?hint('Il manque '+(cost-data.shards)+' fragments.'):'')+'</div>':hint('Forge au rang maximal');
    const tools=c.field?'':forge+row(btn('lock'+o.id,o.locked?'Déverrouiller':'Protéger'),o.id>=3?btn('recycle'+o.id,'Recycler · +'+RPG.salvage(o),false,worn||o.locked):'');
-   const body='<div class="wardScroll wardTools">'+properties(o,worn?'Équipé':RPG.slots[o.id%3])+tools+'</div>';
+   const body='<div class="wardScroll wardTools">'+properties(o,worn?'Équipé':RPG.slots[o.id%3],c.set.hero)+tools+'</div>';
    const action=worn?btn(c.field?'resume':'play',c.field||data.run?'Reprendre':'Jouer',true):btn('equip'+o.id,'Équiper',true);
    shell(c.field?'found':'manage',title(worn?'Pièce portée':'Gérer la pièce',c.hero+' · '+RPG.slots[o.id%3],c.field?'':badge(data.shards),'Retour')+body+
      (!c.field?'<div class="wardNote" id="wardStatus" role="status">'+(data.run?'Pour la prochaine expédition':'')+'</div>':'')+foot(btn(back,back==='compareBack'?'Comparer':back==='bilan'?'Bilan':back==='bulk'?'Recyclage':c.field?'Butin':'Équipement'),action),back)

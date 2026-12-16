@@ -1,13 +1,29 @@
-# Yunz 0.6.2 · Les Cendres de Vesper
+# Yunz 0.6.3 · Les Cendres de Vesper
 
 ## Première partie
 
 Ouvrir `dist/index.html` dans un navigateur moderne, ou jouer depuis le site sur téléphone. Tous les décors, les personnages, la police et la bande-son sont intégrés au document. Le premier geste lance l’audio si le navigateur l’autorise. Après le chargement, l’expédition fonctionne sans requête réseau. Pour une ouverture à froid sans réseau, conserver le fichier HTML et l’ouvrir dans un navigateur qui exécute les fichiers locaux.
 
-- Au toucher, diriger le héros avec le stick, maintenir le bouton rouge pour enchaîner les frappes, esquiver avec le bouton violet et lancer le sort avec le bouton orange.
-- Au clavier, utiliser les flèches, ZQSD ou WASD, puis J pour frapper, Espace pour esquiver, K pour le sort et M pour la carte. Échap ouvre la pause.
-- Esquiver dans les 1,2 seconde après une frappe pour laisser un double à l’emplacement de départ. Le troisième coup est le plus puissant. Une esquive parfaite renforce l’Écho. Attaquer le gardien de deux côtés avec le héros et son Écho pour l’étourdir.
+- Diriger le héros avec le stick. Maintenir le bouton rouge pour les frappes de Néri et d’Orin ou le bouton turquoise à l’étoile pour les tirs de Lyra. Le bouton violet sert à esquiver et le bouton orange à lancer le sort.
+- Au clavier, utiliser les flèches, ZQSD ou WASD, puis J pour attaquer, Espace pour esquiver, K pour le sort et M pour la carte. Échap ouvre la pause.
+- Esquiver dans les 1,2 seconde après une attaque pour laisser un double à l’emplacement de départ. Le troisième coup est le plus puissant. Une esquive parfaite renforce l’Écho. Attaquer le gardien de deux côtés avec le héros et son Écho pour l’étourdir.
 - Le bouton Grimoire ouvre le guide et le bestiaire animé. En pleine expédition, les mêmes pages sont accessibles via Pause puis Guide.
+
+## Choisir son héros
+
+Toucher le portrait en haut à gauche de l’accueil ou ouvrir **Sanctuaire → Héros**. Les trois héros sont disponibles dès le départ et partagent équipement, niveau et progression. Une expédition entamée conserve son héros jusqu’au bilan.
+
+- **Néri** frappe au corps à corps. Son Écho répète le coup à 70 % de sa puissance ou à 100 % après une esquive parfaite.
+- **Orin** peut bloquer un coup pendant 1,2 s lorsqu’il crée un Écho. Sa garde se recharge en 3,6 s et ne se consomme pas sur une esquive parfaite. Son double inflige 15 % de dégâts de moins que celui de Néri.
+- **Lyra**, mage des astres, tire à **17 m**. La visée assistée cible par défaut l’ennemi le plus proche à portée, même en reculant. Désactiver **Visée assistée** dans les réglages pour tirer dans la direction de Lyra.
+
+### Essayer Lyra
+
+Ajouter `#lyra` à l’adresse au lancement pour ouvrir sa fiche. On peut l’essayer en duel d’entraînement sans modifier la campagne ou la choisir pour le prochain départ.
+
+Maintenir **l’étoile turquoise** ou **J**. Au troisième tir, Lyra lance trois étoiles à la fois. Avec l’assistance, les deux étoiles latérales cherchent d’autres cibles. À défaut, elles partent en éventail. Chaque ennemi ne peut subir qu’un impact par salve. Esquiver juste après ce tir pour que l’Écho répète la salve.
+
+Les bonus de dégâts de lame et de vitesse de frappe renforcent les tirs. **Lame sépulcrale** porte le troisième tir et son Écho à 23,8 m. Brasier et Nova funèbre restent des sorts distincts.
 
 ## Comparer deux pièces
 
@@ -43,12 +59,7 @@ Au bilan, les pièces ramassées rejoignent **Sanctuaire → Équipement**, mêm
 
 ## Les Forges de l’Éclipse
 
-**Essayer le Colosse dès maintenant** — Dans Campagne, toucher **Duel d’entraînement**, puis le portrait de Néri ou d’Orin. Le suffixe `#duel` à l’ouverture du jeu conduit directement à ce choix. Le duel utilise un équipement de prêt, deux pouvoirs, Brasier et le niveau 10. Les chaînes frappent sur les bandes lumineuses, d’abord trois puis cinq à mi-vie. Se placer entre elles et profiter du temps de récupération du Colosse pour frapper. La pause permet de recommencer avec l’autre héros. Les duels ne donnent ni expérience, ni fragments, ni victoire de campagne. Ils ne remplacent jamais une partie sauvegardée.
-
-**Choisir son héros** — Toucher le portrait en haut à gauche de l’accueil ou ouvrir **Sanctuaire → Héros**. Néri et Orin partagent équipement, niveau et progression. Un changement prend effet au prochain départ. Une expédition entamée conserve son héros.
-
-- Néri inflige avec son Écho 70 % de la puissance du coup d’origine, ou 100 % après une esquive parfaite.
-- Orin peut bloquer un coup pendant 1,2 s lorsqu’il crée un Écho. Sa garde se recharge en 3,6 s et ne se consomme pas sur une esquive parfaite. Son double inflige 15 % de dégâts de moins que celui de Néri.
+**Essayer le Colosse dès maintenant** — Dans Campagne, toucher **Duel d’entraînement**, puis le portrait du héros souhaité. Le suffixe `#duel` à l’ouverture du jeu conduit directement à ce choix. Le duel utilise un équipement de prêt, deux pouvoirs, Brasier et le niveau 10. Les chaînes frappent sur les bandes lumineuses, d’abord trois puis cinq à mi-vie. Se placer entre elles et profiter du temps de récupération du Colosse pour frapper. La pause permet de changer de héros et de recommencer. Les duels ne donnent ni expérience, ni fragments, ni victoire de campagne. Ils ne remplacent jamais une partie sauvegardée.
 
 **Débloquer la quatrième région** — Vaincre le Roi des Cendres à la Cathédrale écarlate. Si le Roi est déjà vaincu, terminer la partie en cours puis sélectionner les Forges dans Campagne. Les cinq lieux et six coffres des Forges prolongent la campagne. La voie du soin compte 85 ennemis avant le Colosse, celle du sang en compte 91.
 
@@ -90,7 +101,7 @@ Le reliquaire s’ouvre après la première salle. Il recueille un fragment par 
 
 ## Sauvegarde
 
-La progression est locale à chaque navigateur et adresse. Pour changer d’appareil ou passer du fichier HTML au site, choisir **Réglages → Exporter** dans la version de départ, puis **Réglages → Importer** dans la nouvelle. Vérifier le fichier avant de confirmer le remplacement. Les sauvegardes des versions 0.1 à 0.6.1 restent utilisables. Les équipements déjà ramassés dans une partie en cours restent dans le sac. Un combat suspendu conserve ses vagues. Les nouvelles hordes arrivent au lieu suivant. La reprise conserve aussi les cristaux et les équipements au sol ou en vol et les cartes déjà tirées, même depuis un ancien écran de choix. L’ancien jeu ne sait pas lire la nouvelle sauvegarde. Certains navigateurs refusent le stockage des fichiers locaux. Utiliser alors l’export manuel avant de fermer.
+La progression est locale à chaque navigateur et adresse. Pour changer d’appareil ou passer du fichier HTML au site, choisir **Réglages → Exporter** dans la version de départ, puis **Réglages → Importer** dans la nouvelle. Vérifier le fichier avant de confirmer le remplacement. Les sauvegardes des versions 0.1 à 0.6.2 restent utilisables. Les étoiles de Lyra en vol poursuivent leur trajectoire à la reprise sans toucher une seconde fois les mêmes adversaires. Les équipements déjà ramassés dans une partie en cours restent dans le sac. Un combat suspendu conserve ses vagues. Les nouvelles hordes arrivent au lieu suivant. La reprise conserve aussi les cristaux et les équipements au sol ou en vol et les cartes déjà tirées, même depuis un ancien écran de choix. Les versions antérieures à la 0.6.3 ne reconnaissent pas Lyra. Certains navigateurs refusent le stockage des fichiers locaux. Utiliser alors l’export manuel avant de fermer.
 
 ## Déploiement automatique sur Vercel
 
@@ -114,7 +125,7 @@ Utiliser Node.js 20 ou plus récent. Aucun paquet à télécharger. Depuis la ra
 sh tools/check.sh
 ```
 
-Sous Windows, exécuter les commandes Node du script une par une, dont `node tests/compare.cjs`, `node tests/armory.cjs`, `node tests/loot.cjs`, `node tests/drops.cjs`, `node tests/forge.cjs`, `node tests/shards.cjs`, `node tests/transitions.cjs` et `node tests/guide.cjs`. Pour une simple reconstruction, `node tools/build.mjs` suffit. Le script historique `python3 tools/build.py` reproduit également le document. Le résultat est `dist/index.html`. Pour examiner les tailles d’écran, copier ce fichier sous le nom `tests/play.html` puis ouvrir `tests/mobile.html`. Le simulateur facultatif `tests/economie.html` est indépendant. Il ne modifie aucun profil et ne déclenche aucun achat.
+Sous Windows, exécuter les commandes Node du script une par une, dont `node tests/lyra.cjs`, `node tests/compare.cjs`, `node tests/armory.cjs`, `node tests/loot.cjs`, `node tests/drops.cjs`, `node tests/forge.cjs`, `node tests/shards.cjs`, `node tests/transitions.cjs` et `node tests/guide.cjs`. Pour une simple reconstruction, `node tools/build.mjs` suffit. Le script historique `python3 tools/build.py` reproduit également le document. Le résultat est `dist/index.html`. Pour examiner les tailles d’écran, copier ce fichier sous le nom `tests/play.html` puis ouvrir `tests/mobile.html`. Le simulateur facultatif `tests/economie.html` est indépendant. Il ne modifie aucun profil et ne déclenche aucun achat.
 
 - `src/world.js` décrit les lieux et les trajets. `src/terrain.js`, `src/monuments.js` et `src/atlas.js` dessinent le paysage et les cartes.
 - `src/voyage.js` gère les combats, les tirages par graine et les choix de salle à 60 pas par seconde.

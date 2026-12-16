@@ -91,6 +91,20 @@ function checkValues(view,rows){
   assert.ok(gear('slot0').actions.includes('item'+a.id));
 }
 
+// Une même pièce applique sa statistique d’attaque aux tirs de Lyra.
+{
+  const {d,G,UI,render,gear}=load();
+  G.hero(d,2);
+  d.bag.push(fixed(12,1));
+  render(()=>UI.bag(0));
+  const stats=render(()=>UI.detail(12)).text;
+  assert.ok(stats.includes('Dégâts de tir')&&stats.includes('Durée du tir'));
+  const bonuses=gear('viewItems').text;
+  assert.ok(bonuses.includes('+29 % tir')&&bonuses.includes('−10 % durée du tir'));
+  const forge=gear('managePiece').text;
+  assert.ok(forge.includes('dégâts de tir')&&forge.includes('+8 % tir'));
+}
+
 // Une partie suspendue conserve sa propre pièce de départ et les pouvoirs
 // temporaires, indépendamment du choix effectué ensuite au sanctuaire.
 {

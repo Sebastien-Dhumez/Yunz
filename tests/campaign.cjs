@@ -165,7 +165,7 @@ function play(user,seed,route='storm',stop=6){
 // Les quatre expéditions s'enchaînent sans argent ni équipement simulés.
 const accountA=account();
 assert.ok(G.hero(accountA.P.data,1),'Orin est accessible dès le départ');
-assert.equal(G.hero(accountA.P.data,2),false);
+assert.equal(G.hero(accountA.P.data,3),false);
 assert.equal(G.snapshot(accountA.P.data).hero,1);
 assert.ok(G.hero(accountA.P.data,0));
 assert.equal(G.change(accountA.P.data,'forge',0),false);
@@ -299,7 +299,7 @@ assert.ok(G.sector(accountA.P.data,0));
   assert.ok(G.change(updated,'equip',9));
   assert.equal(G.snapshot(updated).gear[0][1],3);
   assert.equal(G.valid({...G.snapshot(updated),gear:[[1,0],[0,0],[2,0]]}),false);
-  assert.equal(G.valid({...G.snapshot(updated),hero:2}),false);
+  assert.equal(G.valid({...G.snapshot(updated),hero:3}),false);
   accountA.reload();
 }
 assert.deepEqual(G.progression(79),{level:1,current:79,next:80});

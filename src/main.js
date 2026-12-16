@@ -1,7 +1,7 @@
 /* Adaptateurs du navigateur. Les entrées sont lues une fois par pas du jeu. */
 (()=>{
  const $=s=>document.getElementById(s),data=Profile.data,sets=data.settings;
- let lastResult=null,saveFind=false,bannerUntil=0,ending=false;
+ let heroReturn='home',lastResult=null,saveFind=false,bannerUntil=0,ending=false;
  let lastAttune=-Infinity,run=null,pendingImport='',pointers=new Map(),keys=new Set(),stick=null,jx=0,jy=0,
    tap=false,dash=false,wave=false,active=false,t0=0,acc=0,drawAt=0,seenRoom=0,wasTravel=false;
  const setText=(id,text)=>{if($(id).textContent!==String(text))$(id).textContent=text};
@@ -45,6 +45,10 @@
    }
    run=duel?Voyage.practice(trialHero):data.run;
    $('battle').classList.toggle('practice',duel);
+   const mage=run.loadout.hero===2;
+   $('battle').classList.toggle('mage',mage);
+   $('swing').querySelector('i').innerHTML=UI.icon(mage?'astral':'sword');
+   $('swing').setAttribute('aria-label',mage?'Tirer une étoile':'Frapper');
    $('minimap').hidden=$('wallet').hidden=duel;$('duelClock').hidden=!duel;
    ending=false;bannerUntil=0;$('lootBanner').hidden=true;
    $('satchel').style.removeProperty('--tone');
@@ -52,7 +56,7 @@
    View.clear();restoreGuide();if(!duel)rememberCards();View.avatar(run);
    $('cast').querySelector('i').innerHTML=UI.icon(run.loadout.skill==='nova'?'nova':'fire');
    $('cast').setAttribute('aria-label',run.loadout.skill==='nova'?'Nova funèbre':'Brasier');
-   if(!run.age&&run.room===1)View.flash(RPG.sectors[run.loadout.area].name);sync();View.layout();View.draw(run,.1);if(!duel)Profile.save();music();
+   if(!run.age&&run.room===1)View.flash(RPG.sectors[run.loadout.area].name);sync();View.layout(run);View.draw(run,.1);if(!duel)Profile.save();music();
    active=true;t0=performance.now()
  }
  function pause(){if(!active)return;stop();Sound.scene('quiet');Profile.save();UI.pause(run)}
@@ -90,11 +94,11 @@
      const n=+key.at(-1);if(run.found&(1<<n))return;
      guide(n);resume();View.flash('Vers le coffre · Stick pour annuler');return
    }
-   if(/^hero[01]$/.test(key)&&UI.mode==='heroes'){
+   if(/^hero[0-2]$/.test(key)&&UI.mode==='heroes'){
      if(RPG.hero(data,+key.at(-1))){Profile.save();Sound.sfx('select');UI.heroes(UI.back)}
      return
    }
-   if(/^trial[01]$/.test(key)&&(UI.mode==='duel'||(UI.mode==='result'&&run?.practice))){
+   if(/^trial[0-2]$/.test(key)&&(UI.mode==='duel'||UI.mode==='lyra'||(UI.mode==='result'&&run?.practice))){
      play(+key.at(-1));return
    }
    if(/^tier[0-4]$/.test(key)&&UI.mode==='odds'){UI.odds(+key.at(-1));return}
@@ -135,6 +139,16 @@
      return
    }
    switch(key){
+     case 'discoverLyra':
+       if(UI.mode==='heroes'){heroReturn=UI.back;UI.lyra('lyraRoster')}
+       break;
+     case 'lyraRoster':UI.heroes(heroReturn);break;
+     case 'useLyra':
+       if(UI.mode==='lyra'&&RPG.hero(data,2)){
+         Profile.save();Sound.sfx('select');
+         if(data.run)UI.heroes(UI.back==='lyraRoster'?heroReturn:'home');else play()
+       }
+       break;
      case 'heroes':UI.heroes(UI.mode==='port'?'port':'home');break;
      case 'duel':{
        const from=UI.mode;
@@ -302,7 +316,8 @@
  const sfx={guard:'guard',block:'block',furnace:'furnace',drop:'drop',pickup:'pickup',magnet:'magnet',nova:'nova',hurt:'hurt',wave:'wave',impact:'hit',dash:'dash',perfect:'perfect',echo:'echo',death:'kill',zap:'zap',clear:'loot',heal:'heal',stun:'perfect',phase:'crack',slam:'crack'};
  function event(tag,x,y,n,b){
    View.cue(tag,x,y,n,b);
-   if(tag==='swing')Sound.sfx('swing'+n);else if(tag==='wind')Sound.sfx(n);
+   if(tag==='star'||tag==='starEcho')Sound.sfx(tag,n);
+   else if(tag==='swing')Sound.sfx('swing'+n);else if(tag==='wind')Sound.sfx(n);
    else if(sfx[tag])Sound.sfx(sfx[tag]);
    if(tag==='gearDrop')saveFind=true;
    if(tag==='gear'){
@@ -387,7 +402,13 @@
    else if(r.magnetTime>0)tip='Aimant ×2  ·  '+Shards.radius(r)/10+' m';
    else if(!amount&&r.ground?.some(q=>Loot.waiting(q)&&q.age>.5&&Voyage.dist(r,q)<155))tip='Approche-toi de la lueur pour récupérer l’équipement';
    else if(!r.collected&&r.crystals.some(g=>g.flight<0&&g.age>.6&&Voyage.dist(r,g)<140))tip='Approche-toi des cristaux pour les attirer';
-   else if(r.room===1&&r.age<9&&!r.kills)tip=matchMedia('(pointer:coarse)').matches?'Approche-toi et maintiens le bouton rouge':'Déplace-toi avec les flèches et maintiens J';
+   else if(r.loadout.hero===2&&(r.room===1||r.practice)&&!r.usedEcho&&r.age<11){
+     const touch=matchMedia('(pointer:coarse)').matches;
+     if(!r.last)tip=touch?'Maintiens l’étoile turquoise pour tirer':'Maintiens J pour tirer';
+     else if(r.combo===3||r.age>5)tip=touch?'Après la salve, esquive pour la répéter':'Après la salve, Espace pour ton Écho';
+     else tip='Troisième tir · Trois étoiles'
+   }
+   else if(r.room===1&&r.age<9&&!r.kills&&r.loadout.hero!==2)tip=matchMedia('(pointer:coarse)').matches?'Approche-toi et maintiens le bouton rouge':'Déplace-toi avec les flèches et maintiens J';
    else if((r.room===1||r.practice)&&!r.usedEcho&&guard)tip=matchMedia('(pointer:coarse)').matches?'Frappe puis esquive pour lever le bouclier':'Frappe puis appuie sur Espace pour te protéger';
    else if((r.room===1||r.practice)&&!r.usedEcho)tip=matchMedia('(pointer:coarse)').matches?'Frappe puis esquive avec le bouton violet':'Frappe puis appuie sur Espace pour ton Écho';
    else if(r.room===2&&!r.usedWave)tip=matchMedia('(pointer:coarse)').matches?'Bouton orange · Lance ton sort':'Appuie sur K pour lancer ton sort';
@@ -408,11 +429,15 @@
      if(!sets.low||now-drawAt>=31||!active){
        sync();View.draw(run,Math.min(.08,(now-drawAt)/1000));drawAt=now
      }
+   }else if(UI.mode==='lyra'){
+     if(!sets.reduced&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&now-drawAt>(sets.low?65:33)){
+       UI.animateLyra(now/1000);drawAt=now
+     }
    }else if(UI.mode==='creatures'){if(!sets.reduced&&now-drawAt>70){UI.animateBook(now/1000);drawAt=now}}
    else if(!$('title').hidden&&now-drawAt>42){View.embers(now/1000,data.wins>0);drawAt=now}
    requestAnimationFrame(frame)
  }
- function resize(){release();View.layout();if(run)View.draw(run,.1)}
+ function resize(){release();View.layout(run);if(run)View.draw(run,.1)}
  function background(){pause();release();Profile.background();Sound.suspend()}
  function foreground(){Profile.foreground();Sound.resume();if(UI.mode==='port')UI.port();if(!run&&!UI.mode)UI.home();resize()}
  window.addEventListener('pagehide',background);
@@ -423,6 +448,7 @@
  $('full').hidden=!document.fullscreenEnabled;
  if(data.run&&!Voyage.valid(data.run)){data.run=null;UI.toast('La progression du sanctuaire a été conservée.')}
  UI.sound();UI.home();View.layout();
+ if(location.hash==='#lyra')UI.lyra();
  if(location.hash==='#duel')UI.duel();
  if(location.hash==='#butin')UI.odds(2,'home');
  if(location.hash==='#comparaison')UI.demo();

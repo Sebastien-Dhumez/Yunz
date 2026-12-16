@@ -361,6 +361,213 @@ const Sprites = (() => {
       shine(sx,sy+8);dot(sx-4,sy+2,'W');dot(sx+4,sy+13,'W')
     }
   }
+  // Lyra. Le chapeau découpe une silhouette large, les deux mèches claires
+  // restent lisibles même quand seul le visage apparaît dans le médaillon.
+  const lyraHeads=[[
+    '677776777777667765',
+    '677765777776567776',
+    '6WW76567776567WW76',
+    '67765l56765l567765',
+    '5775lff564lffl5765',
+    '576lxxxfflffxxxl65',
+    '676lWn1fffffWn1l76',
+    '776lAq1fffffAq1l77',
+    '675looofffffoool67',
+    '56Ndlffffdffffld65',
+    '57O5dlllllllld5O75',
+    '67K63.dddddd.36K76',
+    '66A74........47A66',
+    '65573........37556'
+  ],[
+    '677777776777776776',
+    '676557765677776776',
+    '677657655677765677',
+    '6WW7676665W765lf67',
+    '67767776l5765lffl6',
+    '5766776lo576lfxxx.',
+    '5667557ll576lfWn1.',
+    '6575lllfd576lfAq1.',
+    '5766dlodl576lfooof',
+    '67675ONd6576lfffll',
+    '67676K675575wllld.',
+    '57676A775573dddd..',
+    '56675766756.......',
+    '5665676575........'
+  ],[
+    '677776667777666776',
+    '677677765676776776',
+    '676676666777765676',
+    '766776675777676677',
+    '776776776776677677',
+    '676767776776677666',
+    '566767676677676665',
+    '576677667676776675',
+    '567677666666676765',
+    '566766756657667665',
+    '567566756657665765',
+    '565575676676575565',
+    '55.565556655565.55',
+    '5..55.565565.55..5'
+  ]];
+  const witchHat=[
+    '......PPPPPPVVV........',
+    '...PXXUXXPPPPVVVV......',
+    '.PXUSXPPVZZVXXPVVV.....',
+    'PXPPVZZ..ZVXUPPVVVZ....',
+    'PVZ.....ZXUPPVVVZVVZ...',
+    'Z......VUXPPVVZZZVPVZ..',
+    '......PUXPPVVZZZQVPPVZ.',
+    '.....VUXPVVQVVZVWQVPVZ.',
+    '.....XPPVVVVVVZZQVZZVZ.',
+    '....VPPVVZZZNNNOOONNMZ.',
+    '...PPVZMNOOOQOOONNNMZZ.',
+    '...VNOQQOOONMMZZZZZVVV.'
+  ];
+  function lyra(view,frame,move,att,step,dash,blue,blink){
+    const ph=frame*Math.PI/4,pace=move&&!att&&!dash,walking=pace?sin(ph):0;
+    const profile=view===1,back=view===2,wind=move||att||dash;
+    const gesture=dash?5:att?[-2,2,3,2,1,0][step]:0;
+    const bob=dash?4:att?[0,-1,1,1,0,0][step]:pace?-round(1-cos(ph*2)):+(frame>4);
+    const dx=profile?gesture:0,dy=bob+(1-view)*round(gesture*.38);
+    const dark=blue?'D':'Z',shade=blue?'C':'V',cloth=blue?'B':'P',light=blue?'A':'U';
+    const hx=dx-9,hy=dy-28;
+    // Du voile brodé partent deux pans à pointes lestées, plus souples
+    // que la jupe et progressivement soulevés par la course.
+    for(let s of [-1,1]){
+      for(let j=17;j>=0;j--){
+        const u=j/17,trail=wind&&profile?11:dash?8:wind?5:1;
+        const x=dx+s*5+round((s*10-trail+sin(ph-u*4)*2)*u);
+        const y=dy-15+round(u*((dash?-1:wind?5:11)+sin(ph-u*5+s)*2));
+        const w=j>=16?1:j>=12?2:3;
+        rect(x-w,y-1,w*2+1,4,dark);
+        rect(x-w+1,y-1,w*2-1,3,j===15?'O':j===16?'Q':shade);
+        dot(x-w,y-1,j===15?'Q':cloth);
+        dot(x+s*w,y,light);
+        if(j===13)dot(x+s*(w-1),y+1,'O');
+        if(j===17){dot(x,y+1,'O');dot(x,y+2,'K')}
+      }
+    }
+    for(let s of [-1,1]){
+      const x=s*(att?5:4)+(profile?round(s*walking*3):0)-(dash?4:0);
+      const y=-1-(pace?round(3*Math.max(0,cos(ph)*s)):0);
+      line(x,y-2,s*2,bob-8,'1',1);
+      tile(x-2,y-4,['.NON.','.VVZ.','.XZZ.','Q65YZ','11111'])
+    }
+    // Jupe de velours à godets, doublure lilas et semis d'étoiles.
+    for(let j=0;j<=9;j++){
+      const w=4+round(j*j*.085),cx=dx+round(j*((dash?-.62:profile&&wind?-.28:0)+sin(ph-j*.5)*.11));
+      for(let i=-w;i<=w;i++){
+        const fold=cos(i/w*10),y=bob-14+j+round((fold*.5-(i/w)**2*2)*j/9);
+        rect(cx+i,y,1,3,j===9?'1':j===8?(fold>0?'O':'N'):fold>.5?cloth:fold>-.33?shade:dark);
+        if(j===7&&fold>.88)dot(cx+i,y,'Q');
+        if(j===9)dot(cx+i,y+1,fold>.38?light:shade)
+      }
+    }
+    tile(dx-5,bob-15,[
+      '.OZPPPPPZO.',
+      '..ZQVVVQZ..',
+      '..ZVOQOVZ..',
+      '..ZVZAZVZ..',
+      '..NXZgZXN..',
+      '.ZNNOQONNZ.',
+      '.ZPVVVVVPZ.',
+      '.PXVZQZVXP.'
+    ]);
+    // Longues mèches sur les côtés du visage et derrière le col.
+    for(let s of profile?[-1]:[-1,1]){
+      for(let j=10;j>=0;j--){
+        const u=j/10,x=dx+s*7+round(u*(sin(ph-u*4)*2-(profile&&wind?10:1)));
+        const y=dy-19+round(u*(dash?3:wind?8:11));
+        rect(x-1,y,3,2,'4');rect(x-1,y,j>8?1:2,2,'6');dot(x-1,y,j===6?'O':'7')
+      }
+    }
+    if(back){
+      tile(dx-4,dy-15,['.VPPXPPV.','VVXZOZXVV','VPZOQOZPV','VZOQWQOZV','VZPOQOPZV','VPPZOZPPV','.XPPVPPX.'])
+    }
+    tile(hx,hy,lyraHeads[view]);
+    if(blink&&!back){
+      for(let x of profile?[14]:[4,12]){
+        rect(hx+x,hy+5,3,3,'f');rect(hx+x,hy+7,3,1,'v')
+      }
+    }
+    // Les manches en cloche se déploient à l'impulsion de la paume.
+    for(let s of [-1,1]){
+      const cast=s>0,arm=cast&&att;
+      const reach=arm?(profile?[7,12,13,12,11,11]:[8,5,4,6,9,11])[step]:dash?6:cast?11:9;
+      const px=dx+s*reach+round(walking*s),py=dy-(arm?(profile?12:back?16:8):cast?10:8)+round(walking*s);
+      line(dx+s*5,dy-12,px-s*3,py,'1',2);
+      line(dx+s*5,dy-12,px-s*3,py,cloth,1);
+      line(dx+s*5,dy-13,px-s*3,py-1,light);
+      const cuff=px-s*2;
+      tile(cuff-2,py-2,['.QP..','OZVVP','NZZVP','VZZZV','XOPNV','.VNV.']);
+      if(cast){
+        line(cuff,py,px+s,py,'d',1);
+        line(cuff,py-1,px+s,py-1,'f');
+        line(cuff,py,px+s,py,'l');
+        dot(px+s*2,py-2,'i');dot(cuff,py-2,'Q')
+      }else{
+        tile(px-1,py-1,['.ON.','6ZZZ','.1YV','..V.'])
+      }
+    }
+    if(!back){
+      line(dx-5,dy-15,dx,dy-13,'N');line(dx+5,dy-15,dx,dy-13,'O');
+      gem(dx+(profile?3:0),dy-13,'A')
+    }
+    const hatY=dy-41+(dash?1:0);
+    tile(dx-13,hatY,witchHat);
+    for(let i=-17;i<=16;i++){
+      const slope=round(-i*i*.009+i*(profile&&wind?.14:-.04)),x=dx+i,y=hatY+12+slope;
+      const edge=Math.abs(i)>13;
+      rect(x,y,1,edge?2:4,'Z');dot(x,y,i<0?'U':'P');
+      dot(x,y+1,i<0?'P':'V');dot(x,y+(edge?1:2),i<-7?'Q':i<5?'O':'N');
+      if(i===-13||i===6||i===12)dot(x,y,'S')
+    }
+    const pin=dx+(back?7:profile?-5:-8);
+    tile(pin-3,hatY+7,['..QO...','.QO....','QO.A.O.','O.AWA.O','OO.A.OO','.OQQOO.','...O...','...A...']);
+    const chain=dx-14-round(sin(ph)*1.5)-(wind?2:0);
+    line(dx-14,hatY+12,chain,hatY+16,'N');gem(chain,hatY+18,'A')
+  }
+  // Foyer de l'astre. Le cristal flotte au-dessus de la paume, s'illumine
+  // au départ du trait puis se reforme. L'orbite suit l'angle exact du tir.
+  const crystal=['...A...','..AyA..','.AyWyB.','ByWWyBg','.AyWBg.','..ABg..','...B...'];
+  function star(ctx,x,y,t,ang,attack,combo,echo,dash,move,flip,blade){
+    const active=attack>=0,burst=combo===3&&active,s=flip?-1:1;
+    const u=active?attack:0,release=echo?.09/.31:.1/(burst?.48:.36);
+    const pulse=active?Math.max(0,1-Math.abs(u-release)*4):0;
+    const launch=active?sin(Math.PI*.5*Math.min(1,u/release))*Math.min(1,(1-u)*1.8):0;
+    const cx=x+s*(dash?10:14)*(1-launch)+cos(ang)*18*launch;
+    const cy=y-13+((dash?3:sin(t*5)*1.5-2)-(move?1:0))*(1-launch)+sin(ang)*13*launch;
+    const time=t*3+u*5,alpha=ctx.globalAlpha*(echo?.72:1);
+    const edge=echo?css.y:typeof blade==='string'&&/^#[a-f0-9]{6}$/i.test(blade)?blade:css.Q;
+    ctx.save();
+    const pixel=(i,j,c,size=1)=>{ctx.fillStyle=c;ctx.fillRect(round(cx+i),round(cy+j),size,size)};
+    for(let i=3;i>0;i--){
+      const r=round(2+i*(1.6+pulse));
+      ctx.globalAlpha=alpha*(.18-i*.04+pulse*.11);
+      ctx.fillStyle=echo?css.A:i>1?css.B:css.y;
+      for(let j=-r;j<=r;j++){
+        const d=round(Math.sqrt(r*r-j*j));
+        ctx.fillRect(round(cx)-d,round(cy)+j,d*2+1,1)
+      }
+    }
+    ctx.globalAlpha=alpha;
+    for(let j=0;j<7;j++)for(let i=0;i<7;i++){
+      const color=crystal[j][i];if(color!=='.')pixel(i-3,j-3,css[color])
+    }
+    const radius=5+pulse*(burst?6:3);
+    for(let i=0;i<3;i++){
+      const a=time+i*TAU/3,r=radius+sin(time+i)*.8;
+      pixel(cos(a)*r,sin(a)*r*.75,i===1?edge:css.W,burst?2:1)
+    }
+    if(pulse>0){
+      ctx.globalAlpha=alpha*pulse;
+      for(let j=0;j<(burst?8:4);j++){
+        const a=ang+j*TAU/(burst?8:4);
+        for(let i=0;i<radius;i++)pixel(i*cos(a),i*sin(a),i<4?css.W:j%2?edge:css.A)
+      }
+    }
+    ctx.restore()
+  }
   // La pointe, le tranchant et le fil de lumière partagent un angle.
   function weapon(ctx,x,y,angle,attack,combo,echo,dash,range,blade){
     const active=attack>=0, k=combo===2?-1:1, reach=combo===3?29:24;
@@ -413,6 +620,12 @@ const Sprites = (() => {
     let frame=Math.floor(t*(move?11:6))%8,step=active?Math.min(5,Math.floor(attack*6)):0;
     if(active||dash)frame=step;
     const blink=!active&&!move&&!dash&&t%3.8>3.67;
+    if(o.hero===2){
+      draw(ctx,x,y,'lyra'+[view,frame,+move,+active,step,+dash,+!!o.blue,+blink].join(''),64,flip,o.hit,o.echo,
+        ()=>lyra(view,frame,move,active,step,dash,o.blue,blink));
+      star(ctx,x,y,t,ang,attack,combo,o.echo,dash,move,flip,o.blade);
+      return
+    }
     const blade=()=>{
       ctx.save();ctx.translate(x,y-10+(dash?3:active?0:move?-1+round(sin(frame*Math.PI/4)*2):(frame===5||frame===6?1:0)));
       if(flip)ctx.scale(-1,1);

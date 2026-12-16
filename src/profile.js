@@ -44,7 +44,7 @@ const Profile = (() => {
   function validProgress(d, sectors) {
     // Un équipement initial et un par secteur, tous de trois pièces.
     const itemCount = SLOTS * (sectors + 1);
-    if (!uint(d.hero,1) || !uint(d.magnet,3) || !uint(d.xp) || !uint(d.sector,sectors-1) ||
+    if (!uint(d.hero,2) || !uint(d.magnet,3) || !uint(d.xp) || !uint(d.sector,sectors-1) ||
         !Array.isArray(d.stars) || d.stars.length !== sectors || !d.stars.every(n => uint(n)) ||
         (d.sector > 0 && !d.stars[d.sector-1]) ||
         !(d.skill === 'burst' || (d.skill === 'nova' && d.rank >= 4)) ||

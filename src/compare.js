@@ -13,6 +13,7 @@ const Compare=(()=>{
    ['armor','Dégâts bloqués',''],
    ['leech','Vol de vie','']
  ];
+ const mageLabels={attack:'Dégâts de tir',speed:'Durée du tir'};
  const shorter=key=>key==='speed'||key==='cd'||key==='dash';
  const bare={level:1,gear:[[-1,0],[-1,0],[-1,0]]};
  const base=RPG.stats(bare);
@@ -53,7 +54,7 @@ const Compare=(()=>{
      if(x===y)continue;
      const number=n=>String(n/scale).replace('.',',');
      const diff=unit==='%'?(Math.abs(y-x)<2*scale?' pt':' pts'):suffix;
-     result.push({key,label,before:number(x)+suffix,after:number(y)+suffix,
+     result.push({key,label:loadout.hero===2&&mageLabels[key]||label,before:number(x)+suffix,after:number(y)+suffix,
        delta:(y>x?'+':'−')+number(Math.abs(y-x))+diff,good:shorter(key)?y<x:y>x})
    }
    return result
@@ -61,11 +62,12 @@ const Compare=(()=>{
 
  // Sur la pièce seule, exprimer les réductions en % de la durée de base.
  // Additionner les bonus de forge aux effets de même nature.
- function effectMap(item){
+ function effectMap(item,hero){
    if(!item||item.id<0)return {};
    const stats=RPG.stats(replace(bare,item)),list={};
    const names={attack:'% lame',hp:'PV max.',spell:'% sort',echo:'% Échos',speed:'% durée de frappe',
      cd:'% recharge du sort',dash:'% recharge esquive',heal:'PV / 5 ennemis',armor:'dégâts reçus par coup'};
+   if(hero===2){names.attack='% tir';names.speed='% durée du tir'}
    for(const [key] of fields){
      if(key==='leech'){
        if(stats.leech)list[key]='+2 PV au 3ᵉ coup (délai 2 s)';
@@ -80,9 +82,9 @@ const Compare=(()=>{
    }
    return list
  }
- const effects=item=>Object.values(effectMap(item));
- function pairedEffects(a,b){
-   const left=effectMap(a),right=effectMap(b);
+ const effects=(item,hero)=>Object.values(effectMap(item,hero));
+ function pairedEffects(a,b,hero){
+   const left=effectMap(a,hero),right=effectMap(b,hero);
    return fields.map(([key])=>[left[key],right[key]]).filter(([x,y])=>x||y)
  }
  return {rows,effects,pairedEffects}

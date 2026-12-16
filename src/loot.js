@@ -36,7 +36,11 @@ const Loot=(()=>{
    dash:v=>'−'+v+' % de recharge de l’esquive',
    cd:v=>'−'+v+' % de recharge du sort'
  };
- const describe=(key,value)=>effects[key](value);
+ function describe(key,value,hero){
+   if(hero===2&&key==='attack')return '+'+value+' % de dégâts de tir';
+   if(hero===2&&key==='speed')return '−'+value+' % de durée des tirs';
+   return effects[key](value)
+ }
  function valid(o){
    if(!o||typeof o!=='object'||Array.isArray(o)||Object.keys(o).length!==6||
      !Number.isSafeInteger(o.id)||o.id<15||!Number.isInteger(o.tier)||o.tier<0||o.tier>=tiers.length||

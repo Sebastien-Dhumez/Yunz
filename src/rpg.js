@@ -14,7 +14,7 @@ const RPG=(()=>{
    lore:'Sous l’abbaye, le Colosse retient le soleil dans ses chaînes. Orin reconnaît le bruit de son ancien atelier.',
    end:'Le dernier maillon cède. Sur les toits de Vesper, la neige fond. Pour la première fois depuis cent ans, les cloches sonnent midi.'}
  ];
- const heroes=['Néri','Orin'];
+ const heroes=['Néri','Orin','Lyra'];
  const slots=['Arme','Armure','Talisman'], items=[
    ['Lame de veille','Acier trempé','#ffdfb5'],['Cuirasse de novice','Cuir renforcé','#ffdaab'],['Sceau de Néri','Gravure familiale','#e8d1b3'],
    ['Épine de Vesper','+10 % de dégâts de lame','#ffe6ab'],['Cotte du Veilleur','+18 PV','#ffbd5b'],['Œil de corbeau','+25 % aux Échos','#eeab4a'],
@@ -22,6 +22,11 @@ const RPG=(()=>{
    ['Reine des épines','+20 % de dégâts et le 3ᵉ coup rend 2 PV toutes les 2 s','#ff7661'],['Égide royale','+30 PV et −2 dégâts reçus par coup','#ff8766'],['Cœur du roi','+35 % aux Échos et esquive rechargée 20 % plus vite','#ff8d72'],
    ['Tranche-soleil','+25 % de dégâts de lame et frappes 10 % plus rapides','#ffdb7a'],['Plastron de braise','+35 PV et +8 PV tous les 5 ennemis','#ff995d'],['Astre captif','+40 % aux Échos et −20 % de recharge du sort','#8ef5ff']
  ];
+ const lyraTraits={
+  3:'+10 % de dégâts de tir',6:'+14 % de dégâts et tirs 10 % plus rapides',
+  9:'+20 % de dégâts et le 3ᵉ tir rend 2 PV toutes les 2 s',
+  12:'+25 % de dégâts de tir et tirs 10 % plus rapides'
+ };
  const quality=Loot.tiers;
  const forgeCosts=[15,35,70];
  const needed=l=>80+(l-1)*35;
@@ -68,7 +73,7 @@ const RPG=(()=>{
  const unlocked=(d,i)=>isSector(i)&&(i===0||d.stars[i-1]>0);
  function sector(d,i){if(d.run||!unlocked(d,i))return false;d.sector=i;return true}
  const label=o=>(generated(o)?Loot.title(o):items[o.id][0])+(o.level?' +'+o.level:'');
- const upgradeText=(o,n=o.level)=>['+'+(4*n)+' % lame','+'+(6*n)+' PV','+'+(7*n)+' % sort'][o.id%3];
+ const upgradeText=(o,n=o.level,hero)=>['+'+(4*n)+(hero===2?' % tir':' % lame'),'+'+(6*n)+' PV','+'+(7*n)+' % sort'][o.id%3];
  const salvage=o=>generated(o)?Loot.salvage(o):[4,12,22,32,42][Math.floor(o.id/3)]+5*o.level;
  function change(d,action,id){
    const o=find(d,id);if(!o)return false;
@@ -148,5 +153,5 @@ const RPG=(()=>{
    }
    d.run=null;d.shards+=Shards.total(r)+reward.extra;return reward
  }
- return {recycleList,generated,find,gearItem,canWear,equipFind,restoreGear,sectors,heroes,hero,items,slots,quality,forgeCosts,salvage,progression,stats,snapshot,valid,sector,unlocked,change,label,upgradeText,finish}
+ return {recycleList,generated,find,gearItem,canWear,equipFind,restoreGear,sectors,heroes,isHero,hero,items,lyraTraits,slots,quality,forgeCosts,salvage,progression,stats,snapshot,valid,sector,unlocked,change,label,upgradeText,finish}
 })();

@@ -30,6 +30,7 @@ const UI=(()=>{
  echo:'<path d="M11 3a9 9 0 1 0 10 10M13 7a5 5 0 1 0 4 6"/><path fill="currentColor" d="m17 2 1.5 4L22 7l-4 1-1 4-1-4-4-1 4-1Z"/>',
  heart:'<path fill="#f36462" d="M12 21 3 12C-2 4 7 0 12 7c5-7 14-3 9 5Z"/><path d="M6 9q0-2 2-2"/>',
  zap:'<path fill="#ffd869" d="M13 2 4 14h7l-1 8 10-13h-8Z"/>',
+ astral:'<path fill="#9efcf7" stroke-width="1.25" d="M12 1l2.4 8.5L23 12l-8.6 2.5L12 23l-2.4-8.5L1 12l8.6-2.5Z"/><path stroke-width="1.6" d="m5 5 1.7 1.7M19 5l-1.7 1.7m0 10.6L19 19M5 19l1.7-1.7"/><path stroke="#fff" d="M11 12h2m-1-1v2"/>',
  star:'<path fill="#ffe080" d="M12 2 15 9 22 12 15 15 12 22 9 15 2 12 9 9Z"/>',
  crown:'<path fill="#ed9344" d="M3 7l5 5 4-8 4 8 5-5-2 12H5Z"/><path d="M5 16h14"/>'
  };
@@ -65,7 +66,7 @@ const UI=(()=>{
    const i=data.hero,name=RPG.heroes[i],b=$('champion');
    b.querySelector('span').textContent=name;
    b.setAttribute('aria-label','Choisir un héros · '+name);
-   b.classList.toggle('orin',i===1);
+   b.classList.toggle('orin',i===1);b.classList.toggle('lyra',i===2);
    const c=$('championIcon').getContext('2d');c.clearRect(0,0,48,48);
    Sprites.hero(c,22,44,.3,{hero:i,blue:data.blue,blade:RPG.stats(RPG.snapshot(data)).blade,dir:1.55,attack:-1})
  }
@@ -147,7 +148,7 @@ const UI=(()=>{
     '<div class="xp"><div style="width:'+(progress.next?progress.current/progress.next*100:100)+'%"></div><span>'+(progress.next?progress.current+' / '+progress.next+' XP':'Niveau maximum')+'</span></div>'+
     figures(data.shards,data.shells)+
     '<div class="armory"><button class="loadout" data-do="heroes"><canvas width="60" height="54" id="model"></canvas><span><strong>Héros</strong><small>'+RPG.heroes[data.hero]+'</small></span></button>'+
-    '<button class="loadout" data-do="bag"><i class="sigil">'+icon('armor')+'</i><span><strong>Équipement</strong><small>'+(100+(data.rank?10:0)+stats.hp)+' PV · Lame '+stats.attack+' %</small></span></button>'+
+    '<button class="loadout" data-do="bag"><i class="sigil">'+icon('armor')+'</i><span><strong>Équipement</strong><small>'+(100+(data.rank?10:0)+stats.hp)+' PV · '+(data.hero===2?'Tir':'Lame')+' '+stats.attack+' %</small></span></button>'+
     '<button class="loadout" data-do="spells"><i class="sigil">'+icon(data.skill==='nova'?'nova':'fire')+'</i><span><strong>Sort actif</strong><small>'+(data.skill==='nova'?'Nova funèbre':'Brasier')+'</small></span></button>'+
     '<button class="loadout" data-do="magnet"><i class="sigil">'+icon('gem')+'</i><span><strong>Aimant d’âme</strong><small>Rayon '+Shards.radii[data.magnet]/10+' m</small></span></button></div>'+
     '<div class="workshop"><div class="block"><h3>Autel · Rang '+data.rank+'</h3>'+
@@ -159,23 +160,29 @@ const UI=(()=>{
      nextRun()+row(btn('map','Campagne'),btn('play',data.run?'Reprendre':'Jouer',true),btn('settings','Réglages')),'home',true);
    Sprites.hero($('model').getContext('2d'),27,48,.25,{hero:data.hero,dir:1.37,blue:data.blue,blade:stats.blade,attack:-1})
  }
- // Les deux portraits de l’entraînement lancent une simulation distincte du profil.
- const heroTitle=['Écho spectral','Écho protecteur'];
+ // L’entraînement conserve sa propre simulation, distincte du profil.
+ const heroTitle=['Duelliste','Sentinelle','Mage des astres'];
+ const heroNote=['Corps à corps · Écho spectral','Corps à corps · Garde','À distance · Tir triple'];
+ const guides=[
+   'Esquive juste avant l’impact. Le double de Néri répète alors sa frappe à pleine puissance.',
+   'L’Écho d’Orin bloque un coup pendant 1,2 s. Sa garde se recharge en 3,6 s et son double inflige 15 % de dégâts de moins.',
+   'Lyra tire jusqu’à 17 m. Après le troisième tir, esquive pour que ton Écho relance les trois étoiles.'
+ ];
  function heroCards(duel){
    return '<div class="roster">'+RPG.heroes.map((name,i)=>{
      const active=i===data.hero,cmd=duel?'trial':'hero';
      return '<button class="fighter" data-do="'+cmd+i+'" '+(duel?'aria-label="Combattre avec '+name+'"':'aria-pressed="'+active+'"')+'>'+
        '<canvas id="figure'+i+'" width="196" height="104" aria-hidden="true"></canvas>'+
        '<span><strong>'+name+'</strong><em>'+heroTitle[i]+'</em>'+
-       '<small>'+(i?'Bloque un coup pendant 1,2 s. Recharge en 3,6 s.':'Répète ta frappe à pleine puissance après une esquive parfaite.')+'</small></span>'+
+       '<small>'+heroNote[i]+'</small></span>'+
        '<b>'+(duel?'Combattre':active?'◆ Héros actif':'Choisir')+'</b></button>'
    }).join('')+'</div>'
  }
  function drawHeroes(duel){
    const blade=duel?RPG.items[9][2]:RPG.stats(RPG.snapshot(data)).blade;
-   for(let i=0;i<2;i++){
+   for(let i=0;i<RPG.heroes.length;i++){
      const c=$('figure'+i).getContext('2d'),glow=c.createRadialGradient(98,66,2,98,59,105);
-     glow.addColorStop(0,i?'#36a7a5':'#e16249');glow.addColorStop(.55,i?'#184158':'#5f233b');glow.addColorStop(1,'#140c1d');
+     glow.addColorStop(0,['#e16249','#36a7a5','#c188f5'][i]);glow.addColorStop(.55,['#5f233b','#184158','#483185'][i]);glow.addColorStop(1,'#140c1d');
      c.fillStyle=glow;c.fillRect(0,0,196,104);
      c.strokeStyle=i?'#b4fcff6e':'#ffce8080';c.lineWidth=1;
      for(let r of [39,43]){c.beginPath();c.arc(98,54,r,0,Math.PI*2);c.stroke()}
@@ -188,21 +195,71 @@ const UI=(()=>{
      }
      c.fillStyle='#16091799';c.beginPath();c.ellipse(98,90,35,6,0,0,2*Math.PI);c.fill();
      c.imageSmoothingEnabled=false;c.save();c.scale(2,2);
-     Sprites.hero(c,49,45,.21,{hero:i,dir:1.55,blade,blue:data.blue,guard:i,attack:-1});
+     Sprites.hero(c,49,45,.21,{hero:i,dir:1.55,blade,blue:data.blue,guard:i===1?1:0,attack:-1});
      c.restore()
    }
  }
  function heroes(returnTo='home'){
    panel('heroes','Sanctuaire de Vesper','Choisis ton héros',
-     heroCards(false)+p(data.hero?'Orin se protège en créant un Écho. Son double inflige 15 % de dégâts de moins que celui de Néri.':'Avec Néri, frappe puis esquive. Ton double répète le coup après 0,55 s. Croise tes attaques avec les siennes pour étourdir le gardien.')+
-     hint(data.run?'Ton expédition avec '+nameOf(data.run)+' continue. Le changement prendra effet au prochain départ.':'Les héros partagent leur niveau, leur équipement et leurs fragments.')+
-     row(btn('duel','Duel d’entraînement'),btn('play',data.run?'Reprendre':'Jouer',true)),returnTo);
+     heroCards(false)+p(guides[data.hero])+
+     hint(data.run?'Expédition en cours avec '+nameOf(data.run)+'. Ton choix s’appliquera au prochain départ.':'Niveau, équipement et fragments partagés entre les héros.')+
+     row(btn(data.hero===2?'discoverLyra':'duel',data.hero===2?'Découvrir Lyra':'Duel d’entraînement'),btn('play',data.run?'Reprendre':'Jouer',true)),returnTo,true);
    drawHeroes(false)
+ }
+ // Petite scène du grimoire. Les mêmes sprites et les mêmes étoiles qu’en
+ // combat sont dessinés dans un décor isolé, sans avancer le temps de jeu.
+ let previewBg=null,previewStart=0;
+ function lyra(from='home'){
+   const ongoing=!!data.run,continuing=data.run?.loadout?.hero===2;
+   panel('lyra','Mage des astres','Lyra',
+     '<div class="starShow"><canvas width="308" height="152" id="starPreview" role="img" aria-label="Lyra lance une salve sur trois sentinelles"></canvas></div>'+
+     '<div class="starNotes"><div>'+icon('astral')+'<span><strong>Tir astral · 17 m</strong>Maintiens le bouton turquoise ou J. '+(prefs.aim?'Lyra vise même quand tu recules.':'Dirige tes tirs avec le stick ou les flèches.')+'</span></div>'+
+     '<div>'+icon('star')+'<span><strong>Salve d’étoiles</strong>Au troisième tir, trois étoiles partent à la fois. Chacune peut toucher un ennemi différent.</span></div>'+
+     '<div>'+icon('echo')+'<span><strong>Écho stellaire</strong>Esquive juste après la salve pour que ton double la répète.</span></div></div>'+
+     hint(ongoing&&!continuing?'Ton expédition avec '+nameOf(data.run)+' reste intacte. Le choix du héros vaut pour le prochain départ.':'Le duel d’entraînement ne modifie pas ta campagne.')+
+     row(btn('trial2','Essayer en duel'),btn(continuing?'play':'useLyra',continuing?'Reprendre':ongoing?'Choisir Lyra':'Jouer avec Lyra',true)),from,true);
+   if(!previewBg){
+     const scene=document.createElement('canvas');scene.width=480;scene.height=270;
+     Scenery.draw(scene.getContext('2d'),3,'calm',437,1.3,1,1);
+     previewBg=document.createElement('canvas');previewBg.width=308;previewBg.height=152;
+     const c=previewBg.getContext('2d');c.imageSmoothingEnabled=false;
+     c.drawImage(scene,48,39,384,190,0,0,308,152);
+     const shade=c.createLinearGradient(0,0,0,152);
+     shade.addColorStop(0,'#1b0c39aa');shade.addColorStop(.55,'#1b083763');shade.addColorStop(1,'#0e051ea0');
+     c.fillStyle=shade;c.fillRect(0,0,308,152);
+   }
+   previewStart=performance.now()/1000;
+   animateLyra(previewStart)
+ }
+ function animateLyra(now){
+   if(mode!=='lyra')return;
+   const c=$('starPreview').getContext('2d'),reduced=prefs.reduced||matchMedia('(prefers-reduced-motion: reduce)').matches;
+   const t=reduced?1.52:((now-previewStart)+1.52)%3.1;
+   c.imageSmoothingEnabled=false;c.drawImage(previewBg,0,0);
+   const party=[[222,92],[259,51],[262,132]],combo=t<.55?1:t<1.10?2:3;
+   const elapsed=t-(combo-1)*.55,attack=elapsed<.5?elapsed/.5:-1;
+   const glow=c.createRadialGradient(64,73,3,64,73,58);
+   glow.addColorStop(0,'#76ffe6c9');glow.addColorStop(.5,'#7541e070');glow.addColorStop(1,'#5e3ced00');
+   c.fillStyle=glow;c.fillRect(4,13,120,120);
+   const shadow=(x,y,n)=>{c.fillStyle='#100c24a1';c.beginPath();c.ellipse(x,y,n,n*.26,0,0,2*Math.PI);c.fill()};
+   shadow(65,111,30);
+   c.save();c.translate(65,111);c.scale(2,2);
+   Sprites.hero(c,0,0,t,{hero:2,dir:attack<0?1.47:0,combo,attack,blue:data.blue,blade:'#fada9e'});c.restore();
+   for(const [j,[x,y]] of party.entries()){
+     const dir=Math.atan2(y-93,x-94),travel=Math.hypot(y-93,x-94)-10;
+     const d=(elapsed-.14)*340,active=!j||combo===3;
+     shadow(x,y,15);
+     const hit=active&&d>=travel&&d<travel+34;
+     c.save();c.translate(x,y);c.scale(1.3,1.3);
+     Sprites.enemy(c,0,0,t+j*.3,{type:'crab',sector:1,dir:Math.PI,state:'walk',hit});c.restore();
+     if(!active||d<0||d>=travel)continue;
+     View.comet(c,{kind:'hit',x:94+d*Math.cos(dir),y:93+d*Math.sin(dir),ox:94,oy:93,dir,combo,wing:j>0},t,'#fff0aa')
+   }
  }
  function duel(returnTo='home'){
    panel('duel','Forges de l’Éclipse · Entraînement','Le Colosse de fer',
-     '<div class="duelIntro"><canvas id="rival" width="216" height="104" aria-hidden="true"></canvas><span>Glisse-toi entre les chaînes incandescentes. Frappe puis esquive pour créer un Écho.</span></div>'+
-     heroCards(true)+hint('Niveau 10 · Équipement prêté · Aucun gain'+(data.run?' · Expédition en cours préservée':'')),returnTo);
+     '<div class="duelIntro"><canvas id="rival" width="216" height="104" aria-hidden="true"></canvas><span>Glisse-toi entre les chaînes incandescentes. Attaque puis esquive pour créer un Écho.</span></div>'+
+     heroCards(true)+hint('Niveau 10 · Équipement prêté · Aucun gain'+(data.run?' · Expédition en cours préservée':'')),returnTo,true);
    drawHeroes(true);
    const bg=document.createElement('canvas');bg.width=480;bg.height=270;
    Scenery.draw(bg.getContext('2d'),5,'calm',27,2,2,3);
@@ -254,12 +311,13 @@ const UI=(()=>{
     '</span></button>'
  }
  const pieceList=(list,action,worn)=>'<div class="relics">'+list.map(o=>piece(o,action,worn.includes(o.id))).join('')+'</div>';
- function properties(o,caption){
+ function properties(o,caption,hero){
    if(!o||o.id<0)return '';
-   const mods=RPG.generated(o)?o.mods.map(([k,v])=>Loot.describe(k,v)):[RPG.items[o.id][1]];
+   const mods=RPG.generated(o)?o.mods.map(([k,v])=>Loot.describe(k,v,hero)):
+     [hero===2&&RPG.lyraTraits[o.id]||RPG.items[o.id][1]];
    return '<section class="traits" style="--tone:'+tone(o)+'"><div>'+art(o)+'<div><small>'+caption+'</small><strong>'+RPG.label(o)+'</strong>'+
      '<em>'+quality(o)+(o.mods?' · '+count(o.mods.length):'')+'</em></div></div>'+
-     '<ul>'+mods.map(m=>'<li>'+m+'</li>').join('')+(o.level?'<li class="forged">Forge · '+RPG.upgradeText(o)+'</li>':'')+'</ul></section>'
+     '<ul>'+mods.map(m=>'<li>'+m+'</li>').join('')+(o.level?'<li class="forged">Forge · '+RPG.upgradeText(o,o.level,hero)+'</li>':'')+'</ul></section>'
  }
  const armory=Armory({$,data,panel,icon,btn,hint,row,art,tone,quality,properties,mode:()=>mode});
  let oddsBack='home';
@@ -281,7 +339,7 @@ const UI=(()=>{
    const odds=Loot.odds(tier);
    const tabs=Loot.tiers.map((t,i)=>'<button aria-pressed="'+(i===tier)+'" style="--tone:'+Loot.colors[i]+'" data-do="tier'+i+'"><strong>'+t+'</strong><small>'+count(i+1)+'</small></button>').join('');
    panel('odds','Grimoire de Vesper','Rareté du butin',
-     '<div class="grades">'+tabs+'</div><div class="oddsBody">'+properties(demo,'Exemple de tirage')+
+     '<div class="grades">'+tabs+'</div><div class="oddsBody">'+properties(demo,'Exemple de tirage',oddsBack==='finds'?data.run?.loadout?.hero:data.hero)+
      '<div class="probability"><h3>Chance par pièce</h3>'+['Monstre','Chevalier noir','Gardien'].map((s,i)=>'<div>'+s+'<b>'+odds[i]+' %</b></div>').join('')+'</div></div>'+
      hint('Approche-toi du faisceau coloré pour attirer la pièce. Elle rejoint ton sac quand elle te touche.')+
      hint('Un monstre lâche une pièce dans 5 % des cas, un chevalier noir dans 15 % des cas. La première tombe au plus tard à la sixième élimination. Chaque gardien laisse une pièce rare ou supérieure.')+
@@ -321,7 +379,7 @@ const UI=(()=>{
  }
  function depart(item){
    panel('depart','Gardien vaincu','Laisser cette pièce ?',
-     properties(item,'Au sol')+hint('Ta victoire et les objets de ton sac seront conservés. Les pièces encore au sol seront perdues.')+
+     properties(item,'Au sol',data.run?.loadout?.hero)+hint('Ta victoire et les objets de ton sac seront conservés. Les pièces encore au sol seront perdues.')+
      row(btn('resume','Retour au butin',true),btn('conclude','Terminer sans ramasser')),'resume')
  }
  function pause(r=data.run){
@@ -333,7 +391,7 @@ const UI=(()=>{
      return
    }
    panel('pause',Voyage.name(r)+' · '+r.room+' / 5','Pause',
-     (r.powers.length?p(listPowers(r)):'')+hint(nameOf(r)+' · '+r.hp+' / '+r.maxHP+' PV · '+Shards.total(r)+' fragments gagnés')+
+     (r.powers.length?p(listPowers(r)):'')+hint(nameOf(r)+' · '+r.hp+' / '+r.maxHP+' PV · '+Shards.total(r)+(Shards.total(r)>1?' fragments gagnés':' fragment gagné'))+
      row(btn('resume','Reprendre',true),btn('finds','Butin · '+(r.finds?.length||0)),btn('atlas','Carte'),btn('help','Guide'),btn('settings','Réglages'))+
      row(btn('home','Sauver et quitter'),r.completed?(Loot.waiting(Loot.guardian(r))?btn('depart','Terminer sans le butin'):''):btn('leave','Abandonner'))+(Profile.available?'':hint('Stockage local indisponible. Exporte ta partie avant de fermer.')),'resume')
  }
@@ -378,13 +436,13 @@ const UI=(()=>{
  function help(returnTo=origin){
    origin=returnTo;
    panel('help','Grimoire de Vesper','L’Écho spectral',
-     '<div class="block"><h3>1. Approche et frappe</h3>Utilise le stick. Maintiens le grand bouton rouge pour enchaîner trois coups. La visée assistée oriente les frappes à proximité.</div>'+
+     '<div class="block"><h3>1. Attaque</h3>Maintiens le grand bouton rouge pour frapper ou le bouton turquoise de Lyra pour tirer. Avec la visée assistée, elle cible un ennemi même en reculant. Sans assistance, elle tire dans la direction du déplacement.</div>'+
      '<div class="block"><h3>2. Esquive après une frappe</h3>Touche le bouton violet. Ton double répète ton dernier coup 0,55 s plus tard. Esquive à l’instant où le tracé rouge s’illumine pour un Écho à pleine puissance.</div>'+
-     '<div class="block"><h3>3. Invoque ton sort</h3>Le bouton orange déclenche le Brasier. Au rang 4, essaie la Nova funèbre. Contre un gardien, touche deux faces opposées avec ton Écho et ta lame pour l’étourdir.</div>'+
+     '<div class="block"><h3>3. Invoque ton sort</h3>Le bouton orange déclenche le Brasier. Au rang 4, essaie la Nova funèbre. Contre un gardien, touche deux faces opposées avec ton Écho et ton attaque pour l’étourdir.</div>'+
      '<div class="block"><h3>4. Explore Vesper</h3>Touche la mini-carte pour te repérer. Entre deux combats, suis les lumières dorées ou touche Rejoindre. Le stick interrompt la marche guidée. Chaque coffre rapporte 10 fragments et rend jusqu’à 12 PV.</div>'+
      '<div class="block"><h3>5. Attire les cristaux</h3>Certains monstres laissent des cristaux. Approche-toi pour les ramasser. Un violet vaut 1 fragment, un cyan en vaut 3. Améliore l’Aimant d’âme au sanctuaire ou lance un sort pour doubler sa portée pendant 1,5 s. Seuls les cristaux ramassés sont conservés à la fin de l’expédition.</div>'+
      '<div class="block"><h3>6. Choisis en chemin</h3>Après les lieux 2 et 4, touche le pouvoir affiché pour en choisir un autre. Avant le lieu 3, tu peux aussi remplacer le soin par le défi de l’Autel du sang. Sans intervention, les choix affichés s’appliquent à l’arrivée.</div>'+
-     '<div class="block"><h3>7. Change de héros</h3>Touche le portrait en haut à gauche de l’accueil. L’Écho de Néri frappe plus fort. Celui d’Orin bloque aussi un coup pendant 1,2 s, toutes les 3,6 s. Dans Campagne, lance un duel pour essayer les deux héros contre le Colosse.</div>'+
+     '<div class="block"><h3>7. Change de héros</h3>Touche le portrait en haut à gauche de l’accueil. L’Écho de Néri frappe plus fort. Celui d’Orin bloque aussi un coup pendant 1,2 s, toutes les 3,6 s. Lyra tire trois étoiles au troisième coup. Les bonus de lame améliorent ses tirs. Essaie les trois héros en duel dans Campagne.</div>'+
      '<div class="block"><h3>8. Suis les lueurs</h3>La couleur et les losanges indiquent la rareté des pièces. Entre dans le rayon de ton Aimant d’âme pour les attirer. Entre deux lieux, ouvre la carte et touche une pièce pour la rejoindre. Le bilan ne conserve que le butin ramassé.</div>'+
      hint('Clavier · ZQSD, WASD ou flèches pour marcher. J pour frapper, Espace pour esquiver, K pour le sort, B pour le butin, M pour la carte, G pour le guidage, P pour le pouvoir, R pour la voie, Échap pour la pause.')+
      row(btn('book','Bestiaire'),btn('odds','Rareté du butin'),...(returnTo==='home'?[btn('compareDemo','Comparer deux pièces')]:[]),btn('back','Compris',true)),returnTo)
@@ -392,11 +450,11 @@ const UI=(()=>{
  function settings(returnTo){
    const check=(k,s)=>'<label class="setting">'+s+'<input type="checkbox" data-pref="'+k+'" '+(prefs[k]?'checked':'')+'></label>';
    const range=(k,s)=>'<label class="setting">'+s+'<input type="range" min="0" max="1" step=".05" data-pref="'+k+'" value="'+prefs[k]+'"></label>';
-   panel('settings','Yunz  ·  0.6.2','Réglages',check('muted','Couper le son')+range('music','Musique')+range('effects','Effets sonores')+range('ambient','Ambiance')+check('aim','Visée assistée')+check('left','Commandes gaucher')+check('reduced','Réduire les mouvements')+check('large','Texte agrandi')+check('low','Limiter à 30 images/s')+('vibrate' in navigator?check('vibe','Vibrations'):'')+
+   panel('settings','Yunz  ·  0.6.3','Réglages',check('muted','Couper le son')+range('music','Musique')+range('effects','Effets sonores')+range('ambient','Ambiance')+check('aim','Visée assistée')+check('left','Commandes gaucher')+check('reduced','Réduire les mouvements')+check('large','Texte agrandi')+check('low','Limiter à 30 images/s')+('vibrate' in navigator?check('vibe','Vibrations'):'')+
    hint(Profile.available?'Sauvegarde automatique dans ce navigateur.':'Stockage indisponible ou autre onglet actif. Exporte ta sauvegarde.')+
    row(btn('export','Exporter'),btn('import','Importer'))+row(btn('back','Terminé',true)),returnTo)
  }
  function leave(){panel('leave','Expédition','Quitter la partie ?',p('Tu garderas les '+Shards.total(data.run)+' fragments et les pièces déjà ramassées. Les pouvoirs temporaires seront perdus.')+row(btn('resume','Continuer',true),btn('abandon','Abandonner')),'pause-panel')}
  function confirmImport(){prev=back;panel('confirm','Sauvegarde','Restaurer la partie ?',p('Le fichier remplacera ta progression actuelle sur cet appareil.')+row(btn('accept','Restaurer',true),btn('cancel','Annuler')),'cancel')}
- return {...armory,depart,showDrop,bulk,odds,home,port,heroes,duel,duelResult,clock,magnet,recycle,map,atlas,spells,icon,help,bestiary,animateBook,settings,toast,hide,reward,result,pause,leave,sound,confirmImport,get mode(){return mode},get back(){return back},get prev(){return prev}}
+ return {...armory,lyra,animateLyra,depart,showDrop,bulk,odds,home,port,heroes,duel,duelResult,clock,magnet,recycle,map,atlas,spells,icon,help,bestiary,animateBook,settings,toast,hide,reward,result,pause,leave,sound,confirmImport,get mode(){return mode},get back(){return back},get prev(){return prev}}
 })();

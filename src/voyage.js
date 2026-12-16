@@ -5,6 +5,23 @@ const Voyage = (()=>{
  const clamp=(v,l,h)=>max(l,min(h,v)), dist=(a,b)=>hypot(a.x-b.x,a.y-b.y),
   angle=(a,b)=>atan2(b.y-a.y,b.x-a.x), arc=(a,b)=>abs(atan2(sin(a-b),cos(a-b)));
  const DT=1/60,GUARD=1.2,GUARD_CD=3.6;
+ const STAR_RANGE=170,STAR_SPEED=330,STAR_SPREAD=.34;
+ const starRange=(combo,long)=>combo===3&&long?STAR_RANGE*1.4:STAR_RANGE;
+ const starPower=(combo,rank)=>combo===3?32:combo===2?20:rank>=2?20:18;
+ // La visée reste indépendante du stick. Lyra peut reculer en tirant.
+ // Le centre cherche la cible la plus proche. Les deux rayons latéraux
+ // visent d'autres ennemis ou continuent en éventail si la place est vide.
+ function starAim(r,o,assisted){
+   const targets=assisted?r.enemies.filter(e=>e.hp>0&&dist(e,o)-e.rad<=o.range):[];
+   targets.sort((a,b)=>(dist(a,o)-a.rad)-(dist(b,o)-b.rad)||a.id-b.id);
+   const main=targets[0],dir=main?angle(o,main):o.dir,dirs=[dir];
+   if(o.combo===3){
+     const extra=targets.slice(1,3).map(e=>angle(o,e));
+     const side=extra.length&&sin(extra[0]-dir)<0?-1:1;
+     dirs.push(extra[0]??dir+side*STAR_SPREAD,extra[1]??dir-side*STAR_SPREAD)
+   }
+   return {dirs,target:main?.id||0}
+ }
  const foes={
    crab:[38,8,34,11,.67],ray:[30,7,28,12,.87],toad:[72,12,25,14,.91],
    king:[210,14,39,19,.78],boss:[2000,15,28,31,.96]
@@ -57,6 +74,7 @@ const Voyage = (()=>{
    if(n===4 && r.route==='storm')r.relic=true;
    if(n===5)r.hp=min(r.maxHP,r.hp+18);
    if(r.loadout.hero===1)r.guard=r.guardCd=0;
+   if(r.loadout.hero===2)r.stars=[];
    return r
  }
  function start(seed,rank=0,last=[],loadout={area:0,level:1,gear:[[0,0],[1,0],[2,0]],skill:'burst'}){
@@ -66,7 +84,7 @@ const Voyage = (()=>{
  }
  // Le duel utilise son propre équipement et ne peut pas être repris en campagne.
  function practice(hero=0){
-   const r=start(505,4,[],{area:3,hero:hero===1?1:0,level:10,gear:[[9,1],[10,1],[11,1]],skill:'burst'});
+   const r=start(505,4,[],{area:3,hero:RPG.isHero(hero)?hero:0,level:10,gear:[[9,1],[10,1],[11,1]],skill:'burst'});
    prep(r,5);
    const p=World.goal(r);
    return Object.assign(r,{practice:true,travel:false,reroll:false,route:'calm',powers:[0,1],x:p.x-72,y:p.y+8})
@@ -160,9 +178,10 @@ const Voyage = (()=>{
  function set(e,state,t){e.state=state;e.timer=t;e.total=t}
  function step(r,input,emit=()=>{}){
    if(r.stage!=='combat')return;
+   const ranged=r.loadout.hero===2;
    const dt=DT, power=n=>r.powers.includes(n),say=(tag,o,val,more)=>emit(tag,o.x,o.y,val,more);
    function liberated(){
-     r.completed=true;r.sigil=[];r.rings=[];r.bullets=[];r.echoes=[];
+     r.completed=true;if(ranged)r.stars=[];r.sigil=[];r.rings=[];r.bullets=[];r.echoes=[];
      if(r.practice){r.clearing=.38;return}
      r.earned+=20;
      if(r.room===5)r.clearing=1.05;
@@ -192,6 +211,7 @@ const Voyage = (()=>{
      if(r.room===3&&!r.route)choose(r,'calm');
      delete r.guide;
      r.travel=false;r.age=0;r.delay=.32;r.ifr=.8;
+     if(ranged){r.stars=[];r.target=0}
      r.echoes=[];r.combo=0;r.atk=0;r.lock=0;r.last=null;
      say('arrive',r,r.room,granted)
    }
@@ -249,19 +269,64 @@ const Voyage = (()=>{
        if(r.kills%5===0&&!boss&&r.hp<r.maxHP){let gain=min(r.stats.heal,r.maxHP-r.hp);r.hp+=gain;say('heal',r,gain)}
      }
    }
-   function slash(o,kind,mul=1){
+   function impact(o,kind,combo){
+     say('impact',o,combo);
+     if(combo!==3)return;
+     r.hitStop=.04;
+     if(kind==='hit'&&r.stats.leech&&!r.siphon&&r.hp<r.maxHP){
+       r.siphon=2;const h=min(2,r.maxHP-r.hp);r.hp+=h;say('heal',r,h)
+     }
+   }
+   function cast(o,kind,mul){
+     const {dirs,target}=starAim(r,o,aim);
+     if(kind==='hit'){
+       r.target=target;r.dir=dirs[0];r.last.dir=r.dir
+     }else o.dir=dirs[0];
+     for(const [index,dir] of dirs.entries()){
+       r.stars.push({x:o.x,y:o.y,ox:o.x,oy:o.y,dir,remaining:o.range,combo:o.combo,
+         kind,mul,wing:index!==0,cast:r.time,skip:[]})
+     }
+     say(kind==='hit'?'star':'starEcho',o,o.combo,dirs[0])
+   }
+   function moveStars(){
+     for(const p of r.stars){
+       // Une étoile disparaît au premier contact. Toutes les étoiles issues
+       // du même geste partagent les cibles touchées, y compris à la reprise.
+       const d=min(p.remaining,STAR_SPEED*dt),ux=cos(p.dir),uy=sin(p.dir);
+       let first=null,near=Infinity;
+       for(const e of r.enemies){
+         if(e.hp<=0||p.skip.includes(e.id))continue;
+         const x=e.x-p.x,y=e.y-p.y,along=x*ux+y*uy,side=x*uy-y*ux;
+         const inner=(e.rad+3)**2-side*side;
+         if(inner<0)continue;
+         const edge=Math.sqrt(inner),enter=max(0,along-edge);
+         if(along+edge<0||enter>d||enter>=near)continue;
+         near=enter;first=e
+       }
+       if(first){
+         const source={x:p.ox,y:p.oy};
+         const dmg=starPower(p.combo,r.rank)*p.mul*(p.wing ? .75 : 1);
+         harm(first,dmg,source,p.kind,p.combo===3?66:8,p.combo);
+         impact(first,p.kind,p.combo);say('stardust',first,p.combo,p.kind);
+         p.remaining=0;
+         if(p.combo===3)for(const other of r.stars){
+           if(other!==p&&other.kind===p.kind&&other.cast===p.cast)other.skip.push(first.id)
+         }
+       }else{
+         p.x+=ux*d;p.y+=uy*d;p.remaining-=d
+       }
+     }
+     r.stars=r.stars.filter(p=>p.remaining>0&&World.contains(p))
+   }
+   function strike(o,kind,mul=1){
+     if(ranged){cast(o,kind,mul);return}
      let count=0;
      for(let e of r.enemies){
        if(e.hp<=0||dist(e,o)>o.range+e.rad)continue;
        if(dist(e,o)>e.rad+7&&arc(angle(o,e),o.dir)>(o.combo===3?1.86:1.26))continue;
        harm(e,o.dmg*mul,o,kind,o.combo===3?100:10,o.combo);count++
      }
-     if(count){say('impact',o,o.combo);if(o.combo===3){
-       r.hitStop=.04;
-       if(kind==='hit'&&r.stats.leech&&!r.siphon&&r.hp<r.maxHP){
-         r.siphon=2;const h=min(2,r.maxHP-r.hp);r.hp+=h;say('heal',r,h)
-       }
-     }}
+     if(count)impact(o,kind,o.combo)
    }
    if(input.dash&&r.cd<=0){
      r.dash=.20;r.ifr=max(.15,r.ifr);r.cd=r.travel?.56:r.stats.dash;r.perfect=false;r.atk=0;r.lock=.19;
@@ -304,20 +369,32 @@ const Voyage = (()=>{
    if(input.attack&&r.lock<=.12)r.buffer=.125;
    if((input.attack||r.buffer>0)&&!r.lock&&!r.dash){
      r.buffer=0;r.combo=r.last&&r.time-r.last.time<.72?r.combo%3+1:1;
-     const t=target(73);if(t&&aim){r.dir=angle(r,t);r.target=t.id}
-     if(t&&dist(r,t)>t.rad+24&&aim){r.x+=cos(r.dir)*6;r.y+=sin(r.dir)*6;limit(r)}
-     r.atkDur=(r.combo===3?.398:.292)*r.stats.speed;r.lock=r.atk=r.atkDur;
-     r.last={time:r.time,dir:r.dir,combo:r.combo,dmg:[0,r.rank>=2?14:12,16,26][r.combo],
+     if(ranged){
+       const range=starRange(r.combo,power(4));
+       const guide=starAim(r,{x:r.x,y:r.y,dir:r.dir,range,combo:r.combo},aim);
+       r.dir=guide.dirs[0];r.target=guide.target;
+       r.atkDur=(r.combo===3?.48:.36)*r.stats.speed;
+       r.last={time:r.time,dir:r.dir,combo:r.combo,dmg:starPower(r.combo,r.rank),range}
+     }else{
+       const t=target(73);if(t&&aim){r.dir=angle(r,t);r.target=t.id}
+       if(t&&dist(r,t)>t.rad+24&&aim){r.x+=cos(r.dir)*6;r.y+=sin(r.dir)*6;limit(r)}
+       r.atkDur=(r.combo===3?.398:.292)*r.stats.speed;
+       r.last={time:r.time,dir:r.dir,combo:r.combo,dmg:[0,r.rank>=2?14:12,16,26][r.combo],
          range:r.combo===3?(power(4)?65:47):40};
-     r.struck=false;say('swing',r,r.combo)
+       say('swing',r,r.combo)
+     }
+     r.lock=r.atk=r.atkDur;r.struck=false
    }
-   if(r.atk>0&&!r.struck&&r.atkDur-r.atk>=.067){r.struck=true;slash({...r.last,x:r.x,y:r.y},'hit')}
+   if(r.atk>0&&!r.struck&&r.atkDur-r.atk>=(ranged ? .10*r.stats.speed : .067)){
+     r.struck=true;strike({...r.last,x:r.x,y:r.y},'hit')
+   }
    for(const g of r.echoes){
      g.age+=dt;
-     if(!g.played&&g.age>=.55){g.played=1;slash(g,'echo',(g.perfect?1:.7)*(r.relic?1.15:1));say('echo',g)}
-     if(power(0)&&g.played===1&&g.age>=.9){g.played=2;slash(g,'echo',.35*(r.relic?1.15:1));say('echo',g)}
+     if(!g.played&&g.age>=.55){g.played=1;strike(g,'echo',(g.perfect?1:.7)*(r.relic?1.15:1));if(!ranged)say('echo',g)}
+     if(power(0)&&g.played===1&&g.age>=.9){g.played=2;strike(g,'echo',.35*(r.relic?1.15:1));if(!ranged)say('echo',g)}
    }
    r.echoes=r.echoes.filter(g=>g.age<(power(0)?1.2:.88));
+   if(ranged&&r.stars.length)moveStars();
    function hurt(n){
      if(r.ifr>0){
        if(r.dash>.044&&!r.perfect){
@@ -420,7 +497,7 @@ const Voyage = (()=>{
    let count=r.enemies.length;r.enemies=r.enemies.filter(e=>e.hp>0);
    if(!r.hp){r.stage='lost';say('stage',r,'lost');return}
    if(count&&!r.enemies.length){
-     r.bullets=[];r.rings=[];
+     r.bullets=[];r.rings=[];if(ranged)r.stars=[];
      if(r.wave<r.queue.length)r.delay=.70;
      else if(r.room===5)r.delay=.16;
      else {liberated();next()}
@@ -461,9 +538,18 @@ const Voyage = (()=>{
    if(!Number.isInteger(r.room)||r.room<1||r.room>5||!['combat','power','route'].includes(r.stage))return false;
    const ref=start(1),fields=(o,keys)=>o&&keys.split(' ').every(k=>Number.isFinite(o[k])&&Math.abs(o[k])<1e8);
    const item=k=>Number.isInteger(k)&&k>=0&&k<powers.length;
-   const hit=o=>fields(o,'dir time dmg range combo')&&[1,2,3].includes(o.combo);
+   const hit=o=>fields(o,'dir time dmg range combo')&&[1,2,3].includes(o.combo)&&
+     (r.loadout.hero!==2||(o.range===STAR_RANGE||o.range===starRange(o.combo,r.powers.includes(4)))&&o.dmg===starPower(o.combo,r.rank));
    if(!['queue','cards','previous','powers','enemies','rings','bullets','echoes'].every(k=>Array.isArray(r[k])&&r[k].length<40))return false;
    if(!Object.keys(ref).every(k=>typeof r[k]===typeof ref[k]&&(typeof ref[k]!=='number'||Number.isFinite(r[k]))))return false;
+   if(r.loadout.hero===2){
+     const validStar=p=>fields(p,'x y ox oy dir remaining combo mul cast')&&World.contains(p)&&World.contains({x:p.ox,y:p.oy})&&
+       [1,2,3].includes(p.combo)&&typeof p.wing==='boolean'&&(!p.wing||p.combo===3)&&
+       p.remaining>0&&p.remaining<=starRange(p.combo,r.powers.includes(4))&&p.cast>=0&&p.cast<=r.time&&
+       (p.kind==='hit'&&p.mul===1||p.kind==='echo'&&[1,.7,.35].some(n=>p.mul===n*(r.relic?1.15:1)))&&
+       Array.isArray(p.skip)&&p.skip.length<=2&&p.skip.every(n=>Number.isSafeInteger(n)&&n>0&&n<=r.uid);
+     if(!Array.isArray(r.stars)||r.stars.length>24||!r.stars.every(validStar))return false
+   }else if(r.stars!==undefined)return false;
    if(r.guide!==undefined){
      if(!Number.isSafeInteger(r.guide))return false;
      if(r.guide>=15){if(!Loot.target(r,r.guide))return false}
@@ -497,5 +583,5 @@ const Voyage = (()=>{
    if(ok&&r.stage!=='combat')depart(r);
    return ok
  }
- return {start,practice,chains,migrate,health,cooldown,pending,choose,step,name,powers,valid,DT,GUARD,GUARD_CD,clamp,dist,angle,arc}
+ return {start,practice,starAim,starRange,chains,migrate,health,cooldown,pending,choose,step,name,powers,valid,DT,GUARD,GUARD_CD,clamp,dist,angle,arc}
 })();

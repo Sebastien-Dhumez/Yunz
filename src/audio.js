@@ -341,12 +341,28 @@ const Sound = (() => {
       play(effects,'shiver',t+.203,f*2,f*1.997,.276,.058,.006);
     }
   }
-  function sfx(key){
+  // Lyra monte les trois notes de l’accord. Au dernier tir, deux éclats
+  // répondent à l’octave. L’Écho garde le motif, avec une attaque plus douce.
+  function star(t,combo,echo){
+    const c=harmony(t),f=hz(c[combo===3?5:combo===2?4:3]);
+    const v=echo?.061:combo===3?.128:.103;
+    play(effects,echo?'choir':'shiver',t,f*(echo?.965:1.03),f,.255,v,echo?.024:.004,.018);
+    play(effects,'sine',t+.008,f*2.016,f*2,.186,v*.46,.003,.012);
+    if(!echo)play(effects,'hiss',t,610,3890,.138,.136,.019);
+    if(combo===3){
+      for(let i=0;i<2;i++){
+        const high=hz(c[3+i]+12);
+        play(effects,'sine',t+.038+i*.044,high*.99,high,.218,v*.52,.006,.014,i?.27:-.27);
+      }
+    }
+  }
+  function sfx(key,combo=1){
     if(!ac||unavailable||asleep||levels[1]<.001)return;
     const t=ac.currentTime+.006;
     const gap=t-(last[key]??-1);
     if(gap<(minInterval[key]??.075))return;
     last[key]=t;
+    if(key==='star'||key==='starEcho')return star(t,combo,key==='starEcho');
     if(key==='drop'||key==='pickup'||key==='magnet')return crystal(key,t,gap);
     if(/^gear[0-4]$/.test(key))return findGear(+key[4],t);
     const bend=.956+Math.random()*.082;

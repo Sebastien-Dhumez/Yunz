@@ -1,3 +1,9 @@
+# Yunz 0.6.3 · Lyra, mage des astres
+
+- Lyra rejoint Néri et Orin dès le début. Sa fiche accessible via `#lyra` permet de l’essayer en duel ou de la choisir pour la prochaine expédition.
+- Elle tire jusqu’à 17 m, même en reculant avec la visée assistée. Le troisième tir lance trois étoiles. Une esquive permet à l’Écho de répéter la salve.
+- Les bonus de lame et de vitesse de frappe s’appliquent aux tirs. La sauvegarde conserve les étoiles en vol et les cibles déjà touchées par chaque salve.
+
 # Yunz 0.6.2 · L’armurerie de Vesper
 
 - Le sac distingue la pièce portée des remplacements possibles. Les flèches résument les gains et les pertes. Le filtre **Sans perte** isole les améliorations sans contrepartie.

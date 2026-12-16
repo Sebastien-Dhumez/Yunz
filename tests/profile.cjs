@@ -249,7 +249,7 @@ for(const edit of [
   d=>d.stash.push(d.bag[0]), d=>d.run.finds=null, d=>d.run.finds=d.bag,
   d=>d.run.loadout={lootBase:-1}, d=>d.run.loadout={lootBase:null},
   d=>d.run.loadout={lootBase:1.5}, d=>d.run.loadout={lootBase:Number.MAX_SAFE_INTEGER},
-  d=>delete d.hero, d=>d.hero=-1, d=>d.hero=2, d=>d.hero='1', d=>d.hero=.5,
+  d=>delete d.hero, d=>d.hero=-1, d=>d.hero=3, d=>d.hero='1', d=>d.hero=.5,
   d=>delete d.magnet,
   d=>d.magnet=-1, d=>d.magnet=4, d=>d.magnet=1.5, d=>d.magnet=null,
   d=>delete d.xp, d=>d.xp=-1, d=>d.xp=2.2, d=>d.sector=4, d=>d.sector='1',

@@ -10,10 +10,12 @@ Depuis la version 0.4.0, isoler les tirages de cristaux dans `src/shards.js` pou
 
 Depuis la version 0.4.1, chaque fin de manche doit conserver les commandes et les gains. Vérifier les quatre trajets, les choix automatiques et manuels, les détours vers les coffres et la reprise avec `node tests/transitions.cjs` et `node tests/guide.cjs`.
 
-Depuis la version 0.5.0, vérifier les deux héros sur les Forges, les attaques de chaînes, la reprise de la garde d’Orin et le duel libre via `node tests/forge.cjs` et `node tests/campaign.cjs`. Un duel ne doit jamais entrer dans `Profile.data.run`. Le héros d’une partie est celui de `run.loadout`. Conserver les imports des profils de schémas 1 et 2.
+Depuis la version 0.5.0, vérifier Néri et Orin dans les Forges, les attaques de chaînes, la reprise de la garde d’Orin et le duel libre via `node tests/forge.cjs` et `node tests/campaign.cjs`. Un duel ne doit jamais entrer dans `Profile.data.run`. Le héros d’une partie est celui de `run.loadout`. Conserver les imports des profils de schémas 1 et 2.
 
 Depuis la version 0.6.0, garder les tirages des équipements séparés du combat et des cristaux. Contrôler les cinq plages de valeurs, la comparaison, les bonus en expédition, le recyclage et la reprise avec `node tests/loot.cjs` et `node tests/drops.cjs`. Préserver les profils de schéma 3 et les objets de collection.
 
 Depuis la version 0.6.1, distinguer les pièces au sol ou en vol (`ground`) des pièces ramassées (`finds`). Préserver les portées des cristaux, le guidage jusqu’au butin et la liberté de mouvement après le gardien. Vérifier la reprise en vol et le départ avec et sans la pièce du gardien dans `tests/drops.cjs` ainsi que les retours guidés dans `tests/guide.cjs`.
 
 Depuis la version 0.6.2, comparer les pièces avec les valeurs du combat, en distinguant le prochain départ de l’expédition en cours. Vérifier les écarts, la forge et les réductions de durée avec `node tests/compare.cjs`. Contrôler les filtres, la réserve pleine, le retour à la pièce de départ et les exemples sans modification du profil avec `node tests/armory.cjs`.
+
+Depuis la version 0.6.3, garder les identifiants de Néri (0), d’Orin (1) et de Lyra (2). Vérifier les deux modes de visée, les salves, les Échos et la reprise des étoiles en vol (`run.stars`) avec `node tests/lyra.cjs`. Une salve ne doit toucher chaque ennemi qu’une fois, même après import.

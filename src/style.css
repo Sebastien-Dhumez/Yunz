@@ -589,3 +589,115 @@ i{display:inline-flex;align-items:center;justify-content:center;flex:none;font-s
 .trailLoot .art{flex:none;width:1.2em;height:1.2em}
 #crossroads #depart{font-size:.87rem;background:#23172beb;border-color:#956454;color:#f8dfc9}
 .sheet.depart .traits{max-width:370px;margin:0 auto}
+
+/* Lyra et la sélection des trois héros. */
+#champion.lyra{background:linear-gradient(115deg,#6145a8,#251b49 72%)}
+.mage #swing{background:radial-gradient(ellipse at 42% 16%,#42d9d4,#117385 53%,#122948 91%);border-color:#aef7e9;box-shadow:0 0 0 2px #11101e,0 4px 0 1px #0e1221,inset 0 0 0 3px #68e3df5c,0 2px 17px #29fff444}
+.mage #swing .art{width:1.55em;height:1.55em;color:#fffddd;filter:drop-shadow(0 1px 3px #10305d)}
+.sheet:is(.heroes,.duel){width:min(95vw,750px)}
+.roster{grid-template-columns:repeat(3,minmax(0,1fr))}
+.fighter:nth-child(3){--aura:#9cfff1;border-color:#857dbf;background:linear-gradient(160deg,#493377,#1a1834)}
+.duel .fighter:nth-child(3) b{background:linear-gradient(#6441a2,#3b2464);color:#e5fff9}
+.fighter:focus-visible{outline-offset:-4px}
+.fighter[aria-pressed=true] b{color:#180f23;background:var(--aura)}
+.fighter span{padding-inline:6px}
+.fighter b{padding-inline:4px}
+.sheet.heroes p{max-width:560px;margin:12px auto}
+.sheet.heroes .hint{margin:6px auto}
+.sheet.lyra{
+ width:min(94vw,520px);overflow:auto;
+ background:radial-gradient(ellipse at 30% 0%,#57366e7a,transparent 58%),linear-gradient(160deg,#241a36,#131225 78%);
+ border-color:#eed09c;padding:20px;
+}
+.sheet.lyra .over{color:#8dece4;letter-spacing:.18em}
+.sheet.lyra h2{color:#ffebbe;font-size:2.35em;line-height:1.1;margin:4px 30px 13px}
+.starShow{position:relative;clear:both;border-radius:6px;border:1px solid #a48bc0;overflow:hidden;box-shadow:0 0 0 2px #100a18}
+.starShow canvas{display:block;width:100%;image-rendering:pixelated}
+.starNotes{text-align:left;margin:12px 0 3px}
+.starNotes>div{display:flex;align-items:center;gap:12px;padding:9px 3px;line-height:1.3;font-size:.92em;color:#e3ddeb}
+.starNotes>div+div{border-top:1px solid #e6d4fb22}
+.starNotes strong{display:block;font:700 1.16em/1.26 Georgia,serif;color:#ffddab;margin-bottom:3px}
+.starNotes .art{width:27px;height:27px;color:#90f4eb}
+.starNotes>div:nth-child(2) svg{color:#ffeac1}
+.starNotes>div:nth-child(3) svg{color:#c6a9ff}
+.sheet.lyra .hint{font-size:.84em;color:#c5bacc;margin:8px 0 4px}
+.lyra .row,.heroes .row{display:grid;grid-template-columns:1fr 1.12fr;gap:10px}
+.lyra .row button,.heroes .row button{padding:10px 6px;min-width:0;line-height:1.22}
+.lyra .row .gold{background:linear-gradient(#227e80,#135362);border-color:#89f1db;color:#edfff8}
+@media (max-width:599px) and (orientation:portrait){
+ .sheet:is(.heroes,.duel){padding:17px 13px}
+ .roster{grid-template-columns:1fr;gap:11px;margin:12px 0}
+ .fighter{display:grid;grid-template-columns:30% minmax(0,1fr);grid-template-rows:auto auto;min-height:96px;text-align:left}
+ .fighter canvas{width:100%;height:100%;object-fit:cover;grid-row:1/3;min-height:0;border-bottom:0;border-right:1px solid #fff3}
+ .fighter span{align-items:flex-start;justify-content:center;gap:1px;padding:7px 8px}
+ .fighter b{grid-column:2;width:100%;min-height:27px;font-size:.82rem}
+ .fighter strong{font-size:1.21rem}
+ .fighter em,.fighter small{font-size:.82rem}
+ .duel .fighter small{display:block}
+ .sheet.heroes p,.sheet.duel p{font-size:.9em}
+ .sheet.heroes .hint{font-size:.83em}
+ .sheet.lyra{padding:17px 14px}
+ .sheet.lyra h2{font-size:2em}
+ .lyra .row,.heroes .row{font-size:.91em;gap:7px}
+ .starNotes>div{padding-block:8px;font-size:.88em}
+}
+@media (max-height:700px) and (orientation:portrait){
+ .sheet.lyra{padding:10px 12px}
+ .sheet.lyra .over{font-size:.7rem}
+ .sheet.lyra .starNotes{margin-top:7px}
+ .sheet.lyra .hint{font-size:.76em;margin-block:5px}
+ .sheet.lyra .row button{font-size:.88rem;padding:7px 3px}
+ .sheet.lyra .row{gap:6px}
+ .starNotes>div{padding-block:6px;font-size:.81em}
+ .sheet.lyra h2{margin-bottom:9px;font-size:1.75em}
+ .sheet.lyra .row{margin-top:9px}
+ .fighter{min-height:74px}
+ .fighter span{padding-block:3px}
+ .fighter strong{font-size:1rem}
+ .fighter small{font-size:.76rem}
+ .sheet.heroes .over{display:none}
+ .sheet.heroes p{font-size:.81rem;margin:6px auto}
+}
+@media (max-height:760px) and (orientation:landscape){
+ .sheet.lyra{width:min(95vw,790px);padding:11px 16px;display:grid;grid-template-columns:1fr 1fr;align-items:center;column-gap:17px}
+ .sheet.lyra .over,.sheet.lyra h2,.starShow{grid-column:1}
+ .sheet.lyra .over{margin:0;font-size:.7rem}
+ .sheet.lyra h2{font-size:1.75rem;margin:0 0 7px}
+ .starNotes{grid-area:1/2/4/3;margin:0;padding-right:24px}
+ .starNotes>div{font-size:.84rem;padding:6px 0;gap:9px}
+ .starNotes .art{width:20px;height:20px}
+ .sheet.lyra .close{position:absolute;float:none;top:3px;right:4px;margin:0;background:transparent}
+ .sheet.lyra .hint,.sheet.lyra .row{grid-column:1/3;font-size:.81em;margin:7px 0 0}
+ .lyra .row{width:min(100%,480px);justify-self:center}
+}
+@media (max-height:535px) and (orientation:landscape){
+ .roster{gap:9px}
+ .fighter{grid-template-columns:40% 1fr}
+ .fighter em,.fighter small{font-size:.78rem}
+ .fighter canvas{min-height:84px}
+ .fighter strong{font-size:1.1rem}
+ .fighter span{padding-inline:6px;justify-content:center}
+ .heroes .row{max-width:465px;margin-inline:auto}
+ .sheet.heroes p{margin:6px auto}
+}
+@media (max-width:680px) and (orientation:landscape){
+ .sheet.lyra{column-gap:10px;padding:8px 12px}
+ .starNotes>div{font-size:.76rem;padding-block:4px}
+ .starNotes .art{display:none}
+ .sheet.lyra .row button{padding:6px 4px}
+ .sheet:is(.heroes,.duel){padding:10px 13px}
+ .fighter{grid-template-columns:42% 1fr}
+ .fighter canvas{min-height:65px}
+ .fighter em{font-size:.72rem}
+ .fighter span{padding:3px 4px}
+ .fighter strong{font-size:.96rem}
+ .fighter b{font-size:.8rem}
+ .sheet.heroes p{font-size:.8rem}
+}
+@media (max-width:355px) and (orientation:portrait){
+ .sheet.lyra .row button{font-size:.8rem}
+ .sheet.heroes h2{font-size:1.28rem;margin-right:35px}
+ .sheet.lyra .starNotes>div{gap:7px;padding:5px 0}
+ .sheet.lyra .starNotes .art{width:22px;height:22px}
+ .sheet.lyra .hint{font-size:.75rem}
+}

@@ -1,6 +1,6 @@
 # Yunz · Les Cendres de Vesper
 
-**Brief de développement à partir de la version 0.6.2**
+**Brief de développement à partir de la version 0.6.3**
 
 Tu poursuis un hack’n’slash roguelite jouable sur navigateur mobile. Lis le README, lance les tests, puis repars des sources existantes. Prends en charge la conception, la programmation, les graphismes, les animations, les effets visuels, les bruitages, la composition musicale, l’interface et l’équilibrage. Travaille en français. Préserve les profils et les expéditions en cours. L’objectif à terme est une sortie sur Google Play et l’App Store. Attends une demande explicite pour engager une publication sur les stores ou activer des transactions.
 
@@ -24,11 +24,11 @@ Les cinq salles de chaque secteur sont désormais cinq places dans un même mond
 
 Préserve les vagues de 2, 3 puis 5 monstres du premier combat. Sur la voie du soin, les quatre secteurs comptent respectivement 67, 68, 81 et 85 ennemis hors gardiens. L’Autel du sang en ajoute six. Échelonne les attaques des groupes de sept au maximum. Garde les gardiens seuls.
 
-Dans `src/shards.js`, sépare les tirages aléatoires de cristaux de ceux du combat. Fais voler les cristaux en spirale vers Néri à portée et crédite les fragments à l’arrivée. Un violet vaut 1 fragment, un cyan en vaut 3. Au Sanctuaire, l’Aimant d’âme offre 4 m de portée. Les améliorations permanentes à 15, 45 et 90 fragments portent cette distance à 8, 13 et 20 m. Brasier et Nova funèbre doublent la portée pendant 1,5 s.
+Dans `src/shards.js`, sépare les tirages aléatoires de cristaux de ceux du combat. Fais voler les cristaux en spirale vers le héros à portée et crédite les fragments à l’arrivée. Un violet vaut 1 fragment, un cyan en vaut 3. Au Sanctuaire, l’Aimant d’âme offre 4 m de portée. Les améliorations permanentes à 15, 45 et 90 fragments portent cette distance à 8, 13 et 20 m. Brasier et Nova funèbre doublent la portée pendant 1,5 s.
 
 ### Transitions depuis la 0.4.1
 
-Ne fige pas Néri en fin de manche. Conserve sa direction, ses esquives et les cristaux déjà à portée. Affiche les propositions de pouvoir et de voie pendant les trajets. Le joueur peut les changer ou laisser le premier pouvoir et le soin s’appliquer à l’arrivée. Garde le bouton de guidage direct et les balises lumineuses. Un chemin vers un coffre doit contourner le prochain combat et rester accessible après une reprise.
+Ne fige pas le héros en fin de manche. Conserve sa direction, ses esquives et les cristaux déjà à portée. Affiche les propositions de pouvoir et de voie pendant les trajets. Le joueur peut les changer ou laisser le premier pouvoir et le soin s’appliquer à l’arrivée. Garde le bouton de guidage direct et les balises lumineuses. Un chemin vers un coffre doit contourner le prochain combat et rester accessible après une reprise.
 
 ### Les Forges depuis la 0.5.0
 
@@ -36,9 +36,15 @@ Néri et Orin partagent équipement et expérience. L’Écho d’Orin inflige 1
 
 ## 3. Commandes et sensations
 
-Le pouce gauche dirige Néri, le pouce droit commande trois actions. Chaque frappe part d’un appui sur le grand bouton rouge ou d’un maintien. Le bouton violet esquive dans la direction du mouvement, ou en arrière à l’arrêt. Le bouton orange déclenche le sort actif. Prends en charge les gauchers, le clavier et la visée assistée. Annule les entrées lors d’une perte de visibilité, d’une interruption tactile ou d’une rotation.
+Le pouce gauche dirige le héros, le pouce droit commande trois actions. Un appui déclenche une attaque, un maintien enchaîne les attaques. Le bouton est rouge pour Néri et Orin, turquoise avec une étoile pour Lyra. Le bouton violet esquive dans la direction du mouvement, ou en arrière à l’arrêt. Le bouton orange déclenche le sort actif. Prends en charge les gauchers, le clavier et la visée assistée. Annule les entrées lors d’une perte de visibilité, d’une interruption tactile ou d’une rotation.
 
-L’enchaînement inflige 12, 16 et 26 dégâts de base. Le troisième coup balaie un arc plus large. Une esquive dans les 1,2 seconde après une frappe laisse une image de Néri. Elle répète l’attaque 0,55 seconde plus tard à 70 % de sa puissance, ou à 100 % après une esquive parfaite. Un Écho ne crée jamais de nouvel Écho. Une frappe et son double sur des côtés opposés du gardien dans un intervalle de 0,4 seconde l’étourdissent pendant 1,8 seconde. Un délai de huit secondes évite les blocages permanents.
+L’enchaînement au corps à corps inflige 12, 16 et 26 dégâts de base. Le troisième coup balaie un arc plus large. Une esquive dans les 1,2 seconde après une attaque crée un Écho. Il répète l’attaque 0,55 seconde plus tard à 70 % de sa puissance, ou à 100 % après une esquive parfaite, avant le modificateur propre à Orin. Un Écho ne crée jamais de nouvel Écho. Une frappe et son double sur des côtés opposés du gardien dans un intervalle de 0,4 seconde l’étourdissent pendant 1,8 seconde. Un délai de huit secondes évite les blocages permanents.
+
+### Lyra depuis la 0.6.3
+
+Rends Lyra, mage des astres, disponible dès le premier départ avec le niveau et l’équipement communs. Sa fiche `#lyra` permet de l’essayer en duel ou de la choisir pour la prochaine expédition. La visée assistée cible l’ennemi le plus proche à portée sans imposer de déplacement. Sans assistance, tire dans la direction du personnage.
+
+La portée de base est de 17 m. Le troisième tir lance trois étoiles simultanément. Avec assistance, les deux étoiles latérales privilégient les autres ennemis à portée. Sinon, elles partent en éventail. Chaque étoile disparaît au premier impact et chaque cible subit au plus un impact par salve. L’Écho peut répéter la salve. Applique les bonus de lame et de vitesse de frappe aux tirs. Lame sépulcrale prolonge le troisième tir et son Écho de 40 %.
 
 ## 4. Adversaires
 
@@ -53,7 +59,7 @@ La sentinelle d’os charge en ligne droite, le vampire ailé tire en reculant, 
 
 ## 5. Pouvoirs et butin
 
-Le Brasier agit devant Néri. La Nova funèbre touche les ennemis dans toutes les directions. Six pouvoirs modifient ces combats. Double spectral rejoue le coup une seconde fois, Marque impie amplifie les dégâts suivants, Foudre noire relie les ennemis proches, Pacte vermeil soigne une esquive parfaite, Lame sépulcrale allonge la troisième frappe et Poigne du vide rapproche les cibles. Suggère les synergies au deuxième choix. L’Autel du sang donne une horde supplémentaire, un tirage d’équipement et la Griffe du spectre qui renforce les Échos de 15 %.
+Le Brasier agit devant le héros. La Nova funèbre touche les ennemis dans toutes les directions. Six pouvoirs modifient ces combats. Double spectral rejoue le coup une seconde fois, Marque impie amplifie les dégâts suivants, Foudre noire relie les ennemis proches, Pacte vermeil soigne une esquive parfaite, Lame sépulcrale allonge la troisième frappe et Poigne du vide rapproche les cibles. Suggère les synergies au deuxième choix. L’Autel du sang donne une horde supplémentaire, un tirage d’équipement et la Griffe du spectre qui renforce les Échos de 15 %.
 
 Une arme, une armure et un talisman composent l’équipement. Trois pièces communes sont fournies au départ. Chaque secteur ajoute trois pièces à trouver. Garantir un tirage dès la fin de la deuxième salle, un autre à la victoire, et convertir les doublons en fragments quand la collection du secteur est complète. La forge coûte successivement 15, 35 et 70 fragments par pièce. Le joueur peut protéger ses pièces. Exclure les objets équipés, protégés ou initiaux du recyclage.
 
@@ -170,6 +176,7 @@ Lors du passage dans Codex, commence par reproduire le lancement, exécuter les 
 | 0.6.0 · Butin de Vesper | Cinq raretés, équipement en combat, comparaison et tri du sac | Les tirages et les effets sont conservés à la reprise et crédités une seule fois |
 | 0.6.1 · Les lueurs de Vesper | Lueurs, ramassage à proximité, repères et retour au butin | Une pièce reste au sol à distance, rejoint le héros à portée et reste unique après reprise |
 | 0.6.2 · L’armurerie de Vesper | Sac par type, filtres et comparaison avant/après | Les gains et pertes reflètent les calculs du combat et la consultation préserve le profil |
+| 0.6.3 · Lyra, mage des astres | Troisième héros, visée indépendante du déplacement et salve à trois étoiles | Les tirs déjà lancés reprennent leur vol sans doubler les impacts |
 | Alpha mobile | Commandes peaufinées, synchronisation, progression étendue, premiers paquets Android et iOS | Tests de reprise, de stabilité, de consommation et d’accessibilité sur appareils réels |
 | Bêta | Campagne complète, équilibrage, localisation, économie et intégrations en environnement de test | Les achats, les refus, les interruptions et les restaurations ont été éprouvés |
 | 1.0 | Versions candidates, pages de présentation, assistance et suivi des incidents | Validation humaine des versions et des informations de publication avant envoi |
@@ -185,8 +192,9 @@ Exécute les tests disponibles et indique le résultat réel. En l’absence d�
 | Scénario | Critère de réussite |
 | --- | --- |
 | Premier lancement | Le premier ennemi est accessible en moins de 15 secondes après avoir touché Jouer. Aucun tutoriel plein écran ne bloque l’action. |
-| Multitactile | Chaque héros peut courir, frapper et esquiver. Une interruption tactile ne laisse pas de direction active. |
-| Écho | Une frappe de base à 26 rejouée à 70 % donne 18 dégâts après arrondi, une esquive parfaite donne 26. Aucun Écho ne s’engendre lui-même. |
+| Multitactile | Chaque héros peut courir, attaquer et esquiver. Une interruption tactile ne laisse pas de direction active. |
+| Lyra | Vérifie la visée assistée et manuelle, les salves, les Échos et la reprise en plein vol avec `node tests/lyra.cjs`. |
+| Écho | Une frappe de Néri à 26 rejouée à 70 % donne 18 dégâts après arrondi, une esquive parfaite donne 26. Aucun Écho ne s’engendre lui-même. |
 | Pouvoirs | Les 15 paires possibles des six pouvoirs s’exécutent sans boucle infinie. Une relance ne propose pas de carte déjà acquise. |
 | Génération | Sur 100 graines de test, sortie et boss sont accessibles. Les deux routes peuvent être prises. |
 | Victoire et défaite | La victoire rapporte 100 fragments de base, la défaite après deux salles en rapporte 40, hors coffres et cristaux. Une relance efface les bonus temporaires. |
