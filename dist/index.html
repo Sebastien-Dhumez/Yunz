@@ -468,7 +468,7 @@ i{display:inline-flex;align-items:center;justify-content:center;flex:none;font-s
  .tools{gap:7px}
  .armory .loadout .sigil{font-size:.78rem}
 }
-/* Le butin est conservé dès la chute. Le sac est la seule entrée du HUD. */
+/* Le butin entre dans le sac au contact du héros. Le sac est la seule entrée du HUD. */
 #satchel{--tone:#f7ce8c;flex:none;width:42px;height:42px;min-height:42px;background:linear-gradient(145deg,#643146,#251424);border:1.5px solid var(--tone);border-radius:8px;box-shadow:0 0 0 2px #160918, inset 0 0 0 3px #1c0c1a;color:var(--tone)}
 #satchel b{position:absolute;bottom:-6px;right:-5px;padding:1px 5px;min-width:20px;border-radius:20px;background:#23101d;border:1px solid currentColor;font-size:.8rem;line-height:1.3}
 #lootBanner{position:absolute;top:calc(var(--t) + clamp(38px,7vh,66px) + 10px);right:var(--r);display:flex;align-items:center;text-align:left;gap:8px;max-width:31vw;padding:5px 12px 5px 6px;color:var(--tone);background:linear-gradient(110deg,#352134ef,#120a18eb);border:1px solid var(--tone);box-shadow:0 3px 12px #1007196b;border-radius:6px;pointer-events:none}
@@ -480,14 +480,14 @@ i{display:inline-flex;align-items:center;justify-content:center;flex:none;font-s
 .itemArt{display:block;width:100%;height:auto;flex:none;image-rendering:pixelated}
 .jewel{display:inline-grid;place-items:center;flex:none;width:46px;height:46px;border-radius:6px;position:relative;background:radial-gradient(closest-side,color-mix(in srgb,var(--tone) 23%,#211828),#170f20);color:var(--tone);border:1px solid color-mix(in srgb,var(--tone) 65%,#170b17);box-shadow:0 0 0 2px #120a14, inset 0 0 0 2px #20111c}
 .jewel .itemArt{width:42px;height:42px;filter:drop-shadow(0 1px 1px #0f051a)}
-.sheet:is(.bag,.finds,.detail,.found,.odds,.bulk){width:min(94vw,730px)}
+.sheet:is(.odds,.bulk){width:min(94vw,730px)}
 .sheet .row button{touch-action:manipulation}
-.sheet:is(.bag,.finds,.detail,.found,.odds,.bulk) .row{gap:9px}
-.sheet:is(.bag,.finds,.detail,.found,.odds,.bulk) .row button{min-width:0;padding:9px 14px}
-.gearTabs,.grades{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px auto}
-.gearTabs button,.grades button{--tone:var(--gold);border:1px solid #885e59;border-radius:5px;color:#dac9bf;background:linear-gradient(#3a2434,#221724);font-size:.98rem}
-.gearTabs button[aria-pressed=true],.grades button[aria-pressed=true]{color:var(--tone);border-color:var(--tone);background:linear-gradient(145deg,#66324a,#321627);box-shadow:0 0 0 1px var(--tone),inset 0 0 0 2px #331326}
-.relics,.contrast,.oddsBody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.sheet:is(.odds,.bulk) .row{gap:9px}
+.sheet:is(.odds,.bulk) .row button{min-width:0;padding:9px 14px}
+.grades{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px auto}
+.grades button{--tone:var(--gold);border:1px solid #885e59;border-radius:5px;color:#dac9bf;background:linear-gradient(#3a2434,#221724);font-size:.98rem}
+.grades button[aria-pressed=true]{color:var(--tone);border-color:var(--tone);background:linear-gradient(145deg,#66324a,#321627);box-shadow:0 0 0 1px var(--tone),inset 0 0 0 2px #331326}
+.relics,.oddsBody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 .relic{color:var(--tone);border:1px solid #78504b;background:linear-gradient(130deg,#37212f,#190f20);text-align:left;justify-content:flex-start;gap:12px;padding:9px 12px;border-radius:6px;min-height:64px}
 .relic.dressed{border-color:var(--tone);background:linear-gradient(135deg,#612539,#2d1727)}
 .relic strong,.traits strong{display:block;font:700 1.05rem/1.2 Georgia,serif;color:var(--tone)}
@@ -513,9 +513,6 @@ i{display:inline-flex;align-items:center;justify-content:center;flex:none;font-s
 .traits li{position:relative;padding-left:14px}
 .traits li:before{content:'◆';color:var(--tone);font-size:.55rem;position:absolute;left:0;top:.48em}
 .traits .forged{color:#ffd69e}
-.delta{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:11px 0 0}
-.delta span{font-size:.86rem;background:#140d1a;padding:3px 8px;border-radius:4px}
-.delta .up{color:#85f0c4}.delta .down{color:#ff998b}
 .grades{grid-template-columns:repeat(5,minmax(0,1fr))}
 .grades button{border-color:#765156;flex-direction:column;gap:2px;min-height:57px;padding:6px 3px}
 .grades strong{color:var(--tone)}
@@ -529,10 +526,10 @@ i{display:inline-flex;align-items:center;justify-content:center;flex:none;font-s
  #lootBanner{top:calc(var(--t) + 70px + clamp(48px,14.6vw,73px));max-width:94%;width:max-content;left:50%;right:auto;transform:translateX(-50%)}
  #lootBanner:not([hidden])~#notice{visibility:hidden}
  #endhud{gap:10px}
- .sheet:is(.bag,.finds,.detail,.found,.odds,.bulk){width:min(95vw,545px)}
+ .sheet:is(.odds,.bulk){width:min(95vw,545px)}
 }
 @media (max-width:500px){
- .relics,.contrast,.oddsBody{grid-template-columns:1fr;gap:7px}
+ .relics,.oddsBody{grid-template-columns:1fr;gap:7px}
  .grades{grid-template-columns:repeat(6,1fr);gap:7px}
  .grades button{grid-column:span 2;font-size:.87rem;min-height:46px;padding:4px 1px}
  .grades button:nth-child(n+4){grid-column:span 3}
@@ -547,13 +544,10 @@ i{display:inline-flex;align-items:center;justify-content:center;flex:none;font-s
  .relic strong{font-size:.98rem}
  .relic .jewel{width:41px;height:41px}
  .relic .itemArt{width:38px;height:38px}
- .sheet:is(.bag,.finds,.detail,.found,.odds,.bulk) .row button{font-size:.92rem;padding:8px 10px}
+ .sheet:is(.odds,.bulk) .row button{font-size:.92rem;padding:8px 10px}
  .relic small.status{margin-top:1px}
- .gearTabs button{font-size:.92rem}
- .sheet:is(.bag,.finds,.detail,.found,.odds,.bulk) h2{margin-bottom:10px;font-size:1.44rem}
- .sheet:is(.bag,.finds,.detail,.found,.odds,.bulk) .hint{font-size:.84rem;margin:10px 0}
- .delta{gap:4px}
- .delta span{font-size:.78rem;padding:2px 6px}
+ .sheet:is(.odds,.bulk) h2{margin-bottom:10px;font-size:1.44rem}
+ .sheet:is(.odds,.bulk) .hint{font-size:.84rem;margin:10px 0}
 }
 @media(max-width:370px){
  #satchel{width:36px;height:39px;min-height:39px}
@@ -568,11 +562,11 @@ i{display:inline-flex;align-items:center;justify-content:center;flex:none;font-s
  #satchel{width:34px}
 }
 @media (orientation:landscape) and (max-height:530px){
- .sheet:is(.bag,.finds,.detail,.found,.odds,.bulk) .over{display:none}
- .sheet:is(.bag,.finds,.detail,.found,.odds,.bulk) h2{font-size:1.24rem;margin:3px 20px 10px}
- .sheet:is(.bag,.finds,.detail,.found,.odds,.bulk) .row button{padding:5px 12px;font-size:.92rem;min-height:40px}
- .sheet:is(.bag,.finds,.detail,.found,.odds,.bulk) .hint{font-size:.82rem;margin:6px auto}
- .grades,.gearTabs{margin:8px auto}
+ .sheet:is(.odds,.bulk) .over{display:none}
+ .sheet:is(.odds,.bulk) h2{font-size:1.24rem;margin:3px 20px 10px}
+ .sheet:is(.odds,.bulk) .row button{padding:5px 12px;font-size:.92rem;min-height:40px}
+ .sheet:is(.odds,.bulk) .hint{font-size:.82rem;margin:6px auto}
+ .grades{margin:8px auto}
  .grades button{min-height:44px;padding:3px 2px;font-size:.87rem}
  .traits,.probability{padding:8px 11px}
  .traits ul{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:.82rem;line-height:1.33;margin-top:6px;padding-top:5px}
@@ -587,13 +581,11 @@ i{display:inline-flex;align-items:center;justify-content:center;flex:none;font-s
  .relic .itemArt{width:36px;height:36px}
  .relic strong{font-size:.94rem}
  .relic small{font-size:.78rem;margin-top:1px}
- .delta{margin:6px 0;gap:4px}
- .delta span{font-size:.8rem}
  #lootBanner{max-width:28vw}
 }
 @media (orientation:landscape) and (min-width:780px) and (max-height:530px){
- .sheet:is(.bag,.bulk,.finds) .relics{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
- .sheet:is(.bag,.bulk,.finds) .relic{gap:7px}
+ .sheet.bulk .relics{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .sheet.bulk .relic{gap:7px}
 }
 /* Pièces visibles sur la carte et retour à pied après un combat. */
 .trailLoot{display:grid;gap:7px;max-width:510px;margin:auto}
@@ -603,6 +595,234 @@ i{display:inline-flex;align-items:center;justify-content:center;flex:none;font-s
 .trailLoot .art{flex:none;width:1.2em;height:1.2em}
 #crossroads #depart{font-size:.87rem;background:#23172beb;border-color:#956454;color:#f8dfc9}
 .sheet.depart .traits{max-width:370px;margin:0 auto}
+
+/* Le panneau garde le titre et les actions à portée de pouce. */
+#veil:has(.wardrobe){padding:max(9px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(9px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+.sheet.wardrobe{
+ --brass:#ebc58b;--muted:#c5b7bc;--wire:#b887724a;--pad:clamp(10px,2.4vw,20px);
+ display:flex;flex-direction:column;width:min(100%,812px);max-height:100%;padding:0;overflow:hidden;
+ border:1.5px solid #deb374;border-radius:12px;background:radial-gradient(ellipse at 30% -18%,#65324977,transparent 58%),linear-gradient(146deg,#271b2d,#150f1e 70%);
+ box-shadow:0 0 0 3px #140b16,0 16px 70px #08030bd6,inset 0 0 0 3px #140d19,inset 0 0 0 4px #a5705059;
+ text-align:left;color:#fff4de;font-variant-numeric:tabular-nums
+}
+.wardrobe :is(header,footer,.wardNote){flex:none}
+.wardrobe :is(button,select):focus-visible{outline:2px solid #ffefc0;outline-offset:-3px}
+.wardrobe button{font-weight:700}
+.wardHead{display:flex;align-items:center;gap:12px;padding:13px var(--pad) 12px;border-bottom:1px solid var(--wire);background:linear-gradient(100deg,#74434838,#100b1944)}
+.wardHead>div{flex:1}
+.wardHead small,.wardForge small{display:block;color:#e3b594;text-transform:uppercase;font-size:.74em;font-weight:800;letter-spacing:.11em}
+.wardrobe .wardHead h2{color:#ffe2ae;font-size:1.63em;margin:3px 0 0}
+.wardHead .wardClose,.wardPage button{width:44px;height:44px;border-radius:6px;color:#ffddaa;flex:none}
+.wardHead .wardClose{background:#140e1b8c;border:1px solid var(--wire)}
+.wardHead .wardClose svg{width:21px}
+.wardClose[aria-label="Retour"]{order:-1}
+#wardStatus:empty{display:none}
+#wardStatus.confirmed{color:#92edce;font-weight:800}
+.wardPage,.funds{display:flex;align-items:center}
+.funds{font-weight:800;color:#f8dfbf;gap:4px}
+.funds svg{width:21px}
+.wardPage{border:1px solid var(--wire);border-radius:7px;background:#1a1021aa;color:#e6d6c9}
+.wardPage span{font-size:.87em;white-space:nowrap;min-width:3em;text-align:center}
+.wardPage button:first-child svg{transform:rotate(180deg)}
+.wardPage button svg{width:20px}
+.wardNote{text-align:center;color:#e0cfcb;padding:6px var(--pad) 9px;font-size:.87em}
+.wardFoot{display:flex;justify-content:center;align-items:stretch;gap:10px;padding:12px var(--pad) 15px;border-top:1px solid var(--wire);background:#130c1b91}
+.wardFoot button,.wardTools .row button{min-width:0;padding:10px 15px;font-size:1em;flex:1;max-width:210px}
+.wardFoot .gold{flex:1.35;max-width:286px}
+.wardScroll,.wardCompare{overflow-x:hidden;overflow-y:auto;min-height:0;touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b4845a #241828}
+.wardScroll{padding:0 var(--pad) 12px}
+.wardrobe .hint{font-size:.88em;text-align:center;margin:8px 0 12px}
+.wardrobe .jewel{box-shadow:0 0 0 2px #100a17, inset 0 0 0 2px #0806118c}
+/* Casier équipé, puis réserve. */
+.wardInventory{display:grid;grid-template-columns: minmax(0, .86fr) minmax(0, 1.24fr);min-height:0}
+.sheet.wardrobe:is(.bag,.finds){height:min(100%,565px)}
+.wardSetup,.wardStock{display:flex;flex-direction:column;min-height:0;min-width:0}
+.wardSetup{padding:var(--pad);border-right:1px solid var(--wire);background:#100a174d;overflow-y:auto}
+.wardStock .wardScroll{flex:1;padding-top:3px}
+.wardInventory{flex:1}
+.wardTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.wardSlot,.wearLine,.wardLine{border:1px solid #694657;border-radius:7px;line-height:1.22;background:linear-gradient(135deg,#402a3b8f,#1e1425);min-width:0}
+.wardSlot{flex-direction:column;padding:14px 0 9px;font-size:.85em;color:#dcced0;gap:9px}
+.wardSlot b{position:absolute;top:3px;right:4px;font-size:.86em;font-weight:800;line-height:1.48;padding:0 4px;min-width:19px;border-radius:6px;background:#130b1b;border:1px solid #896550;color:#f7d8a5}
+.wardSlot .jewel{width:48px;height:48px}
+.wardSlot .itemArt{width:44px;height:44px}
+.wardSlot[aria-pressed=true]{border-color:#ffce81;color:#ffe1a3;background:radial-gradient(ellipse at 50% 20%,#8d534f75,#572637);box-shadow:inset 0 0 0 2px #2c1724,inset 0 0 0 3px #e4a65b65}
+.wardSlot[aria-pressed=true]:after{content:'';position:absolute;bottom:-5px;width:7px;height:7px;background:#ffe0a2;transform:rotate(45deg);border:1px solid #6c4734}
+.wearLine,.wardLine{justify-content:flex-start;gap:9px;text-align:left;width:100%;padding:10px}
+.wearLine{margin-top:13px;min-height:60px;border-color:#78978780;background:linear-gradient(95deg,#22313599,#1f1626)}
+.wardName{flex:1;min-width:0}
+.wardName strong,.wardPart strong,.wardEffects strong{display:block;font:700 1.07em/1.2 Georgia,serif;color:var(--tone);overflow-wrap:anywhere}
+.wardName small{display:block;font-size:.83em;color:#d9cbd0;font-weight:600;margin-top:5px}
+.wearLine .wardName small{display:flex;gap:4px;align-items:center;color:#91e7cf;font-weight:800;margin:0 0 4px}
+.wearLine .wardName .art{width:1.1em;height:1.1em}
+:is(.wearLine,.wardLine)>.art{width:16px;height:20px;color:#dab78c}
+.wardReserve{text-align:center;margin-top:14px;color:var(--muted);font-size:.88em}
+.wardOrder{display:flex;align-items:center;justify-content:space-between;margin:10px var(--pad) 6px;gap:3px;flex:none}
+.wardOrder strong{font:700 1.1em Georgia,serif;color:#ffdfaa}
+.wardOrder strong span{font:700 .83em Nunito,sans-serif;margin-left:4px;color:#d6bdad}
+.wardOrder select{color:#ffde9e;border-radius:6px;border:1px solid #805640;background:#241628;font:700 .9em Nunito,sans-serif;cursor:pointer;min-height:42px;padding:5px 8px;max-width:52%}
+.wardLine{margin:0 0 7px;background:linear-gradient(110deg,color-mix(in srgb,var(--tone) 9%,#251929),#1a1120 77%);border-color:#76515d94}
+.wardLine .jewel{width:44px;height:44px}
+.wardLock{color:#ffd695;vertical-align:middle;margin-left:5px}
+.wardLock .art{width:.9em;height:1em}
+.wardLine .balance{flex-direction:column;gap:2px}
+.wardLine .balance span{font-size:.85em;padding:1px 5px}
+.noGear{min-height:146px;display:flex;flex-direction:column;justify-content:center;text-align:center;align-items:center;padding:12px 4px}
+.noGear>.art{color:#d8aa75;margin:4px 0 11px;width:34px;height:34px}
+.noGear .minor{margin-top:10px;font-size:.95em}
+/* Comparaison. Deux pièces stables, deux lectures du même changement. */
+.wardCompare{display:grid;grid-template-columns:minmax(0,.84fr) minmax(0,1.3fr)}
+.wardVisual{padding:var(--pad);display:flex;justify-content:center;flex-direction:column;gap:14px;min-width:0}
+.wardPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;position:relative}
+.wardPart{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:11px;padding:10px 6px 12px;min-width:0;border-radius:7px;
+ border:1px solid #866259;border-color:color-mix(in srgb,var(--tone) 48%,#31203c);
+ background:radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--tone) 16%,#211828),transparent 75%),#1c1122;box-shadow:inset 0 0 0 3px #130d1c,inset 0 0 0 4px #c497621c}
+.wardPart small{display:flex;align-items:center;justify-content:center;gap:4px;font-size:.76em;text-transform:uppercase;letter-spacing:.07em;color:#92edce;line-height:1.35;font-weight:800}
+.wardPart .art{width:1.1em;height:1.1em}
+.wardPart:last-child small{color:#ffe2a6}
+.wardPart strong{font-size:1.03em}
+.wardPart span{display:block;margin-top:4px;color:#e7d6d3;font-size:.86em}
+.wardPart .jewel{width:66px;height:66px;border-radius:8px;background:radial-gradient(circle,color-mix(in srgb,var(--tone) 27%,#191428),#1b1120 80%)}
+.wardPart .itemArt{width:60px;height:60px}
+.wardPart>div{flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:2px}
+.swap{position:absolute;border:1px solid #b1875c;border-radius:6px;z-index:1;left:50%;top:44%;width:24px;height:24px;background:#201422;box-shadow:0 0 0 2px #120917;transform:translate(-50%,-50%) rotate(45deg)}
+.swap .art{transform:rotate(-45deg);width:20px;color:#ffdb95}
+.wardReading{min-width:0;display:flex;flex-direction:column;border-left:1px solid var(--wire);background:#1009194d}
+.wardSwitch{margin:12px var(--pad) 4px;display:grid;grid-template-columns:1fr 1.18fr;border:1px solid #834e50;border-radius:7px;padding:3px;background:#100b18}
+.wardSwitch button{font-size:.91em;line-height:1.1;min-height:40px;border-radius:4px;color:#d8c6c8}
+.wardSwitch button[aria-pressed=true]{background:linear-gradient(#624051,#422435);box-shadow:inset 0 0 0 1px #b28468;color:#ffe3a9}
+.wardReading .wardScroll{overflow:visible}
+.wardrobe .gain{--change:#8af1bf;--wash:#183831}
+.wardrobe .loss{--change:#ff9a94;--wash:#451e30}
+.balance{display:flex;align-items:center;justify-content:center;gap:8px;font-size:.88em;font-weight:800;text-align:center}
+.balance span,.impact td:last-child span{display:inline-flex;align-items:center;justify-content:center;padding:3px 8px;background:var(--wash,#342235);color:var(--change,#d2bfc6);border-radius:5px;line-height:1.35;font-weight:800}
+.balance b,.impact b{font:700 1.12em/1 system-ui,sans-serif;margin-right:4px}
+.impact{border-spacing:0;border-collapse:collapse;width:100%;font-size:.91em;text-align:right}
+.impact thead th{padding:10px 0;color:#d6bfbd;font-weight:700;font-size:.95em}
+.impact th:first-child{text-align:left}
+.impact tbody th span{display:flex;align-items:center;gap:7px}
+.impact th{font-weight:700;line-height:1.15}
+.impact th .art{width:16px;height:16px;color:#dcb684}
+.impact td,.impact tbody th{border-top:1px solid #ffda9926;padding:8px 0}
+.impact td{white-space:nowrap;padding-left:4px;color:#ccbfc5}
+.impact td:nth-child(3){color:#fff3dd;font-weight:800}
+.impact td:last-child span{font-size:.94em;padding:3px 6px}
+.impact td:last-child{width:24%}
+.wardEffects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px;padding:12px 0;font-size:.92em;line-height:1.25}
+.wardEffects strong{font-size:1.04em;padding-bottom:8px}
+.wardEffects .absent{color:#ae919d}
+.wardEffects span{border-top:1px solid var(--wire);padding:6px 0;color:#f6e5d7}
+.wardEffects small{color:#ffdc94;font-size:.9em}
+.wardTools{padding-top:14px;display:flex;flex-direction:column;gap:10px;justify-content:flex-start}
+.wardTools>*{flex:none}
+.wardTools .row{margin:0 auto 6px;width:100%;gap:8px}
+.wardForge{display:flex;align-items:center;flex-direction:column;text-align:center;gap:6px;margin:6px auto}
+.wardForge strong{font-size:.98em}
+.wardForge .gold{margin-top:3px}
+.wardrobe:is(.manage,.found):has(.wardTools){width:min(100%,510px)}
+@media(max-width:709px){
+ .sheet.wardrobe{width:min(100%,510px)}
+ .wardrobe .wardHead h2{font-size:1.4em}
+ .wardrobe .wardHead small{font-size:.71em;letter-spacing:.06em}
+ .wardHead{padding:9px var(--pad);gap:7px}
+ .wardPage button{width:37px}
+ .wardPage span{font-size:.8em}
+ .wardFoot{gap:7px;padding:10px var(--pad) 12px}
+ .wardFoot button,.wardTools .row button{font-size:.91em;padding:8px 5px}
+ .wardNote{font-size:.83em}
+ .sheet.wardrobe:is(.bag,.finds){height:min(100%,744px)}
+ .wardInventory{display:flex;flex-direction:column}
+ .wardSetup{border:0;flex:none;overflow:visible;padding-bottom:0}
+ .wardSlot{gap:5px;padding:8px 0 6px}
+ .wearLine{min-height:52px;margin-top:10px;padding:7px 10px}
+ .wardName strong{font-size:.99em}
+ .wardName small{font-size:.82em;margin-top:3px}
+ .wardReserve{margin-top:7px;font-size:.8em}
+ .wardOrder{margin:5px var(--pad)}
+ .wardOrder strong{font-size:1em}
+ .wardStock{flex:1;min-height:0}
+ .wardLine{gap:7px;padding:8px}
+ .wardLine>.art{width:14px}
+ .wardLine .jewel{width:40px;height:40px}
+ .wardLine .itemArt{width:38px;height:38px}
+ .wardCompare{display:block}
+ .wardVisual{gap:9px;padding-bottom:3px}
+ .wardPair{gap:10px}
+ .wardPart{gap:7px;padding:8px 5px}
+ .wardPart strong{font-size:.99em}
+ .wardReading{border:0;background:transparent;display:block}
+ .wardSwitch{margin:7px var(--pad) 3px}
+ .wardSwitch button{font-size:.87em}
+ .impact{font-size:.87em}
+ .impact th .art{display:none}
+ .impact :is(td,tbody th){padding-block:7px}
+ .impact td:last-child span{padding:3px 4px;font-size:.94em}
+ .wardEffects{font-size:.88em}
+ .wardEffects strong{display:none}
+}
+@media(min-width:710px) and (max-height:530px){
+ .sheet.wardrobe{--pad:12px}
+ .wardHead{padding-block:5px}
+ .wardrobe .wardHead h2{font-size:1.25em}
+ .wardHead small{font-size:.7em}
+ .wardNote{padding:3px var(--pad) 5px;font-size:.81em}
+ .wardCompare{overflow:hidden}
+ .wardVisual{overflow:auto;justify-content:safe center;gap:7px;min-height:0}
+ .wardPart{gap:6px;padding:7px 5px}
+ .wardPart .jewel{width:52px;height:52px}
+ .wardPart .itemArt{width:48px;height:48px}
+ .wardPart strong{font-size:.97em}
+ .wardReading{min-height:0}
+ .wardReading .wardScroll{overflow-y:auto;overflow-x:hidden;padding-bottom:6px}
+ .wardSwitch{margin:6px var(--pad) 0}
+ .impact{font-size:.87em}
+ .impact :is(td,tbody th){padding-block:3px}
+ .impact thead th{position:sticky;top:0;background:#201423;padding-block:6px}
+ .wardFoot{padding-block:6px 9px}
+ .wardOrder{margin-block:5px}
+ .wardSetup{padding:9px}
+}
+@media(min-width:500px) and (max-width:709px) and (max-height:545px){
+ .sheet.wardrobe{width:100%}
+ .wardInventory{display:grid;grid-template-columns:38% 62%}
+ .wardSetup{overflow:auto;border-right:1px solid var(--wire);padding:7px}
+ .wardSlot .jewel{width:34px;height:34px}
+ .wardSlot .itemArt{width:32px;height:32px}
+ .wardSlot{font-size:.73em;padding:5px 0}
+ .wardHead{padding-block:5px}
+ .wardHead small{display:none}
+ .wardFoot{padding-block:6px 9px}
+ .wardCompare{display:grid;grid-template-columns:38% 62%}
+ .wardPair{display:flex;flex-direction:column}
+ .wardPart{display:grid;grid-template-columns:44px 1fr;gap:2px;text-align:left}
+ .wardPart small{grid-column:2;grid-row:1;font-size:.65em;justify-content:flex-start}
+ .wardPart div{grid-column:2;grid-row:2;font-size:.86em}
+ .wardPart span{margin-top:0}
+ .wardPart .jewel{width:40px;height:40px;grid-row:1/3;grid-column:1}
+ .wardPart .itemArt{width:37px;height:37px}
+ .swap{display:none}
+ .wardVisual{justify-content:flex-start}
+ .wardEffects strong{display:block}
+ .wardSwitch{margin-block:5px}
+ .wardNote{padding:2px var(--pad) 4px}
+}
+@media(max-width:499px) and (max-height:545px){
+ .wardInventory{overflow-y:auto;display:block}
+ .wardSetup{padding-top:5px}
+ .wardSlot .jewel{width:31px;height:31px}
+ .wardSlot .itemArt{width:29px;height:29px}
+ .wardStock .wardScroll{overflow:visible}
+}
+@media(max-width:355px){
+ .wardHead{gap:5px}
+ .wardPage button{width:31px}
+ .wardrobe .wardHead h2{font-size:1.22em}
+ .wardrobe .wardHead small{font-size:.66em}
+ .impact{font-size:.8em}
+ .impact b{margin-right:2px}
+ .wardSlot{font-size:.77em}
+ .wardLine .balance{font-size:.8em}
+}
 </style></head>
 <body>
 <main id="game">
@@ -6512,6 +6732,96 @@ const Voyage = (()=>{
  return {start,practice,chains,migrate,health,cooldown,pending,choose,step,name,powers,valid,DT,GUARD,GUARD_CD,clamp,dist,angle,arc}
 })();
 
+/* Comparaison en lecture seule. La forge, la collection et les tirages
+   passent par les mêmes calculs que le combat. */
+const Compare=(()=>{
+ const fields=[
+   ['attack','Dégâts de lame','%'],
+   ['hp','Vie maximale','PV'],
+   ['spell','Dégâts du sort','%'],
+   ['echo','Force des Échos','%'],
+   ['speed','Durée de frappe','%'],
+   ['cd','Recharge du sort','s'],
+   ['dash','Recharge esquive','s'],
+   ['heal','Soin / 5 ennemis','PV'],
+   ['armor','Dégâts bloqués',''],
+   ['leech','Vol de vie','']
+ ];
+ const shorter=key=>key==='speed'||key==='cd'||key==='dash';
+ const bare={level:1,gear:[[-1,0],[-1,0],[-1,0]]};
+ const base=RPG.stats(bare);
+
+ // Pour comparer un retour à un emplacement initialement vide, fournir
+ // {id:-1,slot:0}, {id:-1,slot:1} ou {id:-1,slot:2}.
+ function replace(loadout,item){
+   const slot=item.id<0?item.slot:item.id%3;
+   const next=[item.id,item.level??0];
+   if(RPG.generated(item))next.push(item);
+   return {...loadout,gear:loadout.gear.map((g,i)=>i===slot?next:g)}
+ }
+ function totals(loadout,rank,powers){
+   const stats=RPG.stats(loadout);
+   // Les puissances et la durée des frappes sont exprimées en pourcentage
+   // de leur base. Les temps de recharge sont les durées complètes en combat.
+   return {...stats,hp:stats.hp+(rank?110:100),speed:stats.speed*100,echo:stats.echo*100,
+     cd:Voyage.cooldown({loadout,stats,powers})}
+ }
+ function rows(loadout,item,rank=0,powers=[]){
+   if(!item||item.id<0&&![0,1,2].includes(item.slot))return [];
+   const current=totals(loadout,rank,powers),next=totals(replace(loadout,item),rank,powers);
+   const result=[];
+   for(const [key,label,unit] of fields){
+     const a=current[key],b=next[key];
+     if(a===b)continue;
+     if(key==='leech'){
+       result.push({key,label,before:a?'Oui':'Non',after:b?'Oui':'Non',delta:b?'Acquis':'Perdu',good:b});
+       continue
+     }
+     // Soustraire les nombres affichés. Si le cumul de trois réductions
+     // masque un écart au centième de seconde, passer aux millisecondes.
+     let scale=unit==='s'?100:key==='speed'?10:1;
+     let x=Math.round(a*scale+1e-8),y=Math.round(b*scale+1e-8),suffix=unit?' '+unit:'';
+     if(x===y&&unit==='s'){
+       x=Math.round(a*1000);y=Math.round(b*1000);scale=1;suffix=' ms'
+     }
+     if(x===y)continue;
+     const number=n=>String(n/scale).replace('.',',');
+     const diff=unit==='%'?(Math.abs(y-x)<2*scale?' pt':' pts'):suffix;
+     result.push({key,label,before:number(x)+suffix,after:number(y)+suffix,
+       delta:(y>x?'+':'−')+number(Math.abs(y-x))+diff,good:shorter(key)?y<x:y>x})
+   }
+   return result
+ }
+
+ // Sur la pièce seule, exprimer les réductions en % de la durée de base.
+ // Additionner les bonus de forge aux effets de même nature.
+ function effectMap(item){
+   if(!item||item.id<0)return {};
+   const stats=RPG.stats(replace(bare,item)),list={};
+   const names={attack:'% lame',hp:'PV max.',spell:'% sort',echo:'% Échos',speed:'% durée de frappe',
+     cd:'% recharge du sort',dash:'% recharge esquive',heal:'PV / 5 ennemis',armor:'dégâts reçus par coup'};
+   for(const [key] of fields){
+     if(key==='leech'){
+       if(stats.leech)list[key]='+2 PV au 3ᵉ coup (délai 2 s)';
+       continue
+     }
+     let amount=stats[key]-base[key];
+     if(shorter(key))amount=amount/base[key]*100;
+     if(key==='echo')amount*=100;
+     if(key==='armor')amount=-amount;
+     const value=Math.round(amount);
+     if(value)list[key]=(value>0?'+':'−')+Math.abs(value)+' '+names[key];
+   }
+   return list
+ }
+ const effects=item=>Object.values(effectMap(item));
+ function pairedEffects(a,b){
+   const left=effectMap(a),right=effectMap(b);
+   return fields.map(([key])=>[left[key],right[key]]).filter(([x,y])=>x||y)
+ }
+ return {rows,effects,pairedEffects}
+})();
+
 /* Vesper · miniatures sur une grille de 28 pixels. La fiche de la pièce et
    sa chute dans le monde utilisent le même dessin, sans ressource externe. */
 const ItemArt=(()=>{
@@ -7409,6 +7719,249 @@ const View=(()=>{
  return {draw,layout,embers,flash,cue,avatar,stone,cam,get nav(){return nav},set nav(p){nav=p},clear(){ready=false;nav=null;chain=pulse=null;fx.length=0;shake=0;$('notice').textContent='';lastText=''}}
 })();
 
+/* Même lecture des pièces au sanctuaire et en expédition. Les commandes de
+   modification restent dans main.js et passent toutes par RPG. */
+const Armory=({$,data,panel,icon,btn,hint,row,art,tone,quality,properties,mode})=>{
+ const labels=['Armes','Armures','Talismans'];
+ const empty=o=>!o||o.id<0;
+ const slotOf=o=>o.slot??o.id%3;
+ const name=o=>empty(o)?'Emplacement vide':RPG.label(o);
+ const accent=o=>empty(o)?'#c0b1ad':tone(o);
+ const grade=o=>empty(o)?'Aucune pièce':quality(o);
+ const glyph=o=>empty(o)?'<i class="jewel">'+icon('bag')+'</i>':art(o);
+ const check='<svg class="art" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg>';
+ const wornLabel=o=>empty(o)?'Actuel':check+' Équipé';
+ const lock='<svg class="art" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v4"/></svg>';
+ const arrow='<svg class="art" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
+ const protect=o=>o?.locked?'<i class="wardLock" aria-label="Protégé">'+lock+'</i>':'';
+ const shell=(key,content,back)=>panel(key,null,null,content,back,true);
+ const control=(key,label,design='',attr='')=>'<button class="'+design+'" data-do="'+key+'" '+attr+'>'+label+'</button>';
+ const title=(heading,context,extra='',close='Fermer')=>'<header class="wardHead"><div><small>'+context+'</small><h2 id="heading">'+heading+'</h2></div>'+extra+
+    control('back',icon(close==='Retour'?'return':'close'),'wardClose','aria-label="'+close+'"')+'</header>';
+ const foot=(...buttons)=>'<footer class="wardFoot">'+buttons.join('')+'</footer>';
+ const badge=n=>'<span class="funds">'+icon('gem')+n+'</span>';
+ const pill=(n,pos,full=true)=>{
+   if(!n)return '';
+   const text=pos?'gain':'perte',desc=n+' '+text+(n===1?'':'s');
+   return '<span class="'+(pos?'gain':'loss')+'" aria-label="'+desc+'"><b aria-hidden="true">'+(pos?'↑':'↓')+'</b> '+(full?desc:n)+'</span>'
+ };
+ function balance(rows,full=true){
+   const up=rows.filter(v=>v.good).length;
+   return '<span class="balance">'+(rows.length?pill(up,true,full)+pill(rows.length-up,false,full):'<span class="equal">'+(full?'Aucun changement':'=')+'</span>')+'</span>'
+ }
+ function part(o,label){
+   return '<div class="wardPart" style="--tone:'+accent(o)+'"><small>'+label+'</small>'+glyph(o)+
+     '<div><strong>'+name(o)+'</strong><span>'+grade(o)+protect(o)+'</span></div></div>'
+ }
+ const listState=()=>({slot:0,order:'tier',scroll:0});
+ let bagState=listState(),fieldState=listState(),fieldBack='resume',returnTo='bag',focus=null,exampleBack='home';
+ function context(field){
+   const r=field?data.run:null;
+   const set=r?r.loadout:RPG.snapshot(data);
+   const items=r?(r.finds||[]):[...data.stash,...data.bag];
+   // Une pièce de départ remplacée reste disponible, sans compter comme butin.
+   const initial=(r?.initialGear||[]).map((g,slot)=>({...RPG.gearItem(g),slot,initial:true}));
+   return {field,set,items,options:items.concat(initial),rank:r?r.rank:data.rank,powers:r?r.powers:[],state:field?fieldState:bagState,
+     hero:RPG.heroes[set.hero??0]}
+ }
+ const metrics=(c,o)=>Compare.rows(c.set,o,c.rank,c.powers);
+ function current(c,slot){
+   const o=RPG.gearItem(c.set.gear[slot]);
+   return c.field?o:RPG.find(data,o.id)||o
+ }
+ function choices(c){
+   const {slot,order}=c.state,id=c.set.gear[slot][0];
+   const list=c.options.filter(o=>slotOf(o)===slot&&o.id!==id).map(o=>({o,rows:metrics(c,o)}));
+   const newest=(a,b)=>b.o.id-a.o.id;
+   const rare=(a,b)=>(b.o.tier??-1)-(a.o.tier??-1)||b.o.level-a.o.level||newest(a,b);
+   list.sort(order==='recent'?newest:order==='name'?(a,b)=>name(a.o).localeCompare(name(b.o),'fr'):rare);
+   const filtered=order==='up'?list.filter(v=>v.rows.length&&v.rows.every(x=>x.good)):order==='safe'?list.filter(v=>v.o.locked):list;
+   return {filtered,total:list.length}
+ }
+ function itemLine(c,o,rows){
+   const effects=Compare.effects(o),n=effects.length;
+   const subtitle=o.initial?(grade(o)==='Départ'?'Pièce de départ':'Au départ · '+grade(o)):grade(o)+' · '+(n>1?n+' effets':effects[0]||'Aucun bonus');
+   return control(o.initial?'initialGear':(c.field?'found':'item')+o.id,
+     glyph(o)+'<span class="wardName"><strong>'+name(o)+protect(o)+'</strong><small>'+subtitle+'</small></span>'+
+     balance(rows,false)+arrow,'wardLine','style="--tone:'+accent(o)+'"')
+ }
+ function inventory(c){
+   const {state,field,set,hero}=c,{slot,order}=state,wear=current(c,slot);
+   const tabs=labels.map((s,i)=>{
+     const o=current(c,i),n=c.options.filter(a=>slotOf(a)===i&&a.id!==o.id).length;
+     return control('slot'+i, glyph(o)+'<span>'+s+'</span>'+(n?'<b>'+n+'</b>':''),'wardSlot',
+       'style="--tone:'+accent(o)+'" aria-pressed="'+(i===slot)+'" aria-label="'+s+' · '+n+' à comparer"')
+   }).join('');
+   const {filtered,total}=choices(c);
+   const options=[['tier','Rareté'],['recent','Récentes'],['name','Nom'],['up','Sans perte'],...(field?[]:[['safe','Protégées']])];
+   const orderBy='<select id="gearOrder" aria-label="Trier ou filtrer les pièces">'+options.map(([id,text])=>'<option value="'+id+'" '+(id===order?'selected':'')+'>'+text+'</option>').join('')+'</select>';
+   const active=control('wornInfo','<span class="wardName"><small>'+(empty(wear)?RPG.slots[slot]:check+' Équipé · '+grade(wear))+'</small><strong>'+name(wear)+protect(wear)+'</strong></span>'+(empty(wear)?'':arrow),
+       'wearLine','style="--tone:'+accent(wear)+'"'+(empty(wear)?' disabled':''));
+   const advice=field&&data.run.ground?.some(Loot.waiting)?'Des pièces t’attendent au sol. Ouvre la carte pour les retrouver.':
+      field?'Approche-toi des faisceaux de lumière pour récupérer des pièces.':'Les monstres peuvent laisser des pièces. La première tombe au plus tard au sixième ennemi vaincu.';
+   const blank='<div class="noGear">'+icon('bag')+'<strong>'+(total?'Aucun résultat':'Aucune autre pièce de ce type')+'</strong>'+
+      (total?control('allGear','Tout afficher','minor'):hint(advice)+(!field?control('previewGear','Voir un exemple de comparaison','minor'):''))+'</div>';
+   const cap=data.stash.length,overflow=cap+(field?c.items.length:0)>Loot.CAP;
+   const info=overflow?'Réserve pleine au bilan. Les pièces portées puis les plus rares sont prioritaires.':
+     !field&&cap>=Loot.CAP-10?'Réserve de butin · '+cap+' / '+Loot.CAP+' pièces. Le surplus sera recyclé au bilan.':
+     field&&data.run.ground?.some(Loot.waiting)&&total?'Des pièces sont encore au sol. Repère les étoiles sur la carte.':'';
+   const header=title(field?'Butin':'Équipement',hero+' · Niv. '+set.level+(field?' · En cours':data.run?' · Prochain départ':''),field?'':badge(data.shards));
+   const primary=field?'Reprendre':data.run?'Reprendre':'Jouer';
+   const actions=foot(btn('odds','Raretés'),!field&&RPG.recycleList(data).length?btn('bulk','Recyclage'):'',btn(field?'resume':'play',primary,true));
+   const scroll='<div class="wardScroll" id="wardScroll">'+(info?hint(info):'')+
+     (filtered.length?filtered.map(({o,rows})=>itemLine(c,o,rows)).join(''):blank)+'</div>';
+   shell(field?'finds':'bag',header+'<div class="wardInventory"><section class="wardSetup"><div class="wardTabs">'+tabs+'</div>'+active+
+     '<div class="wardReserve" id="wardStatus" role="status">'+(field?c.items.length+' pièce'+(c.items.length>1?'s':'')+' ramassée'+(c.items.length>1?'s':''): 'Réserve de butin · '+cap+' / '+Loot.CAP)+'</div></section>'+
+     '<section class="wardStock"><div class="wardOrder"><strong>À comparer <span>'+filtered.length+'</span></strong>'+orderBy+'</div>'+scroll+'</section></div>'+actions,field?fieldBack:'port');
+   $('wardScroll').scrollTop=state.scroll;
+   $('gearOrder').onchange=e=>{state.order=e.target.value;state.scroll=0;inventory(c)}
+ }
+ function bag(slot){
+   if(slot!==undefined)bagState={...listState(),slot};
+   inventory(context(false))
+ }
+ function finds(from){
+   if(from){
+     fieldBack=from;
+     const r=data.run,latest=r.finds?.at(-1);
+     fieldState={...listState(),order:'recent',slot:latest?latest.id%3:0}
+   }
+   inventory(context(true))
+ }
+ function rememberPosition(c){
+   if(mode()===(c.field?'finds':'bag'))c.state.scroll=$('wardScroll').scrollTop
+ }
+ function table(rows){
+   if(!rows.length)return '<div class="noGear">'+icon('shield')+'<strong>Statistiques identiques</strong>'+hint('Changer de pièce ne modifiera pas les caractéristiques du héros.')+'</div>';
+   const icons={attack:'sword',hp:'heart',spell:'fire',echo:'echo',speed:'zap',cd:'vortex',dash:'compass',heal:'heart',armor:'shield',leech:'heart'};
+   return '<table class="impact"><thead><tr><th>Statistique</th><th>Avant</th><th>Après</th><th>Écart</th></tr></thead><tbody>'+
+    rows.map(({key,label,before,after,delta,good})=>'<tr class="'+(good?'gain':'loss')+'"><th scope="row"><span>'+icon(icons[key])+label+'</span></th><td>'+before+'</td><td>'+after+'</td>'+
+     '<td><span><b aria-label="'+(good?'Gain':'Perte')+'">'+(good?'↑':'↓')+'</b> '+delta+'</span></td></tr>').join('')+
+    '</tbody></table>'
+ }
+ function effects(a,b){
+   const heading=o=>'<strong style="--tone:'+accent(o)+'">'+name(o)+'</strong>';
+   const forge=o=>'<small>'+(o?.level?'Forge +'+o.level+' incluse':'')+'</small>';
+   const pairs=Compare.pairedEffects(a,b);
+   const cell=value=>value?'<span>'+value+'</span>':'<span class="absent" aria-label="Sans cet effet">—</span>';
+   if(!pairs.length)pairs.push(['Aucun bonus','Aucun bonus']);
+   return '<div class="wardEffects">'+heading(a)+heading(b)+pairs.map(([x,y])=>cell(x)+cell(y)).join('')+
+     (a?.level||b?.level?forge(a)+forge(b):'')+'</div>'
+ }
+ function preview(){
+   const {c,o,examples,back}=focus,slot=slotOf(o),restore=o.initial;
+   const a=current(c,slot),rows=metrics(c,o);
+   const index=examples?focus.page:focus.list.findIndex(item=>item.id===o.id),itemCount=examples?pairs.length:focus.list.length;
+   const pager=itemCount>1&&index>=0?'<nav class="wardPage">'+control('earlierGear',arrow,'','aria-label="Pièce précédente"')+'<span>'+(index+1)+' / '+itemCount+'</span>'+control('laterGear',arrow,'','aria-label="Pièce suivante"')+'</nav>':'';
+   const tab=(v,text)=>control('view'+v,text,'','aria-pressed="'+(focus.view===v)+'"');
+   const heads='<div class="wardPair">'+part(a,wornLabel(a))+'<i class="swap">'+arrow+'</i>'+part(o,restore?'Départ':'Sélection')+'</div>';
+   const summary='<div class="wardReading"><div class="wardSwitch">'+tab('Stats','Sur le héros')+tab('Items','Effets des pièces')+'</div>'+
+     '<div class="wardScroll" id="gearStats">'+(focus.view==='Stats'?table(rows):
+       effects(a,o))+'</div></div>';
+   let note='',main='',second='';
+   if(examples){
+     note='Exemple · Ton équipement reste inchangé.';
+     main=btn('bag','Mon équipement',true);second=btn('back',back==='home'?'Accueil':'Retour')
+   }else if(c.field){
+     const space=restore||RPG.canWear(data,data.run,o.id);
+     note=!space?'Sac plein. Libère une place au sanctuaire.':rows.some(v=>v.key==='hp')?'Changer le maximum de PV ne soigne pas le héros.':'Dès la reprise du combat';
+     main=btn(restore?'restore'+a.id:'wear'+o.id,restore?'Remettre la pièce initiale':'Équiper maintenant',true,!space);
+     second=btn('finds','Butin')
+   }else{
+     if(data.run)note='Pour la prochaine expédition';
+     main=btn('equip'+o.id,'Équiper',true);
+     second=btn('managePiece','Gérer')
+   }
+   if(!note&&rows.some(r=>['speed','cd','dash'].includes(r.key)))note='Une durée plus courte est un gain.';
+   const heading=title('Comparer',(examples?'Exemple':c.hero)+' · '+RPG.slots[slot],pager,'Retour');
+   const body='<div class="wardCompare"><section class="wardVisual">'+heads+balance(rows)+'</section>'+summary+'</div>';
+   shell(examples?'example':c.field?'found':'detail',heading+body+(note?'<div class="wardNote">'+note+'</div>':'')+foot(second,main),back);
+ }
+ function manage(c,o,back){
+   const worn=c.set.gear[o.id%3][0]===o.id,cost=RPG.forgeCosts[o.level];
+   const forge=cost?'<div class="wardForge"><small>Forge · Rang '+o.level+' / 3</small><strong>Prochain rang · '+RPG.upgradeText(o,o.level+1)+'</strong>'+
+     btn('forge'+o.id,'Renforcer · '+cost+' fragments',true,data.shards<cost)+(data.shards<cost?hint('Il manque '+(cost-data.shards)+' fragments.'):'')+'</div>':hint('Forge au rang maximal');
+   const tools=c.field?'':forge+row(btn('lock'+o.id,o.locked?'Déverrouiller':'Protéger'),o.id>=3?btn('recycle'+o.id,'Recycler · +'+RPG.salvage(o),false,worn||o.locked):'');
+   const body='<div class="wardScroll wardTools">'+properties(o,worn?'Équipé':RPG.slots[o.id%3])+tools+'</div>';
+   const action=worn?btn(c.field?'resume':'play',c.field||data.run?'Reprendre':'Jouer',true):btn('equip'+o.id,'Équiper',true);
+   shell(c.field?'found':'manage',title(worn?'Pièce portée':'Gérer la pièce',c.hero+' · '+RPG.slots[o.id%3],c.field?'':badge(data.shards),'Retour')+body+
+     (!c.field?'<div class="wardNote" id="wardStatus" role="status">'+(data.run?'Pour la prochaine expédition':'')+'</div>':'')+foot(btn(back,back==='compareBack'?'Comparer':back==='bilan'?'Bilan':back==='bulk'?'Recyclage':c.field?'Butin':'Équipement'),action),back)
+ }
+ function detail(id){
+   const c=context(false),o=RPG.find(data,id);if(!o)return bag();
+   const origin=mode();
+   rememberPosition(c);
+   if(origin==='bag'||origin==='bulk'||origin==='result')returnTo=origin==='result'?'bilan':origin;
+   if(c.state.slot!==id%3){c.state.slot=id%3;c.state.scroll=0}
+   if(data.worn[id%3]===id){manage(c,o,returnTo);return}
+   const list=returnTo==='bag'?choices(c).filtered.map(v=>v.o):[o];
+   focus={c,o,back:returnTo,list,view:'Stats'};
+   if(origin==='manage'||origin==='recycle')manage(c,o,'compareBack');
+   else preview()
+ }
+ function found(id){
+   const c=context(true),r=data.run;
+   rememberPosition(c);
+   const slot=id%3,worn=r.loadout.gear[slot][0]===id;
+   const o=r.finds?.find(item=>item.id===id);
+   if(!o){
+     if(worn)manage(c,current(c,slot),'finds');else finds();
+     return
+   }
+   const item=worn?c.options.find(t=>t.initial&&t.slot===slot):o;
+   if(!item){finds();return}
+   const list=choices(c).filtered.map(v=>v.o);
+   focus={c,o:item,back:'finds',list,view:'Stats'};
+   preview()
+ }
+ // Paires reproductibles du grimoire. Aucun de ces objets ne rejoint le profil.
+ const pairs=[[117,144],[26,163],[24,276]];
+ function demo(i=0,from='home',view='Stats'){
+   exampleBack=from;
+   const [before,after]=pairs[i].map(seed=>Loot.roll({seed,kills:6,loadout:{area:0}},{id:6,type:'crab'}));
+   const slot=before.id%3,gear=[[0,0],[1,0],[2,0]];
+   gear[slot]=[before.id,0,before];
+   const set={area:0,level:1,gear,skill:'burst'};
+   focus={examples:true,c:{field:true,set,hero:'Néri',rank:0,powers:[]},o:after,page:i,view,back:from};
+   preview()
+ }
+ function gearCommand(key){
+   const m=mode();
+   if(m==='bag'||m==='finds'){
+     const c=context(m==='finds');
+     if(/^slot[0-2]$/.test(key)||key==='allGear'){
+       if(key==='allGear')c.state.order='tier';else c.state.slot=+key.at(-1);
+       c.state.scroll=0;inventory(c);return true
+     }
+     if(key==='wornInfo'||key==='initialGear'&&c.field){
+       const id=c.set.gear[c.state.slot][0];
+       if(id>=0)(c.field?found:detail)(id);
+       return true
+     }
+     if(key==='previewGear'&&!c.field){demo(0,'bag');return true}
+     if(['odds','bulk'].includes(key))rememberPosition(c)
+   }
+   if(key==='compareBack'&&m==='manage'){preview();return true}
+   if(!['found','detail','example'].includes(m)||!focus)return false;
+   if(key==='managePiece'&&m==='detail'){manage(focus.c,focus.o,'compareBack');return true}
+   if(key==='viewStats'||key==='viewItems'){
+     focus.view=key.slice(4);preview();return true
+   }
+   if(key==='earlierGear'||key==='laterGear'){
+     const {list,page,examples,view}=focus,delta=key==='earlierGear'?-1:1;
+     if(examples)demo((page+pairs.length+delta)%pairs.length,exampleBack,view);
+     else if(list.length){
+       const index=list.findIndex(item=>item.id===focus.o.id);
+       focus.o=list[(index+list.length+delta)%list.length];
+       preview()
+     }
+     return true
+   }
+   return false
+ }
+ return {bag,detail,finds,found,gearCommand,demo}
+};
+
 /* Icônes de navigation et panneaux de jeu en français. */
 const UI=(()=>{
  const $=s=>document.getElementById(s),data=Profile.data,prefs=data.settings;
@@ -7430,6 +7983,7 @@ const UI=(()=>{
  mute:'<path fill="currentColor" d="M3 9h4l5-4v14l-5-4H3Z"/><path d="m16 9 6 6m0-6-6 6"/>',
  gear:'<path d="m10 3 .6-1h3l.6 2 2 .8 2-.8 2 2-.7 2 .8 2 2 .6v3l-2 .6-.8 2 .7 2-2 2-2-.7-2 .8-.6 2h-3l-.6-2-2-.8-2 .7-2-2 .7-2-.8-2-2-.6v-3L4 10l.8-2L4 6l2-2 2 .8L10 4Z"/><circle cx="12" cy="12" r="3.6"/>',
  expand:'<path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/>',
+ return:'<path d="M20 12H4m7-7-7 7 7 7"/>',
  close:'<path d="M5 5l14 14m0-14L5 19"/>',
  book:'<path d="M2 5q5-2 10 1 5-3 10-1v14q-5-2-10 1-5-3-10-1ZM12 6v14M5 9h4m-4 4h3m7-4h4m-3 4h3"/>',
  gem:'<g stroke="#113852" stroke-width="1"><path fill="#e1b4ff" d="m14 1 6 6-2 9-9 7-5-6 2-10Z"/><path fill="#783dc6" d="m20 7-7 4L9 23l9-7Z"/><path fill="#aa64ec" d="m4 17 9-6-4 12Z"/><path fill="#fffbe0" stroke="none" d="M14 2 8 9l-2 6 1-8Z"/></g>',
@@ -7452,7 +8006,18 @@ const UI=(()=>{
  const card=(id,img,title,desc,note='')=>'<button class="card" data-do="'+id+'"><i>'+icon(img)+'</i><span><strong>'+title+'</strong>'+desc+(note?'<em>'+note+'</em>':'')+'</span></button>';
  const cards=(list)=>'<div class="cards" style="--cols:'+list.length+'">'+list.join('')+'</div>';
  let timer=0,mode='',back='',prev='';
- function toast(text){clearTimeout(timer);$('toast').hidden=false;$('toast').textContent=text;timer=setTimeout(()=>$('toast').hidden=true,2400)}
+ function toast(text){
+   // Dans le sac, utiliser la ligne d’état pour laisser les actions dégagées.
+   const status=$('wardStatus');
+   if(status){
+     const old=status.textContent;
+     status.textContent=text;status.classList.add('confirmed');
+     setTimeout(()=>{status.textContent=old;status.classList.remove('confirmed')},2400);
+     return
+   }
+   clearTimeout(timer);$('toast').hidden=false;$('toast').textContent=text;
+   timer=setTimeout(()=>$('toast').hidden=true,2400)
+ }
  function sound(){
    const p=prefs;Sound.volume(...(p.muted?[0,0,0]:[p.music,p.effects,p.ambient]));
    $('sound').innerHTML=icon(p.muted?'mute':'sound');$('sound').setAttribute('aria-label',p.muted?'Activer le son':'Couper le son');
@@ -7478,8 +8043,9 @@ const UI=(()=>{
  function panel(k,over,title,html,close='',wide=false){
    mode=k;back=close;
    $('title').inert=true;$('battle').inert=true;$('veil').hidden=false;
-   $('dialog').className='sheet '+k+(wide?' wide':'');
-   $('dialog').innerHTML=(close?'<button class="close" data-do="back" aria-label="Fermer">'+icon('close')+'</button>':'')+
+   const gear=title===null;
+   $('dialog').className='sheet '+k+(gear?' wardrobe':wide?' wide':'');
+   $('dialog').innerHTML=gear?html:(close?'<button class="close" data-do="back" aria-label="Fermer">'+icon('close')+'</button>':'')+
     '<div class="over">'+over+'</div><h2 id="heading">'+title+'</h2>'+html;
    $('dialog').scrollTop=0
  }
@@ -7507,14 +8073,14 @@ const UI=(()=>{
  }
  function result(r,prize){
    const win=r.stage==='won',dur=Math.floor(r.time),{area,xp,extra,loot,level,prev,fresh}=prize,s=RPG.sectors[area];
-   const gained=[...prize.finds,...loot].map(id=>RPG.find(data,id));
+   const gained=[...prize.finds,...loot].map(id=>RPG.find(data,id)).filter(Boolean);
    panel('result',s.name+' · '+Math.floor(dur/60)+' min '+String(dur%60).padStart(2,'0')+' s',win?(area===RPG.sectors.length-1?'Vesper libérée':'Gardien vaincu'):'Retour au sanctuaire',
     '<div class="figures"><i>'+icon('gem')+' +'+(Shards.total(r)+extra)+' fragments</i><i>'+icon('sword')+r.kills+' vaincus</i><i>+'+xp+' XP</i></div>'+
     (prize.collected?hint('Dont '+prize.collected+(prize.collected===1?' fragment issu des cristaux':' fragments issus des cristaux')):'')+
     (level>prev?'<h3>'+nameOf(r)+' atteint le niveau '+level+'</h3>':'')+
     (win?p('<em>'+s.end+'</em>'):hint('Tu conserves ton expérience et le butin ramassé. Après la troisième frappe, esquive pour faire apparaître ton double.'))+
     (r.ground?.length?hint(r.ground.length+(r.ground.length===1?' pièce laissée sur la carte':' pièces laissées sur la carte')):'')+
-    (gained.length?'<div class="received">'+pieceList(gained,'item',data.worn)+'</div>'+hint('Butin conservé · Touche un objet pour l’équiper.'):'')+
+    (gained.length?'<div class="received">'+pieceList(gained,'item',data.worn)+'</div>'+hint('Touche une pièce pour la comparer ou la gérer.'):'')+
     (prize.treasure?hint('Coffres ouverts · '+World.count(r)+' / 6 · +'+prize.treasure+' fragments inclus'):'')+
     (extra>prize.scrap?hint('Dont '+(extra-prize.scrap)+' fragments en remplacement des pièces de collection déjà obtenues.'):'')+
     (prize.scrap?hint('Sac plein · +'+prize.scrap+' fragments issus du surplus recyclé.'):'')+
@@ -7545,7 +8111,7 @@ const UI=(()=>{
     '<div class="xp"><div style="width:'+(progress.next?progress.current/progress.next*100:100)+'%"></div><span>'+(progress.next?progress.current+' / '+progress.next+' XP':'Niveau maximum')+'</span></div>'+
     figures(data.shards,data.shells)+
     '<div class="armory"><button class="loadout" data-do="heroes"><canvas width="60" height="54" id="model"></canvas><span><strong>Héros</strong><small>'+RPG.heroes[data.hero]+'</small></span></button>'+
-    '<button class="loadout" data-do="bag"><i class="sigil">'+icon('armor')+'</i><span><strong>Équipement</strong><small>'+(100+(data.rank?10:0)+stats.hp)+' PV · '+stats.attack+' %</small></span></button>'+
+    '<button class="loadout" data-do="bag"><i class="sigil">'+icon('armor')+'</i><span><strong>Équipement</strong><small>'+(100+(data.rank?10:0)+stats.hp)+' PV · Lame '+stats.attack+' %</small></span></button>'+
     '<button class="loadout" data-do="spells"><i class="sigil">'+icon(data.skill==='nova'?'nova':'fire')+'</i><span><strong>Sort actif</strong><small>'+(data.skill==='nova'?'Nova funèbre':'Brasier')+'</small></span></button>'+
     '<button class="loadout" data-do="magnet"><i class="sigil">'+icon('gem')+'</i><span><strong>Aimant d’âme</strong><small>Rayon '+Shards.radii[data.magnet]/10+' m</small></span></button></div>'+
     '<div class="workshop"><div class="block"><h3>Autel · Rang '+data.rank+'</h3>'+
@@ -7659,52 +8225,8 @@ const UI=(()=>{
      '<em>'+quality(o)+(o.mods?' · '+count(o.mods.length):'')+'</em></div></div>'+
      '<ul>'+mods.map(m=>'<li>'+m+'</li>').join('')+(o.level?'<li class="forged">Forge · '+RPG.upgradeText(o)+'</li>':'')+'</ul></section>'
  }
- function comparison(o,loadout){
-   const slot=o.id%3,other=RPG.gearItem(loadout.gear[slot]),same=other.id===o.id;
-   const candidate=[o.id,o.level];if(RPG.generated(o))candidate.push(o);
-   const before=RPG.stats(loadout),after=RPG.stats({...loadout,gear:loadout.gear.map((g,i)=>slot===i?candidate:g)});
-   const delta=[];
-   // Afficher le changement de chaque statistique affectée, y compris les
-   // effets perdus. Une durée plus courte est un avantage.
-   for(const [key,title,unit='%',scale=1] of [
-     ['attack','Lame'],['hp','Vie',' PV'],['spell','Sort'],['echo','Écho','%',100],
-     ['speed','Durée des frappes','%',100],['dash','Esquive',' s',1],
-     ['cd','Recharge du sort','%',100],['heal','Soin / 5',' PV'],['armor','Réduction',' dégâts']
-   ]){
-     const n=Math.round((after[key]-before[key])*scale*100)/100;
-     if(!n)continue;
-     const good=['speed','dash','cd'].includes(key)?n<0:n>0;
-     delta.push('<span class="'+(good?'up':'down')+'">'+title+' '+(n>0?'+':'')+String(n).replace('.',',')+unit+'</span>')
-   }
-   if(before.leech!==after.leech)delta.push(after.leech?'<span class="up">+ Vol de vie</span>':'<span class="down">− Vol de vie</span>');
-   return '<div class="contrast">'+properties(o,same?'Équipé':RPG.slots[slot])+(same?'':properties(other,'Équipé'))+'</div>'+
-     (delta.length?'<div class="delta">'+delta.join('')+'</div>':'')
- }
- let bagSlot=0,bagPage=0,fieldBack='resume',oddsBack='home';
- function bag(slot=bagSlot,page=bagPage){
-   bagSlot=slot;
-   const stock=[...data.stash,...data.bag].filter(o=>o.id%3===slot);
-   const worn=data.worn[slot],perPage=8;
-   stock.sort((a,b)=>Number(b.id===worn)-Number(a.id===worn)||(b.tier??-1)-(a.tier??-1)||b.id-a.id);
-   const pages=Math.max(1,Math.ceil(stock.length/perPage));
-   bagPage=Math.max(0,Math.min(pages-1,page));
-   const tabs=['Armes','Armures','Talismans'].map((t,i)=>'<button data-do="slot'+i+'" aria-pressed="'+(i===slot)+'">'+t+'</button>').join('');
-   panel('bag','Sanctuaire · '+data.shards+' fragments','Équipement',
-     '<div class="gearTabs">'+tabs+'</div>'+pieceList(stock.slice(bagPage*perPage,bagPage*perPage+perPage),'item',data.worn)+
-     (pages>1?row(btn('prevPage','Précédent',false,!bagPage),'<span>'+(bagPage+1)+' / '+pages+'</span>',btn('nextPage','Suivant',false,bagPage===pages-1)):'')+
-     hint('Butin · '+data.stash.length+' / '+Loot.CAP+' pièces'+(data.stash.length>=Loot.CAP-10?' · Le surplus est recyclé au bilan.':''))+
-     row(btn('odds','Raretés'),...(RPG.recycleList(data).length?[btn('bulk','Trier le sac')]:[]),btn('play',data.run?'Reprendre':'Jouer',true)),'port',true)
- }
- function shiftPage(n){bag(bagSlot,bagPage+n)}
- function detail(id){
-   const o=RPG.find(data,id);if(!o)return bag();
-   const worn=data.worn[id%3]===id,cost=RPG.forgeCosts[o.level];bagSlot=id%3;
-   panel('detail',RPG.slots[id%3]+' · '+data.shards+' fragments',worn?'Pièce portée':'Comparer',
-    comparison(o,RPG.snapshot(data))+
-    (cost?row(btn('forge'+id,'Renforcer · '+cost+' fragments',false,data.shards<cost))+hint('Après la forge · '+RPG.upgradeText(o,o.level+1)):hint('Renforcement maximal'))+
-    row(...(worn?[]:[btn('equip'+id,'Équiper',true)]),btn('lock'+id,o.locked?'Déverrouiller':'Protéger'),...(id<3?[]:[btn('recycle'+id,'Recycler',false,worn||o.locked)]))+
-    nextRun()+row(btn('bag','Équipement'),btn('play',data.run?'Reprendre':'Jouer')),'bag',true)
- }
+ const armory=Armory({$,data,panel,icon,btn,hint,row,art,tone,quality,properties,mode:()=>mode});
+ let oddsBack='home';
  function recycle(id){
    const o=RPG.find(data,id);if(!o)return;
    panel('recycle','Forge','Recycler la pièce ?',p('Tu perdras cet objet (« '+RPG.label(o)+' ») et récupéreras '+RPG.salvage(o)+' fragments.')+row(btn('item'+id,'Conserver',true),btn('salvage'+id,'Recycler')),'item'+id)
@@ -7714,25 +8236,6 @@ const UI=(()=>{
    panel('bulk','Sanctuaire · Tri du sac','Recycler les pièces faibles ?',
      p('Cette action retire les pièces de butin normales et magiques, sauf celles portées, protégées ou renforcées.')+
      pieceList(list,'item',[])+row(btn('bag','Conserver'),btn('melt','Recycler '+list.length+' pièces · +'+list.reduce((v,o)=>v+RPG.salvage(o),0)+' fragments',true,!list.length)),'bag',true)
- }
- function finds(from){
-   if(from)fieldBack=from;
-   const r=data.run,items=r.finds?.slice().reverse()||[];
-   panel('finds','Expédition · '+nameOf(r),'Butin',
-     (items.length?pieceList(items,'found',r.loadout.gear.map(g=>g[0])):p('Approche-toi des faisceaux de lumière pour récupérer les équipements. Le premier tombe au plus tard au sixième ennemi vaincu.'))+
-     (r.ground?.some(Loot.waiting)?hint('Des pièces sont encore au sol. Repère les étoiles de couleur sur la carte.'):'')+
-     (items.length?hint('Touche une pièce pour la comparer et la porter dès maintenant.'):'')+
-     (items.length+data.stash.length>Loot.CAP?hint('Sac plein · Les nouvelles pièces équipées puis les plus rares sont prioritaires. Le surplus sera recyclé.'):'')+
-     row(btn('odds','Raretés'),btn('resume','Reprendre',true)),fieldBack,true)
- }
- function found(id){
-   const r=data.run,o=r.finds?.find(item=>item.id===id);if(!o)return finds();
-   const active=r.loadout.gear[id%3][0]===id,space=RPG.canWear(data,r,id);
-   const old=active&&r.initialGear?RPG.gearItem(r.initialGear[id%3]):null;
-   panel('found','Butin · '+RPG.slots[id%3],active?'Pièce portée':'Comparer',
-     comparison(o,r.loadout)+
-     (active&&old?.id>=0?hint('Pièce de départ · '+RPG.label(old)):!space?hint('Sac plein. Libère une place au Sanctuaire pour garder une nouvelle pièce.'):hint('L’effet s’applique dès la reprise. Changer de pièce ne rend pas de PV.'))+
-     row(btn('finds','Butin'),...(active?[btn('restore'+id,'Remettre la pièce de départ')]:[btn('wear'+id,'Équiper maintenant',true,!space)]),btn('resume','Reprendre',active)),'finds',true)
  }
  // Tirages réels choisis pour comparer la progression des dégâts de lame.
  // Ces exemples ne passent ni par le profil ni par le moteur de l’expédition.
@@ -7848,24 +8351,24 @@ const UI=(()=>{
      '<div class="block"><h3>7. Change de héros</h3>Touche le portrait en haut à gauche de l’accueil. L’Écho de Néri frappe plus fort. Celui d’Orin bloque aussi un coup pendant 1,2 s, toutes les 3,6 s. Dans Campagne, lance un duel pour essayer les deux héros contre le Colosse.</div>'+
      '<div class="block"><h3>8. Suis les lueurs</h3>La couleur et les losanges indiquent la rareté des pièces. Entre dans le rayon de ton Aimant d’âme pour les attirer. Entre deux lieux, ouvre la carte et touche une pièce pour la rejoindre. Le bilan ne conserve que le butin ramassé.</div>'+
      hint('Clavier · ZQSD, WASD ou flèches pour marcher. J pour frapper, Espace pour esquiver, K pour le sort, B pour le butin, M pour la carte, G pour le guidage, P pour le pouvoir, R pour la voie, Échap pour la pause.')+
-     row(btn('book','Bestiaire'),btn('odds','Rareté du butin'),btn('back','Compris',true)),returnTo)
+     row(btn('book','Bestiaire'),btn('odds','Rareté du butin'),...(returnTo==='home'?[btn('compareDemo','Comparer deux pièces')]:[]),btn('back','Compris',true)),returnTo)
  }
  function settings(returnTo){
    const check=(k,s)=>'<label class="setting">'+s+'<input type="checkbox" data-pref="'+k+'" '+(prefs[k]?'checked':'')+'></label>';
    const range=(k,s)=>'<label class="setting">'+s+'<input type="range" min="0" max="1" step=".05" data-pref="'+k+'" value="'+prefs[k]+'"></label>';
-   panel('settings','Yunz  ·  0.6.1','Réglages',check('muted','Couper le son')+range('music','Musique')+range('effects','Effets sonores')+range('ambient','Ambiance')+check('aim','Visée assistée')+check('left','Commandes gaucher')+check('reduced','Réduire les mouvements')+check('large','Texte agrandi')+check('low','Limiter à 30 images/s')+('vibrate' in navigator?check('vibe','Vibrations'):'')+
+   panel('settings','Yunz  ·  0.6.2','Réglages',check('muted','Couper le son')+range('music','Musique')+range('effects','Effets sonores')+range('ambient','Ambiance')+check('aim','Visée assistée')+check('left','Commandes gaucher')+check('reduced','Réduire les mouvements')+check('large','Texte agrandi')+check('low','Limiter à 30 images/s')+('vibrate' in navigator?check('vibe','Vibrations'):'')+
    hint(Profile.available?'Sauvegarde automatique dans ce navigateur.':'Stockage indisponible ou autre onglet actif. Exporte ta sauvegarde.')+
    row(btn('export','Exporter'),btn('import','Importer'))+row(btn('back','Terminé',true)),returnTo)
  }
  function leave(){panel('leave','Expédition','Quitter la partie ?',p('Tu garderas les '+Shards.total(data.run)+' fragments et les pièces déjà ramassées. Les pouvoirs temporaires seront perdus.')+row(btn('resume','Continuer',true),btn('abandon','Abandonner')),'pause-panel')}
  function confirmImport(){prev=back;panel('confirm','Sauvegarde','Restaurer la partie ?',p('Le fichier remplacera ta progression actuelle sur cet appareil.')+row(btn('accept','Restaurer',true),btn('cancel','Annuler')),'cancel')}
- return {depart,showDrop,finds,found,shiftPage,bulk,odds,home,port,heroes,duel,duelResult,clock,magnet,bag,detail,recycle,map,atlas,spells,icon,help,bestiary,animateBook,settings,toast,hide,reward,result,pause,leave,sound,confirmImport,get mode(){return mode},get back(){return back},get prev(){return prev}}
+ return {...armory,depart,showDrop,bulk,odds,home,port,heroes,duel,duelResult,clock,magnet,recycle,map,atlas,spells,icon,help,bestiary,animateBook,settings,toast,hide,reward,result,pause,leave,sound,confirmImport,get mode(){return mode},get back(){return back},get prev(){return prev}}
 })();
 
 /* Adaptateurs du navigateur. Les entrées sont lues une fois par pas du jeu. */
 (()=>{
  const $=s=>document.getElementById(s),data=Profile.data,sets=data.settings;
- let saveFind=false,bannerUntil=0,ending=false;
+ let lastResult=null,saveFind=false,bannerUntil=0,ending=false;
  let lastAttune=-Infinity,run=null,pendingImport='',pointers=new Map(),keys=new Set(),stick=null,jx=0,jy=0,
    tap=false,dash=false,wave=false,active=false,t0=0,acc=0,drawAt=0,seenRoom=0,wasTravel=false;
  const setText=(id,text)=>{if($(id).textContent!==String(text))$(id).textContent=text};
@@ -7931,7 +8434,7 @@ const UI=(()=>{
    const prize=RPG.finish(data,run);
    Profile.save();Sound.scene(run.stage==='won'?'win':'lose');
    if(giveUp)home();else{
-     UI.result(run,prize);
+     lastResult=prize;UI.result(run,prize);
      if(prize.prev<prize.level)Sound.sfx('level');else if(prize.loot.length)Sound.sfx('chest')
    }
  }
@@ -7943,7 +8446,8 @@ const UI=(()=>{
    View.flash(id==='storm'?'Autel du sang · Défi':id==='calm'?'Voie du soin':Voyage.powers[id][0],1.2)
  }
  function command(key){
-   if(key==='back'){command(UI.back);return}
+   if(key==='back'){if(UI.back)command(UI.back);return}
+   if(UI.gearCommand(key))return;
    if(/^seek[0-9]+$/.test(key)&&UI.mode==='atlas'&&run){
      const id=Number(key.slice(4));
      if(Loot.target(run,id)){guide(id);resume()}
@@ -7960,7 +8464,6 @@ const UI=(()=>{
    if(/^trial[01]$/.test(key)&&(UI.mode==='duel'||(UI.mode==='result'&&run?.practice))){
      play(+key.at(-1));return
    }
-   if(/^slot[0-2]$/.test(key)&&UI.mode==='bag'){UI.bag(+key.at(-1),0);return}
    if(/^tier[0-4]$/.test(key)&&UI.mode==='odds'){UI.odds(+key.at(-1));return}
    const dropAction=key.match(/^(found|wear|restore)([0-9]+)$/);
    if(dropAction){
@@ -7968,7 +8471,8 @@ const UI=(()=>{
      const action=dropAction[1],id=Number(dropAction[2]);
      if(action==='found'){UI.found(id);return}
      if(UI.mode==='found'&&(action==='wear'?RPG.equipFind:RPG.restoreGear)(data,run,id)){
-       Profile.save();Sound.sfx('select');View.avatar(run);sync();UI.found(id)
+       Profile.save();Sound.sfx('select');View.avatar(run);sync();
+       UI.finds();UI.toast(action==='wear'?'Pièce équipée':'Équipement de départ rétabli')
      }
      return
    }
@@ -7989,7 +8493,11 @@ const UI=(()=>{
      if(cmd==='salvage'&&UI.mode!=='recycle')return;
      if(RPG.change(data,cmd,id)){
        Profile.save();Sound.sfx(cmd==='forge'?'forge':'select');
-       if(cmd==='salvage'){UI.bag();UI.toast('Fragments récupérés')}else UI.detail(id)
+       if(cmd==='salvage'){UI.bag();UI.toast('Fragments récupérés')}
+       else{
+         UI.detail(id);
+         if(cmd==='equip')UI.toast(data.run?'Équipé pour le prochain départ':'Pièce équipée')
+       }
      }
      return
    }
@@ -8029,10 +8537,10 @@ const UI=(()=>{
        if(!active||!run.travel||(key==='power'?!run.cards.length:run.room!==3||run.route))break;
        stop();Sound.scene('quiet');Profile.save();UI.reward(key);break;
      case 'magnet':UI.magnet();break;
-     case 'bag':UI.mode==='port'?UI.bag(0,0):UI.bag();break;
-     case 'prevPage':UI.shiftPage(-1);break;
-     case 'nextPage':UI.shiftPage(1);break;
-     case 'bulk':if(UI.mode==='bag')UI.bulk();break;
+     case 'bag':UI.mode==='port'?UI.bag(0):UI.bag();break;
+     case 'bilan':if(lastResult&&run&&run.stage!=='combat')UI.result(run,lastResult);break;
+     case 'compareDemo':if(UI.mode==='help')UI.demo(0,'guide');break;
+     case 'bulk':if(['bag','detail','manage'].includes(UI.mode))UI.bulk();break;
      case 'melt':if(UI.mode==='bulk'){
        const pieces=RPG.recycleList(data);
        for(const piece of pieces)RPG.change(data,'salvage',piece.id);
@@ -8284,6 +8792,8 @@ const UI=(()=>{
  UI.sound();UI.home();View.layout();
  if(location.hash==='#duel')UI.duel();
  if(location.hash==='#butin')UI.odds(2,'home');
+ if(location.hash==='#comparaison')UI.demo();
+ if(location.hash==='#equipement')UI.bag(0);
  if(!Profile.available)UI.toast('Stockage local indisponible. Pense à exporter ta partie.');
  setInterval(()=>{Profile.heartbeat()},5000);
  requestAnimationFrame(frame)

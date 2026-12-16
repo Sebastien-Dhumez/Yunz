@@ -1,3 +1,10 @@
+# Yunz 0.6.2 · L’armurerie de Vesper
+
+- Le sac distingue la pièce portée des remplacements possibles. Les flèches résument les gains et les pertes. Le filtre **Sans perte** isole les améliorations sans contrepartie.
+- **Sur le héros** indique les valeurs avant et après chaque changement. **Effets des pièces** détaille les bonus de chaque objet, forge comprise.
+- Le bouton **Équiper maintenant** agit sur l’expédition en cours. Au sanctuaire, **Équiper** prépare le prochain départ et **Gérer** regroupe les autres actions.
+- `#comparaison` ouvre trois exemples sans modifier le profil. `#equipement` ouvre le sac du sanctuaire. Les règles de combat et le schéma de sauvegarde restent inchangés.
+
 # Yunz 0.6.1 · Les lueurs de Vesper
 
 - Les objets de campagne restent au sol. Une colonne lumineuse, une aura et un à cinq losanges signalent la rareté. Les mouvements réduits conservent les repères visuels.

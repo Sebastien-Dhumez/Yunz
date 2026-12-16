@@ -1,4 +1,4 @@
-# Yunz 0.6.1 · Les Cendres de Vesper
+# Yunz 0.6.2 · Les Cendres de Vesper
 
 ## Première partie
 
@@ -9,6 +9,16 @@ Ouvrir `dist/index.html` dans un navigateur moderne, ou jouer depuis le site sur
 - Esquiver dans les 1,2 seconde après une frappe pour laisser un double à l’emplacement de départ. Le troisième coup est le plus puissant. Une esquive parfaite renforce l’Écho. Attaquer le gardien de deux côtés avec le héros et son Écho pour l’étourdir.
 - Le bouton Grimoire ouvre le guide et le bestiaire animé. En pleine expédition, les mêmes pages sont accessibles via Pause puis Guide.
 
+## Comparer deux pièces
+
+Depuis l’accueil, ouvrir **Grimoire → Comparer deux pièces** ou ajouter `#comparaison` à l’adresse au lancement. Les flèches permettent d’essayer trois exemples sans modifier l’équipement du héros. **Mon équipement** ouvre le sac du sanctuaire, également accessible avec `#equipement`.
+
+1. Choisir **Armes**, **Armures** ou **Talismans**. La pièce portée reste en haut. Les flèches ↑ et ↓ comptent les caractéristiques améliorées et dégradées par chaque remplacement.
+2. Trier par rareté, date d’obtention ou nom. Le filtre **Sans perte** garde les pièces qui améliorent au moins une caractéristique sans en dégrader une autre. Le sanctuaire propose aussi le filtre **Protégées**.
+3. Toucher une pièce. **Sur le héros** affiche uniquement les changements dans les colonnes **Avant**, **Après** et **Écart**. Passer de 114 % à 121 % représente un gain de 7 points. Une recharge plus courte est aussi un gain. **Effets des pièces** présente les bonus de chaque objet, forge comprise.
+
+Au **Sanctuaire → Équipement**, **Équiper** prépare le prochain départ. **Gérer** donne accès à la forge, à la protection et au recyclage. En expédition, ouvrir **Butin** avec le bouton du sac ou la touche **B** pour mettre le combat en pause. Choisir **Équiper maintenant** pour utiliser une trouvaille dès la reprise. Pour revenir en arrière, choisir la ligne **Au départ** ou toucher la trouvaille portée, puis **Remettre la pièce initiale**. Le changement de pièce ne remplit ni les PV ni les jauges de recharge.
+
 ## Butin de Vesper
 
 Chaque monstre vaincu en campagne peut laisser une arme, une armure ou un talisman. La pièce reste sur place avec une lueur et un faisceau dont la couleur dépend de sa rareté. Les losanges sous la pièce indiquent son nombre d’effets. S’approcher pour l’attirer en spirale. Elle rejoint le sac au contact du héros.
@@ -16,8 +26,6 @@ Chaque monstre vaincu en campagne peut laisser une arme, une armure ou un talism
 Entre deux lieux, toucher la mini-carte puis sélectionner une pièce dans la liste **Équipement au sol** pour marcher jusqu’à elle. Le stick interrompt la marche. Les étoiles indiquent les pièces qui attendent sur le terrain. Elles restent disponibles pendant l’expédition, même en changeant de lieu ou en reprenant une sauvegarde.
 
 Après le gardien, avancer vers sa pièce ou toucher **Rejoindre le butin**. Dès qu’elle atteint le héros, le bilan clôt l’expédition après les vols en cours. **Terminer sans le butin** permet de confirmer le départ avec la victoire et le contenu du sac. Tous les équipements laissés au sol disparaissent à la fin de la partie.
-
-Ouvrir **Butin** avec le bouton du sac ou la touche **B** pour mettre le combat en pause, comparer les effets et équiper une trouvaille. Il est possible de remettre la pièce de départ. Le changement de pièce ne remplit ni les PV ni les jauges de recharge.
 
 La première pièce tombe au plus tard au sixième ennemi vaincu de chaque expédition. En dehors de cette garantie, un monstre ordinaire a 5 % de chances de donner une pièce, un chevalier noir 15 % et un gardien 100 %. Une fois la pièce obtenue, sa rareté suit cette répartition.
 
@@ -31,7 +39,7 @@ La première pièce tombe au plus tard au sixième ennemi vaincu de chaque expé
 
 Pour chaque effet, la plus petite valeur d’un palier dépasse la plus grande du précédent. Selon la pièce, le tirage peut modifier les dégâts de lame, du sort ou des Échos, la durée de frappe, les PV maximum, le soin tous les cinq ennemis ou la recharge du sort ou de l’esquive. Les réductions de durée se multiplient entre elles. Ouvrir **Grimoire → Rareté du butin** ou ajouter `#butin` à l’adresse pour consulter cinq exemples.
 
-Au bilan, les pièces ramassées rejoignent **Sanctuaire → Équipement**, même après une défaite ou un abandon. Elles restent distinctes des 15 pièces de collection. La réserve accueille 180 pièces générées. S’il manque de la place, les nouvelles pièces portées passent en premier, puis les plus rares. Le surplus est transformé en fragments. Les anciennes pièces restent intactes. **Trier le sac** permet de vérifier et recycler ensemble les pièces normales et magiques, en préservant les pièces portées, protégées ou déjà renforcées.
+Au bilan, les pièces ramassées rejoignent **Sanctuaire → Équipement**, même après une défaite ou un abandon. Elles restent distinctes des 15 pièces de collection. La réserve accueille 180 pièces générées. S’il manque de la place, les nouvelles pièces portées passent en premier, puis les plus rares. Le surplus est transformé en fragments. Les anciennes pièces restent intactes. **Recyclage** permet de vérifier et recycler ensemble les pièces normales et magiques, en préservant les pièces portées, protégées ou déjà renforcées.
 
 ## Les Forges de l’Éclipse
 
@@ -76,13 +84,13 @@ Chaque secteur relie cinq lieux de combat sur une seule carte. Vaincre son gardi
 
 Les salles franchies rapportent chacune 20 fragments. La deuxième garantit un tirage d’équipement et la victoire en ajoute un. Une fois les trois pièces du secteur obtenues, les récompenses suivantes donnent des fragments. Le bilan crédite aussi les gains de la partie en cas de défaite. Le niveau des héros monte jusqu’à 20.
 
-Dans Sanctuaire puis Équipement, toucher une pièce pour la comparer, l’équiper, la protéger du recyclage ou la renforcer jusqu’à +3. L’autel débloque quatre rangs de bénédictions. Au rang 4, choisir entre Brasier et Nova funèbre dans Sort actif. Au sanctuaire, les modifications d’équipement, de rang, de sort et d’aimant s’appliquent à l’expédition suivante.
+La forge du sanctuaire permet de renforcer chaque pièce jusqu’à +3. L’autel débloque quatre rangs de bénédictions. Au rang 4, choisir entre Brasier et Nova funèbre dans Sort actif. Au sanctuaire, les modifications d’équipement, de rang, de sort et d’aimant s’appliquent à l’expédition suivante.
 
 Le reliquaire s’ouvre après la première salle. Il recueille un fragment par heure d’absence et une rune toutes les six heures, dans la limite de douze heures. Revenir au sanctuaire pour les récupérer. Deux runes débloquent une écharpe bleue.
 
 ## Sauvegarde
 
-La progression est locale à chaque navigateur et adresse. Pour changer d’appareil ou passer du fichier HTML au site, choisir **Réglages → Exporter** dans la version de départ, puis **Réglages → Importer** dans la nouvelle. Vérifier le fichier avant de confirmer le remplacement. Les sauvegardes des versions 0.1 à 0.6.0 restent utilisables. Les équipements déjà ramassés dans une partie en cours restent dans le sac. Un combat suspendu conserve ses vagues. Les nouvelles hordes arrivent au lieu suivant. La reprise conserve aussi les cristaux et les équipements au sol ou en vol et les cartes déjà tirées, même depuis un ancien écran de choix. L’ancien jeu ne sait pas lire la nouvelle sauvegarde. Certains navigateurs refusent le stockage des fichiers locaux. Utiliser alors l’export manuel avant de fermer.
+La progression est locale à chaque navigateur et adresse. Pour changer d’appareil ou passer du fichier HTML au site, choisir **Réglages → Exporter** dans la version de départ, puis **Réglages → Importer** dans la nouvelle. Vérifier le fichier avant de confirmer le remplacement. Les sauvegardes des versions 0.1 à 0.6.1 restent utilisables. Les équipements déjà ramassés dans une partie en cours restent dans le sac. Un combat suspendu conserve ses vagues. Les nouvelles hordes arrivent au lieu suivant. La reprise conserve aussi les cristaux et les équipements au sol ou en vol et les cartes déjà tirées, même depuis un ancien écran de choix. L’ancien jeu ne sait pas lire la nouvelle sauvegarde. Certains navigateurs refusent le stockage des fichiers locaux. Utiliser alors l’export manuel avant de fermer.
 
 ## Déploiement automatique sur Vercel
 
@@ -106,12 +114,13 @@ Utiliser Node.js 20 ou plus récent. Aucun paquet à télécharger. Depuis la ra
 sh tools/check.sh
 ```
 
-Sous Windows, exécuter les commandes Node du script une par une, dont `node tests/loot.cjs`, `node tests/drops.cjs`, `node tests/forge.cjs`, `node tests/shards.cjs`, `node tests/transitions.cjs` et `node tests/guide.cjs`. Pour une simple reconstruction, `node tools/build.mjs` suffit. Le script historique `python3 tools/build.py` reproduit également le document. Le résultat est `dist/index.html`. Pour examiner les tailles d’écran, copier ce fichier sous le nom `tests/play.html` puis ouvrir `tests/mobile.html`. Le simulateur facultatif `tests/economie.html` est indépendant. Il ne modifie aucun profil et ne déclenche aucun achat.
+Sous Windows, exécuter les commandes Node du script une par une, dont `node tests/compare.cjs`, `node tests/armory.cjs`, `node tests/loot.cjs`, `node tests/drops.cjs`, `node tests/forge.cjs`, `node tests/shards.cjs`, `node tests/transitions.cjs` et `node tests/guide.cjs`. Pour une simple reconstruction, `node tools/build.mjs` suffit. Le script historique `python3 tools/build.py` reproduit également le document. Le résultat est `dist/index.html`. Pour examiner les tailles d’écran, copier ce fichier sous le nom `tests/play.html` puis ouvrir `tests/mobile.html`. Le simulateur facultatif `tests/economie.html` est indépendant. Il ne modifie aucun profil et ne déclenche aucun achat.
 
 - `src/world.js` décrit les lieux et les trajets. `src/terrain.js`, `src/monuments.js` et `src/atlas.js` dessinent le paysage et les cartes.
 - `src/voyage.js` gère les combats, les tirages par graine et les choix de salle à 60 pas par seconde.
 - `src/shards.js` gère les cristaux et la trajectoire d’attraction commune aux cristaux et aux équipements.
 - `src/loot.js` tire les équipements, leurs raretés et leurs bonus, puis gère leur présence au sol et leur ramassage. `src/itemart.js` dessine leurs icônes.
+- `src/compare.js` calcule les écarts et les effets. `src/armory.js` et `src/armory.css` présentent le sac et les comparaisons.
 - `src/rpg.js` définit campagne, caractéristiques, butin, progression et forge.
 - `src/scenery.js`, `src/sprites.js` et `src/effects.js` dessinent en mémoire les arènes, les personnages et les effets.
 - `src/audio.js` synthétise musique, ambiances et bruitages via Web Audio.

@@ -1,5 +1,5 @@
 {
-  "version": "0.6.1",
+  "version": "0.6.2",
   "sortie": "dist/index.html",
   "ressources": [
     {
@@ -15,6 +15,8 @@
     {
       "sources": [
         "src/logo.svg",
+        "src/armory.css",
+        "src/armory.js",
         "src/ui.js"
       ],
       "usage": "Titre, panneaux, icônes",

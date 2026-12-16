@@ -1,0 +1,89 @@
+/* Comparaison en lecture seule. La forge, la collection et les tirages
+   passent par les mêmes calculs que le combat. */
+const Compare=(()=>{
+ const fields=[
+   ['attack','Dégâts de lame','%'],
+   ['hp','Vie maximale','PV'],
+   ['spell','Dégâts du sort','%'],
+   ['echo','Force des Échos','%'],
+   ['speed','Durée de frappe','%'],
+   ['cd','Recharge du sort','s'],
+   ['dash','Recharge esquive','s'],
+   ['heal','Soin / 5 ennemis','PV'],
+   ['armor','Dégâts bloqués',''],
+   ['leech','Vol de vie','']
+ ];
+ const shorter=key=>key==='speed'||key==='cd'||key==='dash';
+ const bare={level:1,gear:[[-1,0],[-1,0],[-1,0]]};
+ const base=RPG.stats(bare);
+
+ // Pour comparer un retour à un emplacement initialement vide, fournir
+ // {id:-1,slot:0}, {id:-1,slot:1} ou {id:-1,slot:2}.
+ function replace(loadout,item){
+   const slot=item.id<0?item.slot:item.id%3;
+   const next=[item.id,item.level??0];
+   if(RPG.generated(item))next.push(item);
+   return {...loadout,gear:loadout.gear.map((g,i)=>i===slot?next:g)}
+ }
+ function totals(loadout,rank,powers){
+   const stats=RPG.stats(loadout);
+   // Les puissances et la durée des frappes sont exprimées en pourcentage
+   // de leur base. Les temps de recharge sont les durées complètes en combat.
+   return {...stats,hp:stats.hp+(rank?110:100),speed:stats.speed*100,echo:stats.echo*100,
+     cd:Voyage.cooldown({loadout,stats,powers})}
+ }
+ function rows(loadout,item,rank=0,powers=[]){
+   if(!item||item.id<0&&![0,1,2].includes(item.slot))return [];
+   const current=totals(loadout,rank,powers),next=totals(replace(loadout,item),rank,powers);
+   const result=[];
+   for(const [key,label,unit] of fields){
+     const a=current[key],b=next[key];
+     if(a===b)continue;
+     if(key==='leech'){
+       result.push({key,label,before:a?'Oui':'Non',after:b?'Oui':'Non',delta:b?'Acquis':'Perdu',good:b});
+       continue
+     }
+     // Soustraire les nombres affichés. Si le cumul de trois réductions
+     // masque un écart au centième de seconde, passer aux millisecondes.
+     let scale=unit==='s'?100:key==='speed'?10:1;
+     let x=Math.round(a*scale+1e-8),y=Math.round(b*scale+1e-8),suffix=unit?' '+unit:'';
+     if(x===y&&unit==='s'){
+       x=Math.round(a*1000);y=Math.round(b*1000);scale=1;suffix=' ms'
+     }
+     if(x===y)continue;
+     const number=n=>String(n/scale).replace('.',',');
+     const diff=unit==='%'?(Math.abs(y-x)<2*scale?' pt':' pts'):suffix;
+     result.push({key,label,before:number(x)+suffix,after:number(y)+suffix,
+       delta:(y>x?'+':'−')+number(Math.abs(y-x))+diff,good:shorter(key)?y<x:y>x})
+   }
+   return result
+ }
+
+ // Sur la pièce seule, exprimer les réductions en % de la durée de base.
+ // Additionner les bonus de forge aux effets de même nature.
+ function effectMap(item){
+   if(!item||item.id<0)return {};
+   const stats=RPG.stats(replace(bare,item)),list={};
+   const names={attack:'% lame',hp:'PV max.',spell:'% sort',echo:'% Échos',speed:'% durée de frappe',
+     cd:'% recharge du sort',dash:'% recharge esquive',heal:'PV / 5 ennemis',armor:'dégâts reçus par coup'};
+   for(const [key] of fields){
+     if(key==='leech'){
+       if(stats.leech)list[key]='+2 PV au 3ᵉ coup (délai 2 s)';
+       continue
+     }
+     let amount=stats[key]-base[key];
+     if(shorter(key))amount=amount/base[key]*100;
+     if(key==='echo')amount*=100;
+     if(key==='armor')amount=-amount;
+     const value=Math.round(amount);
+     if(value)list[key]=(value>0?'+':'−')+Math.abs(value)+' '+names[key];
+   }
+   return list
+ }
+ const effects=item=>Object.values(effectMap(item));
+ function pairedEffects(a,b){
+   const left=effectMap(a),right=effectMap(b);
+   return fields.map(([key])=>[left[key],right[key]]).filter(([x,y])=>x||y)
+ }
+ return {rows,effects,pairedEffects}
+})();

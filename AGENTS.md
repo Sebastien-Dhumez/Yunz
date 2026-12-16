@@ -15,3 +15,5 @@ Depuis la version 0.5.0, vérifier les deux héros sur les Forges, les attaques 
 Depuis la version 0.6.0, garder les tirages des équipements séparés du combat et des cristaux. Contrôler les cinq plages de valeurs, la comparaison, les bonus en expédition, le recyclage et la reprise avec `node tests/loot.cjs` et `node tests/drops.cjs`. Préserver les profils de schéma 3 et les objets de collection.
 
 Depuis la version 0.6.1, distinguer les pièces au sol ou en vol (`ground`) des pièces ramassées (`finds`). Préserver les portées des cristaux, le guidage jusqu’au butin et la liberté de mouvement après le gardien. Vérifier la reprise en vol et le départ avec et sans la pièce du gardien dans `tests/drops.cjs` ainsi que les retours guidés dans `tests/guide.cjs`.
+
+Depuis la version 0.6.2, comparer les pièces avec les valeurs du combat, en distinguant le prochain départ de l’expédition en cours. Vérifier les écarts, la forge et les réductions de durée avec `node tests/compare.cjs`. Contrôler les filtres, la réserve pleine, le retour à la pièce de départ et les exemples sans modification du profil avec `node tests/armory.cjs`.

@@ -1,7 +1,7 @@
 /* Adaptateurs du navigateur. Les entrées sont lues une fois par pas du jeu. */
 (()=>{
  const $=s=>document.getElementById(s),data=Profile.data,sets=data.settings;
- let saveFind=false,bannerUntil=0,ending=false;
+ let lastResult=null,saveFind=false,bannerUntil=0,ending=false;
  let lastAttune=-Infinity,run=null,pendingImport='',pointers=new Map(),keys=new Set(),stick=null,jx=0,jy=0,
    tap=false,dash=false,wave=false,active=false,t0=0,acc=0,drawAt=0,seenRoom=0,wasTravel=false;
  const setText=(id,text)=>{if($(id).textContent!==String(text))$(id).textContent=text};
@@ -67,7 +67,7 @@
    const prize=RPG.finish(data,run);
    Profile.save();Sound.scene(run.stage==='won'?'win':'lose');
    if(giveUp)home();else{
-     UI.result(run,prize);
+     lastResult=prize;UI.result(run,prize);
      if(prize.prev<prize.level)Sound.sfx('level');else if(prize.loot.length)Sound.sfx('chest')
    }
  }
@@ -79,7 +79,8 @@
    View.flash(id==='storm'?'Autel du sang · Défi':id==='calm'?'Voie du soin':Voyage.powers[id][0],1.2)
  }
  function command(key){
-   if(key==='back'){command(UI.back);return}
+   if(key==='back'){if(UI.back)command(UI.back);return}
+   if(UI.gearCommand(key))return;
    if(/^seek[0-9]+$/.test(key)&&UI.mode==='atlas'&&run){
      const id=Number(key.slice(4));
      if(Loot.target(run,id)){guide(id);resume()}
@@ -96,7 +97,6 @@
    if(/^trial[01]$/.test(key)&&(UI.mode==='duel'||(UI.mode==='result'&&run?.practice))){
      play(+key.at(-1));return
    }
-   if(/^slot[0-2]$/.test(key)&&UI.mode==='bag'){UI.bag(+key.at(-1),0);return}
    if(/^tier[0-4]$/.test(key)&&UI.mode==='odds'){UI.odds(+key.at(-1));return}
    const dropAction=key.match(/^(found|wear|restore)([0-9]+)$/);
    if(dropAction){
@@ -104,7 +104,8 @@
      const action=dropAction[1],id=Number(dropAction[2]);
      if(action==='found'){UI.found(id);return}
      if(UI.mode==='found'&&(action==='wear'?RPG.equipFind:RPG.restoreGear)(data,run,id)){
-       Profile.save();Sound.sfx('select');View.avatar(run);sync();UI.found(id)
+       Profile.save();Sound.sfx('select');View.avatar(run);sync();
+       UI.finds();UI.toast(action==='wear'?'Pièce équipée':'Équipement de départ rétabli')
      }
      return
    }
@@ -125,7 +126,11 @@
      if(cmd==='salvage'&&UI.mode!=='recycle')return;
      if(RPG.change(data,cmd,id)){
        Profile.save();Sound.sfx(cmd==='forge'?'forge':'select');
-       if(cmd==='salvage'){UI.bag();UI.toast('Fragments récupérés')}else UI.detail(id)
+       if(cmd==='salvage'){UI.bag();UI.toast('Fragments récupérés')}
+       else{
+         UI.detail(id);
+         if(cmd==='equip')UI.toast(data.run?'Équipé pour le prochain départ':'Pièce équipée')
+       }
      }
      return
    }
@@ -165,10 +170,10 @@
        if(!active||!run.travel||(key==='power'?!run.cards.length:run.room!==3||run.route))break;
        stop();Sound.scene('quiet');Profile.save();UI.reward(key);break;
      case 'magnet':UI.magnet();break;
-     case 'bag':UI.mode==='port'?UI.bag(0,0):UI.bag();break;
-     case 'prevPage':UI.shiftPage(-1);break;
-     case 'nextPage':UI.shiftPage(1);break;
-     case 'bulk':if(UI.mode==='bag')UI.bulk();break;
+     case 'bag':UI.mode==='port'?UI.bag(0):UI.bag();break;
+     case 'bilan':if(lastResult&&run&&run.stage!=='combat')UI.result(run,lastResult);break;
+     case 'compareDemo':if(UI.mode==='help')UI.demo(0,'guide');break;
+     case 'bulk':if(['bag','detail','manage'].includes(UI.mode))UI.bulk();break;
      case 'melt':if(UI.mode==='bulk'){
        const pieces=RPG.recycleList(data);
        for(const piece of pieces)RPG.change(data,'salvage',piece.id);
@@ -420,6 +425,8 @@
  UI.sound();UI.home();View.layout();
  if(location.hash==='#duel')UI.duel();
  if(location.hash==='#butin')UI.odds(2,'home');
+ if(location.hash==='#comparaison')UI.demo();
+ if(location.hash==='#equipement')UI.bag(0);
  if(!Profile.available)UI.toast('Stockage local indisponible. Pense à exporter ta partie.');
  setInterval(()=>{Profile.heartbeat()},5000);
  requestAnimationFrame(frame)

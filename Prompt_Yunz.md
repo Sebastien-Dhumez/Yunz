@@ -1,6 +1,6 @@
 # Yunz · Les Cendres de Vesper
 
-**Brief de développement à partir de la version 0.6.1**
+**Brief de développement à partir de la version 0.6.2**
 
 Tu poursuis un hack’n’slash roguelite jouable sur navigateur mobile. Lis le README, lance les tests, puis repars des sources existantes. Prends en charge la conception, la programmation, les graphismes, les animations, les effets visuels, les bruitages, la composition musicale, l’interface et l’équilibrage. Travaille en français. Préserve les profils et les expéditions en cours. L’objectif à terme est une sortie sur Google Play et l’App Store. Attends une demande explicite pour engager une publication sur les stores ou activer des transactions.
 
@@ -67,11 +67,15 @@ Afficher le butin sans interrompre le joueur. Permettre de comparer les pièces,
 
 À la chute, conserver la pièce dans le monde et dessiner sa lumière blanche, bleue, dorée, orange ou rose selon la rareté. Montrer un à cinq losanges. Attendre la proximité du héros pour déclencher la même attraction que celle des cristaux avec les quatre portées et les sorts. Ajouter la pièce une seule fois au sac, à son arrivée. Permettre de revenir vers les objets grâce à la carte. Conserver les positions et les vols lors des transitions et des reprises. Après le gardien, laisser le joueur s’approcher ou confirmer son départ sans le butin. Exclure les pièces laissées sur la carte des gains et du recyclage.
 
+### Comparaison depuis la 0.6.2
+
+Séparer la pièce portée des autres objets du même type. Afficher le nombre de gains et de pertes. Le filtre **Sans perte** exige au moins un gain et aucune perte. Dans **Sur le héros**, ne montrer que les caractéristiques modifiées, avec les valeurs avant, après et l’écart. Une durée réduite est un gain. Dans **Effets des pièces**, inclure la forge. Garder les exemples de `#comparaison` indépendants du profil et l’accès direct au sac par `#equipement`.
+
 ## 6. Progression
 
 Chaque salle rapporte 20 fragments. Chaque adversaire rapporte 2 XP, chaque salle 10 XP, chaque gardien un bonus de 30, 40 ou 50 XP. Le niveau suivant demande 80 XP au départ et 35 de plus à chaque niveau. Chaque niveau ajoute 3 PV et 2 points de pourcentage de dégâts de lame. Plafond actuel de 20 niveaux.
 
-Les rangs de l’autel coûtent 20, 30, 50 puis 100 fragments. Ils apportent successivement 10 PV, 2 dégâts sur la première frappe, une relance des pouvoirs et l’accès à la Nova funèbre. Appliquer le profil permanent au départ de l’expédition et conserver ce même équipement pendant toute la partie, même après une reprise.
+Les rangs de l’autel coûtent 20, 30, 50 puis 100 fragments. Ils apportent successivement 10 PV, 2 dégâts sur la première frappe, une relance des pouvoirs et l’accès à la Nova funèbre. Appliquer les choix du sanctuaire au départ de l’expédition. En cours de partie, conserver les changements faits dans **Butin** et la possibilité de remettre la pièce de départ, même après une reprise.
 
 Le reliquaire se déverrouille après la première salle. Accorder un fragment par heure d’absence et une rune toutes les six heures, avec une réserve de douze heures. Afficher les montants et le délai du prochain gain. Préserver les fractions après collecte. Les deux premières runes permettent de choisir une autre couleur d’écharpe.
 
@@ -165,6 +169,7 @@ Lors du passage dans Codex, commence par reproduire le lancement, exécuter les 
 | 0.5.0 · Les Forges de l’Éclipse | Quatrième carte, Orin, Colosse, duel libre, trois pièces mythiques | Une partie 0.4.1 reprend après un duel sans perte ni gain indu |
 | 0.6.0 · Butin de Vesper | Cinq raretés, équipement en combat, comparaison et tri du sac | Les tirages et les effets sont conservés à la reprise et crédités une seule fois |
 | 0.6.1 · Les lueurs de Vesper | Lueurs, ramassage à proximité, repères et retour au butin | Une pièce reste au sol à distance, rejoint le héros à portée et reste unique après reprise |
+| 0.6.2 · L’armurerie de Vesper | Sac par type, filtres et comparaison avant/après | Les gains et pertes reflètent les calculs du combat et la consultation préserve le profil |
 | Alpha mobile | Commandes peaufinées, synchronisation, progression étendue, premiers paquets Android et iOS | Tests de reprise, de stabilité, de consommation et d’accessibilité sur appareils réels |
 | Bêta | Campagne complète, équilibrage, localisation, économie et intégrations en environnement de test | Les achats, les refus, les interruptions et les restaurations ont été éprouvés |
 | 1.0 | Versions candidates, pages de présentation, assistance et suivi des incidents | Validation humaine des versions et des informations de publication avant envoi |
@@ -186,6 +191,7 @@ Exécute les tests disponibles et indique le résultat réel. En l’absence d�
 | Génération | Sur 100 graines de test, sortie et boss sont accessibles. Les deux routes peuvent être prises. |
 | Victoire et défaite | La victoire rapporte 100 fragments de base, la défaite après deux salles en rapporte 40, hors coffres et cristaux. Une relance efface les bonus temporaires. |
 | Cristaux | Vérifie avec `node tests/shards.cjs` les portées, les deux sorts et la reprise en plein vol sans double gain. |
+| Comparaison | Vérifie les écarts avec `node tests/compare.cjs` et les parcours du sac au sanctuaire et en expédition avec `node tests/armory.cjs`. |
 | Sanctuaire | Les rangs 1 à 3 coûtent ensemble 100 fragments. L’achat est enregistré une seule fois, même après un double appui. |
 | Absence | Vérifie 0 min, 90 min, 8 h et 36 h, l’horloge reculée, deux collectes rapprochées et la reprise après fermeture. |
 | Affichage et son | Teste notamment 360 × 800 et 844 × 390 en pixels CSS. Aucun bouton essentiel masqué, aucun son doublé après trois mises en pause. |
