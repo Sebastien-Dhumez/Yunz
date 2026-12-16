@@ -2,6 +2,7 @@
 const UI=(()=>{
  const $=s=>document.getElementById(s),data=Profile.data,prefs=data.settings;
  const paths={
+ bag:'<path d="M8 6V4q0-2 2-2h4q2 0 2 2v2"/><rect x="3" y="6" width="18" height="15" rx="3" fill="currentColor" fill-opacity=".12"/><path d="M4 10q8 6 16 0M8 18h8"/><path d="m12 10 2 3-2 3-2-3Z" fill="#ffe090"/>',
  compass:'<circle cx="12" cy="12" r="10"/><path fill="currentColor" fill-opacity=".4" d="m18 6-4 8-8 4 4-8Z"/><path fill="currentColor" d="m18 6-4 8-4-4Z"/>',
  skull:'<path d="M7 16Q2 15 3 10q0-8 9-8t9 8q1 5-4 6v5H7ZM10 18v3m4-3v3"/><circle cx="8" cy="11" r="2"/><circle cx="16" cy="11" r="2"/>',
  castle:'<path d="M3 21V8h4v4h2V5l3-3 3 3v7h2V8h4v13h-7v-4a2 2 0 0 0-4 0v4ZM2 8V5m6 3V5m8 3V5m6 3V5"/>',
@@ -72,6 +73,13 @@ const UI=(()=>{
    $('dialog').scrollTop=0
  }
  const listPowers=r=>r.powers.map(n=>Voyage.powers[n][0]).concat(r.relic?['Griffe du spectre']:[]).join(' · ');
+ function showDrop(o){
+   const b=$('lootBanner');
+   b.style.setProperty('--tone',tone(o));
+   b.innerHTML=art(o)+'<span><small>'+quality(o)+' · '+count(o.mods.length)+'</small><strong>'+RPG.label(o)+'</strong></span>';
+   b.hidden=false;
+   $('satchel').style.setProperty('--tone',tone(o));
+ }
  function reward(which){
    const r=data.run;
    if(which==='route'){
@@ -88,15 +96,16 @@ const UI=(()=>{
  }
  function result(r,prize){
    const win=r.stage==='won',dur=Math.floor(r.time),{area,xp,extra,loot,level,prev,fresh}=prize,s=RPG.sectors[area];
-   const gain=loot.map(id=>'<button class="drop" data-do="item'+id+'" style="--shine:'+RPG.items[id][2]+'">'+equipIcon(id)+RPG.items[id][0]+'</button>').join('');
+   const gained=[...prize.finds,...loot].map(id=>RPG.find(data,id));
    panel('result',s.name+' · '+Math.floor(dur/60)+' min '+String(dur%60).padStart(2,'0')+' s',win?(area===RPG.sectors.length-1?'Vesper libérée':'Gardien vaincu'):'Retour au sanctuaire',
     '<div class="figures"><i>'+icon('gem')+' +'+(Shards.total(r)+extra)+' fragments</i><i>'+icon('sword')+r.kills+' vaincus</i><i>+'+xp+' XP</i></div>'+
     (prize.collected?hint('Dont '+prize.collected+(prize.collected===1?' fragment issu des cristaux':' fragments issus des cristaux')):'')+
     (level>prev?'<h3>'+nameOf(r)+' atteint le niveau '+level+'</h3>':'')+
     (win?p('<em>'+s.end+'</em>'):hint('Tu conserves ton expérience et ton butin. Après la troisième frappe, esquive pour faire apparaître ton double.'))+
-    (loot.length?'<div class="drops">'+gain+'</div>'+hint('Butin conservé · Touche un objet pour l’équiper.'):'')+
+    (gained.length?'<div class="received">'+pieceList(gained,'item',data.worn)+'</div>'+hint('Butin conservé · Touche un objet pour l’équiper.'):'')+
     (prize.treasure?hint('Coffres ouverts · '+World.count(r)+' / 6 · +'+prize.treasure+' fragments inclus'):'')+
-    (extra?hint('Dont '+extra+' fragments en remplacement des pièces déjà obtenues.'):'')+
+    (extra>prize.scrap?hint('Dont '+(extra-prize.scrap)+' fragments en remplacement des pièces de collection déjà obtenues.'):'')+
+    (prize.scrap?hint('Sac plein · +'+prize.scrap+' fragments issus du surplus recyclé.'):'')+
     (fresh&&area+1<RPG.sectors.length?p('Nouvelle destination · '+RPG.sectors[area+1].name):'')+
     row(btn('port','Sanctuaire'),btn('map','Campagne'),btn('new',fresh&&area+1<RPG.sectors.length?'Poursuivre':'Rejouer',true))+
     (Profile.available?'':hint('Sauvegarde locale indisponible. Exporte ta partie dans les réglages.')))
@@ -116,7 +125,6 @@ const UI=(()=>{
      ctx.scale(1.13,1.13);Sprites.enemy(ctx,98,86,j+.4,{type:'boss',sector:j,phase:j>=2?2:1,dir:1.55,state:'walk',progress:.4})
    }
  }
- const equipIcon=id=>'<i class="sigil" style="--tone:'+RPG.items[id][2]+'">'+icon(['sword','armor','pendant'][id%3])+'</i>';
  const nextRun=()=>data.run?hint('Effet à la prochaine expédition.'):'';
  function port(){
    const b=Profile.boat(),co=[20,30,50,100][data.rank],desc=['+10 PV au départ','+2 dégâts sur la première frappe','Une relance de pouvoirs par expédition','Débloque le sort Nova funèbre'][data.rank];
@@ -218,33 +226,113 @@ const UI=(()=>{
    }
    Sprites.hero(c,131,45,.28,{hero:data.hero,dir:1.55,blue:data.blue,blade:RPG.stats(RPG.snapshot(data)).blade,attack:-1})
  }
- function bag(){
-   let rows='';
-   for(let c=0;c<3;c++){
-     let items=data.bag.filter(o=>o.id%3===c).sort((a,b)=>a.id-b.id);
-     rows+='<section class="slot"><h3>'+RPG.slots[c]+'</h3>'+items.map(o=>{
-       let worn=o.id===data.worn[c];
-       return '<button class="piece '+(worn?'worn':'')+'" data-do="item'+o.id+'">'+equipIcon(o.id)+'<span>'+RPG.label(o)+'<small>'+(worn?'Équipé':RPG.quality[Math.floor(o.id/3)])+(o.locked?' · Protégé':'')+'</small></span></button>'
-     }).join('')+'</section>'
-   }
-   panel('bag','Forge · '+data.shards+' fragments','Équipement','<div class="inventory">'+rows+'</div>'+
-     hint('Touche une pièce pour la comparer, l’équiper ou la renforcer. Butin après le deuxième combat.')+nextRun()+row(btn('port','Sanctuaire'),btn('play',data.run?'Reprendre':'Jouer',true)),'port',true)
+ // Les pièces de collection gardent leurs propriétés historiques. Une même
+ // apparence de butin peut en revanche correspondre à plusieurs tirages.
+ const tone=o=>RPG.generated(o)?Loot.colors[o.tier]:RPG.items[o.id][2];
+ const quality=o=>RPG.generated(o)?Loot.tiers[o.tier]:o.id<3?'Départ':'Collection';
+ const art=o=>'<i class="jewel" style="--tone:'+tone(o)+'">'+ItemArt.icon(o)+'</i>';
+ const count=n=>n+' effet'+(n>1?'s':'');
+ function piece(o,action,worn=false){
+   const suffix=RPG.generated(o)?' · '+count(o.mods.length):'';
+   return '<button class="relic'+(worn?' dressed':'')+'" style="--tone:'+tone(o)+'" data-do="'+action+o.id+'">'+art(o)+
+    '<span><strong>'+RPG.label(o)+'</strong><small>'+quality(o)+suffix+'</small>'+
+    (worn||o.locked?'<small class="status">'+[worn?'Équipé':'',o.locked?'Protégé':''].filter(Boolean).join(' · ')+'</small>':'')+
+    '</span></button>'
  }
+ const pieceList=(list,action,worn)=>'<div class="relics">'+list.map(o=>piece(o,action,worn.includes(o.id))).join('')+'</div>';
+ function properties(o,caption){
+   if(!o||o.id<0)return '';
+   const mods=RPG.generated(o)?o.mods.map(([k,v])=>Loot.describe(k,v)):[RPG.items[o.id][1]];
+   return '<section class="traits" style="--tone:'+tone(o)+'"><div>'+art(o)+'<div><small>'+caption+'</small><strong>'+RPG.label(o)+'</strong>'+
+     '<em>'+quality(o)+(o.mods?' · '+count(o.mods.length):'')+'</em></div></div>'+
+     '<ul>'+mods.map(m=>'<li>'+m+'</li>').join('')+(o.level?'<li class="forged">Forge · '+RPG.upgradeText(o)+'</li>':'')+'</ul></section>'
+ }
+ function comparison(o,loadout){
+   const slot=o.id%3,other=RPG.gearItem(loadout.gear[slot]),same=other.id===o.id;
+   const candidate=[o.id,o.level];if(RPG.generated(o))candidate.push(o);
+   const before=RPG.stats(loadout),after=RPG.stats({...loadout,gear:loadout.gear.map((g,i)=>slot===i?candidate:g)});
+   const delta=[];
+   // Afficher le changement de chaque statistique affectée, y compris les
+   // effets perdus. Une durée plus courte est un avantage.
+   for(const [key,title,unit='%',scale=1] of [
+     ['attack','Lame'],['hp','Vie',' PV'],['spell','Sort'],['echo','Écho','%',100],
+     ['speed','Durée des frappes','%',100],['dash','Esquive',' s',1],
+     ['cd','Recharge du sort','%',100],['heal','Soin / 5',' PV'],['armor','Réduction',' dégâts']
+   ]){
+     const n=Math.round((after[key]-before[key])*scale*100)/100;
+     if(!n)continue;
+     const good=['speed','dash','cd'].includes(key)?n<0:n>0;
+     delta.push('<span class="'+(good?'up':'down')+'">'+title+' '+(n>0?'+':'')+String(n).replace('.',',')+unit+'</span>')
+   }
+   if(before.leech!==after.leech)delta.push(after.leech?'<span class="up">+ Vol de vie</span>':'<span class="down">− Vol de vie</span>');
+   return '<div class="contrast">'+properties(o,same?'Équipé':RPG.slots[slot])+(same?'':properties(other,'Équipé'))+'</div>'+
+     (delta.length?'<div class="delta">'+delta.join('')+'</div>':'')
+ }
+ let bagSlot=0,bagPage=0,fieldBack='resume',oddsBack='home';
+ function bag(slot=bagSlot,page=bagPage){
+   bagSlot=slot;
+   const stock=[...data.stash,...data.bag].filter(o=>o.id%3===slot);
+   const worn=data.worn[slot],perPage=8;
+   stock.sort((a,b)=>Number(b.id===worn)-Number(a.id===worn)||(b.tier??-1)-(a.tier??-1)||b.id-a.id);
+   const pages=Math.max(1,Math.ceil(stock.length/perPage));
+   bagPage=Math.max(0,Math.min(pages-1,page));
+   const tabs=['Armes','Armures','Talismans'].map((t,i)=>'<button data-do="slot'+i+'" aria-pressed="'+(i===slot)+'">'+t+'</button>').join('');
+   panel('bag','Sanctuaire · '+data.shards+' fragments','Équipement',
+     '<div class="gearTabs">'+tabs+'</div>'+pieceList(stock.slice(bagPage*perPage,bagPage*perPage+perPage),'item',data.worn)+
+     (pages>1?row(btn('prevPage','Précédent',false,!bagPage),'<span>'+(bagPage+1)+' / '+pages+'</span>',btn('nextPage','Suivant',false,bagPage===pages-1)):'')+
+     hint('Butin · '+data.stash.length+' / '+Loot.CAP+' pièces'+(data.stash.length>=Loot.CAP-10?' · Le surplus est recyclé au bilan.':''))+
+     row(btn('odds','Raretés'),...(RPG.recycleList(data).length?[btn('bulk','Trier le sac')]:[]),btn('play',data.run?'Reprendre':'Jouer',true)),'port',true)
+ }
+ function shiftPage(n){bag(bagSlot,bagPage+n)}
  function detail(id){
-   const o=data.bag.find(it=>it.id===id);if(!o)return bag();
-   const w=data.bag.find(it=>it.id===data.worn[id%3]),worn=w===o,cost=RPG.forgeCosts[o.level];
-   const describe=obj=>RPG.items[obj.id][1]+(obj.level?' · '+RPG.upgradeText(obj):'');
-   panel('detail',RPG.quality[Math.floor(id/3)]+' · '+RPG.slots[id%3],RPG.label(o),
-    '<div class="feature">'+equipIcon(id)+'<div>'+describe(o)+'</div></div>'+
-    (!worn&&w?hint('Équipé · '+RPG.label(w)+' · '+describe(w)):worn?hint('Actuellement équipé'):'')+
-    '<div class="block"><h3>Forge · '+data.shards+' fragments</h3>'+
-    (cost?hint('Bonus après renforcement · '+RPG.upgradeText(o,o.level+1))+row(btn('forge'+id,'Renforcer · '+cost+' fragments',true,data.shards<cost)):p('Renforcement maximal'))+'</div>'+
+   const o=RPG.find(data,id);if(!o)return bag();
+   const worn=data.worn[id%3]===id,cost=RPG.forgeCosts[o.level];bagSlot=id%3;
+   panel('detail',RPG.slots[id%3]+' · '+data.shards+' fragments',worn?'Pièce portée':'Comparer',
+    comparison(o,RPG.snapshot(data))+
+    (cost?row(btn('forge'+id,'Renforcer · '+cost+' fragments',false,data.shards<cost))+hint('Après la forge · '+RPG.upgradeText(o,o.level+1)):hint('Renforcement maximal'))+
     row(...(worn?[]:[btn('equip'+id,'Équiper',true)]),btn('lock'+id,o.locked?'Déverrouiller':'Protéger'),...(id<3?[]:[btn('recycle'+id,'Recycler',false,worn||o.locked)]))+
-    nextRun()+row(btn('bag','Équipement'),btn('play',data.run?'Reprendre':'Jouer')),'bag')
+    nextRun()+row(btn('bag','Équipement'),btn('play',data.run?'Reprendre':'Jouer')),'bag',true)
  }
  function recycle(id){
-   const o=data.bag.find(it=>it.id===id);if(!o)return;
+   const o=RPG.find(data,id);if(!o)return;
    panel('recycle','Forge','Recycler la pièce ?',p('Tu perdras cet objet (« '+RPG.label(o)+' ») et récupéreras '+RPG.salvage(o)+' fragments.')+row(btn('item'+id,'Conserver',true),btn('salvage'+id,'Recycler')),'item'+id)
+ }
+ function bulk(){
+   const list=RPG.recycleList(data);
+   panel('bulk','Sanctuaire · Tri du sac','Recycler les pièces faibles ?',
+     p('Cette action retire les pièces de butin normales et magiques, sauf celles portées, protégées ou renforcées.')+
+     pieceList(list,'item',[])+row(btn('bag','Conserver'),btn('melt','Recycler '+list.length+' pièces · +'+list.reduce((v,o)=>v+RPG.salvage(o),0)+' fragments',true,!list.length)),'bag',true)
+ }
+ function finds(from){
+   if(from)fieldBack=from;
+   const r=data.run,items=r.finds?.slice().reverse()||[];
+   panel('finds','Expédition · '+nameOf(r),'Butin',
+     (items.length?pieceList(items,'found',r.loadout.gear.map(g=>g[0])):p('Les monstres peuvent laisser des pièces. La première tombe au plus tard au sixième ennemi vaincu.'))+
+     (items.length?hint('Touche une pièce pour la comparer et la porter dès maintenant.'):'')+
+     (items.length+data.stash.length>Loot.CAP?hint('Sac plein · Les nouvelles pièces équipées puis les plus rares sont prioritaires. Le surplus sera recyclé.'):'')+
+     row(btn('odds','Raretés'),btn('resume','Reprendre',true)),fieldBack,true)
+ }
+ function found(id){
+   const r=data.run,o=r.finds?.find(item=>item.id===id);if(!o)return finds();
+   const active=r.loadout.gear[id%3][0]===id,space=RPG.canWear(data,r,id);
+   const old=active&&r.initialGear?RPG.gearItem(r.initialGear[id%3]):null;
+   panel('found','Butin · '+RPG.slots[id%3],active?'Pièce portée':'Comparer',
+     comparison(o,r.loadout)+
+     (active&&old?.id>=0?hint('Pièce de départ · '+RPG.label(old)):!space?hint('Sac plein. Libère une place au Sanctuaire pour garder une nouvelle pièce.'):hint('L’effet s’applique dès la reprise. Changer de pièce ne rend pas de PV.'))+
+     row(btn('finds','Butin'),...(active?[btn('restore'+id,'Remettre la pièce de départ')]:[btn('wear'+id,'Équiper maintenant',true,!space)]),btn('resume','Reprendre',active)),'finds',true)
+ }
+ // Tirages réels choisis pour comparer la progression des dégâts de lame.
+ // Ces exemples ne passent ni par le profil ni par le moteur de l’expédition.
+ function odds(tier=2,from){
+   if(from)oddsBack=from;
+   const demo=Loot.sample(tier);
+   const odds=Loot.odds(tier);
+   const tabs=Loot.tiers.map((t,i)=>'<button aria-pressed="'+(i===tier)+'" style="--tone:'+Loot.colors[i]+'" data-do="tier'+i+'"><strong>'+t+'</strong><small>'+count(i+1)+'</small></button>').join('');
+   panel('odds','Grimoire de Vesper','Rareté du butin',
+     '<div class="grades">'+tabs+'</div><div class="oddsBody">'+properties(demo,'Exemple de tirage')+
+     '<div class="probability"><h3>Chance par pièce</h3>'+['Monstre','Chevalier noir','Gardien'].map((s,i)=>'<div>'+s+'<b>'+odds[i]+' %</b></div>').join('')+'</div></div>'+
+     hint('Un monstre lâche une pièce dans 5 % des cas, un chevalier noir dans 15 % des cas. Le premier butin est garanti au plus tard à la sixième élimination. Chaque gardien donne une pièce rare ou supérieure.')+
+     row(btn('back',oddsBack==='home'?'Accueil':'Retour'),...(oddsBack==='home'?[btn('play',data.run?'Reprendre':'Jouer',true)]:[])),oddsBack,true)
  }
  function spells(){
    panel('spells','Sanctuaire','Sort actif',cards([
@@ -279,7 +367,7 @@ const UI=(()=>{
    }
    panel('pause',Voyage.name(r)+' · '+r.room+' / 5','Pause',
      (r.powers.length?p(listPowers(r)):'')+hint(nameOf(r)+' · '+r.hp+' / '+r.maxHP+' PV · '+Shards.total(r)+' fragments gagnés')+
-     row(btn('resume','Reprendre',true),btn('atlas','Carte'),btn('help','Guide'),btn('settings','Réglages'))+
+     row(btn('resume','Reprendre',true),btn('finds','Butin · '+(r.finds?.length||0)),btn('atlas','Carte'),btn('help','Guide'),btn('settings','Réglages'))+
      row(btn('home','Sauver et quitter'),btn('leave','Abandonner'))+(Profile.available?'':hint('Stockage local indisponible. Exporte ta partie avant de fermer.')),'resume')
  }
  let origin='home',folio=0,scene=null;
@@ -330,17 +418,17 @@ const UI=(()=>{
      '<div class="block"><h3>5. Attire les cristaux</h3>Certains monstres laissent des cristaux. Approche-toi pour les ramasser. Un violet vaut 1 fragment, un cyan en vaut 3. Améliore l’Aimant d’âme au sanctuaire ou lance un sort pour doubler sa portée pendant 1,5 s. Seuls les cristaux ramassés sont conservés à la fin de l’expédition.</div>'+
      '<div class="block"><h3>6. Choisis en chemin</h3>Après les lieux 2 et 4, touche le pouvoir affiché pour en choisir un autre. Avant le lieu 3, tu peux aussi remplacer le soin par le défi de l’Autel du sang. Sans intervention, les choix affichés s’appliquent à l’arrivée.</div>'+
      '<div class="block"><h3>7. Change de héros</h3>Touche le portrait en haut à gauche de l’accueil. L’Écho de Néri frappe plus fort. Celui d’Orin bloque aussi un coup pendant 1,2 s, toutes les 3,6 s. Dans Campagne, lance un duel pour essayer les deux héros contre le Colosse.</div>'+
-     hint('Clavier · ZQSD, WASD ou flèches pour marcher. J pour frapper, Espace pour esquiver, K pour le sort, M pour la carte, G pour le guidage, P pour le pouvoir, R pour la voie, Échap pour la pause.')+
-     row(btn('book','Bestiaire'),btn('back','Compris',true)),returnTo)
+     hint('Clavier · ZQSD, WASD ou flèches pour marcher. J pour frapper, Espace pour esquiver, K pour le sort, B pour le butin, M pour la carte, G pour le guidage, P pour le pouvoir, R pour la voie, Échap pour la pause.')+
+     row(btn('book','Bestiaire'),btn('odds','Rareté du butin'),btn('back','Compris',true)),returnTo)
  }
  function settings(returnTo){
    const check=(k,s)=>'<label class="setting">'+s+'<input type="checkbox" data-pref="'+k+'" '+(prefs[k]?'checked':'')+'></label>';
    const range=(k,s)=>'<label class="setting">'+s+'<input type="range" min="0" max="1" step=".05" data-pref="'+k+'" value="'+prefs[k]+'"></label>';
-   panel('settings','Yunz  ·  0.5.0','Réglages',check('muted','Couper le son')+range('music','Musique')+range('effects','Effets sonores')+range('ambient','Ambiance')+check('aim','Visée assistée')+check('left','Commandes gaucher')+check('reduced','Réduire les mouvements')+check('large','Texte agrandi')+check('low','Limiter à 30 images/s')+('vibrate' in navigator?check('vibe','Vibrations'):'')+
+   panel('settings','Yunz  ·  0.6.0','Réglages',check('muted','Couper le son')+range('music','Musique')+range('effects','Effets sonores')+range('ambient','Ambiance')+check('aim','Visée assistée')+check('left','Commandes gaucher')+check('reduced','Réduire les mouvements')+check('large','Texte agrandi')+check('low','Limiter à 30 images/s')+('vibrate' in navigator?check('vibe','Vibrations'):'')+
    hint(Profile.available?'Sauvegarde automatique dans ce navigateur.':'Stockage indisponible ou autre onglet actif. Exporte ta sauvegarde.')+
    row(btn('export','Exporter'),btn('import','Importer'))+row(btn('back','Terminé',true)),returnTo)
  }
- function leave(){panel('leave','Expédition','Quitter la partie ?',p('Tu conserveras les '+Shards.total(data.run)+' fragments gagnés. Les pouvoirs de cette partie seront perdus.')+row(btn('resume','Continuer',true),btn('abandon','Abandonner')),'pause-panel')}
+ function leave(){panel('leave','Expédition','Quitter la partie ?',p('Tu garderas les '+Shards.total(data.run)+' fragments et le butin de cette partie. Les pouvoirs temporaires seront perdus.')+row(btn('resume','Continuer',true),btn('abandon','Abandonner')),'pause-panel')}
  function confirmImport(){prev=back;panel('confirm','Sauvegarde','Restaurer la partie ?',p('Le fichier remplacera ta progression actuelle sur cet appareil.')+row(btn('accept','Restaurer',true),btn('cancel','Annuler')),'cancel')}
- return {home,port,heroes,duel,duelResult,clock,magnet,bag,detail,recycle,map,atlas,spells,icon,help,bestiary,animateBook,settings,toast,hide,reward,result,pause,leave,sound,confirmImport,get mode(){return mode},get back(){return back},get prev(){return prev}}
+ return {showDrop,finds,found,shiftPage,bulk,odds,home,port,heroes,duel,duelResult,clock,magnet,bag,detail,recycle,map,atlas,spells,icon,help,bestiary,animateBook,settings,toast,hide,reward,result,pause,leave,sound,confirmImport,get mode(){return mode},get back(){return back},get prev(){return prev}}
 })();

@@ -159,14 +159,105 @@ const View=(()=>{
    }
    c.globalAlpha=min(1,(.75-u)*4);
    const top=y-49-(S.reduced?0:round((1-Math.exp(-7*u))*10));
-   const left=x-(chain.value>9?16:12);
+   const near=prizes.find(f=>abs(f.px-x)<35&&abs(f.py-top)<25);
+   const shift=near?(near.px<x?38:-38):0,left=x+shift-(chain.value>9?16:12);
    c.drawImage(stone(false),left-13,top-16,26,26);
-   txt('+'+chain.value,x+6,top,'#f1cbff',12);c.restore()
+   txt('+'+chain.value,x+shift+6,top,'#f1cbff',12);c.restore()
+ }
+ // L’objet est déjà acquis à l’émission du signal. Le trait de lumière,
+ // le vol et les étincelles sont locaux au rendu, sans collision ni délai.
+ const prizes=[],beams=[];
+ function beam(tier){
+   if(beams[tier])return beams[tier];
+   const image=document.createElement('canvas'),col=Loot.colors[tier];
+   image.width=65;image.height=99;
+   const p=image.getContext('2d'),height=57+tier*10;
+   // Les dégradés occupent une petite texture unique par rareté.
+   const glow=p.createRadialGradient(32,77,0,32,77,32);
+   glow.addColorStop(0,col+'d8');glow.addColorStop(1,col+'00');
+   p.fillStyle=glow;p.fillRect(0,43,65,56);
+   for(const [w,color] of [[11,col+'37'],[5,col+'66'],[2,col+'bc'],[0,'#ffffffea']]){
+     const g=p.createLinearGradient(0,94-height,0,94);
+     g.addColorStop(0,col+'00');g.addColorStop(1,color);
+     p.fillStyle=g;p.fillRect(32-w,94-height,w*2+1,height)
+   }
+   for(let i=0;i<5;i++){
+     const w=17-i*3;p.fillStyle=i<3?col:'#fff';
+     p.fillRect(32-w,94-i,2*w+1,1);p.fillRect(32-w,94+i,2*w+1,1)
+   }
+   return beams[tier]=image
+ }
+ // Les faisceaux et la traînée restent sous les indices d’attaque.
+ function beacons(r,dt){
+   for(let i=prizes.length-1;i>=0;i--){
+     const f=prizes[i],{item}=f;
+     f.t+=dt;const t=f.t;
+     if(t>=1){prizes.splice(i,1);continue}
+     const tier=item.tier,col=Loot.colors[tier];
+     if(!f.side)f.side=f.x<r.x?-1:1;
+     const u=S.reduced?0:clip((t-.53)/.39,0,1),v=u*u*(3-2*u);
+     const lift=S.reduced?1:1-(1-min(1,t/.22))**3;
+     const curve=sin(PI*u);
+     f.px=round(f.x+(r.x-f.x)*v+f.side*curve*17);
+     f.py=round(f.y+(r.y-f.y)*v-15-(1-v)*lift*(S.reduced?47:47+4*sin(11*t))-curve*12);
+     f.fade=S.reduced?min(1,(1-t)*5):1-u**3;
+     c.save();c.globalAlpha=S.reduced?f.fade*.49:(1-v)*.9;
+     c.drawImage(beam(tier),f.x-32,f.y-94);
+     if(!S.reduced){
+       for(let j=0;j<5+tier;j++){
+         const a=(t*1.7+j*.37)%1,x=f.x+round(sin(j*2.39)*(8+13*a));
+         const y=f.y-round(a*(37+tier*10));
+         c.globalAlpha=sin(a*PI)*f.fade;
+         if(j%3===0)glint(x,y,2,col);
+         else{c.fillStyle=j%2?col:'#fff';c.fillRect(x,y,1,j%3===1?4:2)}
+       }
+       if(u>0&&u<1){f.flight=t;trail(f,f.px,f.py,col)}
+       if(t>.82){
+         const q=(t-.82)/.18;
+         c.globalAlpha=sin(PI*q);
+         for(let j=0;j<6;j++){
+           const a=j*TAU/6,d=9+q*19;
+           glint(r.x+cos(a)*d,r.y-14+sin(a)*d,2,col)
+         }
+       }
+     }
+     c.restore()
+   }
+ }
+ // Un losange par effet. Le même dessin 28 × 28 sert aussi à l’inventaire.
+ function floatingGear(r){
+   for(const f of prizes){
+     if(!f.fade)continue;
+     const {px:x,py:y,item,fade}=f,tier=item.tier,col=Loot.colors[tier];
+     c.save();c.translate(x,y);
+     c.globalAlpha=fade*(abs(x-r.x)<26&&abs(y-r.y+16)<30 ? .4 : 1);
+     if(!S.reduced&&f.t>.53)c.scale(.4+.6*fade,.4+.6*fade);
+     circle(0,0,17,'#130d20ec','#170a20',3);
+     circle(0,0,17,'',col,1.5);
+     if(tier>=3){
+       for(const side of [-1,1]){
+         c.fillStyle=col;
+         for(let i=0;i<tier-1;i++)c.fillRect(side*(19+i*2)-1,-5-i*2,2,10-i*2)
+       }
+     }
+     ItemArt.draw(c,item,-14,-14);
+     for(let i=0;i<=tier;i++){
+       const dx=(2*i-tier)*3;
+       c.fillStyle='#160b1c';c.fillRect(dx-3,13,7,7);
+       c.fillStyle=col;c.fillRect(dx-1,15,3,3);c.fillRect(dx,14,1,5);c.fillRect(dx-2,16,5,1);
+       c.fillStyle='#fff';c.fillRect(dx,16,1,1)
+     }
+     if(!S.reduced&&f.t>.1&&f.t<.54)glint(11,-12,round(1+sin((f.t-.1)*7)*3),col);
+     c.restore()
+   }
  }
  function cue(k,x,y,v,b){
    let pop=(text,col,lift=26)=>fx.push({kind:'txt',x:x+Math.random()*13-7,y:y-lift,text,col,t:0,dur:.62});
    let aoe=(dur)=>fx.push({kind:k,x,y,t:0,v,b,dur});
-   if(k==='pickup')chain={t:0,value:v+(chain&&chain.t<.38?chain.value:0)};
+   if(k==='gear'){
+     prizes.push({item:v,x:round(x),y:round(y),t:0,spin:v.id%2?1:-1});
+     if(!S.reduced)burst(x,y,Loot.colors[v.tier],5+v.tier*2)
+   }else if(k==='pickup')chain={t:0,value:v+(chain&&chain.t<.38?chain.value:0)};
    else if(k==='magnet')pulse={t:0,radius:v};
    else if(k==='chest'){burst(x,y,'#ffdc62',26);pop('+10','#fff295');flash('Coffre · +10 fragments'+(b?' · +'+b+' PV':''),1.75)}
    else if(k==='damage'){
@@ -274,7 +365,21 @@ const View=(()=>{
    11:['.++.++.','+++++++','+++++++','.+++++.','..+++..','...+...'],
    14:['...+...','..+++..','.++.++.','++...++','.++.++.','..+++..','...+...']
  };
- function emblem(id,e,t){
+ function emblem([id,,item],e,t){
+   if(item){
+     const x=round(e.x),y=round(e.y)-42+round(sin(t*4));
+     c.fillStyle='#17122d';c.fillRect(x-6,y-5,13,11);
+     const col=Loot.colors[item.tier];c.fillStyle=col;
+     for(let i=-4;i<=4;i++){
+       const d=4-abs(i);c.fillRect(x-d,y+i,2*d+1,1)
+     }
+     c.fillStyle='#fff';c.fillRect(x-1,y-2,2,4);
+     for(let i=0;i<item.tier;i++){
+       const dx=round((i%2?-1:1)*(8+3*(i>>1)));
+       glint(x+dx,y-1-(i>>1)*3,1,col)
+     }
+     return
+   }
    const rows=signs[id];if(!rows)return;
    const x=round(e.x)-5,y=round(e.y)-45+round(sin(t*4));
    c.fillStyle='#142238';c.fillRect(x-1,y-2,13,9);c.fillRect(x+1,y-4,9,13);
@@ -282,7 +387,22 @@ const View=(()=>{
    rows.forEach((s,j)=>{for(let i=0;i<s.length;i++)if(s[i]==='+')c.fillRect(x+i+round((11-s.length)/2),y+j,1,1)})
  }
  function armor(r,x,y,t){
-   const id=r.loadout.gear[1][0];if(id<4)return;
+   const [id,,item]=r.loadout.gear[1];if(id<4)return;
+   if(item){
+     const col=Loot.colors[item.tier],n=item.tier+1;
+     c.save();c.fillStyle=col;
+     for(let i=0;i<n;i++){
+       const a=i*TAU/n+t*1.4,dx=round(x+cos(a)*15),dy=round(y+sin(a)*6);
+       c.globalAlpha=.7;c.fillRect(dx-1,dy-1,3,3);
+       if(n>2){c.fillRect(dx-2,dy,5,1);c.fillRect(dx,dy-2,1,5)}
+       c.fillStyle='#fff';c.fillRect(dx,dy,1,1);c.fillStyle=col;
+       if(n>3&&!S.reduced){
+         const u=(t*1.1+i*.36)%1;c.globalAlpha=1-u;
+         c.fillRect(dx,dy-round(u*11),1,3)
+       }
+     }
+     c.restore();return
+   }
    c.save();c.fillStyle=RPG.items[id][2];
    for(let i=0;i<6;i++){
      const a=i*TAU/6+t*1.8,dx=round(x+cos(a)*13),dy=round(y+sin(a)*5);
@@ -299,11 +419,23 @@ const View=(()=>{
    c.restore()
  }
  function edge(r,x,y){
-   const id=r.loadout.gear[0][0];if(id<3||!r.atk||!r.last||S.reduced)return;
+   const [id,,item]=r.loadout.gear[0];if(id<3||!r.atk||!r.last||S.reduced)return;
    const u=1-r.atk/r.atkDur;if(u<.13||u>.87)return;
    const {dir,range,combo}=r.last,arc=combo===3?1.86:1.26;
    c.save();c.translate(x,y-10);c.rotate(dir);
    c.globalAlpha=.86*sin((u-.13)/.74*PI);
+   if(item){
+     const tone=Loot.colors[item.tier],n=item.tier+1,d=range*(.68+u*.36);
+     if(n>=3)circle(0,0,d-3,'',tone,1,-arc*.8,arc*.8);
+     for(let j=0;j<n;j++){
+       const a=arc*((2*j+1)/n-1);
+       c.save();c.rotate(a);c.fillStyle=tone;
+       c.fillRect(round(d)-2-n,0,4+n*2,1);
+       if(n>=4)glint(d,0,2,tone);
+       c.restore()
+     }
+     c.restore();return
+   }
    const tone=RPG.items[id][2];
    if(id===12)circle(0,0,range-6,'',tone,2,-arc,arc);
    for(let i=-4;i<=4;i++){
@@ -458,6 +590,7 @@ const View=(()=>{
    }
    magnet(r,t,dt);
    crystals(r);
+   beacons(r,dt);
    for(let g of r.sigil){
      const x=g.x,y=g.y;
      circle(x,y,29,'#7f032675','#ff604b',1.8);
@@ -478,7 +611,7 @@ const View=(()=>{
      if(!e.played){let a=e.combo===3?1.86:1.26;c.beginPath();c.moveTo(e.x,e.y);c.arc(e.x,e.y,e.range,e.dir-a,e.dir+a);c.closePath();c.fillStyle='#44efff58';c.fill();c.strokeStyle='#cbffff';c.stroke()}
      const f=(e.age-(e.played===2?.9:.55))/.31;
      Sprites.hero(c,round(e.x),round(e.y),r.time,{dir:e.dir,hero:r.loadout.hero,echo:true,move:false,combo:e.combo,range:e.range,attack:f<0||f>1?-1:f});
-     c.restore();emblem(r.loadout.gear[2][0],e,t)
+     c.restore();emblem(r.loadout.gear[2],e,t)
    }
    let sorted=[r,...r.enemies].sort((a,b)=>a.y-b.y);
    for(let a of sorted){
@@ -535,6 +668,7 @@ const View=(()=>{
      if(f.kind==='zap'){c.strokeStyle='#ffef79';c.lineWidth=3;c.beginPath();c.moveTo(f.x,f.y);c.lineTo((f.x+f.v)/2+sin(t*12)*8,(f.y+f.b)/2);c.lineTo(f.v,f.b);c.stroke()}
      c.restore()
    }
+   floatingGear(r);
    pickup(r,dt);
    c.restore();
    guides(r,t,heading);
@@ -545,5 +679,5 @@ const View=(()=>{
    let a=$('avatar').getContext('2d');a.clearRect(0,0,32,32);a.save();a.scale(1.31,1.31);
    Sprites.hero(a,12,34,0,{dir:PI/2,hero:r.loadout.hero,blue:Profile.data.blue,blade:r.stats.blade,attack:-1});a.restore()
  }
- return {draw,layout,embers,flash,cue,avatar,stone,cam,get nav(){return nav},set nav(p){nav=p},clear(){ready=false;nav=null;chain=pulse=null;fx.length=0;shake=0;$('notice').textContent='';lastText=''}}
+ return {draw,layout,embers,flash,cue,avatar,stone,cam,get nav(){return nav},set nav(p){nav=p},clear(){ready=false;nav=null;chain=pulse=null;fx.length=0;prizes.length=0;shake=0;$('notice').textContent='';lastText=''}}
 })();

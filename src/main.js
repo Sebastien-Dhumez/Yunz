@@ -1,6 +1,7 @@
 /* Adaptateurs du navigateur. Les entrées sont lues une fois par pas du jeu. */
 (()=>{
  const $=s=>document.getElementById(s),data=Profile.data,sets=data.settings;
+ let saveFind=false,bannerUntil=0;
  let lastAttune=-Infinity,run=null,pendingImport='',pointers=new Map(),keys=new Set(),stick=null,jx=0,jy=0,
    tap=false,dash=false,wave=false,active=false,t0=0,acc=0,drawAt=0,seenRoom=0,wasTravel=false;
  const setText=(id,text)=>{if($(id).textContent!==String(text))$(id).textContent=text};
@@ -43,6 +44,8 @@
    run=duel?Voyage.practice(trialHero):data.run;
    $('battle').classList.toggle('practice',duel);
    $('minimap').hidden=$('wallet').hidden=duel;$('duelClock').hidden=!duel;
+   bannerUntil=0;$('lootBanner').hidden=true;
+   $('satchel').style.removeProperty('--tone');
    seenRoom=0;$('title').hidden=true;$('battle').hidden=false;
    View.clear();restoreGuide();if(!duel)rememberCards();View.avatar(run);
    $('cast').querySelector('i').innerHTML=UI.icon(run.loadout.skill==='nova'?'nova':'fire');
@@ -85,6 +88,18 @@
    }
    if(/^trial[01]$/.test(key)&&(UI.mode==='duel'||(UI.mode==='result'&&run?.practice))){
      play(+key.at(-1));return
+   }
+   if(/^slot[0-2]$/.test(key)&&UI.mode==='bag'){UI.bag(+key.at(-1),0);return}
+   if(/^tier[0-4]$/.test(key)&&UI.mode==='odds'){UI.odds(+key.at(-1));return}
+   const dropAction=key.match(/^(found|wear|restore)([0-9]+)$/);
+   if(dropAction){
+     if(!run||run!==data.run||!['found','finds'].includes(UI.mode))return;
+     const action=dropAction[1],id=Number(dropAction[2]);
+     if(action==='found'){UI.found(id);return}
+     if(UI.mode==='found'&&(action==='wear'?RPG.equipFind:RPG.restoreGear)(data,run,id)){
+       Profile.save();Sound.sfx('select');View.avatar(run);sync();UI.found(id)
+     }
+     return
    }
    if(/^foe[0-7]$/.test(key)){UI.bestiary(+key[3]);return}
    if(/^attune[0-2]$/.test(key)&&UI.mode==='magnet'){
@@ -132,7 +147,23 @@
        if(!active||!run.travel||(key==='power'?!run.cards.length:run.room!==3||run.route))break;
        stop();Sound.scene('quiet');Profile.save();UI.reward(key);break;
      case 'magnet':UI.magnet();break;
-     case 'bag':UI.bag();break;
+     case 'bag':UI.mode==='port'?UI.bag(0,0):UI.bag();break;
+     case 'prevPage':UI.shiftPage(-1);break;
+     case 'nextPage':UI.shiftPage(1);break;
+     case 'bulk':if(UI.mode==='bag')UI.bulk();break;
+     case 'melt':if(UI.mode==='bulk'){
+       const pieces=RPG.recycleList(data);
+       for(const piece of pieces)RPG.change(data,'salvage',piece.id);
+       Profile.save();Sound.sfx('loot');UI.bag();UI.toast('Fragments récupérés')
+     }break;
+     case 'odds':UI.odds(2,({bag:'bag',finds:'finds',help:'guide'})[UI.mode]||'home');break;
+     case 'finds':{
+       if(!run||run!==data.run||run.stage!=='combat')return;
+       const from=active?'resume':UI.mode==='pause'?'pause-panel':undefined;
+       if(active){stop();Sound.scene('quiet');Profile.save()}
+       $('lootBanner').hidden=true;$('satchel').style.removeProperty('--tone');
+       UI.finds(from);break
+     }
      case 'spells':UI.spells();break;
      case 'burst':case 'nova':
        if(key==='nova'&&data.rank<4)return;
@@ -184,6 +215,9 @@
  document.addEventListener('contextmenu',e=>e.preventDefault());
  document.addEventListener('keydown',e=>{
    if(e.altKey||e.ctrlKey||e.metaKey)return;
+   if(e.code==='KeyB'&&!e.repeat&&run&&!run.practice&&(active||UI.mode==='finds'||UI.mode==='found')){
+     e.preventDefault();command(active?'finds':'resume');return
+   }
    if(e.code==='KeyM'&&(active||UI.mode==='atlas')&&!e.repeat){
      e.preventDefault();command(active?'atlas':'back');return
    }
@@ -245,6 +279,13 @@
    View.cue(tag,x,y,n,b);
    if(tag==='swing')Sound.sfx('swing'+n);else if(tag==='wind')Sound.sfx(n);
    else if(sfx[tag])Sound.sfx(sfx[tag]);
+   if(tag==='gear'){
+     Sound.sfx('gear'+n.tier);
+     UI.showDrop(n);bannerUntil=run.time+2.7;
+     // Attendre la fin du pas de simulation pour que la sauvegarde ne
+     // contienne pas le monstre vaincu parmi les adversaires actifs.
+     saveFind=true
+   }
    if(tag==='pickup'&&!sets.reduced&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
      $('cash').parentNode.animate?.([{boxShadow:'0 0 15px #e392ff',color:'#fff'},{boxShadow:'0 0 0 transparent'}],{duration:350})
    }
@@ -292,6 +333,10 @@
  }
  function sync(){
    const r=run;
+   const amount=r.finds?.length||0;
+   $('satchel').hidden=!amount||!!r.practice;
+   setText('findCount',amount);
+   if(r.time>bannerUntil||r.travel&&r.cards.length)$('lootBanner').hidden=true;
    if(seenRoom!==r.room||wasTravel!==r.travel){
      seenRoom=r.room;wasTravel=r.travel;
      $('boss').hidden=r.room!==5||r.travel;$('progress').hidden=r.room===5&&!r.travel;
@@ -324,7 +369,8 @@
    if(active){
      acc+=Math.max(0,elapsed);
      while(acc>=Voyage.DT&&active){
-       acc-=Voyage.DT;Voyage.step(run,read(),event)
+       acc-=Voyage.DT;Voyage.step(run,read(),event);
+       if(saveFind){saveFind=false;if(run===data.run)Profile.save()}
      }
      if(!sets.low||now-drawAt>=31||!active){
        sync();View.draw(run,Math.min(.08,(now-drawAt)/1000));drawAt=now
@@ -345,6 +391,7 @@
  if(data.run&&!Voyage.valid(data.run)){data.run=null;UI.toast('La progression du sanctuaire a été conservée.')}
  UI.sound();UI.home();View.layout();
  if(location.hash==='#duel')UI.duel();
+ if(location.hash==='#butin')UI.odds(2,'home');
  if(!Profile.available)UI.toast('Stockage local indisponible. Pense à exporter ta partie.');
  setInterval(()=>{Profile.heartbeat()},5000);
  requestAnimationFrame(frame)

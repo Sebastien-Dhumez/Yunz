@@ -1,4 +1,4 @@
-# Yunz 0.5.0 · Les Cendres de Vesper
+# Yunz 0.6.0 · Les Cendres de Vesper
 
 ## Première partie
 
@@ -8,6 +8,24 @@ Ouvrir `dist/index.html` dans un navigateur moderne, ou jouer depuis le site sur
 - Au clavier, utiliser les flèches, ZQSD ou WASD, puis J pour frapper, Espace pour esquiver, K pour le sort et M pour la carte. Échap ouvre la pause.
 - Esquiver dans les 1,2 seconde après une frappe pour laisser un double à l’emplacement de départ. Le troisième coup est le plus puissant. Une esquive parfaite renforce l’Écho. Attaquer le gardien de deux côtés avec le héros et son Écho pour l’étourdir.
 - Le bouton Grimoire ouvre le guide et le bestiaire animé. En pleine expédition, les mêmes pages sont accessibles via Pause puis Guide.
+
+## Butin de Vesper
+
+Chaque monstre vaincu en campagne peut laisser une arme, une armure ou un talisman. Un faisceau indique sa rareté. La pièce rejoint automatiquement le sac. Ouvrir **Butin** avec le bouton du sac ou la touche **B** pour mettre le combat en pause, comparer les effets et équiper une trouvaille. Il est possible de remettre la pièce de départ. Le changement de pièce ne remplit ni les PV ni les jauges de recharge.
+
+La première trouvaille arrive au plus tard au sixième ennemi vaincu de chaque expédition. En dehors de cette garantie, un monstre ordinaire a 5 % de chances de donner une pièce, un chevalier noir 15 % et un gardien 100 %. Une fois la pièce obtenue, sa rareté suit cette répartition.
+
+| Rareté | Effets distincts | Dégâts de lame si présents | Monstre | Chevalier noir | Gardien |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Normal | 1 | +3 à 5 % | 50 % | 30 % | 0 % |
+| Magique | 2 | +6 à 8 % | 30 % | 35 % | 0 % |
+| Rare | 3 | +9 à 12 % | 15 % | 25 % | 70 % |
+| Légendaire | 4 | +13 à 16 % | 4 % | 8 % | 25 % |
+| Mythique | 5 | +17 à 22 % | 1 % | 2 % | 5 % |
+
+Pour chaque effet, la plus petite valeur d’un palier dépasse la plus grande du précédent. Selon la pièce, le tirage peut modifier les dégâts de lame, du sort ou des Échos, la durée de frappe, les PV maximum, le soin tous les cinq ennemis ou la recharge du sort ou de l’esquive. Les réductions de durée se multiplient entre elles. Ouvrir **Grimoire → Rareté du butin** ou ajouter `#butin` à l’adresse pour consulter cinq exemples.
+
+Au bilan, les trouvailles rejoignent **Sanctuaire → Équipement**, même après une défaite ou un abandon. Elles restent distinctes des 15 pièces de collection. La réserve accueille 180 pièces générées. S’il manque de la place, les nouvelles pièces portées passent en premier, puis les plus rares. Le surplus est transformé en fragments. Les anciennes pièces restent intactes. **Trier le sac** permet de vérifier et recycler ensemble les pièces normales et magiques, en préservant les pièces portées, protégées ou déjà renforcées.
 
 ## Les Forges de l’Éclipse
 
@@ -20,7 +38,7 @@ Ouvrir `dist/index.html` dans un navigateur moderne, ou jouer depuis le site sur
 
 **Débloquer la quatrième région** — Vaincre le Roi des Cendres à la Cathédrale écarlate. Si le Roi est déjà vaincu, terminer la partie en cours puis sélectionner les Forges dans Campagne. Les cinq lieux et six coffres des Forges prolongent la campagne. La voie du soin compte 85 ennemis avant le Colosse, celle du sang en compte 91.
 
-| Pièce mythique | Effet de base |
+| Pièce de collection | Effet de base |
 | --- | --- |
 | Tranche-soleil | +25 % de dégâts de lame et durée de frappe réduite de 10 % |
 | Plastron de braise | +35 PV et 8 PV supplémentaires récupérés tous les cinq ennemis |
@@ -52,13 +70,13 @@ Chaque secteur relie cinq lieux de combat sur une seule carte. Vaincre son gardi
 
 Les salles franchies rapportent chacune 20 fragments. La deuxième garantit un tirage d’équipement et la victoire en ajoute un. Une fois les trois pièces du secteur obtenues, les récompenses suivantes donnent des fragments. Le bilan crédite aussi les gains de la partie en cas de défaite. Le niveau des héros monte jusqu’à 20.
 
-Dans Sanctuaire puis Équipement, toucher une pièce pour la comparer, l’équiper, la protéger du recyclage ou la renforcer jusqu’à +3. L’autel débloque quatre rangs de bénédictions. Au rang 4, choisir entre Brasier et Nova funèbre dans Sort actif. Les modifications d’équipement, de rang, de sort et d’aimant s’appliquent à l’expédition suivante.
+Dans Sanctuaire puis Équipement, toucher une pièce pour la comparer, l’équiper, la protéger du recyclage ou la renforcer jusqu’à +3. L’autel débloque quatre rangs de bénédictions. Au rang 4, choisir entre Brasier et Nova funèbre dans Sort actif. Au sanctuaire, les modifications d’équipement, de rang, de sort et d’aimant s’appliquent à l’expédition suivante.
 
 Le reliquaire s’ouvre après la première salle. Il recueille un fragment par heure d’absence et une rune toutes les six heures, dans la limite de douze heures. Revenir au sanctuaire pour les récupérer. Deux runes débloquent une écharpe bleue.
 
 ## Sauvegarde
 
-La progression est locale à chaque navigateur et adresse. Pour changer d’appareil ou passer du fichier HTML au site, choisir **Réglages → Exporter** dans la version de départ, puis **Réglages → Importer** dans la nouvelle. Vérifier le fichier avant de confirmer le remplacement. Les sauvegardes des versions 0.1 à 0.4.1 sont converties au chargement. Un combat suspendu conserve ses vagues. Les nouvelles hordes arrivent au lieu suivant. La reprise conserve aussi les cristaux au sol ou en vol et les cartes déjà tirées, même depuis un ancien écran de choix. L’ancien jeu ne sait pas lire la nouvelle sauvegarde. Certains navigateurs refusent le stockage des fichiers locaux. Utiliser alors l’export manuel avant de fermer.
+La progression est locale à chaque navigateur et adresse. Pour changer d’appareil ou passer du fichier HTML au site, choisir **Réglages → Exporter** dans la version de départ, puis **Réglages → Importer** dans la nouvelle. Vérifier le fichier avant de confirmer le remplacement. Les sauvegardes des versions 0.1 à 0.5.0 sont converties au chargement. Un combat suspendu conserve ses vagues. Les nouvelles hordes arrivent au lieu suivant. La reprise conserve aussi les cristaux au sol ou en vol et les cartes déjà tirées, même depuis un ancien écran de choix. L’ancien jeu ne sait pas lire la nouvelle sauvegarde. Certains navigateurs refusent le stockage des fichiers locaux. Utiliser alors l’export manuel avant de fermer.
 
 ## Déploiement automatique sur Vercel
 
@@ -82,16 +100,17 @@ Utiliser Node.js 20 ou plus récent. Aucun paquet à télécharger. Depuis la ra
 sh tools/check.sh
 ```
 
-Sous Windows, exécuter les commandes Node du script une par une, dont `node tests/forge.cjs`, `node tests/shards.cjs`, `node tests/transitions.cjs` et `node tests/guide.cjs`. Pour une simple reconstruction, `node tools/build.mjs` suffit. Le script historique `python3 tools/build.py` reproduit également le document. Le résultat est `dist/index.html`. Pour examiner les tailles d’écran, copier ce fichier sous le nom `tests/play.html` puis ouvrir `tests/mobile.html`. Le simulateur facultatif `tests/economie.html` est indépendant. Il ne modifie aucun profil et ne déclenche aucun achat.
+Sous Windows, exécuter les commandes Node du script une par une, dont `node tests/loot.cjs`, `node tests/drops.cjs`, `node tests/forge.cjs`, `node tests/shards.cjs`, `node tests/transitions.cjs` et `node tests/guide.cjs`. Pour une simple reconstruction, `node tools/build.mjs` suffit. Le script historique `python3 tools/build.py` reproduit également le document. Le résultat est `dist/index.html`. Pour examiner les tailles d’écran, copier ce fichier sous le nom `tests/play.html` puis ouvrir `tests/mobile.html`. Le simulateur facultatif `tests/economie.html` est indépendant. Il ne modifie aucun profil et ne déclenche aucun achat.
 
 - `src/world.js` décrit les lieux et les trajets. `src/terrain.js`, `src/monuments.js` et `src/atlas.js` dessinent le paysage et les cartes.
 - `src/voyage.js` gère les combats, les tirages par graine et les choix de salle à 60 pas par seconde.
 - `src/shards.js` gère les chutes de cristaux, leur trajectoire, la collecte et l’Aimant d’âme.
+- `src/loot.js` tire les équipements, leurs raretés et leurs bonus. `src/itemart.js` dessine leurs icônes.
 - `src/rpg.js` définit campagne, caractéristiques, butin, progression et forge.
 - `src/scenery.js`, `src/sprites.js` et `src/effects.js` dessinent en mémoire les arènes, les personnages et les effets.
 - `src/audio.js` synthétise musique, ambiances et bruitages via Web Audio.
 - `src/main.js` traite les commandes, les écrans et le rendu. `src/ui.js` contient les menus et le bestiaire.
-- `src/profile.js` gère le reliquaire et la sauvegarde locale de schéma 3 sous la clé historique `yunz.profile.v1`, avec copie de secours.
+- `src/profile.js` gère le reliquaire et la sauvegarde locale de schéma 4 sous la clé historique `yunz.profile.v1`, avec copie de secours.
 - `assets/manifest.json` décrit les ressources. La licence de la police Nunito est incluse dans le dossier.
 
 Cette version est un prototype solo. Il n’y a ni compte de jeu, ni synchronisation en ligne, ni paiement, ni publicité intégrée.

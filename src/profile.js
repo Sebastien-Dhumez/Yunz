@@ -4,8 +4,10 @@
 const Profile = (() => {
   'use strict';
   // La clé de stockage reste stable, seul le schéma interne évolue.
-  const KEY = 'yunz.profile.v1', BACKUP = KEY + '.backup', VERSION = 3;
+  const KEY = 'yunz.profile.v1', BACKUP = KEY + '.backup', VERSION = 4;
   const SECTORS = 4, SLOTS = 3;
+  // Comme RPG.valid, réserver les identifiants de la prochaine expédition.
+  const MAX_BASE = (Number.MAX_SAFE_INTEGER - 1000) / SLOTS;
   const HOUR = 3600000, LIMIT = 12 * HOUR, COSTS = [20, 30, 50, 100];
   const defaults = {
     music: .55, effects: .8, ambient: .4, muted: false, left: false,
@@ -15,7 +17,7 @@ const Profile = (() => {
     const worn = [0,1,2];
     return {
       xp: 0, magnet: 0, hero: 0, sector: 0, stars: [wins,0,0,0], skill: 'burst',
-      bag: worn.map(id => ({id, level: 0, locked: false})), worn
+      bag: worn.map(id => ({id, level: 0, locked: false})), worn, stash: []
     };
   }
   const data = {
@@ -47,6 +49,7 @@ const Profile = (() => {
         (d.sector > 0 && !d.stars[d.sector-1]) ||
         !(d.skill === 'burst' || (d.skill === 'nova' && d.rank >= 4)) ||
         !Array.isArray(d.bag) || d.bag.length > itemCount ||
+        !Array.isArray(d.stash) || d.stash.length > Loot.CAP ||
         !Array.isArray(d.worn) || d.worn.length !== SLOTS) return false;
     const owned = new Set();
     for (const item of d.bag) {
@@ -54,9 +57,34 @@ const Profile = (() => {
           !uint(item.level,3) || typeof item.locked !== 'boolean') return false;
       owned.add(item.id);
     }
-    // Dans l'ordre, les emplacements sont l'arme, l'armure et le talisman.
-    return d.worn.every((id,slot) =>
-      id === -1 || (owned.has(id) && id % SLOTS === slot));
+    let last = 0;
+    const ordinal = id => Math.floor((id - SLOTS * (SECTORS + 1)) / SLOTS);
+    for (const item of d.stash) {
+      if (!Loot.valid(item) || owned.has(item.id)) return false;
+      owned.add(item.id);
+      last = Math.max(last,ordinal(item.id));
+    }
+    if (last > MAX_BASE) return false;
+    // Le sanctuaire équipe uniquement des objets déjà crédités.
+    if (!d.worn.every((id,slot) =>
+      id === -1 || (owned.has(id) && id % SLOTS === slot))) return false;
+    // Une expédition peut avoir commencé avant le recyclage d’une pièce.
+    // Les identifiants des trouvailles restent réservés au-delà de cet indice.
+    if (d.run !== null) {
+      const base = d.run?.loadout?.lootBase;
+      if (base === undefined ? last > 0 : !uint(base,MAX_BASE) || base < last) return false;
+      const finds = d.run?.finds;
+      if (finds !== undefined) {
+        if (!Array.isArray(finds) || finds.length > Loot.CAP) return false;
+        for (const item of finds) {
+          if (!Loot.valid(item) || owned.has(item.id)) return false;
+          const n = ordinal(item.id);
+          if (n <= (base ?? 0) || n > MAX_BASE) return false;
+          owned.add(item.id);
+        }
+      }
+    }
+    return true;
   }
 
   function decode(raw, validateRun) {
@@ -67,7 +95,7 @@ const Profile = (() => {
           throw new Error('Clé non prise en charge');
         return value;
       });
-      if (!obj(file) || ![1,2,VERSION].includes(file.version) || !uint(file.savedAt) ||
+      if (!obj(file) || ![1,2,3,VERSION].includes(file.version) || !uint(file.savedAt) ||
           !uint(file.revision) || !obj(file.data) || !obj(file.cargo)) return null;
       const d = file.data, c = file.cargo;
       if (!uint(d.rank, COSTS.length) || !uint(d.shards) || !uint(d.shells) ||
@@ -92,6 +120,8 @@ const Profile = (() => {
         d.hero = 0;
         if (!own(d, 'magnet')) d.magnet = 0;
       }
+      // Les schémas 1 à 3 ne possèdent que la collection de pièces fixes.
+      if (file.version < 4) d.stash = [];
       // Valider les trois anciens secteurs avant d’ajouter les Forges.
       // Le profil peut avoir changé de héros depuis le début de l’expédition.
       if (!validProgress(d, file.version === 2 ? 3 : SECTORS)) return null;

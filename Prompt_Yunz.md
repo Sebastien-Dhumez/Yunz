@@ -1,6 +1,6 @@
 # Yunz · Les Cendres de Vesper
 
-**Brief de développement à partir de la version 0.5.0**
+**Brief de développement à partir de la version 0.6.0**
 
 Tu poursuis un hack’n’slash roguelite jouable sur navigateur mobile. Lis le README, lance les tests, puis repars des sources existantes. Prends en charge la conception, la programmation, les graphismes, les animations, les effets visuels, les bruitages, la composition musicale, l’interface et l’équilibrage. Travaille en français. Préserve les profils et les expéditions en cours. L’objectif à terme est une sortie sur Google Play et l’App Store. Attends une demande explicite pour engager une publication sur les stores ou activer des transactions.
 
@@ -56,6 +56,12 @@ La sentinelle d’os charge en ligne droite, le vampire ailé tire en reculant, 
 Le Brasier agit devant Néri. La Nova funèbre touche les ennemis dans toutes les directions. Six pouvoirs modifient ces combats. Double spectral rejoue le coup une seconde fois, Marque impie amplifie les dégâts suivants, Foudre noire relie les ennemis proches, Pacte vermeil soigne une esquive parfaite, Lame sépulcrale allonge la troisième frappe et Poigne du vide rapproche les cibles. Suggère les synergies au deuxième choix. L’Autel du sang donne une horde supplémentaire, un tirage d’équipement et la Griffe du spectre qui renforce les Échos de 15 %.
 
 Une arme, une armure et un talisman composent l’équipement. Trois pièces communes sont fournies au départ. Chaque secteur ajoute trois pièces à trouver. Garantir un tirage dès la fin de la deuxième salle, un autre à la victoire, et convertir les doublons en fragments quand la collection du secteur est complète. La forge coûte successivement 15, 35 et 70 fragments par pièce. Le joueur peut protéger ses pièces. Exclure les objets équipés, protégés ou initiaux du recyclage.
+
+### Équipements aléatoires depuis la 0.6.0
+
+Préserver les 15 pièces de collection. Générer séparément le butin des monstres de campagne. Les cinq raretés normal, magique, rare, légendaire et mythique correspondent à un, deux, trois, quatre et cinq effets distincts. Pour un effet donné, maintenir des plages de valeurs strictement croissantes et sans chevauchement. Appliquer les bonus dans les combats. Garantir une première trouvaille au plus tard à la sixième élimination et une pièce au moins rare à chaque gardien. Conserver les probabilités du README et les exemples du grimoire en accord avec le moteur.
+
+Afficher le butin sans interrompre le joueur. Permettre de comparer les pièces, de les porter en cours de partie et de restaurer la pièce initiale. Conserver les tirages après reprise et ne créditer qu’une fois le bilan. Protéger la collection, les pièces du sac et les sauvegardes antérieures. Vérifier le traitement des 180 emplacements, les bonus, la forge et le recyclage groupé.
 
 ## 6. Progression
 
@@ -153,6 +159,7 @@ Lors du passage dans Codex, commence par reproduire le lancement, exécuter les 
 | 0.4.0 · L’Aimant d’âme | Hordes, cristaux et attraction améliorée au Sanctuaire | Les sauvegardes 0.1 à 0.3 reprennent leurs vagues jusqu’au lieu suivant |
 | 0.4.1 · Sur les chemins de Vesper | Pouvoirs et voies en mouvement, guidage direct | Une fin de manche laisse les commandes actives |
 | 0.5.0 · Les Forges de l’Éclipse | Quatrième carte, Orin, Colosse, duel libre, trois pièces mythiques | Une partie 0.4.1 reprend après un duel sans perte ni gain indu |
+| 0.6.0 · Butin de Vesper | Cinq raretés, équipement en combat, comparaison et tri du sac | Les tirages et les effets sont conservés à la reprise et crédités une seule fois |
 | Alpha mobile | Commandes peaufinées, synchronisation, progression étendue, premiers paquets Android et iOS | Tests de reprise, de stabilité, de consommation et d’accessibilité sur appareils réels |
 | Bêta | Campagne complète, équilibrage, localisation, économie et intégrations en environnement de test | Les achats, les refus, les interruptions et les restaurations ont été éprouvés |
 | 1.0 | Versions candidates, pages de présentation, assistance et suivi des incidents | Validation humaine des versions et des informations de publication avant envoi |

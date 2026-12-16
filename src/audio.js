@@ -1,5 +1,5 @@
 /*
- * Yunz 0.5 — Les Cendres de Vesper
+ * Yunz 0.6 — Les Cendres de Vesper
  * Partition et synthèse originales, sans échantillons externes.
  * Les temps de la partition sont en croches, les hauteurs en notes MIDI.
  */
@@ -302,10 +302,27 @@ const Sound = (() => {
   const minInterval={hit:.048,drop:.13,pickup:.086,magnet:.5};
   const arpeggio=[0,1,2,3,4,3,2,1];
   let step=0;
-  function crystal(key,t,gap){
+  function harmony(t){
     const current=Math.max(0,tick+Math.floor((t-next)/eighth()));
     const row=maps[sceneName]?.[Math.floor(current/6)%16];
-    const chord=chords[row?.[0]||'e'],up=chord[3]<60?24:12;
+    return chords[row?.[0]||'e'];
+  }
+  // Une note par effet de la pièce. Les arpèges s’accordent avec la
+  // scène en cours, leur attaque décalée laisse passer le bruit du coup.
+  function findGear(tier,t){
+    const c=harmony(t);
+    const notes=[c[2],c[3],c[4],c[5],c[3]+12];
+    play(effects,'hiss',t+.034,2730,880,.084,.103,.004);
+    play(effects,'triangle',t+.037,515,178,.136,.096,.003);
+    for(let i=0;i<=tier;i++){
+      const f=hz(notes[i]+12),when=t+.064+i*.079;
+      play(effects,'shiver',when,f*1.004,f,i===tier ? .46 : .28,.094,.004,.014,i%2?-.18:.18)
+    }
+    if(tier>=3)note(effects,'choir',c[3],t+.16,.7,.05);
+    if(tier===4)play(effects,'sine',t+.384,hz(c[3]+12),hz(c[3]+12),.85,.074,.009,.058)
+  }
+  function crystal(key,t,gap){
+    const chord=harmony(t),up=chord[3]<60?24:12;
     if(key==='drop'){
       const f=hz(chord[5]+up);
       play(effects,'shiver',t+.036,f*1.012,f,.15,.043,.002);
@@ -331,6 +348,7 @@ const Sound = (() => {
     if(gap<(minInterval[key]??.075))return;
     last[key]=t;
     if(key==='drop'||key==='pickup'||key==='magnet')return crystal(key,t,gap);
+    if(/^gear[0-4]$/.test(key))return findGear(+key[4],t);
     const bend=.956+Math.random()*.082;
     const fx=(type,x,y,d,v,delay=0,attack=.003)=>play(effects,type,t+delay,x*bend,y*bend,d,v,attack);
     const chime=(n,v=.115,delay=0,d=.72)=>bell(effects,n,t+delay,v,d);

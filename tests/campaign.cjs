@@ -4,8 +4,8 @@
 const fs = require('node:fs'), path = require('node:path');
 const vm = require('node:vm'), assert = require('node:assert/strict');
 const src = f => fs.readFileSync(path.resolve(__dirname, '../src',f+'.js'),'utf8');
-const {G,V,World,Shards} = vm.runInThisContext('(()=>{'+['world','shards','rpg','voyage'].map(src).join('\n')+'\nreturn {G:RPG,V:Voyage,World,Shards}})()');
-const loadProfile=vm.runInThisContext('((localStorage,Date,globalThis)=>{'+src('profile')+'\nreturn Profile})');
+const {G,V,World,Shards,Loot} = vm.runInThisContext('(()=>{'+['world','shards','loot','rpg','voyage'].map(src).join('\n')+'\nreturn {G:RPG,V:Voyage,World,Shards,Loot}})()');
+const loadProfile=vm.runInThisContext('((localStorage,Date,globalThis)=>{'+src('loot')+'\n'+src('profile')+'\nreturn Profile})');
 const clone = o=>JSON.parse(JSON.stringify(o));
 
 // Instantané de test issu du moteur v0.1 (72f19dc). Un Écho en cours, une
@@ -18,6 +18,8 @@ const legacyV3 = {"version":2,"revision":2,"savedAt":1700000000000,"data":{"rank
 // Partie v0.4.1 (d61774e) après le Roi, rejouée avec le guidage, un cristal
 // en vol et trois pouvoirs proposés sur le trajet du troisième lieu.
 const legacyV41 = {"version":2,"revision":11,"savedAt":1700000000000,"data":{"rank":4,"shards":359,"shells":0,"blue":false,"unlockedBlue":false,"wins":3,"attempts":4,"run":{"loadout":{"area":0,"magnet":1,"level":5,"skill":"nova","gear":[[9,0],[10,0],[11,0]]},"stats":{"blade":"#ff7661","attack":128,"hp":42,"spell":100,"speed":1,"leech":true,"heal":6,"armor":2,"echo":1.35,"cd":1,"dash":1},"rank":4,"seed":4,"rng":3505603754,"hp":148,"maxHP":152,"time":30.933333333332858,"uid":29,"earned":40,"kills":29,"reroll":true,"powers":[],"previous":[0,3,4],"route":"","relic":false,"usedEcho":true,"usedWave":true,"perfects":7,"crystals":[{"id":232,"x":1188.9349189205766,"y":1138.6149485080896,"z":9.054860807814563,"age":0.3833333333333333,"value":3,"flight":0.05,"spin":-1,"ox":1189.0858508294125,"oy":1147.2877591894503,"dx":2.674354101936284,"dy":-29.69258071112088,"duration":0.49541849619272227,"burst":true}],"collected":25,"magnetTime":0,"x":1276.2770962760956,"y":1157.6306294803082,"dir":0.36737358260804803,"found":0,"room":3,"travel":true,"moving":true,"stage":"combat","age":0.3833333333333333,"enemies":[],"bullets":[],"rings":[],"echoes":[],"wave":0,"delay":0.35,"completed":false,"lock":0,"combo":1,"atk":0,"atkDur":0.292,"dash":0,"ifr":0.41666666666666585,"hit":0,"cd":0,"wd":0,"cdHeal":0,"last":{"time":30.466666666666217,"dir":2.624359987096332,"combo":1,"dmg":14,"range":40},"target":0,"clearing":0,"phase":1,"hitStop":0,"sigil":[],"hex":4,"siphon":0,"queue":["tcc","rctc","tcrcc","ccrctc"],"cards":[3,1,4],"buffer":0,"wait":0,"struck":true,"perfect":true,"dashDir":-0.5172326664934335,"guide":-1},"lastTrio":[3,1,4],"settings":{"music":0.55,"effects":0.8,"ambient":0.4,"muted":false,"left":false,"reduced":false,"aim":true,"large":false,"vibe":false,"low":false},"xp":744,"magnet":1,"sector":0,"stars":[1,1,1],"skill":"nova","bag":[{"id":0,"level":0,"locked":false},{"id":1,"level":0,"locked":false},{"id":2,"level":0,"locked":false},{"id":4,"locked":false,"level":0},{"id":3,"locked":false,"level":0},{"id":5,"locked":false,"level":0},{"id":8,"locked":false,"level":0},{"id":7,"locked":false,"level":0},{"id":6,"locked":false,"level":0},{"id":9,"locked":false,"level":0},{"id":10,"locked":false,"level":0},{"id":11,"locked":false,"level":0}],"worn":[9,10,11]},"cargo":{"unlocked":true,"crystalMs":0,"shellMs":0}};
+// Export 0.5.0 (07fc35c), Orin dans les Forges avec la garde active.
+const legacyV50 = {"version":3,"revision":3,"savedAt":1700000000000,"data":{"rank":4,"shards":116,"shells":2,"blue":false,"unlockedBlue":false,"wins":4,"attempts":6,"run":{"loadout":{"area":3,"hero":1,"magnet":3,"level":7,"skill":"nova","gear":[[12,0],[13,1],[14,2]]},"stats":{"blade":"#ffdb7a","attack":137,"hp":59,"spell":114,"speed":0.9,"leech":false,"heal":14,"armor":0,"echo":1.4,"cd":0.8,"dash":1.25},"rank":4,"seed":991,"rng":2768000410,"hp":169,"maxHP":169,"time":0.5666666666666668,"uid":4,"earned":0,"kills":0,"reroll":true,"powers":[],"previous":[0,1,4],"route":"","relic":false,"usedEcho":true,"usedWave":false,"perfects":0,"crystals":[],"collected":0,"magnetTime":0,"x":423.27366666666666,"y":693,"dir":0,"found":0,"room":1,"travel":false,"moving":true,"stage":"combat","age":0.5666666666666668,"enemies":[{"id":1,"type":"ray","hp":41,"max":41,"dmg":10,"speed":31.360000000000003,"rad":12,"x":354.6365213595549,"y":611.0113118682511,"dir":0.8738075562529879,"state":"walk","timer":0,"total":1,"delay":0.3333333333333333,"hit":0,"mark":0,"cycle":0,"stun":0,"gate":0,"face":0,"pair":0,"pairDir":0,"kx":0,"ky":0,"kind":"","second":false,"born":0.10333333333333339},{"id":2,"type":"crab","hp":52,"max":52,"dmg":11,"speed":38.080000000000005,"rad":11,"x":520.9528742415322,"y":624.65664696555,"dir":2.5310872249732643,"state":"walk","timer":0,"total":1,"delay":0.6233333333333327,"hit":0,"mark":0,"cycle":0,"stun":0,"gate":0,"face":0,"pair":0,"pairDir":0,"kx":0,"ky":0,"kind":"","second":false,"born":0.10333333333333339},{"id":3,"type":"toad","hp":98,"max":98,"dmg":15,"speed":28.000000000000004,"rad":14,"x":481.78278052336316,"y":790.6890888921963,"dir":-2.1104301061794386,"state":"walk","timer":0,"total":1,"delay":0.9133333333333333,"hit":0,"mark":0,"cycle":0,"stun":0,"gate":0,"face":0,"pair":0,"pairDir":0,"kx":0,"ky":0,"kind":"","second":false,"born":0.10333333333333339},{"id":4,"type":"crab","hp":52,"max":52,"dmg":11,"speed":38.080000000000005,"rad":11,"x":330.54699386516484,"y":750.376695576721,"dir":-0.5541084215589688,"state":"walk","timer":0,"total":1,"delay":1.203333333333334,"hit":0,"mark":0,"cycle":0,"stun":0,"gate":0,"face":0,"pair":0,"pairDir":0,"kx":0,"ky":0,"kind":"","second":false,"born":0.10333333333333339}],"bullets":[],"rings":[],"echoes":[{"time":0.3833333333333333,"dir":0,"combo":1,"dmg":14,"range":40,"x":426.52366666666666,"y":693,"age":0.016666666666666666,"perfect":false,"played":0}],"wave":1,"delay":-0.016666666666666618,"completed":false,"lock":0.19,"combo":1,"atk":0,"atkDur":0.2628,"dash":0.2,"ifr":0.23333333333333256,"hit":0,"cd":1.25,"wd":0,"cdHeal":0,"last":{"time":0.3833333333333333,"dir":0,"combo":1,"dmg":14,"range":40},"target":0,"clearing":0,"phase":1,"hitStop":0,"sigil":[],"hex":4,"siphon":0,"queue":["rctc","kccrc","kcctctc"],"cards":[],"buffer":0,"wait":0,"guardCd":3.6,"guard":1.2,"struck":true,"perfect":false,"dashDir":3.141592653589793},"lastTrio":[0,1,4],"settings":{"music":0.55,"effects":0.8,"ambient":0.4,"muted":false,"left":false,"reduced":false,"aim":true,"large":false,"vibe":false,"low":false},"xp":1012,"magnet":3,"hero":1,"sector":3,"stars":[1,1,1,1],"skill":"nova","bag":[{"id":0,"level":0,"locked":false},{"id":1,"level":0,"locked":false},{"id":2,"level":0,"locked":false},{"id":3,"level":3,"locked":true},{"id":4,"level":0,"locked":false},{"id":5,"level":1,"locked":false},{"id":6,"level":2,"locked":true},{"id":7,"level":3,"locked":false},{"id":8,"level":0,"locked":false},{"id":9,"level":1,"locked":true},{"id":10,"level":2,"locked":false},{"id":11,"level":3,"locked":false},{"id":12,"level":0,"locked":true},{"id":13,"level":1,"locked":false},{"id":14,"level":2,"locked":false}],"worn":[12,13,14]},"cargo":{"unlocked":true,"crystalMs":0,"shellMs":0}};
 const KEY='yunz.profile.v1';
 function account(old){
   const mem=new Map();
@@ -64,6 +66,8 @@ function play(user,seed,route='storm',stop=6){
   const area=initial.run.loadout.area;
   assert.equal(initial.run.loadout.magnet,initial.magnet);
   const startingBalance=initial.shards;
+  const startingStash=clone(initial.stash);
+  const drops=clone(initial.run.finds||[]);
   let collected=initial.run.collected;
   assert.equal(G.finish(initial,initial.run),null);
   assert.equal(G.sector(initial,0),false);
@@ -88,6 +92,11 @@ function play(user,seed,route='storm',stop=6){
       assert.equal(V.pending(r),'');
     }else{
       V.step(r,!r.travel&&r.room>=stop?idle:pilot(r),(tag,x,y,n)=>{
+        if(tag==='gear'){
+          assert.ok(Loot.valid(n));
+          assert.ok(!drops.some(item=>item.id===n.id));
+          drops.push(clone(n));
+        }
         if(tag==='pickup'){
           assert.ok(Number.isInteger(n)&&n>0);
           collected+=n;
@@ -108,9 +117,12 @@ function play(user,seed,route='storm',stop=6){
   assert.ok(['won','lost'].includes(r.stage),'Blocage de la partie');
   assert.equal(d.shards,startingBalance,'Les gains restent en attente jusqu’au bilan');
   assert.equal(r.collected,collected);
+  assert.deepEqual(d.stash,startingStash,'Les trouvailles sont en attente du bilan');
+  assert.deepEqual(r.finds||[],drops,'Les trouvailles restent identiques après les reprises');
   const before=clone(d),win=r.stage==='won';
   if(win){
     assert.ok(boss&&phase);
+    assert.ok(drops.at(-1)?.tier>=2,'Le gardien garantit une pièce au moins rare');
     assert.equal(r.earned,100);
     assert.equal(r.relic,route==='storm');
     assert.equal(sigils,area===2);
@@ -121,6 +133,11 @@ function play(user,seed,route='storm',stop=6){
   assert.equal(G.finish(d,clone(r)),null,'Un combat distinct ne peut être crédité');
   const reward=G.finish(d,r);
   assert.ok(reward);
+  const sorted=xs=>xs.slice().sort((a,b)=>a.id-b.id);
+  const expected=sorted([...startingStash,...drops]);
+  assert.ok(expected.length<=Loot.CAP);
+  assert.deepEqual(sorted(d.stash),expected);
+  assert.deepEqual(reward.finds.slice().sort((a,b)=>a-b),sorted(drops).map(item=>item.id));
   const xp=2*r.kills+10*(r.earned/20)+(win?30+10*area:0);
   assert.equal(reward.xp,xp);
   assert.equal(d.xp,before.xp+xp);
@@ -137,6 +154,7 @@ function play(user,seed,route='storm',stop=6){
   assert.equal(d.xp,before.xp+xp);
   user.reload();
   assert.equal(user.P.data.shards,balance);
+  assert.deepEqual(sorted(user.P.data.stash),expected,'Crédit unique des pièces après recharge');
   console.log(G.sectors[area].name,route,r.stage,r.room+' lieux visités',Math.round(r.time)+' s',r.hp+'/'+r.maxHP+' PV',reward.xp+' XP',collected+' fragments ramassés');
   return {r,reward,stages};
 }
@@ -263,7 +281,7 @@ assert.ok(G.sector(accountA.P.data,0));
   assert.equal(stats().heal,11);
   assert.equal(stats().cd,.8);
   assert.equal(G.change(d,'salvage',8),false);
-  assert.equal(G.change(d,'equip',99),false);
+  assert.equal(G.change(d,'equip',-99),false);
   assert.ok(G.change(d,'lock',5));
   accountA.reload();
   const updated=accountA.P.data;
@@ -318,6 +336,7 @@ for(const [stop,amount] of [[3,1],[4,2]]){
   const {r,reward}=play(failed,1,'storm',stop);
   assert.equal(r.stage,'lost');
   assert.equal(reward.loot.length,amount);
+  assert.ok(reward.finds.length,'La défaite conserve les trouvailles des monstres');
   assert.equal(failed.P.data.shards,(stop-1)*20+r.collected);
   assert.deepEqual(failed.P.data.stars,[0,0,0,0]);
   assert.equal(G.sector(failed.P.data,1),false);
@@ -391,7 +410,7 @@ function checkReposition(old,r){
 // Ancienne partie réellement jouable, lue localement et par import manuel.
 const migrated=account(legacy);
 const d=migrated.P.data;
-assert.equal(JSON.parse(migrated.P.exportJSON()).version,3);
+assert.equal(JSON.parse(migrated.P.exportJSON()).version,4);
 assert.deepEqual(d.run,legacy.data.run);
 assert.ok(V.valid(d.run));
 checkReposition(legacy.data.run,d.run);
@@ -460,7 +479,7 @@ assert.equal(restored.P.data.sector,3);
 {
   const user=account(legacyV41),d=user.P.data,manual=account();
   assert.ok(V.valid(d.run));
-  assert.deepEqual(d,{...legacyV41.data,hero:0,stars:[1,1,1,0]});
+  assert.deepEqual(d,{...legacyV41.data,hero:0,stars:[1,1,1,0],stash:[]});
   assert.ok(manual.P.importJSON(JSON.stringify(legacyV41),V.valid));
   assert.deepEqual(manual.P.data,d);
   assert.ok(G.unlocked(d,3));
@@ -479,4 +498,41 @@ assert.equal(restored.P.data.sector,3);
   assert.ok(G.sector(user.P.data,3),'La victoire du Roi donne accès aux Forges sans rejouer la cathédrale');
   assert.equal(G.snapshot(user.P.data).hero,1);
 }
-console.log('Campagne, coffres, forge, sorts, reprises et migrations 0.1 à 0.4.1 validés.');
+// Le nouveau système ne change ni les pièces historiques ni le combat
+// en cours. Les premières trouvailles proviennent des prochains adversaires.
+{
+  const user=account(legacyV50),manual=account();
+  const expected={...legacyV50.data,stash:[]};
+  assert.ok(V.valid(user.P.data.run));
+  assert.deepEqual(user.P.data,expected);
+  assert.ok(manual.P.importJSON(JSON.stringify(legacyV50),V.valid));
+  assert.deepEqual(manual.P.data,expected);
+  user.reload();
+  const r=user.P.data.run;
+  assert.equal(r.guard,1.2);
+  assert.equal(r.guardCd,3.6);
+  for(let i=0;i<60*90&&!r.finds?.length;i++)V.step(r,pilot(r));
+  assert.ok(r.finds?.length&&r.kills<=6);
+  assert.equal(user.P.data.stash.length,0);
+  user.reload();
+  const imported=account();
+  assert.ok(imported.P.importJSON(user.P.exportJSON(),V.valid));
+  assert.deepEqual(imported.P.data,user.P.data);
+  const completed=play(imported,r.seed);
+  const d=imported.P.data;
+  assert.equal(completed.r.stage,'won');
+  assert.deepEqual(d.bag,legacyV50.data.bag);
+  const o=d.stash[0],slot=o.id%3;
+  assert.ok(G.change(d,'equip',o.id));
+  assert.equal(d.worn[slot],o.id);
+  assert.ok(G.change(d,'forge',o.id));
+  assert.ok(G.change(d,'lock',o.id));
+  const snap=G.snapshot(d);
+  assert.ok(G.valid(snap));
+  assert.deepEqual(snap.gear[slot],[o.id,1,o]);
+  const run=d.run=V.start(42,d.rank,d.lastTrio,snap);
+  imported.reload();
+  assert.deepEqual(imported.P.data.run,run);
+  assert.ok(V.valid(imported.P.data.run));
+}
+console.log('Campagne, butin généré, coffres, forge, sorts, reprises et migrations 0.1 à 0.5.0 validés.');

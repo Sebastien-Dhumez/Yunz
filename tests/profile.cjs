@@ -3,7 +3,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const source = fs.readFileSync(path.join(__dirname,'../src/profile.js'),'utf8');
+const src = f => fs.readFileSync(path.join(__dirname,'../src',f+'.js'),'utf8');
+const source = [src('loot'),src('profile')].join('\n');
+const Loot = vm.runInThisContext('(()=>{'+src('loot')+'\nreturn Loot})()');
 let now = 1760000000000;
 const clock = {now: () => now};
 const advance = minutes => { now += minutes*60000; };
@@ -23,6 +25,7 @@ const waitOffline = minutes => {
 let p = load();
 assert(p.available);
 assert.equal(p.data.hero,0);
+assert.deepEqual([...p.data.stash],[]);
 assert.deepEqual([...p.data.stars],[0,0,0,0]);
 assert.equal(p.boat().unlocked,false);
 waitOffline(12*60);
@@ -161,7 +164,8 @@ mem.set('yunz.profile.v1',textV1);
 advance(30);
 p=load();
 const migrated=JSON.parse(p.exportJSON());
-assert.equal(migrated.version,3);
+assert.equal(migrated.version,4);
+assert.deepEqual(migrated.data.stash,[]);
 for(const [key,value] of Object.entries(legacy.data)) assert.deepEqual(migrated.data[key],value);
 assert.deepEqual(migrated.data.stars,[7,0,0,0]);
 assert.equal(migrated.data.hero,0);
@@ -201,6 +205,7 @@ assert.deepEqual(JSON.parse(p.exportJSON()).data,newData);
 const legacy2=JSON.parse(p.exportJSON());
 legacy2.version=2;
 delete legacy2.data.hero;
+delete legacy2.data.stash;
 legacy2.data.stars.pop();
 const exportV2=JSON.stringify(legacy2);
 mem.set('yunz.profile.v1',exportV2);
@@ -229,9 +234,21 @@ assert(p.save());
 const forgeData=JSON.parse(p.exportJSON()).data;
 p=load();
 assert.deepEqual(JSON.parse(p.exportJSON()).data,forgeData);
-const exportV3=p.exportJSON();
+const legacy3=JSON.parse(p.exportJSON());
+legacy3.version=3;
+delete legacy3.data.stash;
+const exportV3=JSON.stringify(legacy3);
+mem.set('yunz.profile.v1',exportV3);
+p=load();
+assert.deepEqual(JSON.parse(p.exportJSON()).data,forgeData);
+assert(p.importJSON(exportV3,()=>true));
+assert.deepEqual(JSON.parse(p.exportJSON()).data,forgeData);
+const exportV4=p.exportJSON();
 for(const edit of [
-  d=>d.run.practice=true,
+  d=>d.run.practice=true, d=>delete d.stash, d=>d.stash=null,
+  d=>d.stash.push(d.bag[0]), d=>d.run.finds=null, d=>d.run.finds=d.bag,
+  d=>d.run.loadout={lootBase:-1}, d=>d.run.loadout={lootBase:null},
+  d=>d.run.loadout={lootBase:1.5}, d=>d.run.loadout={lootBase:Number.MAX_SAFE_INTEGER},
   d=>delete d.hero, d=>d.hero=-1, d=>d.hero=2, d=>d.hero='1', d=>d.hero=.5,
   d=>delete d.magnet,
   d=>d.magnet=-1, d=>d.magnet=4, d=>d.magnet=1.5, d=>d.magnet=null,
@@ -242,16 +259,55 @@ for(const edit of [
   d=>d.bag[0].level=4, d=>d.bag[1].id=15, d=>d.bag[2].locked=0,
   d=>d.worn=[0,1], d=>d.worn=[0,1,8], d=>d.worn=[0,2,1], d=>d.worn=[0,-2,11]
 ]) {
-  const file=JSON.parse(exportV3);
+  const file=JSON.parse(exportV4);
   edit(file.data);
   assert(!p.importJSON(JSON.stringify(file),()=>true),String(edit));
-  assert.equal(p.exportJSON(),exportV3);
+  assert.equal(p.exportJSON(),exportV4);
 }
 assert(!p.importJSON(textV1.replace('"rank":3','"rank":4'),()=>true));
-assert(!p.importJSON(exportV3.replace('"version": 3','"version": 4'),()=>true));
-assert.equal(p.exportJSON(),exportV3);
+assert(!p.importJSON(exportV4.replace('"version": 4','"version": 5'),()=>true));
+assert.equal(p.exportJSON(),exportV4);
 assert(p.importJSON(exportV2,()=>true));
 assert.deepEqual(JSON.parse(p.exportJSON()).data,newData);
-assert(p.importJSON(exportV3,()=>true));
+assert(p.importJSON(exportV4,()=>true));
 assert.deepEqual(JSON.parse(p.exportJSON()).data,forgeData);
-console.log('OK · Migrations v1 et v2, import v3, partie conservée, 4 secteurs, 2 héros, expérience, rang 4, compétence et équipement.');
+// Un inventaire rempli et une prise en attente peuvent coexister sans
+// attribution en double. Les identifiants réservent les trois emplacements.
+const roll=id=>Loot.roll({seed:11,kills:id,loadout:{area:3}},{type:'boss',id});
+const stash=Array.from({length:Loot.CAP},(_,i)=>roll(i+1));
+const item=stash[0],slot=item.id%3;
+item.level=3;
+item.locked=true;
+p.data.stash=stash;
+p.data.worn[slot]=item.id;
+p.data.run.loadout={lootBase:Loot.CAP};
+p.data.run.finds=[roll(Loot.CAP+1)];
+assert(p.save());
+const full=p.exportJSON();
+p=load();
+assert.deepEqual(JSON.parse(p.exportJSON()).data,JSON.parse(full).data);
+for(const edit of [
+  d=>d.stash.push(d.run.finds.pop()),
+  d=>d.stash[1]=d.stash[0],
+  d=>{d.run=null;d.stash[1].id=Number.MAX_SAFE_INTEGER-4+d.stash[1].id%3},
+  d=>d.stash[0].mods[0][1]=999999,
+  d=>d.stash[0].mods.pop(),
+  d=>d.stash[0].tier=-1,
+  d=>d.stash[0].name='Pièce étrangère',
+  d=>d.worn[(slot+1)%3]=item.id,
+  d=>d.worn[d.run.finds[0].id%3]=d.run.finds[0].id,
+  d=>d.run.finds.push(d.stash[0]),
+  d=>d.run.finds.push(d.run.finds[0]),
+  d=>d.run.finds[0].mods[0][1]=0,
+  d=>delete d.run.loadout.lootBase,
+  d=>d.run.loadout.lootBase--,
+  d=>d.run.loadout.lootBase++
+]){
+  const file=JSON.parse(full),snapshot=p.exportJSON();
+  edit(file.data);
+  assert(!p.importJSON(JSON.stringify(file),()=>true),String(edit));
+  assert.equal(p.exportJSON(),snapshot);
+}
+assert(p.importJSON(full,()=>true));
+assert.deepEqual(JSON.parse(p.exportJSON()).data,JSON.parse(full).data);
+console.log('OK · Migrations v1 à v3, import v4, partie conservée, inventaire plein, affixes, identifiants et crédit en attente.');

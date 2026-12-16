@@ -6,7 +6,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const src = f => fs.readFileSync(path.resolve(__dirname,'../src',f+'.js'),'utf8');
-const {V,G,World} = vm.runInThisContext('(()=>{'+['world','shards','rpg','voyage'].map(src).join('\n')+'\nreturn {V:Voyage,G:RPG,World}})()');
+const {V,G,World} = vm.runInThisContext('(()=>{'+['loot','world','shards','rpg','voyage'].map(src).join('\n')+'\nreturn {V:Voyage,G:RPG,World}})()');
 const idle={x:0,y:0,attack:false,dash:false,wave:false,aim:true};
 const clone = o=>JSON.parse(JSON.stringify(o));
 assert.equal(World.W,3840);
@@ -271,7 +271,7 @@ assert.ok(!V.valid({...testSave,loadout:{...testSave.loadout,magnet:4}}));
 const storeMap=new Map();
 const localStorage={getItem:k=>storeMap.get(k)??null,setItem:(k,v)=>storeMap.set(k,v),removeItem:k=>storeMap.delete(k)};
 function mount(){
-  return vm.runInNewContext(fs.readFileSync(path.resolve(__dirname,'../src/profile.js'),'utf8')+'\nProfile',{localStorage});
+  return vm.runInNewContext(src('loot')+'\n'+src('profile')+'\nProfile',{localStorage});
 }
 let profile=mount(),r=V.start(3810),saves=0,resumedFlight=false;
 const journeys=new Set();

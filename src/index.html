@@ -28,10 +28,10 @@
 <div class="hud">
 <div id="player"><div class="portrait"><canvas width="32" height="32" id="avatar"></canvas></div><div class="vitals"><div id="hpText"></div><div class="bar"><div id="hp"></div></div></div></div>
 <div id="progress"><div id="where"></div><div class="steps" id="steps"></div></div>
-<div id="endhud"><div class="total" id="wallet"><i data-icon="gem"></i><span id="cash">0</span></div><span id="duelClock" hidden></span><button class="round" data-icon="pause" data-do="pause" id="pause" aria-label="Pause"></button></div>
+<div id="endhud"><button id="satchel" data-do="finds" aria-label="Butin" hidden><i data-icon="bag"></i><b id="findCount"></b></button><div class="total" id="wallet"><i data-icon="gem"></i><span id="cash">0</span></div><span id="duelClock" hidden></span><button class="round" data-icon="pause" data-do="pause" id="pause" aria-label="Pause"></button></div>
 </div>
 <div id="boss" hidden><span id="bossName">Le Veilleur</span><div class="bar"><div></div></div></div>
-<div id="tip"></div><div id="notice"></div>
+<div id="lootBanner" role="status" hidden></div><div id="tip"></div><div id="notice"></div>
 <div id="pad"><div id="stickzone"><div id="base"><i data-icon="axes"></i><div id="knob"></div></div></div>
 <div id="actions"><button id="swing" data-key="attack" class="act" aria-label="Frapper"><i data-icon="sword"></i><small>J</small></button>
 <button id="roll" data-key="dash" class="act" aria-label="Esquiver"><i data-icon="dash"></i><span></span><small>Espace</small></button>
@@ -51,6 +51,7 @@
 @@sprites.js@@
 @@scenery.js@@
 @@audio.js@@
+@@loot.js@@
 @@profile.js@@
 @@world.js@@
 @@shards.js@@
@@ -59,6 +60,7 @@
 @@atlas.js@@
 @@rpg.js@@
 @@voyage.js@@
+@@itemart.js@@
 @@effects.js@@
 @@ui.js@@
 @@main.js@@

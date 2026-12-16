@@ -468,6 +468,133 @@ i{display:inline-flex;align-items:center;justify-content:center;flex:none;font-s
  .tools{gap:7px}
  .armory .loadout .sigil{font-size:.78rem}
 }
+/* Le butin est conservé dès la chute. Le sac est la seule entrée du HUD. */
+#satchel{--tone:#f7ce8c;flex:none;width:42px;height:42px;min-height:42px;background:linear-gradient(145deg,#643146,#251424);border:1.5px solid var(--tone);border-radius:8px;box-shadow:0 0 0 2px #160918, inset 0 0 0 3px #1c0c1a;color:var(--tone)}
+#satchel b{position:absolute;bottom:-6px;right:-5px;padding:1px 5px;min-width:20px;border-radius:20px;background:#23101d;border:1px solid currentColor;font-size:.8rem;line-height:1.3}
+#lootBanner{position:absolute;top:calc(var(--t) + clamp(38px,7vh,66px) + 10px);right:var(--r);display:flex;align-items:center;text-align:left;gap:8px;max-width:31vw;padding:5px 12px 5px 6px;color:var(--tone);background:linear-gradient(110deg,#352134ef,#120a18eb);border:1px solid var(--tone);box-shadow:0 3px 12px #1007196b;border-radius:6px;pointer-events:none}
+#lootBanner strong,#lootBanner small{display:block;line-height:1.3}
+#lootBanner small{font-size:.77rem;color:#ffe9cd}
+#lootBanner strong{font:700 1rem Georgia,serif}
+#lootBanner .jewel{width:37px;height:37px}
+#lootBanner .itemArt{width:35px;height:35px}
+.itemArt{display:block;width:100%;height:auto;flex:none;image-rendering:pixelated}
+.jewel{display:inline-grid;place-items:center;flex:none;width:46px;height:46px;border-radius:6px;position:relative;background:radial-gradient(closest-side,color-mix(in srgb,var(--tone) 23%,#211828),#170f20);color:var(--tone);border:1px solid color-mix(in srgb,var(--tone) 65%,#170b17);box-shadow:0 0 0 2px #120a14, inset 0 0 0 2px #20111c}
+.jewel .itemArt{width:42px;height:42px;filter:drop-shadow(0 1px 1px #0f051a)}
+.sheet:is(.bag,.finds,.detail,.found,.odds,.bulk){width:min(94vw,730px)}
+.sheet .row button{touch-action:manipulation}
+.sheet:is(.bag,.finds,.detail,.found,.odds,.bulk) .row{gap:9px}
+.sheet:is(.bag,.finds,.detail,.found,.odds,.bulk) .row button{min-width:0;padding:9px 14px}
+.gearTabs,.grades{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px auto}
+.gearTabs button,.grades button{--tone:var(--gold);border:1px solid #885e59;border-radius:5px;color:#dac9bf;background:linear-gradient(#3a2434,#221724);font-size:.98rem}
+.gearTabs button[aria-pressed=true],.grades button[aria-pressed=true]{color:var(--tone);border-color:var(--tone);background:linear-gradient(145deg,#66324a,#321627);box-shadow:0 0 0 1px var(--tone),inset 0 0 0 2px #331326}
+.relics,.contrast,.oddsBody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.relic{color:var(--tone);border:1px solid #78504b;background:linear-gradient(130deg,#37212f,#190f20);text-align:left;justify-content:flex-start;gap:12px;padding:9px 12px;border-radius:6px;min-height:64px}
+.relic.dressed{border-color:var(--tone);background:linear-gradient(135deg,#612539,#2d1727)}
+.relic strong,.traits strong{display:block;font:700 1.05rem/1.2 Georgia,serif;color:var(--tone)}
+.relic small,.traits small{display:block;color:#e0cfc5;font-size:.86rem}
+.relic small{margin-top:3px}
+.relic .status{color:#93e5d7}
+.received{max-height:34vh;overflow-y:auto;overscroll-behavior:auto;margin:10px auto;touch-action:pan-y;padding:3px}
+.received .relic{gap:8px;padding:7px}
+.received .relic strong{font-size:.93rem}
+.received .relic small{font-size:.78rem}
+.received .jewel{width:39px;height:39px}
+.received .itemArt{width:36px;height:36px}
+.traits,.probability{border:1px solid #795546;border-radius:7px;padding:16px;text-align:left;background:linear-gradient(140deg,#301e2f,#150f1a)}
+.traits:first-child{border-color:var(--tone);background:linear-gradient(140deg,color-mix(in srgb,var(--tone) 12%,#291225),#170e1b 80%)}
+.traits:only-child{grid-column:1/-1;width:min(100%,395px);margin:auto}
+.traits>div{display:flex;align-items:center;gap:13px}
+.traits .jewel{width:60px;height:60px}
+.traits .itemArt{width:56px;height:56px}
+.traits small{letter-spacing:.115em;text-transform:uppercase;font-size:.72rem;color:#e0c0ab}
+.traits strong{margin:3px 0;font-size:1.2rem}
+.traits em{color:var(--tone);font-style:normal;font-size:.88rem}
+.traits ul{list-style:none;padding:9px 0 0;margin:13px 0 0;border-top:1px solid #fed18a38;font-size:.96rem;line-height:1.52}
+.traits li{position:relative;padding-left:14px}
+.traits li:before{content:'◆';color:var(--tone);font-size:.55rem;position:absolute;left:0;top:.48em}
+.traits .forged{color:#ffd69e}
+.delta{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:11px 0 0}
+.delta span{font-size:.86rem;background:#140d1a;padding:3px 8px;border-radius:4px}
+.delta .up{color:#85f0c4}.delta .down{color:#ff998b}
+.grades{grid-template-columns:repeat(5,minmax(0,1fr))}
+.grades button{border-color:#765156;flex-direction:column;gap:2px;min-height:57px;padding:6px 3px}
+.grades strong{color:var(--tone)}
+.grades button[aria-pressed=true]{background:linear-gradient(120deg,color-mix(in srgb,var(--tone) 24%,#291425),#201020)}
+.grades small{color:#f3ded6}
+.oddsBody{grid-template-columns:1.35fr 1fr}
+.probability{align-self:stretch}
+.probability div{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #eed39b33;padding:10px 0;gap:10px}
+.probability b{color:#ffe69d}
+@media (orientation:portrait){
+ #lootBanner{top:calc(var(--t) + 70px + clamp(48px,14.6vw,73px));max-width:94%;width:max-content;left:50%;right:auto;transform:translateX(-50%)}
+ #lootBanner:not([hidden])~#notice{visibility:hidden}
+ #endhud{gap:10px}
+ .sheet:is(.bag,.finds,.detail,.found,.odds,.bulk){width:min(95vw,545px)}
+}
+@media (max-width:500px){
+ .relics,.contrast,.oddsBody{grid-template-columns:1fr;gap:7px}
+ .grades{grid-template-columns:repeat(6,1fr);gap:7px}
+ .grades button{grid-column:span 2;font-size:.87rem;min-height:46px;padding:4px 1px}
+ .grades button:nth-child(n+4){grid-column:span 3}
+ .traits,.probability{padding:10px}
+ .traits .jewel{width:50px;height:50px}
+ .traits .itemArt{width:47px;height:47px}
+ .traits strong{font-size:1.05rem}
+ .traits ul{font-size:.9rem;line-height:1.38;padding-top:7px;margin-top:8px}
+ .probability h3{font-size:1.03rem}
+ .probability div{padding:4px;font-size:.89rem}
+ .relic{min-height:55px;padding:6px 10px}
+ .relic strong{font-size:.98rem}
+ .relic .jewel{width:41px;height:41px}
+ .relic .itemArt{width:38px;height:38px}
+ .sheet:is(.bag,.finds,.detail,.found,.odds,.bulk) .row button{font-size:.92rem;padding:8px 10px}
+ .relic small.status{margin-top:1px}
+ .gearTabs button{font-size:.92rem}
+ .sheet:is(.bag,.finds,.detail,.found,.odds,.bulk) h2{margin-bottom:10px;font-size:1.44rem}
+ .sheet:is(.bag,.finds,.detail,.found,.odds,.bulk) .hint{font-size:.84rem;margin:10px 0}
+ .delta{gap:4px}
+ .delta span{font-size:.78rem;padding:2px 6px}
+}
+@media(max-width:370px){
+ #satchel{width:36px;height:39px;min-height:39px}
+ #endhud{gap:8px}
+ #wallet{padding:3px 6px;font-size:.89rem}
+ #player .vitals{min-width:99px}
+}
+@media(max-width:335px){
+ #wallet svg{width:13px}
+ #endhud{gap:6px}
+ #wallet{padding:3px 4px;gap:2px}
+ #satchel{width:34px}
+}
+@media (orientation:landscape) and (max-height:530px){
+ .sheet:is(.bag,.finds,.detail,.found,.odds,.bulk) .over{display:none}
+ .sheet:is(.bag,.finds,.detail,.found,.odds,.bulk) h2{font-size:1.24rem;margin:3px 20px 10px}
+ .sheet:is(.bag,.finds,.detail,.found,.odds,.bulk) .row button{padding:5px 12px;font-size:.92rem;min-height:40px}
+ .sheet:is(.bag,.finds,.detail,.found,.odds,.bulk) .hint{font-size:.82rem;margin:6px auto}
+ .grades,.gearTabs{margin:8px auto}
+ .grades button{min-height:44px;padding:3px 2px;font-size:.87rem}
+ .traits,.probability{padding:8px 11px}
+ .traits ul{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:.82rem;line-height:1.33;margin-top:6px;padding-top:5px}
+ .traits .jewel{width:46px;height:46px}
+ .traits .itemArt{width:42px;height:42px}
+ .traits strong{font-size:1.01rem}
+ .traits small{font-size:.65rem}
+ .probability div{padding:4px 0;font-size:.87rem}
+ .probability h3{font-size:1rem}
+ .relic{padding:6px;min-height:50px}
+ .relic .jewel{width:38px;height:38px}
+ .relic .itemArt{width:36px;height:36px}
+ .relic strong{font-size:.94rem}
+ .relic small{font-size:.78rem;margin-top:1px}
+ .delta{margin:6px 0;gap:4px}
+ .delta span{font-size:.8rem}
+ #lootBanner{max-width:28vw}
+}
+@media (orientation:landscape) and (min-width:780px) and (max-height:530px){
+ .sheet:is(.bag,.bulk,.finds) .relics{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .sheet:is(.bag,.bulk,.finds) .relic{gap:7px}
+}
 </style></head>
 <body>
 <main id="game">
@@ -522,10 +649,10 @@ i{display:inline-flex;align-items:center;justify-content:center;flex:none;font-s
 <div class="hud">
 <div id="player"><div class="portrait"><canvas width="32" height="32" id="avatar"></canvas></div><div class="vitals"><div id="hpText"></div><div class="bar"><div id="hp"></div></div></div></div>
 <div id="progress"><div id="where"></div><div class="steps" id="steps"></div></div>
-<div id="endhud"><div class="total" id="wallet"><i data-icon="gem"></i><span id="cash">0</span></div><span id="duelClock" hidden></span><button class="round" data-icon="pause" data-do="pause" id="pause" aria-label="Pause"></button></div>
+<div id="endhud"><button id="satchel" data-do="finds" aria-label="Butin" hidden><i data-icon="bag"></i><b id="findCount"></b></button><div class="total" id="wallet"><i data-icon="gem"></i><span id="cash">0</span></div><span id="duelClock" hidden></span><button class="round" data-icon="pause" data-do="pause" id="pause" aria-label="Pause"></button></div>
 </div>
 <div id="boss" hidden><span id="bossName">Le Veilleur</span><div class="bar"><div></div></div></div>
-<div id="tip"></div><div id="notice"></div>
+<div id="lootBanner" role="status" hidden></div><div id="tip"></div><div id="notice"></div>
 <div id="pad"><div id="stickzone"><div id="base"><i data-icon="axes"></i><div id="knob"></div></div></div>
 <div id="actions"><button id="swing" data-key="attack" class="act" aria-label="Frapper"><i data-icon="sword"></i><small>J</small></button>
 <button id="roll" data-key="dash" class="act" aria-label="Esquiver"><i data-icon="dash"></i><span></span><small>Espace</small></button>
@@ -2711,7 +2838,7 @@ const Scenery = (() => {
 })();
 
 /*
- * Yunz 0.5 — Les Cendres de Vesper
+ * Yunz 0.6 — Les Cendres de Vesper
  * Partition et synthèse originales, sans échantillons externes.
  * Les temps de la partition sont en croches, les hauteurs en notes MIDI.
  */
@@ -3014,10 +3141,27 @@ const Sound = (() => {
   const minInterval={hit:.048,drop:.13,pickup:.086,magnet:.5};
   const arpeggio=[0,1,2,3,4,3,2,1];
   let step=0;
-  function crystal(key,t,gap){
+  function harmony(t){
     const current=Math.max(0,tick+Math.floor((t-next)/eighth()));
     const row=maps[sceneName]?.[Math.floor(current/6)%16];
-    const chord=chords[row?.[0]||'e'],up=chord[3]<60?24:12;
+    return chords[row?.[0]||'e'];
+  }
+  // Une note par effet de la pièce. Les arpèges s’accordent avec la
+  // scène en cours, leur attaque décalée laisse passer le bruit du coup.
+  function findGear(tier,t){
+    const c=harmony(t);
+    const notes=[c[2],c[3],c[4],c[5],c[3]+12];
+    play(effects,'hiss',t+.034,2730,880,.084,.103,.004);
+    play(effects,'triangle',t+.037,515,178,.136,.096,.003);
+    for(let i=0;i<=tier;i++){
+      const f=hz(notes[i]+12),when=t+.064+i*.079;
+      play(effects,'shiver',when,f*1.004,f,i===tier ? .46 : .28,.094,.004,.014,i%2?-.18:.18)
+    }
+    if(tier>=3)note(effects,'choir',c[3],t+.16,.7,.05);
+    if(tier===4)play(effects,'sine',t+.384,hz(c[3]+12),hz(c[3]+12),.85,.074,.009,.058)
+  }
+  function crystal(key,t,gap){
+    const chord=harmony(t),up=chord[3]<60?24:12;
     if(key==='drop'){
       const f=hz(chord[5]+up);
       play(effects,'shiver',t+.036,f*1.012,f,.15,.043,.002);
@@ -3043,6 +3187,7 @@ const Sound = (() => {
     if(gap<(minInterval[key]??.075))return;
     last[key]=t;
     if(key==='drop'||key==='pickup'||key==='magnet')return crystal(key,t,gap);
+    if(/^gear[0-4]$/.test(key))return findGear(+key[4],t);
     const bend=.956+Math.random()*.082;
     const fx=(type,x,y,d,v,delay=0,attack=.003)=>play(effects,type,t+delay,x*bend,y*bend,d,v,attack);
     const chime=(n,v=.115,delay=0,d=.72)=>bell(effects,n,t+delay,v,d);
@@ -3116,14 +3261,120 @@ const Sound = (() => {
   return {start,scene,sfx,volume,suspend,resume};
 })();
 
+/* Le butin dépend de la graine et de l’adversaire. Aucune lecture des
+   générateurs réservés aux combats, aux cartes ou aux cristaux. */
+const Loot=(()=>{
+ const CAP=180;
+ const tiers=['Normal','Magique','Rare','Légendaire','Mythique'];
+ const colors=['#d7dfea','#6bbdff','#ffe16c','#ff954b','#ff78e6'];
+ // Les indices de nom restent stables pour les sauvegardes et les icônes.
+ const names=[
+   ['Lame de brume','Rapière du deuil','Sabre des ombres','Épée de minuit','Flamberge solaire','Dague du guet','Glaive de givre','Croc du couchant'],
+   ['Cotte de veillée','Cuirasse de fer','Cape des voiles','Plastron d’ivoire','Robe du chœur','Harnois du roi','Manteau de suie','Égide de l’aube'],
+   ['Sceau des âmes','Œil de jais','Lune captive','Larme des saints','Clé du tombeau','Croix de nacre','Rose des cendres','Étoile de Vesper']
+ ];
+ const title=o=>names[o.id%3][o.name];
+ const salvage=o=>[4,8,14,24,40][o.tier]+5*o.level;
+ // La première propriété est tirée parmi les trois spécialités de la pièce.
+ // Les suivantes sont tirées sans remise dans toute la ligne.
+ const pools=[
+   ['attack','speed','echo','spell','dash','cd','hp'],
+   ['hp','heal','dash','echo','cd','spell','speed'],
+   ['spell','echo','cd','hp','heal','dash','attack']
+ ];
+ // Une tranche par rareté. La borne supérieure est exclue et devient
+ // le minimum de la rareté suivante, y compris au moment d’un import.
+ const bands={
+   attack:[3,6,9,13,17,23], hp:[5,9,14,20,27,36], speed:[1,3,5,7,9,12],
+   spell:[4,8,12,17,22,28], echo:[5,10,15,21,28,36], heal:[1,3,5,7,9,11],
+   dash:[2,4,6,9,12,16], cd:[2,4,6,9,12,16]
+ };
+ const effects={
+   attack:v=>'+'+v+' % de dégâts de lame',
+   hp:v=>'+'+v+' PV maximum',
+   speed:v=>'−'+v+' % de durée des frappes',
+   spell:v=>'+'+v+' % de dégâts du sort',
+   echo:v=>'+'+v+' % de dégâts des Échos',
+   heal:v=>'+'+v+' PV tous les 5 ennemis',
+   dash:v=>'−'+v+' % de recharge de l’esquive',
+   cd:v=>'−'+v+' % de recharge du sort'
+ };
+ const describe=(key,value)=>effects[key](value);
+ function valid(o){
+   if(!o||typeof o!=='object'||Array.isArray(o)||Object.keys(o).length!==6||
+     !Number.isSafeInteger(o.id)||o.id<15||!Number.isInteger(o.tier)||o.tier<0||o.tier>=tiers.length||
+     !Number.isInteger(o.name)||o.name<0||o.name>=names[o.id%3].length||
+     !Number.isInteger(o.level)||o.level<0||o.level>3||typeof o.locked!=='boolean'||
+     !Array.isArray(o.mods)||o.mods.length!==o.tier+1)return false;
+   const pool=pools[o.id%3],seen=new Set();
+   for(const mod of o.mods){
+     if(!Array.isArray(mod)||mod.length!==2)return false;
+     const [key,v]=mod;
+     if(!pool.includes(key)||seen.has(key)||!Number.isInteger(v)||
+       v<bands[key][o.tier]||v>=bands[key][o.tier+1])return false;
+     seen.add(key)
+   }
+   return true
+ }
+ // Les seuils cumulés de rareté sont en pourcentage, après le jet de chute.
+ const ordinary={chance:5,limits:[50,80,95,99,100]};
+ const knight={chance:15,limits:[30,65,90,98,100]};
+ const guardian={chance:100,limits:[0,0,70,95,100]};
+ function odds(tier){
+   return [ordinary,knight,guardian].map(({limits})=>limits[tier]-(limits[tier-1]??0))
+ }
+ function roll(r,e){
+   if(r.practice)return null;
+   let seed=r.seed^Math.imul(e.id,0x632be59b)^Math.imul(r.loadout.area+1,0x85157af5);
+   function draw(count){
+     seed=(seed+0x6d2b79f5)|0;
+     let t=Math.imul(seed^(seed>>>15),1|seed);
+     t^=t+Math.imul(t^(t>>>7),61|t);
+     return Math.floor(((t^(t>>>14))>>>0)/4294967296*count)
+   }
+   const table=e.type==='boss'?guardian:e.type==='king'?knight:ordinary;
+   const first=r.kills===6&&!r.finds?.length;
+   if(draw(100)>=table.chance&&!first)return null;
+   const chance=draw(100),tier=table.limits.findIndex(limit=>chance<limit);
+   const slot=draw(3),name=draw(names[slot].length),pool=pools[slot].slice(),mods=[];
+   for(let i=0;i<=tier;i++){
+     const [key]=pool.splice(draw(i?pool.length:3),1),b=bands[key];
+     mods.push([key,b[tier]+draw(b[tier+1]-b[tier])])
+   }
+   const id=15+3*((r.loadout.lootBase??0)+e.id)+slot;
+   return {id,tier,name,mods,level:0,locked:false}
+ }
+ // Exemples du grimoire avec un même effet à chaque palier.
+ function sample(tier){
+   return roll({seed:[46,76,82,117,1021][tier],kills:6,loadout:{area:0}},{id:6,type:'crab'})
+ }
+ // Les durées se multiplient. Chaque réduction garde son effet et aucune
+ // combinaison ne peut supprimer entièrement une recharge.
+ function apply(stats,gear){
+   for(const [id,,piece] of gear){
+     if(!piece)continue;
+     if(id%3===0)stats.blade=colors[piece.tier];
+     for(const [key,v] of piece.mods){
+       if(key==='speed'||key==='cd'||key==='dash')stats[key]*=1-v/100;
+       else if(key==='echo')stats.echo+=v/100;
+       else stats[key]+=v
+     }
+   }
+   return stats
+ }
+ return {CAP,tiers,colors,title,describe,valid,roll,sample,apply,salvage,odds}
+})();
+
 /* Yunz · sauvegardes locales et reliquaire.
    Les clés historiques boat, shards et shells désignent le reliquaire, les
    fragments d’âme et les runes. Le jeu transmet les transitions de visibilité. */
 const Profile = (() => {
   'use strict';
   // La clé de stockage reste stable, seul le schéma interne évolue.
-  const KEY = 'yunz.profile.v1', BACKUP = KEY + '.backup', VERSION = 3;
+  const KEY = 'yunz.profile.v1', BACKUP = KEY + '.backup', VERSION = 4;
   const SECTORS = 4, SLOTS = 3;
+  // Comme RPG.valid, réserver les identifiants de la prochaine expédition.
+  const MAX_BASE = (Number.MAX_SAFE_INTEGER - 1000) / SLOTS;
   const HOUR = 3600000, LIMIT = 12 * HOUR, COSTS = [20, 30, 50, 100];
   const defaults = {
     music: .55, effects: .8, ambient: .4, muted: false, left: false,
@@ -3133,7 +3384,7 @@ const Profile = (() => {
     const worn = [0,1,2];
     return {
       xp: 0, magnet: 0, hero: 0, sector: 0, stars: [wins,0,0,0], skill: 'burst',
-      bag: worn.map(id => ({id, level: 0, locked: false})), worn
+      bag: worn.map(id => ({id, level: 0, locked: false})), worn, stash: []
     };
   }
   const data = {
@@ -3165,6 +3416,7 @@ const Profile = (() => {
         (d.sector > 0 && !d.stars[d.sector-1]) ||
         !(d.skill === 'burst' || (d.skill === 'nova' && d.rank >= 4)) ||
         !Array.isArray(d.bag) || d.bag.length > itemCount ||
+        !Array.isArray(d.stash) || d.stash.length > Loot.CAP ||
         !Array.isArray(d.worn) || d.worn.length !== SLOTS) return false;
     const owned = new Set();
     for (const item of d.bag) {
@@ -3172,9 +3424,34 @@ const Profile = (() => {
           !uint(item.level,3) || typeof item.locked !== 'boolean') return false;
       owned.add(item.id);
     }
-    // Dans l'ordre, les emplacements sont l'arme, l'armure et le talisman.
-    return d.worn.every((id,slot) =>
-      id === -1 || (owned.has(id) && id % SLOTS === slot));
+    let last = 0;
+    const ordinal = id => Math.floor((id - SLOTS * (SECTORS + 1)) / SLOTS);
+    for (const item of d.stash) {
+      if (!Loot.valid(item) || owned.has(item.id)) return false;
+      owned.add(item.id);
+      last = Math.max(last,ordinal(item.id));
+    }
+    if (last > MAX_BASE) return false;
+    // Le sanctuaire équipe uniquement des objets déjà crédités.
+    if (!d.worn.every((id,slot) =>
+      id === -1 || (owned.has(id) && id % SLOTS === slot))) return false;
+    // Une expédition peut avoir commencé avant le recyclage d’une pièce.
+    // Les identifiants des trouvailles restent réservés au-delà de cet indice.
+    if (d.run !== null) {
+      const base = d.run?.loadout?.lootBase;
+      if (base === undefined ? last > 0 : !uint(base,MAX_BASE) || base < last) return false;
+      const finds = d.run?.finds;
+      if (finds !== undefined) {
+        if (!Array.isArray(finds) || finds.length > Loot.CAP) return false;
+        for (const item of finds) {
+          if (!Loot.valid(item) || owned.has(item.id)) return false;
+          const n = ordinal(item.id);
+          if (n <= (base ?? 0) || n > MAX_BASE) return false;
+          owned.add(item.id);
+        }
+      }
+    }
+    return true;
   }
 
   function decode(raw, validateRun) {
@@ -3185,7 +3462,7 @@ const Profile = (() => {
           throw new Error('Clé non prise en charge');
         return value;
       });
-      if (!obj(file) || ![1,2,VERSION].includes(file.version) || !uint(file.savedAt) ||
+      if (!obj(file) || ![1,2,3,VERSION].includes(file.version) || !uint(file.savedAt) ||
           !uint(file.revision) || !obj(file.data) || !obj(file.cargo)) return null;
       const d = file.data, c = file.cargo;
       if (!uint(d.rank, COSTS.length) || !uint(d.shards) || !uint(d.shells) ||
@@ -3210,6 +3487,8 @@ const Profile = (() => {
         d.hero = 0;
         if (!own(d, 'magnet')) d.magnet = 0;
       }
+      // Les schémas 1 à 3 ne possèdent que la collection de pièces fixes.
+      if (file.version < 4) d.stash = [];
       // Valider les trois anciens secteurs avant d’ajouter les Forges.
       // Le profil peut avoir changé de héros depuis le début de l’expédition.
       if (!validProgress(d, file.version === 2 ? 3 : SECTORS)) return null;
@@ -5511,7 +5790,7 @@ const RPG=(()=>{
    ['Reine des épines','+20 % de dégâts et le 3ᵉ coup rend 2 PV toutes les 2 s','#ff7661'],['Égide royale','+30 PV et −2 dégâts reçus par coup','#ff8766'],['Cœur du roi','+35 % aux Échos et esquive rechargée 20 % plus vite','#ff8d72'],
    ['Tranche-soleil','+25 % de dégâts de lame et frappes 10 % plus rapides','#ffdb7a'],['Plastron de braise','+35 PV et +8 PV tous les 5 ennemis','#ff995d'],['Astre captif','+40 % aux Échos et −20 % de recharge du sort','#8ef5ff']
  ];
- const quality=['Commun','Rare','Épique','Légendaire','Mythique'];
+ const quality=Loot.tiers;
  const forgeCosts=[15,35,70];
  const needed=l=>80+(l-1)*35;
  function progression(xp){
@@ -5519,30 +5798,48 @@ const RPG=(()=>{
    while(level<20&&xp>=needed(level)){xp-=needed(level);level++}
    return {level,current:xp,next:level===20?0:needed(level)}
  }
+ const generated=o=>o.id>=items.length;
+ const find=(d,id)=>(id>=items.length?d.stash:d.bag)?.find(o=>o.id===id);
+ const gearItem=g=>g[2]||{id:g[0],level:g[1],locked:false};
+ const entry=o=>[o.id,o.level,{...o,mods:o.mods.map(pair=>pair.slice())}];
  function snapshot(d){
-   return{area:d.sector,hero:d.hero??0,magnet:d.magnet??0,level:progression(d.xp).level,skill:d.skill,gear:d.worn.map(id=>[id,d.bag.find(b=>b.id===id)?.level||0])}
+   const gear=d.worn.map(id=>{
+     const o=find(d,id);
+     return o&&generated(o)?entry(o):[id,o?.level||0]
+   });
+   // Chaque monstre a un numéro unique dans l’expédition. Le décalage
+   // évite les collisions avec le stock, y compris après un recyclage.
+   const lootBase=(d.stash||[]).reduce((n,o)=>Math.max(n,Math.floor((o.id-15)/3)),0);
+   return{area:d.sector,hero:d.hero??0,magnet:d.magnet??0,level:progression(d.xp).level,skill:d.skill,gear,...(lootBase?{lootBase}:{})}
  }
  function valid(s){
    return !!s&&isSector(s.area)&&(s.hero===undefined||isHero(s.hero))&&['burst','nova'].includes(s.skill)&&Number.isInteger(s.level)&&s.level>=1&&s.level<=20&&
-    Array.isArray(s.gear)&&s.gear.length===3&&s.gear.every((g,i)=>Array.isArray(g)&&g.length===2&&Number.isInteger(g[0])&&
-    (g[0]===-1||(g[0]<items.length&&g[0]>=0&&g[0]%3===i))&&[0,1,2,3].includes(g[1]))
+    (s.lootBase===undefined||Number.isSafeInteger(s.lootBase)&&s.lootBase>=0&&s.lootBase<=(Number.MAX_SAFE_INTEGER-1000)/3)&&
+    Array.isArray(s.gear)&&s.gear.length===3&&s.gear.every((g,i)=>{
+      if(!Array.isArray(g)||!Number.isSafeInteger(g[0])||![0,1,2,3].includes(g[1]))return false;
+      if(g[0]===-1)return g.length===2;
+      if(g[0]<0||g[0]%3!==i)return false;
+      if(g[0]<items.length)return g.length===2;
+      return g.length===3&&Loot.valid(g[2])&&g[2].id===g[0]&&g[2].level===g[1]
+    })
  }
  function stats(s){
    const [[w,a],[v,b],[t,c]]=s.gear,l=s.level-1;
-   return{blade:items[w]?.[2]||'#fff3cb',attack:100+2*l+a*4+({3:10,6:14,9:20,12:25}[w]||0),
+   const result={blade:items[w]?.[2]||Loot.colors[s.gear[0][2]?.tier]||'#fff3cb',attack:100+2*l+a*4+({3:10,6:14,9:20,12:25}[w]||0),
     hp:l*3+b*6+({4:18,7:20,10:30,13:35}[v]||0),spell:100+c*7,speed:(w===6||w===12) ? .9 : 1,leech:w===9,
-    heal:v===7?11:v===13?14:6,armor:v===10?2:0,echo:t===5?1.25:t===11?1.35:t===14?1.4:1,cd:(t===8||t===14) ? .8 : 1,dash:t===11?1:1.25}
+    heal:v===7?11:v===13?14:6,armor:v===10?2:0,echo:t===5?1.25:t===11?1.35:t===14?1.4:1,cd:(t===8||t===14) ? .8 : 1,dash:t===11?1:1.25};
+   return Loot.apply(result,s.gear)
  }
  const isSector=i=>Number.isInteger(i)&&i>=0&&i<sectors.length;
  const isHero=i=>Number.isInteger(i)&&i>=0&&i<heroes.length;
  function hero(d,i){if(!isHero(i))return false;d.hero=i;return true}
  const unlocked=(d,i)=>isSector(i)&&(i===0||d.stars[i-1]>0);
  function sector(d,i){if(d.run||!unlocked(d,i))return false;d.sector=i;return true}
- const label=o=>items[o.id][0]+(o.level?' +'+o.level:'');
+ const label=o=>(generated(o)?Loot.title(o):items[o.id][0])+(o.level?' +'+o.level:'');
  const upgradeText=(o,n=o.level)=>['+'+(4*n)+' % lame','+'+(6*n)+' PV','+'+(7*n)+' % sort'][o.id%3];
- const salvage=o=>[4,12,22,32,42][Math.floor(o.id/3)]+5*o.level;
+ const salvage=o=>generated(o)?Loot.salvage(o):[4,12,22,32,42][Math.floor(o.id/3)]+5*o.level;
  function change(d,action,id){
-   const o=d.bag.find(x=>x.id===id);if(!o)return false;
+   const o=find(d,id);if(!o)return false;
    if(action==='equip')d.worn[id%3]=id;
    else if(action==='lock')o.locked=!o.locked;
    else if(action==='forge'){
@@ -5550,15 +5847,58 @@ const RPG=(()=>{
      d.shards-=forgeCosts[o.level];o.level++;
    }else if(action==='salvage'){
      if(d.worn.includes(id)||o.locked||id<3)return false;
-     d.shards+=salvage(o);d.bag.splice(d.bag.indexOf(o),1)
+     const stock=generated(o)?d.stash:d.bag;
+     d.shards+=salvage(o);stock.splice(stock.indexOf(o),1)
    }else return false;
    return true
+ }
+ const recycleList=d=>d.stash.filter(o=>o.tier<=1&&!o.locked&&!o.level&&!d.worn.includes(o.id)&&!d.run?.loadout?.gear.some(g=>g[0]===o.id));
+ function canWear(d,r,id){
+   if(!r||d.run!==r||r.practice||r.stage!=='combat'||!r.finds?.some(o=>o.id===id))return false;
+   const reserved=r.loadout.gear.filter(([w],slot)=>slot!==id%3&&r.finds.some(o=>o.id===w)).length;
+   return (d.stash?.length||0)+reserved<Loot.CAP
+ }
+ function switchGear(r,slot,gear){
+   r.loadout={...r.loadout,gear:r.loadout.gear.map((g,i)=>slot===i?gear:g)};
+   r.stats=stats(r.loadout);
+   r.maxHP=(r.rank?110:100)+r.stats.hp;
+   // Changer de pièce ne remplit ni la barre de vie ni les sorts.
+   r.hp=Math.min(r.hp,r.maxHP);
+   return true
+ }
+ function equipFind(d,r,id){
+   if(!canWear(d,r,id))return false;
+   const o=r.finds.find(o=>o.id===id);
+   if(!Loot.valid(o))return false;
+   r.initialGear??=r.loadout.gear;
+   return switchGear(r,id%3,entry(o))
+ }
+ function restoreGear(d,r,id){
+   const slot=id%3;
+   if(!r||d.run!==r||r.stage!=='combat'||!r.initialGear||r.loadout.gear[slot][0]!==id||!r.finds?.some(o=>o.id===id))return false;
+   return switchGear(r,slot,r.initialGear[slot])
+ }
+ function storeFinds(d,r,reward){
+   if(!r.finds?.length)return;
+   d.stash??=[];
+   const equipped=o=>r.loadout.gear[o.id%3][0]===o.id;
+   // Les anciennes pièces ne sont jamais sacrifiées pour faire de la place.
+   // Réserver d’abord les objets portés, puis les trouvailles les plus rares.
+   const finds=r.finds.slice().sort((a,b)=>Number(equipped(b))-Number(equipped(a))||b.tier-a.tier);
+   for(const o of finds){
+     if(find(d,o.id))continue;
+     if(d.stash.length>=Loot.CAP){reward.scrap+=salvage(o);continue}
+     d.stash.push(o);reward.finds.push(o.id);
+     const slot=o.id%3;
+     if(equipped(o)&&d.worn[slot]===r.initialGear?.[slot][0])d.worn[slot]=o.id
+   }
+   reward.extra+=reward.scrap
  }
  function finish(d,r){
    if(!r||r.practice||d.run!==r||!['won','lost'].includes(r.stage))return null;
    const win=r.stage==='won',area=r.loadout.area,clears=r.earned/20;
    const xp=2*r.kills+10*clears+(win?30+area*10:0);
-   let reward={xp,area,collected:r.collected,treasure:World.bonus(r),prev:progression(d.xp).level,loot:[],extra:0,fresh:false};
+   let reward={xp,area,collected:r.collected,treasure:World.bonus(r),prev:progression(d.xp).level,loot:[],finds:[],scrap:0,extra:0,fresh:false};
    d.xp+=xp;reward.level=progression(d.xp).level;
    const pool=[3,4,5].map(i=>i+area*3);
    const count=Number(clears>=2)+Number(win)+Number(r.route==='storm'&&clears>=3);
@@ -5568,6 +5908,7 @@ const RPG=(()=>{
      let id=missing[((r.seed>>>0)+j*13)%missing.length];
      d.bag.push({id,locked:false,level:0});reward.loot.push(id)
    }
+   storeFinds(d,r,reward);
    if(win){
      reward.fresh=d.stars[area]===0;
      d.wins++;d.stars[area]++;
@@ -5575,7 +5916,7 @@ const RPG=(()=>{
    }
    d.run=null;d.shards+=Shards.total(r)+reward.extra;return reward
  }
- return {sectors,heroes,hero,items,slots,quality,forgeCosts,salvage,progression,stats,snapshot,valid,sector,unlocked,change,label,upgradeText,finish}
+ return {recycleList,generated,find,gearItem,canWear,equipFind,restoreGear,sectors,heroes,hero,items,slots,quality,forgeCosts,salvage,progression,stats,snapshot,valid,sector,unlocked,change,label,upgradeText,finish}
 })();
 
 /* Simulation strictement déterministe, 60 pas par seconde. Les effets ne participent
@@ -5818,6 +6159,11 @@ const Voyage = (()=>{
      }
      if(e.hp<=0){r.kills++;say('death',e,e.type);
        const drops=!r.practice&&Shards.drop(r,e);if(drops)say('drop',e,drops);
+       const piece=!r.practice&&Loot.roll(r,e);
+       if(piece){
+         (r.finds??=[]).push(piece);
+         say('gear',e,piece)
+       }
        if(r.kills%5===0&&!boss&&r.hp<r.maxHP){let gain=min(r.stats.heal,r.maxHP-r.hp);r.hp+=gain;say('heal',r,gain)}
      }
    }
@@ -6008,6 +6354,23 @@ const Voyage = (()=>{
      if(!Number.isFinite(r.guard)||!Number.isFinite(r.guardCd)||
        r.guard<0||r.guard>GUARD||r.guardCd<r.guard||r.guardCd>GUARD_CD)return false
    }else if(r.guard!==undefined||r.guardCd!==undefined)return false;
+   const fromRun=g=>Math.floor((g[0]-15)/3)>(r.loadout.lootBase??0);
+   if(r.initialGear!==undefined&&(!RPG.valid({...r.loadout,gear:r.initialGear})||r.initialGear.some(fromRun)))return false;
+   if(r.loadout.gear.some(fromRun)&&!Array.isArray(r.finds))return false;
+   if(r.finds!==undefined){
+     if(!Array.isArray(r.finds)||r.finds.length>128||r.finds.length>r.kills)return false;
+     if(r.loadout.gear.some(g=>fromRun(g)&&!r.finds.some(o=>o?.id===g[0])))return false;
+     const seen=new Set(),base=r.loadout.lootBase??0;
+     for(const o of r.finds){
+       if(!Loot.valid(o)||o.level!==0||o.locked)return false;
+       const n=Math.floor((o.id-15)/3)-base;
+       if(n<1||n>r.uid||seen.has(n))return false;
+       seen.add(n);
+       const g=r.loadout.gear[o.id%3];
+       if(g[0]===o.id&&(!r.initialGear||g[2].name!==o.name||g[2].tier!==o.tier||g[1]!==0||
+           JSON.stringify(g[2].mods)!==JSON.stringify(o.mods)))return false
+     }
+   }
    r.stats=RPG.stats(r.loadout);
    if(!Number.isInteger(r.room)||r.room<1||r.room>5||!['combat','power','route'].includes(r.stage))return false;
    const ref=start(1),fields=(o,keys)=>o&&keys.split(' ').every(k=>Number.isFinite(o[k])&&Math.abs(o[k])<1e8);
@@ -6046,6 +6409,232 @@ const Voyage = (()=>{
    return ok
  }
  return {start,practice,chains,migrate,health,cooldown,pending,choose,step,name,powers,valid,DT,GUARD,GUARD_CD,clamp,dist,angle,arc}
+})();
+
+/* Vesper · miniatures sur une grille de 28 pixels. La fiche de la pièce et
+   sa chute dans le monde utilisent le même dessin, sans ressource externe. */
+const ItemArt=(()=>{
+ const size=28, cache=new Map();
+ // Les pièces de collection gardent leurs propres couleurs et silhouettes.
+ const heirlooms=[[0,1,0],[7,0,1],[1,6,8],[4,7,9],[3,5,7]];
+ function palette(color){
+   const rgb=color.slice(1).match(/../g).map(c=>parseInt(c,16));
+   const tint=(target,n)=>'#'+rgb.map((v,i)=>Math.round(v+(target[i]-v)*n).toString(16).padStart(2,'0')).join('');
+   return {
+     x:'#0d091a',k:'#2a1c39',d:'#513044',b:'#875039',g:'#d38d44',y:'#ffda82',w:'#fff4c6',W:'#ffffff',
+     '1':tint([25,14,46],.82),'2':tint([27,15,62],.6),'3':tint([26,23,70],.33),
+     '4':color,'5':tint([255,251,242],.51),
+     r:'#af234b',R:'#ff4f67',c:'#068f9d',C:'#63fce6'
+   }
+ }
+ function paint(slot,form,tier){
+   const pixels=Array(size*size).fill('');
+   function set(x,y,c){if(x>=0&&y>=0&&x<size&&y<size)pixels[x+y*size]=c}
+   function line(x,y,u,v,c,r=0){
+     const n=Math.max(Math.abs(x-u),Math.abs(y-v),1);
+     for(let i=0;i<=n;i++){
+       const a=Math.round(x+(u-x)*i/n),b=Math.round(y+(v-y)*i/n);
+       for(let j=-r;j<=r;j++)for(let k=-r;k<=r;k++)set(a+j,b+k,c)
+     }
+   }
+   function tile(x,y,rows,flip=false){
+     rows.forEach((s,j)=>{
+       for(let i=0;i<s.length;i++)if(s[i]!=='.')set(x+(flip?-i:i),y+j,s[i])
+     })
+   }
+   function sides(x,y,rows){tile(x,y,rows);tile(26-x,y,rows,true)}
+   function oval(x,y,rx,ry,c){
+     for(let j=-ry;j<=ry;j++){
+       const w=Math.round(rx*Math.sqrt(1-(j/(ry+.24))**2));
+       line(x-w,y+j,x+w,y+j,c)
+     }
+   }
+   function shine(x,y,n){
+     line(x-n,y,x+n,y,'4');line(x,y-n,x,y+n,'4');set(x,y,'W')
+   }
+   function stone(x,y){
+     const ruby=tier<2||tier===4;
+     tile(x-2,y-2,['..w..','.yyd.',ruby?'yWRrd':'yWCcd',ruby?'.Rrb.':'.Ccb.','..d..'])
+   }
+   function blade(){
+     // Demi-largeur du fil et découpe de chaque lame, de la garde à la pointe.
+     const edge=['2233333333333221','1211111111111111','2223333344433321','3343333333333321',
+       '2333223332233321','33444433321','2334444444443321','22334444333321'][form];
+     for(let i=0;i<edge.length;i++){
+       const a=i/edge.length,w=+edge[i];
+       const curve=form===2?Math.round(a*(1-a)*10):form===4?Math.round(Math.sin(a*16)):form===7?Math.round(Math.sin(a*3.1)*3):0;
+       const x=9+i+curve,y=18-i;
+       line(x-w,y,x+w,y,'2');line(x-w,y,x,y,'4');
+       set(x-w,y,i%7<3?'W':'5');set(x+w,y,i%5?'3':'5');
+       if(w>1)set(x,y,tier>1?'w':'5');
+       if(w>2&&i<edge.length-3)set(x+1,y,'1');
+       if(w>2&&i%6===4)line(x-w,y,x,y,'W')
+     }
+     set(8+edge.length,18-edge.length,'W');
+     line(3,24,9,18,'k',1);
+     for(let i=0;i<6;i++)tile(3+i,23-i,[i%2?'gb':'3k']);
+     tile(1,21,['.yyb.','ywggd','g44bd','bgyd.','.dd..']);
+     const wing=tier>=2||form===1||form===6;
+     for(let i=-5;i<=5;i++){
+       const x=9+i,y=18+i;
+       line(x-1,y,x,y+1,'d');set(x,y,'g');set(x,y-1,'y');
+       if(i%3===0)set(x,y-1,'w');
+       if(wing&&Math.abs(i)>2){set(x+1,y-2,'b');set(x+1,y-1,'g')}
+     }
+     if(form===1){
+       line(13,22,10,25,'g');line(10,25,5,23,'b');line(11,23,8,24,'y')
+     }
+     if(tier>=3){
+       tile(3,8,['...w','..y','..g4','.yb','.g4w','y4b','wb']);
+       tile(14,19,['..w..y','..ygg','...b','bygd','yyb','d']);
+     }
+     tile(3,12,['.y.','wyb','.bd']);tile(13,22,['.yd','wyg','.bd']);
+     stone(9,18);
+     if(tier===4)tile(9,12,['...w4','..y4','..g4','.w3','y2'])
+   }
+   function armor(){
+     const cloth=[2,4,6].includes(form),mail=form===0;
+     if(form===7){
+       sides(3,3,['.........yy','.......ywy4','..gyyyw5444','yww55443222','y4543322111','y4322111234','y3211233444','g3234444444','g2345444444','b2344554444','b2234455544','.b223344554','.g223334454','.b223334444','..g22333444','..b23333444','...g2233344','....b223334','.....g22334','......b2234','.......g224','........b24','.........g2']);
+       for(let j=0;j<7;j++){
+         const a=j*Math.PI/6;
+         line(13,15,13+Math.round(Math.cos(a)*7),15-Math.round(Math.sin(a)*7),j%2?'g':'y')
+       }
+       oval(13,15,4,4,'b');oval(13,14,3,3,'y');stone(13,14);
+       if(tier>1)sides(1,5,['w','g4','g3b','b44b','b43b','..b']);
+       if(tier>=3)sides(2,11,['y','g4','b4g','.g3b','.b4g','..b']);
+       return
+     }
+     if(cloth){
+       sides(2,7,['.......23','......23','.....23','....233','....234','...2334','...2334','..22334','..32443','.232443','.234432','2234432','2344322','3443321','3433221','4322211','3221111','21.1111']);
+       sides(5,16,['...1232','..12243','..12343','.122343','.123343','1123343','1233442','22334g2','33ygb11','ygb1..1'])
+     }
+     // Col, pans de la taille et reflets du plastron.
+     sides(7,3,['.2gb','y3b112k','b22111k','k232111','.k23211']);
+     sides(7,15,['.232221','.344322','.122211','.bygbyb','.1bb2bb','.344322','2343321','3433211','43ygb11','gb1..21']);
+     if(!cloth)sides(7,22,['.bbg432','.23yg32','....bg4']);
+     sides(6,7,['2233g222','345543g1','3445543g','34555432','23444322','12333211','.1233211','.2334432','..234332','..123222']);
+     if(mail)for(let y=10;y<=16;y+=2)for(let x=8+(y/2%2);x<=18;x+=2)set(x,y,'2');
+     if(cloth){
+       sides(7,7,['2113g21','3233yg1','42323y1','33223gy','233113y','233213g','132213b','123213b','123213b','122213b','122213b']);
+       if(form===4)sides(10,10,['..b4','..gy','..by','..bg','..bg','..bg','..bb','..bg','..by','..bg','..bg','..bg','..bg','..by','..by','..by'])
+     }
+     // Spallières plus hautes sur les pièces des derniers rangs.
+     if(tier>=3||form===5)sides(2,2,['.w','..y','..g4','..b44','..yg44','..bygb']);
+     if(form===2||form===4){
+       sides(4,4,['.....3321','....35432','...344321','..3343221','.233g2211','.34yg2211','34yg22111','ygb221111','b1..22111'])
+     }else{
+       sides(2,5,['....25432','...355543','..45W5443','.34554322','.34543211','3443321b','44gygb','.yb21','..32','.23']);
+       if(form===3||form===6)sides(3,6,['...yywg','..bygb','..y4b','.g5b','ywb','b']);
+       if(form===5)sides(3,11,['.321','..RRr','..Rrr','.rRrr','.rRr1','rRRr1','rRrr1','rRrr1','rRr11','rRr11','rRr11','rRr12','ygbyb','b.1..']);
+       if(mail)sides(3,11,['..21','.3211','.2321','23231','32321','23231','bgbdy'])
+     }
+     if(form===3)sides(4,8,['...W','..wy','wygb','gb43','..y43','..gw53','...gwy3','....bggg']);
+     if(form===2)sides(7,3,['.....11','....343','...3542','..35421','.354211','3542211','3221111']);
+     if(tier>0)sides(8,12,['y','byg','.byg','..by','...bg']);
+     if(tier>1)sides(3,7,['...w4','..yg','.g4','y4','g']);
+     if(tier===4)sides(1,12,['y','g4','b43','.b43','..bg']);
+     stone(13,form===4?9:12);
+     if(tier>=2)tile(12,17,['.w.','y4b','.b.'])
+   }
+   function jewel(){
+     for(let i=0;i<8;i++){
+       const x=4+i,y=2+Math.round(Math.sqrt(i)*3);
+       for(const u of [x,26-x]){set(u,y,'y');set(u,y+1,'b');if(i%2===0)set(u+1,y,'g')}
+     }
+     if(tier>=3)sides(4,3,['.y','.g','.g4','..g','..y4','..by','...b']);
+     tile(11,7,['.ygy.','yb1gy','gb1bg','.ybg.']);
+     if(form===0||form===1||form===9){
+       oval(13,17,9,8,'d');oval(13,16,9,8,'g');oval(13,15,8,7,'y');oval(13,16,7,7,'1');
+       oval(13,16,6,6,'3');oval(12,14,5,4,'4');oval(11,13,3,2,'5');
+       if(form===0){
+         tile(9,11,['....d....','...dyb...','..dywyb..','.dyg4gyb.','dybbbbygg','..dw4yb..','...bgg...','...byb...','....g....','....b....'])
+       }else if(form===1){
+         oval(13,16,7,4,'1');oval(13,16,6,3,'5');oval(13,16,3,3,'3');
+         oval(13,16,1,3,'x');set(12,15,'W');set(11,15,'W')
+       }else{
+         tile(7,11,['.rrr.....rrr.','rRRRr...rRRRr','rRWWRr.rRWWRr','rRWRRRrRRRRRr','rRRRRRRRRRrrr','.rRRRRRRRrrr.','..rRRRRRrrr..','...rRRRrrr...','....rRrrr....','.....rrr.....','......r......'])
+       }
+     }else if(form===2){
+       oval(13,17,9,8,'2');oval(13,16,9,8,'4');oval(13,15,8,7,'5');
+       oval(16,14,7,7,'3');oval(17,13,7,7,'');
+       shine(16,14,3);shine(22,9,1)
+     }else if(form===3){
+       for(let j=0;j<16;j++){
+         const w=[0,1,1,2,3,4,5,5,6,6,6,5,4,3,2,0][j],y=9+j;
+         line(13-w,y,13+w,y,'2');line(13-w,y,13,y,'4');set(13-w,y,'5');
+         if(w>1){set(14,y,'3');set(13+w,y,'g')}
+       }
+       tile(8,15,['..W','..W','.W5','WW5','55']);tile(13,21,['...5','..5','.44'])
+     }else if(form===4){
+       oval(13,12,6,5,'2');oval(13,12,6,4,'4');oval(13,12,4,3,'y');oval(13,12,3,2,'');
+       tile(11,16,['.w43','..w3','..y3','..w4gyg','..w344b','..y3','..y3ygb','..y443b','.by3','..b2']);
+       stone(13,10)
+     }else if(form===5){
+       tile(10,8,['..ygy..','.yw54b.','..y43..','..y43..']);
+       sides(4,11,['.g....g4','ygbgbyw4','w5555444','y4444332','bg333222','.b...bg3','......y4','......w4','......y4','......y4','......y3','.....yg3','....by44','.....by3','......bb']);
+       line(13,11,13,25,'4');line(14,11,14,24,'3');line(13,15,13,22,'5');stone(13,13)
+     }else if(form===6){
+       for(let j=0;j<6;j++){
+         const a=j*Math.PI/3,x=13+Math.round(Math.cos(a)*5),y=16+Math.round(Math.sin(a)*5);
+         oval(x,y,4,4,'1');oval(x,y-1,4,3,'3');oval(x,y-2,3,2,'4');set(x-1,y-2,'5')
+       }
+       oval(13,16,5,5,'1');oval(13,15,4,4,'4');oval(13,16,3,3,'2');stone(13,16)
+       tile(7,8,['.4W553...45','.5...24.4WW','....32.3','....3','..34','45','W'])
+     }else if(form===7){
+       for(let y=-9;y<=9;y++)for(let x=-9;x<=9;x++){
+         const a=Math.max(Math.abs(x),Math.abs(y)),b=Math.min(Math.abs(x),Math.abs(y));
+         const diagonal=a<=6&&a-b<=Math.round(3-.5*a);
+         if(!diagonal&&a+2*b>9)continue;
+         const c=diagonal?(x*y<0?'g':'y'):b===0?'5':a+2*b>7?'g':Math.abs(x)>Math.abs(y)?(y<0?'4':'2'):(x<0?'4':'2');
+         set(13+x,16+y,c)
+       }
+       oval(13,16,4,4,'1');oval(13,16,3,3,'y');
+       stone(13,16)
+     }else{
+       sides(6,8,['.ywwyyg','ygggggy','.g45554','.b25554','..b2444','..b2444','...b244','....b23','.....b2','....bb4','...b145','..b1434','..b1443','.b14544','.b45444','ygggggy','.bbbbbb'])
+     }
+     if(tier>=2)sides(3,10,['y.','b4','b3','.b']);
+     if(tier===4)sides(3,19,['y4','g43','.g4','..yg'])
+   }
+   if(slot===0)blade();else if(slot===1)armor();else jewel();
+   if(tier>0)shine(slot===1?23:6,slot===2?16:6,1);
+   if(tier>2)shine(slot===0?21:23,slot===0?16:21,2);
+   if(tier===4)shine(slot===0?11:4,slot===0?3:4,2);
+   // Une bordure d’encre d’un pixel isole le sprite sur les fonds lumineux.
+   return pixels.map((p,i)=>p||([i-size,i+size,i-1,i+1].some(j=>pixels[j])?'x':''))
+ }
+ function art(o){
+   const slot=o.id%3,heritage=o.id<15,tier=heritage?Math.floor(o.id/3):o.tier;
+   const form=heritage?heirlooms[tier][slot]:o.name;
+   const key=heritage?'h'+o.id:slot+':'+tier+':'+form;
+   if(!cache.has(key)){
+     const colors=palette(heritage?RPG.items[o.id][2]:Loot.colors[tier]);
+     const pixels=paint(slot,form,tier),paths={};
+     for(let y=0;y<size;y++)for(let x=0;x<size;){
+       const color=pixels[y*size+x],a=x++;
+       if(!color)continue;
+       while(x<size&&pixels[y*size+x]===color)x++;
+       paths[color]=(paths[color]||'')+'M'+a+' '+y+'h'+(x-a)+'v1h-'+(x-a)+'Z'
+     }
+     const svg='<svg class="itemArt" width="28" height="28" viewBox="0 0 28 28" shape-rendering="crispEdges" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">'+
+       Object.entries(paths).map(([k,p])=>'<path fill="'+colors[k]+'" d="'+p+'"/>').join('')+'</svg>';
+     cache.set(key,{svg,colors,pixels})
+   }
+   return cache.get(key)
+ }
+ function draw(ctx,item,x,y){
+   const a=art(item);
+   if(!a.canvas){
+     const cv=typeof document==='undefined'?new ctx.canvas.constructor(size,size):document.createElement('canvas');
+     cv.width=cv.height=size;
+     const c=cv.getContext('2d');
+     a.pixels.forEach((p,i)=>{if(p){c.fillStyle=a.colors[p];c.fillRect(i%size,Math.floor(i/size),1,1)}});
+     a.canvas=cv
+   }
+   ctx.drawImage(a.canvas,Math.round(x),Math.round(y))
+ }
+ return {icon:o=>art(o).svg,draw}
 })();
 
 /* Tout le rendu se fait dans le repère du monde, sans changer l'état des combats. */
@@ -6209,14 +6798,105 @@ const View=(()=>{
    }
    c.globalAlpha=min(1,(.75-u)*4);
    const top=y-49-(S.reduced?0:round((1-Math.exp(-7*u))*10));
-   const left=x-(chain.value>9?16:12);
+   const near=prizes.find(f=>abs(f.px-x)<35&&abs(f.py-top)<25);
+   const shift=near?(near.px<x?38:-38):0,left=x+shift-(chain.value>9?16:12);
    c.drawImage(stone(false),left-13,top-16,26,26);
-   txt('+'+chain.value,x+6,top,'#f1cbff',12);c.restore()
+   txt('+'+chain.value,x+shift+6,top,'#f1cbff',12);c.restore()
+ }
+ // L’objet est déjà acquis à l’émission du signal. Le trait de lumière,
+ // le vol et les étincelles sont locaux au rendu, sans collision ni délai.
+ const prizes=[],beams=[];
+ function beam(tier){
+   if(beams[tier])return beams[tier];
+   const image=document.createElement('canvas'),col=Loot.colors[tier];
+   image.width=65;image.height=99;
+   const p=image.getContext('2d'),height=57+tier*10;
+   // Les dégradés occupent une petite texture unique par rareté.
+   const glow=p.createRadialGradient(32,77,0,32,77,32);
+   glow.addColorStop(0,col+'d8');glow.addColorStop(1,col+'00');
+   p.fillStyle=glow;p.fillRect(0,43,65,56);
+   for(const [w,color] of [[11,col+'37'],[5,col+'66'],[2,col+'bc'],[0,'#ffffffea']]){
+     const g=p.createLinearGradient(0,94-height,0,94);
+     g.addColorStop(0,col+'00');g.addColorStop(1,color);
+     p.fillStyle=g;p.fillRect(32-w,94-height,w*2+1,height)
+   }
+   for(let i=0;i<5;i++){
+     const w=17-i*3;p.fillStyle=i<3?col:'#fff';
+     p.fillRect(32-w,94-i,2*w+1,1);p.fillRect(32-w,94+i,2*w+1,1)
+   }
+   return beams[tier]=image
+ }
+ // Les faisceaux et la traînée restent sous les indices d’attaque.
+ function beacons(r,dt){
+   for(let i=prizes.length-1;i>=0;i--){
+     const f=prizes[i],{item}=f;
+     f.t+=dt;const t=f.t;
+     if(t>=1){prizes.splice(i,1);continue}
+     const tier=item.tier,col=Loot.colors[tier];
+     if(!f.side)f.side=f.x<r.x?-1:1;
+     const u=S.reduced?0:clip((t-.53)/.39,0,1),v=u*u*(3-2*u);
+     const lift=S.reduced?1:1-(1-min(1,t/.22))**3;
+     const curve=sin(PI*u);
+     f.px=round(f.x+(r.x-f.x)*v+f.side*curve*17);
+     f.py=round(f.y+(r.y-f.y)*v-15-(1-v)*lift*(S.reduced?47:47+4*sin(11*t))-curve*12);
+     f.fade=S.reduced?min(1,(1-t)*5):1-u**3;
+     c.save();c.globalAlpha=S.reduced?f.fade*.49:(1-v)*.9;
+     c.drawImage(beam(tier),f.x-32,f.y-94);
+     if(!S.reduced){
+       for(let j=0;j<5+tier;j++){
+         const a=(t*1.7+j*.37)%1,x=f.x+round(sin(j*2.39)*(8+13*a));
+         const y=f.y-round(a*(37+tier*10));
+         c.globalAlpha=sin(a*PI)*f.fade;
+         if(j%3===0)glint(x,y,2,col);
+         else{c.fillStyle=j%2?col:'#fff';c.fillRect(x,y,1,j%3===1?4:2)}
+       }
+       if(u>0&&u<1){f.flight=t;trail(f,f.px,f.py,col)}
+       if(t>.82){
+         const q=(t-.82)/.18;
+         c.globalAlpha=sin(PI*q);
+         for(let j=0;j<6;j++){
+           const a=j*TAU/6,d=9+q*19;
+           glint(r.x+cos(a)*d,r.y-14+sin(a)*d,2,col)
+         }
+       }
+     }
+     c.restore()
+   }
+ }
+ // Un losange par effet. Le même dessin 28 × 28 sert aussi à l’inventaire.
+ function floatingGear(r){
+   for(const f of prizes){
+     if(!f.fade)continue;
+     const {px:x,py:y,item,fade}=f,tier=item.tier,col=Loot.colors[tier];
+     c.save();c.translate(x,y);
+     c.globalAlpha=fade*(abs(x-r.x)<26&&abs(y-r.y+16)<30 ? .4 : 1);
+     if(!S.reduced&&f.t>.53)c.scale(.4+.6*fade,.4+.6*fade);
+     circle(0,0,17,'#130d20ec','#170a20',3);
+     circle(0,0,17,'',col,1.5);
+     if(tier>=3){
+       for(const side of [-1,1]){
+         c.fillStyle=col;
+         for(let i=0;i<tier-1;i++)c.fillRect(side*(19+i*2)-1,-5-i*2,2,10-i*2)
+       }
+     }
+     ItemArt.draw(c,item,-14,-14);
+     for(let i=0;i<=tier;i++){
+       const dx=(2*i-tier)*3;
+       c.fillStyle='#160b1c';c.fillRect(dx-3,13,7,7);
+       c.fillStyle=col;c.fillRect(dx-1,15,3,3);c.fillRect(dx,14,1,5);c.fillRect(dx-2,16,5,1);
+       c.fillStyle='#fff';c.fillRect(dx,16,1,1)
+     }
+     if(!S.reduced&&f.t>.1&&f.t<.54)glint(11,-12,round(1+sin((f.t-.1)*7)*3),col);
+     c.restore()
+   }
  }
  function cue(k,x,y,v,b){
    let pop=(text,col,lift=26)=>fx.push({kind:'txt',x:x+Math.random()*13-7,y:y-lift,text,col,t:0,dur:.62});
    let aoe=(dur)=>fx.push({kind:k,x,y,t:0,v,b,dur});
-   if(k==='pickup')chain={t:0,value:v+(chain&&chain.t<.38?chain.value:0)};
+   if(k==='gear'){
+     prizes.push({item:v,x:round(x),y:round(y),t:0,spin:v.id%2?1:-1});
+     if(!S.reduced)burst(x,y,Loot.colors[v.tier],5+v.tier*2)
+   }else if(k==='pickup')chain={t:0,value:v+(chain&&chain.t<.38?chain.value:0)};
    else if(k==='magnet')pulse={t:0,radius:v};
    else if(k==='chest'){burst(x,y,'#ffdc62',26);pop('+10','#fff295');flash('Coffre · +10 fragments'+(b?' · +'+b+' PV':''),1.75)}
    else if(k==='damage'){
@@ -6324,7 +7004,21 @@ const View=(()=>{
    11:['.++.++.','+++++++','+++++++','.+++++.','..+++..','...+...'],
    14:['...+...','..+++..','.++.++.','++...++','.++.++.','..+++..','...+...']
  };
- function emblem(id,e,t){
+ function emblem([id,,item],e,t){
+   if(item){
+     const x=round(e.x),y=round(e.y)-42+round(sin(t*4));
+     c.fillStyle='#17122d';c.fillRect(x-6,y-5,13,11);
+     const col=Loot.colors[item.tier];c.fillStyle=col;
+     for(let i=-4;i<=4;i++){
+       const d=4-abs(i);c.fillRect(x-d,y+i,2*d+1,1)
+     }
+     c.fillStyle='#fff';c.fillRect(x-1,y-2,2,4);
+     for(let i=0;i<item.tier;i++){
+       const dx=round((i%2?-1:1)*(8+3*(i>>1)));
+       glint(x+dx,y-1-(i>>1)*3,1,col)
+     }
+     return
+   }
    const rows=signs[id];if(!rows)return;
    const x=round(e.x)-5,y=round(e.y)-45+round(sin(t*4));
    c.fillStyle='#142238';c.fillRect(x-1,y-2,13,9);c.fillRect(x+1,y-4,9,13);
@@ -6332,7 +7026,22 @@ const View=(()=>{
    rows.forEach((s,j)=>{for(let i=0;i<s.length;i++)if(s[i]==='+')c.fillRect(x+i+round((11-s.length)/2),y+j,1,1)})
  }
  function armor(r,x,y,t){
-   const id=r.loadout.gear[1][0];if(id<4)return;
+   const [id,,item]=r.loadout.gear[1];if(id<4)return;
+   if(item){
+     const col=Loot.colors[item.tier],n=item.tier+1;
+     c.save();c.fillStyle=col;
+     for(let i=0;i<n;i++){
+       const a=i*TAU/n+t*1.4,dx=round(x+cos(a)*15),dy=round(y+sin(a)*6);
+       c.globalAlpha=.7;c.fillRect(dx-1,dy-1,3,3);
+       if(n>2){c.fillRect(dx-2,dy,5,1);c.fillRect(dx,dy-2,1,5)}
+       c.fillStyle='#fff';c.fillRect(dx,dy,1,1);c.fillStyle=col;
+       if(n>3&&!S.reduced){
+         const u=(t*1.1+i*.36)%1;c.globalAlpha=1-u;
+         c.fillRect(dx,dy-round(u*11),1,3)
+       }
+     }
+     c.restore();return
+   }
    c.save();c.fillStyle=RPG.items[id][2];
    for(let i=0;i<6;i++){
      const a=i*TAU/6+t*1.8,dx=round(x+cos(a)*13),dy=round(y+sin(a)*5);
@@ -6349,11 +7058,23 @@ const View=(()=>{
    c.restore()
  }
  function edge(r,x,y){
-   const id=r.loadout.gear[0][0];if(id<3||!r.atk||!r.last||S.reduced)return;
+   const [id,,item]=r.loadout.gear[0];if(id<3||!r.atk||!r.last||S.reduced)return;
    const u=1-r.atk/r.atkDur;if(u<.13||u>.87)return;
    const {dir,range,combo}=r.last,arc=combo===3?1.86:1.26;
    c.save();c.translate(x,y-10);c.rotate(dir);
    c.globalAlpha=.86*sin((u-.13)/.74*PI);
+   if(item){
+     const tone=Loot.colors[item.tier],n=item.tier+1,d=range*(.68+u*.36);
+     if(n>=3)circle(0,0,d-3,'',tone,1,-arc*.8,arc*.8);
+     for(let j=0;j<n;j++){
+       const a=arc*((2*j+1)/n-1);
+       c.save();c.rotate(a);c.fillStyle=tone;
+       c.fillRect(round(d)-2-n,0,4+n*2,1);
+       if(n>=4)glint(d,0,2,tone);
+       c.restore()
+     }
+     c.restore();return
+   }
    const tone=RPG.items[id][2];
    if(id===12)circle(0,0,range-6,'',tone,2,-arc,arc);
    for(let i=-4;i<=4;i++){
@@ -6508,6 +7229,7 @@ const View=(()=>{
    }
    magnet(r,t,dt);
    crystals(r);
+   beacons(r,dt);
    for(let g of r.sigil){
      const x=g.x,y=g.y;
      circle(x,y,29,'#7f032675','#ff604b',1.8);
@@ -6528,7 +7250,7 @@ const View=(()=>{
      if(!e.played){let a=e.combo===3?1.86:1.26;c.beginPath();c.moveTo(e.x,e.y);c.arc(e.x,e.y,e.range,e.dir-a,e.dir+a);c.closePath();c.fillStyle='#44efff58';c.fill();c.strokeStyle='#cbffff';c.stroke()}
      const f=(e.age-(e.played===2?.9:.55))/.31;
      Sprites.hero(c,round(e.x),round(e.y),r.time,{dir:e.dir,hero:r.loadout.hero,echo:true,move:false,combo:e.combo,range:e.range,attack:f<0||f>1?-1:f});
-     c.restore();emblem(r.loadout.gear[2][0],e,t)
+     c.restore();emblem(r.loadout.gear[2],e,t)
    }
    let sorted=[r,...r.enemies].sort((a,b)=>a.y-b.y);
    for(let a of sorted){
@@ -6585,6 +7307,7 @@ const View=(()=>{
      if(f.kind==='zap'){c.strokeStyle='#ffef79';c.lineWidth=3;c.beginPath();c.moveTo(f.x,f.y);c.lineTo((f.x+f.v)/2+sin(t*12)*8,(f.y+f.b)/2);c.lineTo(f.v,f.b);c.stroke()}
      c.restore()
    }
+   floatingGear(r);
    pickup(r,dt);
    c.restore();
    guides(r,t,heading);
@@ -6595,13 +7318,14 @@ const View=(()=>{
    let a=$('avatar').getContext('2d');a.clearRect(0,0,32,32);a.save();a.scale(1.31,1.31);
    Sprites.hero(a,12,34,0,{dir:PI/2,hero:r.loadout.hero,blue:Profile.data.blue,blade:r.stats.blade,attack:-1});a.restore()
  }
- return {draw,layout,embers,flash,cue,avatar,stone,cam,get nav(){return nav},set nav(p){nav=p},clear(){ready=false;nav=null;chain=pulse=null;fx.length=0;shake=0;$('notice').textContent='';lastText=''}}
+ return {draw,layout,embers,flash,cue,avatar,stone,cam,get nav(){return nav},set nav(p){nav=p},clear(){ready=false;nav=null;chain=pulse=null;fx.length=0;prizes.length=0;shake=0;$('notice').textContent='';lastText=''}}
 })();
 
 /* Icônes de navigation et panneaux de jeu en français. */
 const UI=(()=>{
  const $=s=>document.getElementById(s),data=Profile.data,prefs=data.settings;
  const paths={
+ bag:'<path d="M8 6V4q0-2 2-2h4q2 0 2 2v2"/><rect x="3" y="6" width="18" height="15" rx="3" fill="currentColor" fill-opacity=".12"/><path d="M4 10q8 6 16 0M8 18h8"/><path d="m12 10 2 3-2 3-2-3Z" fill="#ffe090"/>',
  compass:'<circle cx="12" cy="12" r="10"/><path fill="currentColor" fill-opacity=".4" d="m18 6-4 8-8 4 4-8Z"/><path fill="currentColor" d="m18 6-4 8-4-4Z"/>',
  skull:'<path d="M7 16Q2 15 3 10q0-8 9-8t9 8q1 5-4 6v5H7ZM10 18v3m4-3v3"/><circle cx="8" cy="11" r="2"/><circle cx="16" cy="11" r="2"/>',
  castle:'<path d="M3 21V8h4v4h2V5l3-3 3 3v7h2V8h4v13h-7v-4a2 2 0 0 0-4 0v4ZM2 8V5m6 3V5m8 3V5m6 3V5"/>',
@@ -6672,6 +7396,13 @@ const UI=(()=>{
    $('dialog').scrollTop=0
  }
  const listPowers=r=>r.powers.map(n=>Voyage.powers[n][0]).concat(r.relic?['Griffe du spectre']:[]).join(' · ');
+ function showDrop(o){
+   const b=$('lootBanner');
+   b.style.setProperty('--tone',tone(o));
+   b.innerHTML=art(o)+'<span><small>'+quality(o)+' · '+count(o.mods.length)+'</small><strong>'+RPG.label(o)+'</strong></span>';
+   b.hidden=false;
+   $('satchel').style.setProperty('--tone',tone(o));
+ }
  function reward(which){
    const r=data.run;
    if(which==='route'){
@@ -6688,15 +7419,16 @@ const UI=(()=>{
  }
  function result(r,prize){
    const win=r.stage==='won',dur=Math.floor(r.time),{area,xp,extra,loot,level,prev,fresh}=prize,s=RPG.sectors[area];
-   const gain=loot.map(id=>'<button class="drop" data-do="item'+id+'" style="--shine:'+RPG.items[id][2]+'">'+equipIcon(id)+RPG.items[id][0]+'</button>').join('');
+   const gained=[...prize.finds,...loot].map(id=>RPG.find(data,id));
    panel('result',s.name+' · '+Math.floor(dur/60)+' min '+String(dur%60).padStart(2,'0')+' s',win?(area===RPG.sectors.length-1?'Vesper libérée':'Gardien vaincu'):'Retour au sanctuaire',
     '<div class="figures"><i>'+icon('gem')+' +'+(Shards.total(r)+extra)+' fragments</i><i>'+icon('sword')+r.kills+' vaincus</i><i>+'+xp+' XP</i></div>'+
     (prize.collected?hint('Dont '+prize.collected+(prize.collected===1?' fragment issu des cristaux':' fragments issus des cristaux')):'')+
     (level>prev?'<h3>'+nameOf(r)+' atteint le niveau '+level+'</h3>':'')+
     (win?p('<em>'+s.end+'</em>'):hint('Tu conserves ton expérience et ton butin. Après la troisième frappe, esquive pour faire apparaître ton double.'))+
-    (loot.length?'<div class="drops">'+gain+'</div>'+hint('Butin conservé · Touche un objet pour l’équiper.'):'')+
+    (gained.length?'<div class="received">'+pieceList(gained,'item',data.worn)+'</div>'+hint('Butin conservé · Touche un objet pour l’équiper.'):'')+
     (prize.treasure?hint('Coffres ouverts · '+World.count(r)+' / 6 · +'+prize.treasure+' fragments inclus'):'')+
-    (extra?hint('Dont '+extra+' fragments en remplacement des pièces déjà obtenues.'):'')+
+    (extra>prize.scrap?hint('Dont '+(extra-prize.scrap)+' fragments en remplacement des pièces de collection déjà obtenues.'):'')+
+    (prize.scrap?hint('Sac plein · +'+prize.scrap+' fragments issus du surplus recyclé.'):'')+
     (fresh&&area+1<RPG.sectors.length?p('Nouvelle destination · '+RPG.sectors[area+1].name):'')+
     row(btn('port','Sanctuaire'),btn('map','Campagne'),btn('new',fresh&&area+1<RPG.sectors.length?'Poursuivre':'Rejouer',true))+
     (Profile.available?'':hint('Sauvegarde locale indisponible. Exporte ta partie dans les réglages.')))
@@ -6716,7 +7448,6 @@ const UI=(()=>{
      ctx.scale(1.13,1.13);Sprites.enemy(ctx,98,86,j+.4,{type:'boss',sector:j,phase:j>=2?2:1,dir:1.55,state:'walk',progress:.4})
    }
  }
- const equipIcon=id=>'<i class="sigil" style="--tone:'+RPG.items[id][2]+'">'+icon(['sword','armor','pendant'][id%3])+'</i>';
  const nextRun=()=>data.run?hint('Effet à la prochaine expédition.'):'';
  function port(){
    const b=Profile.boat(),co=[20,30,50,100][data.rank],desc=['+10 PV au départ','+2 dégâts sur la première frappe','Une relance de pouvoirs par expédition','Débloque le sort Nova funèbre'][data.rank];
@@ -6818,33 +7549,113 @@ const UI=(()=>{
    }
    Sprites.hero(c,131,45,.28,{hero:data.hero,dir:1.55,blue:data.blue,blade:RPG.stats(RPG.snapshot(data)).blade,attack:-1})
  }
- function bag(){
-   let rows='';
-   for(let c=0;c<3;c++){
-     let items=data.bag.filter(o=>o.id%3===c).sort((a,b)=>a.id-b.id);
-     rows+='<section class="slot"><h3>'+RPG.slots[c]+'</h3>'+items.map(o=>{
-       let worn=o.id===data.worn[c];
-       return '<button class="piece '+(worn?'worn':'')+'" data-do="item'+o.id+'">'+equipIcon(o.id)+'<span>'+RPG.label(o)+'<small>'+(worn?'Équipé':RPG.quality[Math.floor(o.id/3)])+(o.locked?' · Protégé':'')+'</small></span></button>'
-     }).join('')+'</section>'
-   }
-   panel('bag','Forge · '+data.shards+' fragments','Équipement','<div class="inventory">'+rows+'</div>'+
-     hint('Touche une pièce pour la comparer, l’équiper ou la renforcer. Butin après le deuxième combat.')+nextRun()+row(btn('port','Sanctuaire'),btn('play',data.run?'Reprendre':'Jouer',true)),'port',true)
+ // Les pièces de collection gardent leurs propriétés historiques. Une même
+ // apparence de butin peut en revanche correspondre à plusieurs tirages.
+ const tone=o=>RPG.generated(o)?Loot.colors[o.tier]:RPG.items[o.id][2];
+ const quality=o=>RPG.generated(o)?Loot.tiers[o.tier]:o.id<3?'Départ':'Collection';
+ const art=o=>'<i class="jewel" style="--tone:'+tone(o)+'">'+ItemArt.icon(o)+'</i>';
+ const count=n=>n+' effet'+(n>1?'s':'');
+ function piece(o,action,worn=false){
+   const suffix=RPG.generated(o)?' · '+count(o.mods.length):'';
+   return '<button class="relic'+(worn?' dressed':'')+'" style="--tone:'+tone(o)+'" data-do="'+action+o.id+'">'+art(o)+
+    '<span><strong>'+RPG.label(o)+'</strong><small>'+quality(o)+suffix+'</small>'+
+    (worn||o.locked?'<small class="status">'+[worn?'Équipé':'',o.locked?'Protégé':''].filter(Boolean).join(' · ')+'</small>':'')+
+    '</span></button>'
  }
+ const pieceList=(list,action,worn)=>'<div class="relics">'+list.map(o=>piece(o,action,worn.includes(o.id))).join('')+'</div>';
+ function properties(o,caption){
+   if(!o||o.id<0)return '';
+   const mods=RPG.generated(o)?o.mods.map(([k,v])=>Loot.describe(k,v)):[RPG.items[o.id][1]];
+   return '<section class="traits" style="--tone:'+tone(o)+'"><div>'+art(o)+'<div><small>'+caption+'</small><strong>'+RPG.label(o)+'</strong>'+
+     '<em>'+quality(o)+(o.mods?' · '+count(o.mods.length):'')+'</em></div></div>'+
+     '<ul>'+mods.map(m=>'<li>'+m+'</li>').join('')+(o.level?'<li class="forged">Forge · '+RPG.upgradeText(o)+'</li>':'')+'</ul></section>'
+ }
+ function comparison(o,loadout){
+   const slot=o.id%3,other=RPG.gearItem(loadout.gear[slot]),same=other.id===o.id;
+   const candidate=[o.id,o.level];if(RPG.generated(o))candidate.push(o);
+   const before=RPG.stats(loadout),after=RPG.stats({...loadout,gear:loadout.gear.map((g,i)=>slot===i?candidate:g)});
+   const delta=[];
+   // Afficher le changement de chaque statistique affectée, y compris les
+   // effets perdus. Une durée plus courte est un avantage.
+   for(const [key,title,unit='%',scale=1] of [
+     ['attack','Lame'],['hp','Vie',' PV'],['spell','Sort'],['echo','Écho','%',100],
+     ['speed','Durée des frappes','%',100],['dash','Esquive',' s',1],
+     ['cd','Recharge du sort','%',100],['heal','Soin / 5',' PV'],['armor','Réduction',' dégâts']
+   ]){
+     const n=Math.round((after[key]-before[key])*scale*100)/100;
+     if(!n)continue;
+     const good=['speed','dash','cd'].includes(key)?n<0:n>0;
+     delta.push('<span class="'+(good?'up':'down')+'">'+title+' '+(n>0?'+':'')+String(n).replace('.',',')+unit+'</span>')
+   }
+   if(before.leech!==after.leech)delta.push(after.leech?'<span class="up">+ Vol de vie</span>':'<span class="down">− Vol de vie</span>');
+   return '<div class="contrast">'+properties(o,same?'Équipé':RPG.slots[slot])+(same?'':properties(other,'Équipé'))+'</div>'+
+     (delta.length?'<div class="delta">'+delta.join('')+'</div>':'')
+ }
+ let bagSlot=0,bagPage=0,fieldBack='resume',oddsBack='home';
+ function bag(slot=bagSlot,page=bagPage){
+   bagSlot=slot;
+   const stock=[...data.stash,...data.bag].filter(o=>o.id%3===slot);
+   const worn=data.worn[slot],perPage=8;
+   stock.sort((a,b)=>Number(b.id===worn)-Number(a.id===worn)||(b.tier??-1)-(a.tier??-1)||b.id-a.id);
+   const pages=Math.max(1,Math.ceil(stock.length/perPage));
+   bagPage=Math.max(0,Math.min(pages-1,page));
+   const tabs=['Armes','Armures','Talismans'].map((t,i)=>'<button data-do="slot'+i+'" aria-pressed="'+(i===slot)+'">'+t+'</button>').join('');
+   panel('bag','Sanctuaire · '+data.shards+' fragments','Équipement',
+     '<div class="gearTabs">'+tabs+'</div>'+pieceList(stock.slice(bagPage*perPage,bagPage*perPage+perPage),'item',data.worn)+
+     (pages>1?row(btn('prevPage','Précédent',false,!bagPage),'<span>'+(bagPage+1)+' / '+pages+'</span>',btn('nextPage','Suivant',false,bagPage===pages-1)):'')+
+     hint('Butin · '+data.stash.length+' / '+Loot.CAP+' pièces'+(data.stash.length>=Loot.CAP-10?' · Le surplus est recyclé au bilan.':''))+
+     row(btn('odds','Raretés'),...(RPG.recycleList(data).length?[btn('bulk','Trier le sac')]:[]),btn('play',data.run?'Reprendre':'Jouer',true)),'port',true)
+ }
+ function shiftPage(n){bag(bagSlot,bagPage+n)}
  function detail(id){
-   const o=data.bag.find(it=>it.id===id);if(!o)return bag();
-   const w=data.bag.find(it=>it.id===data.worn[id%3]),worn=w===o,cost=RPG.forgeCosts[o.level];
-   const describe=obj=>RPG.items[obj.id][1]+(obj.level?' · '+RPG.upgradeText(obj):'');
-   panel('detail',RPG.quality[Math.floor(id/3)]+' · '+RPG.slots[id%3],RPG.label(o),
-    '<div class="feature">'+equipIcon(id)+'<div>'+describe(o)+'</div></div>'+
-    (!worn&&w?hint('Équipé · '+RPG.label(w)+' · '+describe(w)):worn?hint('Actuellement équipé'):'')+
-    '<div class="block"><h3>Forge · '+data.shards+' fragments</h3>'+
-    (cost?hint('Bonus après renforcement · '+RPG.upgradeText(o,o.level+1))+row(btn('forge'+id,'Renforcer · '+cost+' fragments',true,data.shards<cost)):p('Renforcement maximal'))+'</div>'+
+   const o=RPG.find(data,id);if(!o)return bag();
+   const worn=data.worn[id%3]===id,cost=RPG.forgeCosts[o.level];bagSlot=id%3;
+   panel('detail',RPG.slots[id%3]+' · '+data.shards+' fragments',worn?'Pièce portée':'Comparer',
+    comparison(o,RPG.snapshot(data))+
+    (cost?row(btn('forge'+id,'Renforcer · '+cost+' fragments',false,data.shards<cost))+hint('Après la forge · '+RPG.upgradeText(o,o.level+1)):hint('Renforcement maximal'))+
     row(...(worn?[]:[btn('equip'+id,'Équiper',true)]),btn('lock'+id,o.locked?'Déverrouiller':'Protéger'),...(id<3?[]:[btn('recycle'+id,'Recycler',false,worn||o.locked)]))+
-    nextRun()+row(btn('bag','Équipement'),btn('play',data.run?'Reprendre':'Jouer')),'bag')
+    nextRun()+row(btn('bag','Équipement'),btn('play',data.run?'Reprendre':'Jouer')),'bag',true)
  }
  function recycle(id){
-   const o=data.bag.find(it=>it.id===id);if(!o)return;
+   const o=RPG.find(data,id);if(!o)return;
    panel('recycle','Forge','Recycler la pièce ?',p('Tu perdras cet objet (« '+RPG.label(o)+' ») et récupéreras '+RPG.salvage(o)+' fragments.')+row(btn('item'+id,'Conserver',true),btn('salvage'+id,'Recycler')),'item'+id)
+ }
+ function bulk(){
+   const list=RPG.recycleList(data);
+   panel('bulk','Sanctuaire · Tri du sac','Recycler les pièces faibles ?',
+     p('Cette action retire les pièces de butin normales et magiques, sauf celles portées, protégées ou renforcées.')+
+     pieceList(list,'item',[])+row(btn('bag','Conserver'),btn('melt','Recycler '+list.length+' pièces · +'+list.reduce((v,o)=>v+RPG.salvage(o),0)+' fragments',true,!list.length)),'bag',true)
+ }
+ function finds(from){
+   if(from)fieldBack=from;
+   const r=data.run,items=r.finds?.slice().reverse()||[];
+   panel('finds','Expédition · '+nameOf(r),'Butin',
+     (items.length?pieceList(items,'found',r.loadout.gear.map(g=>g[0])):p('Les monstres peuvent laisser des pièces. La première tombe au plus tard au sixième ennemi vaincu.'))+
+     (items.length?hint('Touche une pièce pour la comparer et la porter dès maintenant.'):'')+
+     (items.length+data.stash.length>Loot.CAP?hint('Sac plein · Les nouvelles pièces équipées puis les plus rares sont prioritaires. Le surplus sera recyclé.'):'')+
+     row(btn('odds','Raretés'),btn('resume','Reprendre',true)),fieldBack,true)
+ }
+ function found(id){
+   const r=data.run,o=r.finds?.find(item=>item.id===id);if(!o)return finds();
+   const active=r.loadout.gear[id%3][0]===id,space=RPG.canWear(data,r,id);
+   const old=active&&r.initialGear?RPG.gearItem(r.initialGear[id%3]):null;
+   panel('found','Butin · '+RPG.slots[id%3],active?'Pièce portée':'Comparer',
+     comparison(o,r.loadout)+
+     (active&&old?.id>=0?hint('Pièce de départ · '+RPG.label(old)):!space?hint('Sac plein. Libère une place au Sanctuaire pour garder une nouvelle pièce.'):hint('L’effet s’applique dès la reprise. Changer de pièce ne rend pas de PV.'))+
+     row(btn('finds','Butin'),...(active?[btn('restore'+id,'Remettre la pièce de départ')]:[btn('wear'+id,'Équiper maintenant',true,!space)]),btn('resume','Reprendre',active)),'finds',true)
+ }
+ // Tirages réels choisis pour comparer la progression des dégâts de lame.
+ // Ces exemples ne passent ni par le profil ni par le moteur de l’expédition.
+ function odds(tier=2,from){
+   if(from)oddsBack=from;
+   const demo=Loot.sample(tier);
+   const odds=Loot.odds(tier);
+   const tabs=Loot.tiers.map((t,i)=>'<button aria-pressed="'+(i===tier)+'" style="--tone:'+Loot.colors[i]+'" data-do="tier'+i+'"><strong>'+t+'</strong><small>'+count(i+1)+'</small></button>').join('');
+   panel('odds','Grimoire de Vesper','Rareté du butin',
+     '<div class="grades">'+tabs+'</div><div class="oddsBody">'+properties(demo,'Exemple de tirage')+
+     '<div class="probability"><h3>Chance par pièce</h3>'+['Monstre','Chevalier noir','Gardien'].map((s,i)=>'<div>'+s+'<b>'+odds[i]+' %</b></div>').join('')+'</div></div>'+
+     hint('Un monstre lâche une pièce dans 5 % des cas, un chevalier noir dans 15 % des cas. Le premier butin est garanti au plus tard à la sixième élimination. Chaque gardien donne une pièce rare ou supérieure.')+
+     row(btn('back',oddsBack==='home'?'Accueil':'Retour'),...(oddsBack==='home'?[btn('play',data.run?'Reprendre':'Jouer',true)]:[])),oddsBack,true)
  }
  function spells(){
    panel('spells','Sanctuaire','Sort actif',cards([
@@ -6879,7 +7690,7 @@ const UI=(()=>{
    }
    panel('pause',Voyage.name(r)+' · '+r.room+' / 5','Pause',
      (r.powers.length?p(listPowers(r)):'')+hint(nameOf(r)+' · '+r.hp+' / '+r.maxHP+' PV · '+Shards.total(r)+' fragments gagnés')+
-     row(btn('resume','Reprendre',true),btn('atlas','Carte'),btn('help','Guide'),btn('settings','Réglages'))+
+     row(btn('resume','Reprendre',true),btn('finds','Butin · '+(r.finds?.length||0)),btn('atlas','Carte'),btn('help','Guide'),btn('settings','Réglages'))+
      row(btn('home','Sauver et quitter'),btn('leave','Abandonner'))+(Profile.available?'':hint('Stockage local indisponible. Exporte ta partie avant de fermer.')),'resume')
  }
  let origin='home',folio=0,scene=null;
@@ -6930,24 +7741,25 @@ const UI=(()=>{
      '<div class="block"><h3>5. Attire les cristaux</h3>Certains monstres laissent des cristaux. Approche-toi pour les ramasser. Un violet vaut 1 fragment, un cyan en vaut 3. Améliore l’Aimant d’âme au sanctuaire ou lance un sort pour doubler sa portée pendant 1,5 s. Seuls les cristaux ramassés sont conservés à la fin de l’expédition.</div>'+
      '<div class="block"><h3>6. Choisis en chemin</h3>Après les lieux 2 et 4, touche le pouvoir affiché pour en choisir un autre. Avant le lieu 3, tu peux aussi remplacer le soin par le défi de l’Autel du sang. Sans intervention, les choix affichés s’appliquent à l’arrivée.</div>'+
      '<div class="block"><h3>7. Change de héros</h3>Touche le portrait en haut à gauche de l’accueil. L’Écho de Néri frappe plus fort. Celui d’Orin bloque aussi un coup pendant 1,2 s, toutes les 3,6 s. Dans Campagne, lance un duel pour essayer les deux héros contre le Colosse.</div>'+
-     hint('Clavier · ZQSD, WASD ou flèches pour marcher. J pour frapper, Espace pour esquiver, K pour le sort, M pour la carte, G pour le guidage, P pour le pouvoir, R pour la voie, Échap pour la pause.')+
-     row(btn('book','Bestiaire'),btn('back','Compris',true)),returnTo)
+     hint('Clavier · ZQSD, WASD ou flèches pour marcher. J pour frapper, Espace pour esquiver, K pour le sort, B pour le butin, M pour la carte, G pour le guidage, P pour le pouvoir, R pour la voie, Échap pour la pause.')+
+     row(btn('book','Bestiaire'),btn('odds','Rareté du butin'),btn('back','Compris',true)),returnTo)
  }
  function settings(returnTo){
    const check=(k,s)=>'<label class="setting">'+s+'<input type="checkbox" data-pref="'+k+'" '+(prefs[k]?'checked':'')+'></label>';
    const range=(k,s)=>'<label class="setting">'+s+'<input type="range" min="0" max="1" step=".05" data-pref="'+k+'" value="'+prefs[k]+'"></label>';
-   panel('settings','Yunz  ·  0.5.0','Réglages',check('muted','Couper le son')+range('music','Musique')+range('effects','Effets sonores')+range('ambient','Ambiance')+check('aim','Visée assistée')+check('left','Commandes gaucher')+check('reduced','Réduire les mouvements')+check('large','Texte agrandi')+check('low','Limiter à 30 images/s')+('vibrate' in navigator?check('vibe','Vibrations'):'')+
+   panel('settings','Yunz  ·  0.6.0','Réglages',check('muted','Couper le son')+range('music','Musique')+range('effects','Effets sonores')+range('ambient','Ambiance')+check('aim','Visée assistée')+check('left','Commandes gaucher')+check('reduced','Réduire les mouvements')+check('large','Texte agrandi')+check('low','Limiter à 30 images/s')+('vibrate' in navigator?check('vibe','Vibrations'):'')+
    hint(Profile.available?'Sauvegarde automatique dans ce navigateur.':'Stockage indisponible ou autre onglet actif. Exporte ta sauvegarde.')+
    row(btn('export','Exporter'),btn('import','Importer'))+row(btn('back','Terminé',true)),returnTo)
  }
- function leave(){panel('leave','Expédition','Quitter la partie ?',p('Tu conserveras les '+Shards.total(data.run)+' fragments gagnés. Les pouvoirs de cette partie seront perdus.')+row(btn('resume','Continuer',true),btn('abandon','Abandonner')),'pause-panel')}
+ function leave(){panel('leave','Expédition','Quitter la partie ?',p('Tu garderas les '+Shards.total(data.run)+' fragments et le butin de cette partie. Les pouvoirs temporaires seront perdus.')+row(btn('resume','Continuer',true),btn('abandon','Abandonner')),'pause-panel')}
  function confirmImport(){prev=back;panel('confirm','Sauvegarde','Restaurer la partie ?',p('Le fichier remplacera ta progression actuelle sur cet appareil.')+row(btn('accept','Restaurer',true),btn('cancel','Annuler')),'cancel')}
- return {home,port,heroes,duel,duelResult,clock,magnet,bag,detail,recycle,map,atlas,spells,icon,help,bestiary,animateBook,settings,toast,hide,reward,result,pause,leave,sound,confirmImport,get mode(){return mode},get back(){return back},get prev(){return prev}}
+ return {showDrop,finds,found,shiftPage,bulk,odds,home,port,heroes,duel,duelResult,clock,magnet,bag,detail,recycle,map,atlas,spells,icon,help,bestiary,animateBook,settings,toast,hide,reward,result,pause,leave,sound,confirmImport,get mode(){return mode},get back(){return back},get prev(){return prev}}
 })();
 
 /* Adaptateurs du navigateur. Les entrées sont lues une fois par pas du jeu. */
 (()=>{
  const $=s=>document.getElementById(s),data=Profile.data,sets=data.settings;
+ let saveFind=false,bannerUntil=0;
  let lastAttune=-Infinity,run=null,pendingImport='',pointers=new Map(),keys=new Set(),stick=null,jx=0,jy=0,
    tap=false,dash=false,wave=false,active=false,t0=0,acc=0,drawAt=0,seenRoom=0,wasTravel=false;
  const setText=(id,text)=>{if($(id).textContent!==String(text))$(id).textContent=text};
@@ -6990,6 +7802,8 @@ const UI=(()=>{
    run=duel?Voyage.practice(trialHero):data.run;
    $('battle').classList.toggle('practice',duel);
    $('minimap').hidden=$('wallet').hidden=duel;$('duelClock').hidden=!duel;
+   bannerUntil=0;$('lootBanner').hidden=true;
+   $('satchel').style.removeProperty('--tone');
    seenRoom=0;$('title').hidden=true;$('battle').hidden=false;
    View.clear();restoreGuide();if(!duel)rememberCards();View.avatar(run);
    $('cast').querySelector('i').innerHTML=UI.icon(run.loadout.skill==='nova'?'nova':'fire');
@@ -7032,6 +7846,18 @@ const UI=(()=>{
    }
    if(/^trial[01]$/.test(key)&&(UI.mode==='duel'||(UI.mode==='result'&&run?.practice))){
      play(+key.at(-1));return
+   }
+   if(/^slot[0-2]$/.test(key)&&UI.mode==='bag'){UI.bag(+key.at(-1),0);return}
+   if(/^tier[0-4]$/.test(key)&&UI.mode==='odds'){UI.odds(+key.at(-1));return}
+   const dropAction=key.match(/^(found|wear|restore)([0-9]+)$/);
+   if(dropAction){
+     if(!run||run!==data.run||!['found','finds'].includes(UI.mode))return;
+     const action=dropAction[1],id=Number(dropAction[2]);
+     if(action==='found'){UI.found(id);return}
+     if(UI.mode==='found'&&(action==='wear'?RPG.equipFind:RPG.restoreGear)(data,run,id)){
+       Profile.save();Sound.sfx('select');View.avatar(run);sync();UI.found(id)
+     }
+     return
    }
    if(/^foe[0-7]$/.test(key)){UI.bestiary(+key[3]);return}
    if(/^attune[0-2]$/.test(key)&&UI.mode==='magnet'){
@@ -7079,7 +7905,23 @@ const UI=(()=>{
        if(!active||!run.travel||(key==='power'?!run.cards.length:run.room!==3||run.route))break;
        stop();Sound.scene('quiet');Profile.save();UI.reward(key);break;
      case 'magnet':UI.magnet();break;
-     case 'bag':UI.bag();break;
+     case 'bag':UI.mode==='port'?UI.bag(0,0):UI.bag();break;
+     case 'prevPage':UI.shiftPage(-1);break;
+     case 'nextPage':UI.shiftPage(1);break;
+     case 'bulk':if(UI.mode==='bag')UI.bulk();break;
+     case 'melt':if(UI.mode==='bulk'){
+       const pieces=RPG.recycleList(data);
+       for(const piece of pieces)RPG.change(data,'salvage',piece.id);
+       Profile.save();Sound.sfx('loot');UI.bag();UI.toast('Fragments récupérés')
+     }break;
+     case 'odds':UI.odds(2,({bag:'bag',finds:'finds',help:'guide'})[UI.mode]||'home');break;
+     case 'finds':{
+       if(!run||run!==data.run||run.stage!=='combat')return;
+       const from=active?'resume':UI.mode==='pause'?'pause-panel':undefined;
+       if(active){stop();Sound.scene('quiet');Profile.save()}
+       $('lootBanner').hidden=true;$('satchel').style.removeProperty('--tone');
+       UI.finds(from);break
+     }
      case 'spells':UI.spells();break;
      case 'burst':case 'nova':
        if(key==='nova'&&data.rank<4)return;
@@ -7131,6 +7973,9 @@ const UI=(()=>{
  document.addEventListener('contextmenu',e=>e.preventDefault());
  document.addEventListener('keydown',e=>{
    if(e.altKey||e.ctrlKey||e.metaKey)return;
+   if(e.code==='KeyB'&&!e.repeat&&run&&!run.practice&&(active||UI.mode==='finds'||UI.mode==='found')){
+     e.preventDefault();command(active?'finds':'resume');return
+   }
    if(e.code==='KeyM'&&(active||UI.mode==='atlas')&&!e.repeat){
      e.preventDefault();command(active?'atlas':'back');return
    }
@@ -7192,6 +8037,13 @@ const UI=(()=>{
    View.cue(tag,x,y,n,b);
    if(tag==='swing')Sound.sfx('swing'+n);else if(tag==='wind')Sound.sfx(n);
    else if(sfx[tag])Sound.sfx(sfx[tag]);
+   if(tag==='gear'){
+     Sound.sfx('gear'+n.tier);
+     UI.showDrop(n);bannerUntil=run.time+2.7;
+     // Attendre la fin du pas de simulation pour que la sauvegarde ne
+     // contienne pas le monstre vaincu parmi les adversaires actifs.
+     saveFind=true
+   }
    if(tag==='pickup'&&!sets.reduced&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
      $('cash').parentNode.animate?.([{boxShadow:'0 0 15px #e392ff',color:'#fff'},{boxShadow:'0 0 0 transparent'}],{duration:350})
    }
@@ -7239,6 +8091,10 @@ const UI=(()=>{
  }
  function sync(){
    const r=run;
+   const amount=r.finds?.length||0;
+   $('satchel').hidden=!amount||!!r.practice;
+   setText('findCount',amount);
+   if(r.time>bannerUntil||r.travel&&r.cards.length)$('lootBanner').hidden=true;
    if(seenRoom!==r.room||wasTravel!==r.travel){
      seenRoom=r.room;wasTravel=r.travel;
      $('boss').hidden=r.room!==5||r.travel;$('progress').hidden=r.room===5&&!r.travel;
@@ -7271,7 +8127,8 @@ const UI=(()=>{
    if(active){
      acc+=Math.max(0,elapsed);
      while(acc>=Voyage.DT&&active){
-       acc-=Voyage.DT;Voyage.step(run,read(),event)
+       acc-=Voyage.DT;Voyage.step(run,read(),event);
+       if(saveFind){saveFind=false;if(run===data.run)Profile.save()}
      }
      if(!sets.low||now-drawAt>=31||!active){
        sync();View.draw(run,Math.min(.08,(now-drawAt)/1000));drawAt=now
@@ -7292,6 +8149,7 @@ const UI=(()=>{
  if(data.run&&!Voyage.valid(data.run)){data.run=null;UI.toast('La progression du sanctuaire a été conservée.')}
  UI.sound();UI.home();View.layout();
  if(location.hash==='#duel')UI.duel();
+ if(location.hash==='#butin')UI.odds(2,'home');
  if(!Profile.available)UI.toast('Stockage local indisponible. Pense à exporter ta partie.');
  setInterval(()=>{Profile.heartbeat()},5000);
  requestAnimationFrame(frame)

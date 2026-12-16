@@ -1,3 +1,11 @@
+# Yunz 0.6.0 · Butin de Vesper
+
+- Les monstres de campagne laissent des armes, armures et talismans. Les 24 modèles combinent huit effets possibles sur cinq paliers. Chaque gardien donne une pièce au moins rare.
+- Un faisceau, une icône et un son signalent les trouvailles. Le bouton Butin ou la touche B permettent de comparer, équiper et remettre la pièce de départ pendant une expédition.
+- Le grimoire présente les probabilités et un exemple par rareté. Accès direct via `#butin`.
+- Les trouvailles rejoignent le sanctuaire au bilan. La forge, la protection et le recyclage prennent en charge le nouveau butin. Le tri groupé préserve les pièces renforcées, protégées ou équipées.
+- Le schéma 4 conserve les sauvegardes 0.1 à 0.5.0, les 15 pièces de collection et les parties suspendues. Les jets de butin sont indépendants des cristaux, pouvoirs et combats. Le duel libre reste sans récompense.
+
 # Yunz 0.5.0 · Les Forges de l’Éclipse
 
 - Les Forges ouvrent après le Roi des Cendres. Cinq nouveaux lieux, six coffres, des passerelles, une abbaye en ruine et des hauts fourneaux animés occupent la quatrième carte.

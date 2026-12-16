@@ -238,6 +238,11 @@ const Voyage = (()=>{
      }
      if(e.hp<=0){r.kills++;say('death',e,e.type);
        const drops=!r.practice&&Shards.drop(r,e);if(drops)say('drop',e,drops);
+       const piece=!r.practice&&Loot.roll(r,e);
+       if(piece){
+         (r.finds??=[]).push(piece);
+         say('gear',e,piece)
+       }
        if(r.kills%5===0&&!boss&&r.hp<r.maxHP){let gain=min(r.stats.heal,r.maxHP-r.hp);r.hp+=gain;say('heal',r,gain)}
      }
    }
@@ -428,6 +433,23 @@ const Voyage = (()=>{
      if(!Number.isFinite(r.guard)||!Number.isFinite(r.guardCd)||
        r.guard<0||r.guard>GUARD||r.guardCd<r.guard||r.guardCd>GUARD_CD)return false
    }else if(r.guard!==undefined||r.guardCd!==undefined)return false;
+   const fromRun=g=>Math.floor((g[0]-15)/3)>(r.loadout.lootBase??0);
+   if(r.initialGear!==undefined&&(!RPG.valid({...r.loadout,gear:r.initialGear})||r.initialGear.some(fromRun)))return false;
+   if(r.loadout.gear.some(fromRun)&&!Array.isArray(r.finds))return false;
+   if(r.finds!==undefined){
+     if(!Array.isArray(r.finds)||r.finds.length>128||r.finds.length>r.kills)return false;
+     if(r.loadout.gear.some(g=>fromRun(g)&&!r.finds.some(o=>o?.id===g[0])))return false;
+     const seen=new Set(),base=r.loadout.lootBase??0;
+     for(const o of r.finds){
+       if(!Loot.valid(o)||o.level!==0||o.locked)return false;
+       const n=Math.floor((o.id-15)/3)-base;
+       if(n<1||n>r.uid||seen.has(n))return false;
+       seen.add(n);
+       const g=r.loadout.gear[o.id%3];
+       if(g[0]===o.id&&(!r.initialGear||g[2].name!==o.name||g[2].tier!==o.tier||g[1]!==0||
+           JSON.stringify(g[2].mods)!==JSON.stringify(o.mods)))return false
+     }
+   }
    r.stats=RPG.stats(r.loadout);
    if(!Number.isInteger(r.room)||r.room<1||r.room>5||!['combat','power','route'].includes(r.stage))return false;
    const ref=start(1),fields=(o,keys)=>o&&keys.split(' ').every(k=>Number.isFinite(o[k])&&Math.abs(o[k])<1e8);

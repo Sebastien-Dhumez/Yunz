@@ -11,3 +11,5 @@ Depuis la version 0.4.0, isoler les tirages de cristaux dans `src/shards.js` pou
 Depuis la version 0.4.1, chaque fin de manche doit conserver les commandes et les gains. Vérifier les quatre trajets, les choix automatiques et manuels, les détours vers les coffres et la reprise avec `node tests/transitions.cjs` et `node tests/guide.cjs`.
 
 Depuis la version 0.5.0, vérifier les deux héros sur les Forges, les attaques de chaînes, la reprise de la garde d’Orin et le duel libre via `node tests/forge.cjs` et `node tests/campaign.cjs`. Un duel ne doit jamais entrer dans `Profile.data.run`. Le héros d’une partie est celui de `run.loadout`. Conserver les imports des profils de schémas 1 et 2.
+
+Depuis la version 0.6.0, garder les tirages des équipements séparés du combat et des cristaux. Contrôler les cinq plages de valeurs, la comparaison, les bonus en expédition, le recyclage et la reprise avec `node tests/loot.cjs` et `node tests/drops.cjs`. Préserver les profils de schéma 3 et les objets de collection.
