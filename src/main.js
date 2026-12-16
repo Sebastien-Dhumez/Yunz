@@ -1,7 +1,7 @@
 /* Adaptateurs du navigateur. Les entrées sont lues une fois par pas du jeu. */
 (()=>{
  const $=s=>document.getElementById(s),data=Profile.data,sets=data.settings;
- let run=null,pendingImport='',pointers=new Map(),keys=new Set(),stick=null,jx=0,jy=0,
+ let lastAttune=-Infinity,run=null,pendingImport='',pointers=new Map(),keys=new Set(),stick=null,jx=0,jy=0,
    tap=false,dash=false,wave=false,active=false,t0=0,acc=0,drawAt=0,seenRoom=0,wasTravel=false;
  const setText=(id,text)=>{if($(id).textContent!==String(text))$(id).textContent=text};
  const opts={passive:false};
@@ -55,6 +55,13 @@
      resume();View.nav=World.guide(run,n);View.flash('Vers le coffre · Stick pour annuler');return
    }
    if(/^foe[0-6]$/.test(key)){UI.bestiary(+key[3]);return}
+   if(/^attune[0-2]$/.test(key)&&UI.mode==='magnet'){
+     const now=performance.now();
+     if(now-lastAttune>450&&Shards.upgrade(data,+key.at(-1))){
+       lastAttune=now;Profile.save();Sound.sfx('magnet');UI.magnet()
+     }
+     return
+   }
    const match=key.match(/^(area|item|equip|lock|forge|recycle|salvage)([0-9]+)$/);
    if(match){
      const cmd=match[1],id=Number(match[2]);
@@ -77,6 +84,7 @@
        const fromPause=UI.mode==='pause';if(active){stop();Sound.scene('quiet');Profile.save()}
        UI.atlas(fromPause);break}
      case 'walk':if(UI.mode==='atlas'&&run?.travel){resume();View.nav=World.guide(run);View.flash('Marche guidée · Stick pour annuler')}break;
+     case 'magnet':UI.magnet();break;
      case 'bag':UI.bag();break;
      case 'spells':UI.spells();break;
      case 'burst':case 'nova':
@@ -181,11 +189,14 @@
    }
    tap=dash=wave=false;return a
  }
- const sfx={nova:'nova',hurt:'hurt',wave:'wave',impact:'hit',dash:'dash',perfect:'perfect',echo:'echo',death:'kill',zap:'zap',clear:'loot',heal:'heal',stun:'perfect',phase:'crack',slam:'crack'};
+ const sfx={drop:'drop',pickup:'pickup',magnet:'magnet',nova:'nova',hurt:'hurt',wave:'wave',impact:'hit',dash:'dash',perfect:'perfect',echo:'echo',death:'kill',zap:'zap',clear:'loot',heal:'heal',stun:'perfect',phase:'crack',slam:'crack'};
  function event(tag,x,y,n,b){
    View.cue(tag,x,y,n,b);
    if(tag==='swing')Sound.sfx('swing'+n);else if(tag==='wind')Sound.sfx(n);
    else if(sfx[tag])Sound.sfx(sfx[tag]);
+   if(tag==='pickup'&&!sets.reduced&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+     $('cash').parentNode.animate?.([{boxShadow:'0 0 15px #e392ff',color:'#fff'},{boxShadow:'0 0 0 transparent'}],{duration:350})
+   }
    if(tag==='arrive'){
      View.nav=null;View.flash(Voyage.name(run));music();Profile.save()
    }
@@ -216,12 +227,14 @@
      $('boss').hidden=r.room!==5||r.travel;$('progress').hidden=r.room===5&&!r.travel;
      setText('bossName',RPG.sectors[r.loadout.area].boss);setText('where',Voyage.name(r));$('steps').innerHTML=[1,2,3,4,5].map(i=>'<i class="'+(i===r.room?'now':i<r.room?'passed':'')+'"></i>').join('');
    }
-   setText('hpText',r.hp+' / '+r.maxHP+' PV');$('hp').style.width=r.hp/r.maxHP*100+'%';setText('cash',r.earned+World.bonus(r));
+   setText('hpText',r.hp+' / '+r.maxHP+' PV');$('hp').style.width=r.hp/r.maxHP*100+'%';setText('cash',Shards.total(r));
    if(r.room===5)$('boss').querySelector('.bar div').style.width=(r.enemies.length?r.enemies[0].hp/r.enemies[0].max*100:r.wave?0:100)+'%';
    updateSkill('roll',r.cd,r.travel?.56:r.stats.dash);updateSkill('cast',r.wd,Voyage.cooldown(r));
    let tip='';
-   if(r.travel)tip=View.nav?(View.nav.chest!=null?'Marche vers le coffre':'Marche vers le prochain lieu'):'Suis la flèche ou touche la mini-carte';
-   else if(r.sigil.length)tip='Sors du sceau rouge !';
+   if(r.sigil.length)tip='Sors du sceau rouge !';
+   else if(r.magnetTime>0)tip='Aimant ×2  ·  '+Shards.radius(r)/10+' m';
+   else if(!r.collected&&r.crystals.some(g=>g.flight<0&&g.age>.6&&Voyage.dist(r,g)<140))tip='Approche-toi des cristaux pour les attirer';
+   else if(r.travel)tip=View.nav?(View.nav.chest!=null?'Marche vers le coffre':'Marche vers le prochain lieu'):'Suis la flèche ou touche la mini-carte';
    else if(r.room===1&&r.age<9&&!r.kills)tip=matchMedia('(pointer:coarse)').matches?'Approche-toi et maintiens le bouton rouge':'Déplace-toi avec les flèches et maintiens J';
    else if(r.room===1&&!r.usedEcho)tip=matchMedia('(pointer:coarse)').matches?'Frappe puis esquive avec le bouton violet':'Frappe puis appuie sur Espace pour ton Écho';
    else if(r.room===2&&!r.usedWave)tip=matchMedia('(pointer:coarse)').matches?'Bouton orange · Lance ton sort':'Appuie sur K pour lancer ton sort';

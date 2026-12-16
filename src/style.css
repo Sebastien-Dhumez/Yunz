@@ -280,3 +280,36 @@ i{display:inline-flex;align-items:center;justify-content:center;flex:none;font-s
 }
 #minimap.obscures{opacity:.33}
 @media (orientation:portrait){.atlas h2{font-size:clamp(1.20rem,5.7vw,1.66rem);margin-inline:0}.atlas .over{margin-inline:36px}}
+/* Aimant d’âme */
+.armory{grid-template-columns:repeat(3,minmax(0,1fr))}
+.loadout[data-do=magnet] .sigil{background:radial-gradient(#9b56c7,#291832 75%)}
+.loadout[data-do=magnet] path:first-child{fill:#e1b4ff;fill-opacity:1}
+#orbit{display:block;width:min(100%,390px);height:auto;margin:0 auto 10px;image-rendering:pixelated;background:radial-gradient(ellipse,#75378354,transparent 70%)}
+.ranges,.values{display:flex;align-items:center;justify-content:center;gap:6px;margin:12px auto}
+.ranges span{padding:7px 2px;flex:1;background:#180f1d;color:#b29aa8;border:1px solid #553347;border-radius:4px}
+.ranges .unlocked{color:#f3beff}
+.ranges .current{color:#ffebbe;border-color:#ffc66d;background:#683269;box-shadow:0 0 10px #d779f440}
+.magnet b,.values span:first-child{color:#e6b5ff}
+.values{font-size:.92em;gap:18px;color:#94efff}
+.magnet .hint{margin:8px auto}
+@media(orientation:portrait),(max-width:640px){
+ .armory{gap:6px}
+ .armory .loadout{flex-direction:column;text-align:center;padding:6px 1px;gap:1px}
+ .armory strong{font-size:clamp(.84rem,3.8vw,1.08rem)}
+ .armory small{display:block;margin-left:0;font-size:clamp(.72rem,3.1vw,.88rem)}
+ .armory .sigil{margin:5px 0}
+ .big .armory :is(strong,small){font-size:1.06em;overflow-wrap:anywhere}
+ .armory .loadout span{max-width:100%}
+}
+@media(orientation:landscape) and (max-height:500px){
+ .sheet.magnet{width:min(94vw,730px)}
+ #orbit{width:37%;float:left;margin:0 12px 0 0}
+ .magnet .ranges{margin:4px auto}.magnet .values{margin:5px auto;clear:both}
+ .magnet .row{margin:7px auto 0}
+}
+@media(orientation:portrait) and (max-width:520px){
+ .port>.row{gap:7px}
+ .port>.row button{min-width:0;padding:9px 5px;font-size:clamp(.8rem,3.8vw,1rem);flex:1}
+ .port>.hint{margin:8px 0}
+ .port .workshop .block{padding:9px}
+}

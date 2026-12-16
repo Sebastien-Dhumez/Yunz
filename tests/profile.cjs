@@ -163,6 +163,7 @@ assert.equal(migrated.version,2);
 for(const [key,value] of Object.entries(legacy.data)) assert.deepEqual(migrated.data[key],value);
 assert.deepEqual(migrated.data.stars,[7,0,0]);
 assert.equal(migrated.data.xp,0);
+assert.equal(migrated.data.magnet,0);
 assert.equal(migrated.data.sector,0);
 assert.equal(migrated.data.skill,'burst');
 assert.deepEqual(migrated.data.bag,[0,1,2].map(id=>({id,level:0,locked:false})));
@@ -183,6 +184,7 @@ p.data.shards=150;
 assert(p.upgrade());
 p.data.skill='nova';
 p.data.xp=1300;
+p.data.magnet=3;
 p.data.sector=2;
 p.data.stars=[7,2,1];
 p.data.wins=10;
@@ -194,6 +196,7 @@ p=load();
 assert.deepEqual(JSON.parse(p.exportJSON()).data,newData);
 const exportV2=p.exportJSON();
 for(const edit of [
+  d=>d.magnet=-1, d=>d.magnet=4, d=>d.magnet=1.5, d=>d.magnet=null,
   d=>delete d.xp, d=>d.xp=-1, d=>d.xp=2.2, d=>d.sector=3, d=>d.sector='1',
   d=>d.stars=[7,0], d=>d.stars=[1,-1,3], d=>d.stars=[4,5,0.5],
   d=>d.skill='unknown', d=>d.rank=3, d=>d.bag=null, d=>d.bag.push(d.bag[0]),
@@ -211,3 +214,10 @@ assert.equal(p.exportJSON(),exportV2);
 assert(p.importJSON(exportV2,()=>true));
 assert.deepEqual(JSON.parse(p.exportJSON()).data,newData);
 console.log('OK · Migration v1 et import v2, partie conservée, secteurs, expérience, rang 4, compétence et équipement.');
+
+const beforeCrystals=JSON.parse(exportV2);
+delete beforeCrystals.data.magnet;
+assert(p.importJSON(JSON.stringify(beforeCrystals),()=>true));
+assert.equal(p.data.magnet,0);
+assert(p.importJSON(exportV2,()=>true));
+assert.equal(p.data.magnet,3);

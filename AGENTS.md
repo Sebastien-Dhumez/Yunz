@@ -4,4 +4,6 @@ Lire le brief dans `Prompt_Yunz.md` et les limites dans `CHANGELOG.md`. Conserve
 
 Garder le moteur déterministe et les effets indépendants. Préserver la compatibilité tactile, tester 360 × 800 et 844 × 390 avec une attention particulière aux encoches. Maintenir le jeu autonome. À chaque jalon, vérifier les trois secteurs de Vesper, la voie du soin, l’Autel du sang, les 15 paires de pouvoirs et la reprise sans double attribution des gains.
 
-Pour la version 0.3, garder la caméra libre sur les deux axes et les trois secteurs continus. Contrôler les trajets et les coffres. Vérifier la construction Vercel depuis la racine avec `node tools/build.mjs` et exécuter `sh tools/check.sh` avant livraison.
+Garder la caméra libre sur les deux axes et les trois secteurs continus. Contrôler les trajets et les coffres. Préserver les vagues des sauvegardes 0.1 à 0.3 jusqu’au lieu suivant.
+
+Depuis la version 0.4.0, isoler les tirages de cristaux dans `src/shards.js` pour préserver ceux des combats. Vérifier les quatre portées de l’Aimant d’âme, le bonus des deux sorts et la reprise en plein vol avec `node tests/shards.cjs`. Vérifier la construction Vercel depuis la racine avec `node tools/build.mjs` et exécuter `sh tools/check.sh` avant livraison.

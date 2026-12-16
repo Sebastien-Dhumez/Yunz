@@ -1,8 +1,8 @@
 # Prochains jalons envisagés
 
-## 0.4 · Les forges de l’éclipse
+## 0.5 · Les forges de l’éclipse
 
-Étendre Vesper à une terre de hauts fourneaux, d’abbayes en ruine et de passerelles de fer. Tester un deuxième héros doté d’un Écho défensif. Donner aux pièces rares des effets visuels distincts. Préserver la reprise des sauvegardes 0.1, 0.2 et 0.3, la durée des expéditions et le parcours gratuit.
+Étendre Vesper à une terre de hauts fourneaux, d’abbayes en ruine et de passerelles de fer. Tester un deuxième héros doté d’un Écho défensif. Donner aux pièces rares des effets visuels distincts. Préserver la reprise des sauvegardes 0.1 à 0.4, la durée des expéditions et le parcours gratuit.
 
 ## Validation mobile
 

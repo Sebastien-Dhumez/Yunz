@@ -19,30 +19,40 @@ const Voyage = (()=>{
  ['Poigne du vide','Ton sort attire les ennemis légers et se recharge 1 s plus tôt.','vortex']
  ];
  const name=r=>r.room===3&&r.route==='storm'?'Autel du sang':RPG.sectors[r.loadout.area].rooms[r.room-1];
- const waves=[[],['c','cc','ccc'],['cr','crc','rrc','ccrc'],['tc','rt','trc','ccrt'],['trc','tcrr','kc','krt'],['b']];
- const other=[
-   waves,
+ // Une ancienne expédition termine sa place avec les groupes déjà enregistrés.
+ const archived=[
+   [[],['c','cc','ccc'],['cr','crc','rrc','ccrc'],['tc','rt','trc','ccrt'],['trc','tcrr','kc','krt'],['b']],
    [[],['cr','ct','rrc'],['tc','ctr','rct','kt'],['rrc','crt','tct','krr'],['rcr','ttr','kk','kkrt'],['b']],
    [[],['tc','cct','kr'],['krc','ttc','crrt','kkt'],['ccrt','ktc','rrtt','kktr'],['kct','ktrr','kkt','kkrc'],['b']]
  ];
+ // Les renforts sont surtout des sentinelles. Les attaques de zone et les
+ // doubles charges restent espacées, même pendant les grandes hordes.
+ const waves=[
+   [[],['cc','ccc','ccccc'],['ccr','ccrcc','crcrc','ccrccc'],['tcc','rctc','tcrcc','ccrctc'],['trcc','tcrrcc','kccc','kcrctc'],['b']],
+   [[],['ccr','ctcc','rcrcc'],['tcc','cctrc','rctcc','kctc'],['crcrc','crtcc','tcct','kcrcrc'],['rccr','tctrc','kckc','kkcrtc'],['b']],
+   [[],['tcc','ccctc','kccrc'],['kcrcc','tctcc','ccrcrt','kcctk'],['ccrctc','kcctc','rctrtc','kckctrc'],['kccct','kctcrr','ckckt','kckcrcc'],['b']]
+ ];
+ function lineup(area,n,route,old=false){
+   const list=(old?archived:waves)[area][n];
+   return n===3&&route==='storm'?[...list,old?'tcrr':'tccrcr']:[...list]
+ }
  function migrate(r){
    if(!r||typeof r!=='object')return r;
-   if(r.loadout){World.migrate(r);return r}
+   if(r.loadout){World.migrate(r);Shards.init(r);return r}
    // Une partie de la version 0.1 garde ses PV, ses tirages et sa salle en cours.
    r.loadout={area:0,level:1,gear:[[0,0],[1,0],[2,0]],skill:'burst'};
-   r.stats=RPG.stats(r.loadout);r.sigil=[];r.hex=4;r.siphon=0;World.migrate(r);
+   r.stats=RPG.stats(r.loadout);r.sigil=[];r.hex=4;r.siphon=0;World.migrate(r);Shards.init(r);
    return r
  }
  const cooldown=r=>((r.loadout.skill==='nova'?7:6)-(r.powers.includes(5)?1:0))*r.stats.cd;
  function random(r){r.rng=(Math.imul(r.rng,1664525)+1013904223)>>>0;return r.rng/4294967296}
  function prep(r,n){
    const site=World.places(r)[n-1];
-   if(n===1){r.x=site.x-12;r.y=site.y+8;r.dir=0;r.found=0}
+   if(n===1){Shards.init(r);r.x=site.x-12;r.y=site.y+8;r.dir=0;r.found=0}
    Object.assign(r,{room:n,travel:n>1,moving:false,stage:'combat',age:0,
      enemies:[],bullets:[],rings:[],echoes:[],wave:0,delay:.35,completed:false,lock:0,combo:0,atk:0,atkDur:0,
      dash:0,ifr:.8,hit:0,cd:0,wd:0,cdHeal:0,last:null,target:0,clearing:0,phase:1,hitStop:0,
-     sigil:[],hex:4,siphon:0,queue:[...other[r.loadout.area][n]],cards:[],buffer:0,wait:0});
-   if(n===3 && r.route==='storm')r.queue.push('tcrr');
+     sigil:[],hex:4,siphon:0,queue:lineup(r.loadout.area,n,r.route),cards:[],buffer:0,wait:0});
    if(n===3 && r.route==='calm')r.hp=min(r.maxHP,r.hp+25);
    if(n===4 && r.route==='storm')r.relic=true;
    if(n===5)r.hp=min(r.maxHP,r.hp+18);
@@ -50,7 +60,7 @@ const Voyage = (()=>{
  }
  function start(seed,rank=0,last=[],loadout={area:0,level:1,gear:[[0,0],[1,0],[2,0]],skill:'burst'}){
    const stats=RPG.stats(loadout),cap=(rank?110:100)+stats.hp;
-   return prep({loadout,stats,rank,seed,rng:seed>>>0,hp:cap,maxHP:cap,time:0,uid:0,earned:0,kills:0,
+   return prep({loadout:{...loadout},stats,rank,seed,rng:seed>>>0,hp:cap,maxHP:cap,time:0,uid:0,earned:0,kills:0,
    reroll:rank>=3,powers:[],previous:last.slice(),route:'',relic:false,usedEcho:false,usedWave:false,perfects:0},1)
  }
  function roll(r){
@@ -69,23 +79,37 @@ const Voyage = (()=>{
  function limit(o,k=0){
    o.x=clamp(o.x,86+k,World.W-86-k);o.y=clamp(o.y,118+k,World.H-144-k)
  }
+ function arrival(r,dir){
+   // Tester des positions sur des couronnes plus larges près des bords
+   // du monde. Aucune apparition à moins de 106 unités de Néri.
+   const radius=106+random(r)*11;
+   for(let band=0;band<=2;band++){
+     for(let j=0;j<24;j++){
+       const a=dir+Math.ceil(j/2)*(j%2?1:-1)*TAU/24;
+       const x=r.x+cos(a)*(radius+band*51),y=r.y+sin(a)*(radius+band*51);
+       if(x<89||x>World.W-89||y<121||y>World.H-147)continue;
+       if(r.enemies.every(e=>hypot(e.x-x,e.y-y)>43))return {x,y}
+     }
+   }
+   // Grille de secours vers l'intérieur. Les huit points sont espacés de
+   // plus de 2 × 43, donc les six monstres précédents ne peuvent tous les bloquer.
+   const dx=r.x>World.W/2?-1:1,dy=r.y>World.H/2?-1:1;
+   for(let j=1;j<9;j++){
+     const x=r.x+dx*(12+j%3*96),y=r.y+dy*(12+Math.floor(j/3)*96);
+     if(r.enemies.every(e=>hypot(e.x-x,e.y-y)>43))return {x,y}
+   }
+ }
  function spawn(r){
-   let group=r.queue[r.wave++],side=random(r)<.5?-1:1;
+   const group=r.queue[r.wave++],heading=random(r)*TAU;
    [...group].forEach((letter,i)=>{
      let type=({c:'crab',r:'ray',t:'toad',k:'king',b:'boss'})[letter];
      let [hp,dmg,speed,rad]=foes[type],x,y;
      const sector=r.loadout.area;
      hp=health(type,sector);
      speed*=1+.04*sector;dmg+=sector;
-     for(let q=0;q<14;q++){
-       x=clamp(r.x+(i%2===0?side:-side)*(114+random(r)*53),94,World.W-94);
-       y=clamp(r.y-78+random(r)*156,123,World.H-149);
-       if(hypot(x-r.x,y-r.y)>100&&r.enemies.every(e=>hypot(e.x-x,e.y-y)>42))break;
-       side*=-1
-     }
      if(type==='boss'){x=r.x+(r.x>World.W-263?-1:1)*144;y=r.y-16}
-     if(hypot(x-r.x,y-r.y)<85)x=r.x+(r.x>World.W/2?-132:132);
-     const e={id:++r.uid,type,hp,max:hp,dmg,speed,rad,x,y,dir:0,state:'walk',timer:0,total:1,delay:.55+i*.28,
+     else ({x,y}=arrival(r,heading+(i+random(r)*.33)*TAU/group.length));
+     const e={id:++r.uid,type,hp,max:hp,dmg,speed,rad,x,y,dir:0,state:'walk',timer:0,total:1,delay:.55+i*.29,
        hit:0,mark:0,cycle:0,stun:0,gate:0,face:0,pair:0,pairDir:0,kx:0,ky:0,kind:'',second:false,born:.32};
      e.dir=angle(e,r);r.enemies.push(e)
    })
@@ -96,6 +120,8 @@ const Voyage = (()=>{
    const dt=DT, power=n=>r.powers.includes(n),say=(tag,o,val,more)=>emit(tag,o.x,o.y,val,more);
    if(r.hitStop>0){r.hitStop-=dt;if(input.attack)r.buffer=.12;if(!input.dash&&!input.wave)return}
    r.time+=dt;r.age+=dt;
+   const picked=Shards.step(r,dt);
+   if(picked)say('pickup',r,picked);
    for(let k of ['lock','atk','dash','ifr','hit','cd','wd','cdHeal','siphon','buffer','wait'])r[k]=max(0,r[k]-dt);
    if(r.clearing>0){
      r.clearing-=dt;
@@ -155,6 +181,7 @@ const Voyage = (()=>{
        r.phase=2;set(e,'rest',1.45);e.cycle=2;say('phase',e)
      }
      if(e.hp<=0){r.kills++;say('death',e,e.type);
+       const drops=Shards.drop(r,e);if(drops)say('drop',e,drops);
        if(r.kills%5===0&&!boss&&r.hp<r.maxHP){let gain=min(r.stats.heal,r.maxHP-r.hp);r.hp+=gain;say('heal',r,gain)}
      }
    }
@@ -192,7 +219,9 @@ const Voyage = (()=>{
    if(input.wave&&r.wd<=0&&!r.dash){
      const t=target(170);if(t&&aim)r.dir=angle(r,t);
      const nova=r.loadout.skill==='nova';
-     r.wd=cooldown(r);r.usedWave=true;say(nova?'nova':'wave',r,r.dir,power(5));
+     r.wd=cooldown(r);r.usedWave=true;
+     r.magnetTime=Shards.duration;say('magnet',r,Shards.radius(r));
+     say(nova?'nova':'wave',r,r.dir,power(5));
      let affected=r.enemies.filter(e=>nova?dist(r,e)<93+e.rad:dist(r,e)<105+e.rad&&arc(r.dir,angle(r,e))<1.38);
      for(const e of affected){
        let mark=e.mark>0;harm(e,nova?46:36,r,'wave',power(5)?-260:330);
@@ -253,7 +282,7 @@ const Voyage = (()=>{
        let move=d>goal?1:(e.type==='ray'&&d<76?-.65:0);
        // Les retardataires réduisent la distance sans se téléporter.
        let pace=e.speed+clamp((d-165)*.67,0,124);
-       e.x+=cos(to)*pace*dt*move;e.y+=sin(to)*pace*dt*move;
+       if(e.delay<=.55){e.x+=cos(to)*pace*dt*move;e.y+=sin(to)*pace*dt*move}
        if(!e.delay&&d<=goal+12&&r.wait<=0&&r.enemies.filter(a=>a.state==='wind').length<2){
          plan(e);r.wait=.37
        }
@@ -308,13 +337,13 @@ const Voyage = (()=>{
    }
    r.rings=r.rings.filter(w=>w.rad<w.limit);
    let count=r.enemies.length;r.enemies=r.enemies.filter(e=>e.hp>0);
-   if(count&&!r.enemies.length){r.delay=r.wave>=r.queue.length?.16:.92;r.bullets=[];r.rings=[]}
+   if(count&&!r.enemies.length){r.delay=r.wave>=r.queue.length?.16:.70;r.bullets=[];r.rings=[]}
    if(!r.hp){r.stage='lost';say('stage',r,'lost')}
  }
  function valid(r){
    if(!r||typeof r!=='object')return false;
    migrate(r);
-   if(!World.contains(r)||typeof r.travel!=='boolean'||!Number.isInteger(r.found)||r.found<0||r.found>63)return false;
+   if(!Shards.valid(r)||!World.contains(r)||typeof r.travel!=='boolean'||!Number.isInteger(r.found)||r.found<0||r.found>63)return false;
    if(r.travel&&(r.room===1||r.stage!=='combat'||r.completed||r.wave||r.enemies?.length))return false;
    if(!RPG.valid(r.loadout)||(r.rank<4&&r.loadout.skill==="nova")||!Array.isArray(r.sigil)||r.sigil.length>4||!r.sigil.every(g=>g&&[g.x,g.y,g.ttl].every(Number.isFinite)))return false;
    r.stats=RPG.stats(r.loadout);
@@ -327,8 +356,11 @@ const Voyage = (()=>{
    if(r.stage==='power'&&(![2,4].includes(r.room)||new Set(r.cards).size!==3||r.cards.length!==3))return false;
    if(r.stage==='route'&&(r.room!==2||r.powers.length!==1))return false;
    if(!['','calm','storm'].includes(r.route)||r.room>=3&&!r.route)return false;
-   const expected=[...other[r.loadout.area][r.room]];if(r.room===3&&r.route==='storm')expected.push('tcrr');
-   return r.queue.join('|')===expected.join('|')&&r.queue.every(s=>typeof s==='string')&&
+   const matches=old=>{
+     const expected=lineup(r.loadout.area,r.room,r.route,old);
+     return r.queue.length===expected.length&&r.queue.every((s,i)=>s===expected[i])
+   };
+   return (matches(false)||matches(true))&&
      Number.isInteger(r.wave)&&r.wave>=0&&r.wave<=r.queue.length&&
      [0,1,2,3,4].includes(r.rank)&&[1,2].includes(r.phase)&&r.maxHP===(r.rank?110:100)+r.stats.hp&&
      r.hp>0&&r.hp<=r.maxHP&&r.earned===20*(r.room-(r.completed?0:1))&&r.cards.every(item)&&

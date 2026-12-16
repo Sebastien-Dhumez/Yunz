@@ -4,7 +4,7 @@
 const fs = require('node:fs'), path = require('node:path');
 const vm = require('node:vm'), assert = require('node:assert/strict');
 const src = f => fs.readFileSync(path.resolve(__dirname, '../src',f+'.js'),'utf8');
-const {G,V,World} = vm.runInThisContext('(()=>{'+['world','rpg','voyage'].map(src).join('\n')+'\nreturn {G:RPG,V:Voyage,World}})()');
+const {G,V,World,Shards} = vm.runInThisContext('(()=>{'+['world','shards','rpg','voyage'].map(src).join('\n')+'\nreturn {G:RPG,V:Voyage,World,Shards}})()');
 const loadProfile=vm.runInThisContext('((localStorage,Date,globalThis)=>{'+src('profile')+'\nreturn Profile})');
 const clone = o=>JSON.parse(JSON.stringify(o));
 
@@ -13,6 +13,8 @@ const clone = o=>JSON.parse(JSON.stringify(o));
 const legacy = {"version":1,"revision":0,"savedAt":1700000000000,"data":{"rank":2,"shards":48,"shells":1,"blue":false,"unlockedBlue":false,"wins":2,"attempts":5,"run":{"rank":2,"seed":12,"rng":3795116716,"hp":110,"maxHP":110,"time":12.96666666666689,"uid":8,"earned":20,"kills":7,"reroll":false,"powers":[],"previous":[],"route":"","relic":false,"usedEcho":true,"usedWave":true,"perfects":2,"room":2,"x":337.97915804392665,"y":161.02332450176004,"dir":-0.08050754514737314,"moving":true,"stage":"combat","age":2.3166666666666633,"enemies":[{"id":7,"type":"crab","hp":8,"max":38,"dmg":8,"speed":34,"rad":11,"x":359.2921852383109,"y":159.3037482721104,"dir":3.061085108442415,"state":"wind","timer":0.053333333333332955,"total":0.67,"delay":0,"hit":0.08666666666666667,"mark":0,"cycle":0,"stun":0,"gate":0,"face":3.061085108442415,"pair":0,"pairDir":0,"kx":7.544484142215466,"ky":-0.6087035632057382,"kind":"crab","second":false,"born":0,"tx":280.02680797330925,"ty":165.69903212062115,"done":false}],"bullets":[],"rings":[],"echoes":[{"time":12.866666666666886,"dir":-0.08050754514737314,"combo":2,"dmg":16,"range":40,"x":334.7396847367262,"y":161.2846914697107,"age":0.016666666666666666,"perfect":false,"played":0}],"wave":1,"delay":-0.016666666666666618,"completed":false,"lock":0.19,"combo":2,"atk":0,"atkDur":0.292,"dash":0.2,"ifr":0.15,"hit":0,"cd":1.25,"wd":4.416666666666672,"cdHeal":0,"last":{"time":12.866666666666886,"dir":-0.08050754514737314,"combo":2,"dmg":16,"range":40},"target":7,"clearing":0,"phase":1,"hitStop":0,"queue":["cr","crc","rrc","ccrc"],"cards":[],"buffer":0,"wait":0,"struck":true,"perfect":false,"dashDir":-0.08050754514737413},"lastTrio":[0,1,2],"settings":{"music":0.55,"effects":0.8,"ambient":0.4,"muted":false,"left":false,"reduced":false,"aim":true,"large":false,"vibe":false,"low":false}},"cargo":{"unlocked":true,"crystalMs":0,"shellMs":0}};
 // État réel de la 0.2 (2b5158e), pendant la salve du Roi des Cendres.
 const legacyV2 = {"version":2,"revision":112,"savedAt":1700000002100,"data":{"rank":4,"shards":0,"shells":0,"blue":false,"unlockedBlue":false,"wins":2,"attempts":3,"run":{"loadout":{"area":2,"level":4,"skill":"nova","gear":[[6,0],[7,0],[8,0]]},"stats":{"blade":"#cd99ff","attack":120,"hp":29,"spell":100,"speed":0.9,"leech":false,"heal":11,"armor":0,"echo":1,"cd":0.8,"dash":1.25},"rank":4,"seed":3,"rng":4058055022,"hp":47,"maxHP":139,"time":113.26666666666152,"uid":54,"earned":80,"kills":53,"reroll":true,"powers":[3,1],"previous":[5,1,4],"route":"storm","relic":true,"usedEcho":true,"usedWave":true,"perfects":21,"room":5,"x":290.73672015492895,"y":159.2268375550483,"dir":-0.02346986811467352,"moving":false,"stage":"combat","age":5.33333333333332,"enemies":[{"id":54,"type":"boss","hp":2314,"max":2680,"dmg":17,"speed":30.240000000000002,"rad":31,"x":311.2567446504277,"y":158.74514683919259,"dir":3.1181227854751197,"state":"attack","timer":0.32,"total":0.32,"delay":0,"hit":0,"mark":2.3333333333333357,"cycle":2,"stun":0,"gate":0,"face":3.1181227854751197,"pair":0.10000000000000009,"pairDir":3.1181227854751197,"kx":0,"ky":0,"kind":"volley","second":false,"born":0,"tx":276.2643736720145,"ty":159.5665639983085,"done":false,"pairType":"hit"}],"bullets":[{"x":310.16368144403424,"y":159.67232388338275,"vx":-65.58379238360982,"vy":55.630622651409915,"life":4.183333333333334},{"x":309.9170526365162,"y":159.25472485314737,"vx":-80.3815208346922,"vy":30.574680837286646,"life":4.183333333333334},{"x":309.8238060638489,"y":158.7787838952155,"vx":-85.97631519473025,"vy":2.01822336137433,"life":4.183333333333334},{"x":309.89461758851365,"y":158.29899180823827,"vx":-81.72762371484298,"vy":-26.769301857258743,"life":4.183333333333334},{"x":310.1213799516828,"y":157.87028030920743,"vx":-68.12188192469638,"vy":-52.49199179910897,"life":4.183333333333334}],"rings":[],"echoes":[{"time":113.16666666666153,"dir":-0.02346986811467352,"combo":2,"dmg":16,"range":40,"x":277.7403004161907,"y":159.53191783060493,"age":0.06666666666666667,"perfect":false,"played":0}],"wave":1,"delay":-0.016666666666666618,"completed":false,"lock":0.14,"combo":2,"atk":0,"atkDur":0.2628,"dash":0.15000000000000002,"ifr":0.1,"hit":0,"cd":1.2000000000000002,"wd":1.500000000000015,"cdHeal":2.033333333333344,"last":{"time":113.16666666666153,"dir":-0.02346986811467352,"combo":2,"dmg":16,"range":40},"target":54,"clearing":0,"phase":1,"hitStop":-0.009999999999999998,"sigil":[{"x":276.2643736720145,"y":159.5665639983085,"ttl":0.5666666666666673}],"hex":3.733333333333337,"siphon":0,"queue":["b"],"cards":[],"buffer":0,"wait":0,"struck":false,"perfect":false,"dashDir":-0.02346986811467352},"lastTrio":[4,3,5],"settings":{"music":0.55,"effects":0.8,"ambient":0.4,"muted":false,"left":false,"reduced":false,"aim":true,"large":false,"vibe":false,"low":false},"xp":354,"sector":2,"stars":[1,1,0],"skill":"nova","bag":[{"id":0,"level":0,"locked":false},{"id":1,"level":0,"locked":false},{"id":2,"level":0,"locked":false},{"id":4,"locked":false,"level":0},{"id":3,"locked":false,"level":0},{"id":5,"locked":false,"level":0},{"id":8,"locked":false,"level":0},{"id":7,"locked":false,"level":0},{"id":6,"locked":false,"level":0}],"worn":[6,7,8]},"cargo":{"unlocked":true,"crystalMs":0,"shellMs":0}};
+// Partie v0.3 (93d4116) juste après une première élimination, au début de la deuxième vague.
+const legacyV3 = {"version":2,"revision":2,"savedAt":1700000000000,"data":{"rank":0,"shards":0,"shells":0,"blue":false,"unlockedBlue":false,"wins":0,"attempts":1,"run":{"loadout":{"area":0,"level":1,"skill":"burst","gear":[[0,0],[1,0],[2,0]]},"stats":{"blade":"#ffdfb5","attack":100,"hp":0,"spell":100,"speed":1,"leech":false,"heal":6,"armor":0,"echo":1,"cd":1,"dash":1.25},"rank":0,"seed":8,"rng":4162937008,"hp":100,"maxHP":100,"time":2.1833333333333305,"uid":3,"earned":0,"kills":1,"reroll":false,"powers":[],"previous":[],"route":"","relic":false,"usedEcho":false,"usedWave":true,"perfects":0,"x":330.69357519819135,"y":1592.4333887706591,"dir":-2.8713908350231367,"found":0,"room":1,"travel":false,"moving":false,"stage":"combat","age":2.1833333333333305,"enemies":[{"id":2,"type":"crab","hp":38,"max":38,"dmg":8,"speed":34,"rad":11,"x":482.0678748971216,"y":1608.5186411846832,"dir":-3.0357284669450806,"state":"walk","timer":0,"total":1,"delay":0.5333333333333333,"hit":0,"mark":0,"cycle":0,"stun":0,"gate":0,"face":0,"pair":0,"pairDir":0,"kx":0,"ky":0,"kind":"","second":false,"born":0.30333333333333334},{"id":3,"type":"crab","hp":38,"max":38,"dmg":8,"speed":34,"rad":11,"x":175.30318631748978,"y":1665.3624444476197,"dir":-0.438810306205046,"state":"walk","timer":0,"total":1,"delay":0.8133333333333334,"hit":0,"mark":0,"cycle":0,"stun":0,"gate":0,"face":0,"pair":0,"pairDir":0,"kx":0,"ky":0,"kind":"","second":false,"born":0.30333333333333334}],"bullets":[],"rings":[],"echoes":[],"wave":2,"delay":-0.013333333333334484,"completed":false,"lock":0,"combo":1,"atk":0,"atkDur":0.292,"dash":0,"ifr":0,"hit":0,"cd":0,"wd":4.333333333333339,"cdHeal":0,"last":{"time":1.1666666666666674,"dir":-2.8713908350231367,"combo":1,"dmg":12,"range":40},"target":1,"clearing":0,"phase":1,"hitStop":0,"sigil":[],"hex":4,"siphon":0,"queue":["c","cc","ccc"],"cards":[],"buffer":0,"wait":0,"struck":true},"lastTrio":[],"settings":{"music":0.55,"effects":0.8,"ambient":0.4,"muted":false,"left":false,"reduced":false,"aim":true,"large":false,"vibe":false,"low":false},"xp":0,"sector":0,"stars":[0,0,0],"skill":"burst","bag":[{"id":0,"level":0,"locked":false},{"id":1,"level":0,"locked":false},{"id":2,"level":0,"locked":false}],"worn":[0,1,2]},"cargo":{"unlocked":false,"crystalMs":0,"shellMs":0}};
 const KEY='yunz.profile.v1';
 function account(old){
   const mem=new Map();
@@ -57,6 +59,9 @@ function play(user,seed,route='storm',stop=6){
     initial.run=V.start(seed,initial.rank,initial.lastTrio,G.snapshot(initial));
   }
   const area=initial.run.loadout.area;
+  assert.equal(initial.run.loadout.magnet,initial.magnet);
+  const startingBalance=initial.shards;
+  let collected=initial.run.collected;
   assert.equal(G.finish(initial,initial.run),null);
   assert.equal(G.sector(initial,0),false);
   let frame=0,stages=new Set(),boss=false,sigils=false,volley=false,nova=false,phase=false;
@@ -72,7 +77,11 @@ function play(user,seed,route='storm',stop=6){
       assert.ok(V.choose(r,route));
       assert.equal(V.name(r),route==='storm'?'Autel du sang':G.sectors[area].rooms[2]);
     }else{
-      V.step(r,!r.travel&&r.room>=stop?idle:pilot(r),tag=>{
+      V.step(r,!r.travel&&r.room>=stop?idle:pilot(r),(tag,x,y,n)=>{
+        if(tag==='pickup'){
+          assert.ok(Number.isInteger(n)&&n>0);
+          collected+=n;
+        }
         if(tag==='clear')user.P.unlockBoat();
         if(tag==='phase')phase=true;
         if(tag==='nova')nova=true;
@@ -85,6 +94,8 @@ function play(user,seed,route='storm',stop=6){
   }
   const d=user.P.data,r=d.run;
   assert.ok(['won','lost'].includes(r.stage),'Blocage de la partie');
+  assert.equal(d.shards,startingBalance,'Les gains restent en attente jusqu’au bilan');
+  assert.equal(r.collected,collected);
   const before=clone(d),win=r.stage==='won';
   if(win){
     assert.ok(boss&&phase);
@@ -101,16 +112,19 @@ function play(user,seed,route='storm',stop=6){
   assert.equal(reward.xp,xp);
   assert.equal(d.xp,before.xp+xp);
   assert.equal(reward.treasure,World.bonus(r));
-  assert.equal(d.shards,before.shards+r.earned+reward.extra+reward.treasure);
+  assert.equal(reward.collected,collected);
+  const balance=before.shards+r.earned+reward.extra+reward.treasure+collected;
+  assert.equal(d.shards,balance);
   assert.equal(reward.level,G.progression(d.xp).level);
   assert.equal(d.wins,before.wins+Number(win));
   assert.equal(d.stars[area],before.stars[area]+Number(win));
   assert.equal(d.run,null);
   assert.equal(G.finish(d,r),null,'Deuxième crédit de la même partie');
-  assert.equal(d.shards,before.shards+r.earned+reward.extra+reward.treasure);
+  assert.equal(d.shards,balance);
   assert.equal(d.xp,before.xp+xp);
   user.reload();
-  console.log(G.sectors[area].name,route,r.stage,r.room+' lieux visités',Math.round(r.time)+' s',r.hp+'/'+r.maxHP+' PV',reward.xp+' XP');
+  assert.equal(user.P.data.shards,balance);
+  console.log(G.sectors[area].name,route,r.stage,r.room+' lieux visités',Math.round(r.time)+' s',r.hp+'/'+r.maxHP+' PV',reward.xp+' XP',collected+' fragments ramassés');
   return {r,reward,stages};
 }
 
@@ -120,6 +134,7 @@ assert.equal(G.sector(accountA.P.data,1),false);
 assert.equal(G.sector(accountA.P.data,2),false);
 assert.equal(G.change(accountA.P.data,'forge',0),false);
 assert.equal(accountA.P.upgrade(),false);
+let crystalBalance=0;
 for(let sector=0;sector<3;sector++){
   const p=accountA.P.data;
   assert.equal(p.sector,sector);
@@ -127,6 +142,9 @@ for(let sector=0;sector<3;sector++){
   assert.equal(p.rank,[0,3,4][sector]);
   const {r,reward,stages}=play(accountA,sector+1);
   assert.equal(r.stage,'won');
+  assert.equal(r.kills,[74,75,88][sector]);
+  assert.ok(r.collected>0);
+  crystalBalance+=r.collected;
   assert.equal(stages.size,5);
   assert.equal(reward.fresh,true);
   assert.deepEqual(reward.loot.slice().sort((a,b)=>a-b),[3,4,5].map(i=>i+sector*3));
@@ -140,14 +158,14 @@ for(let sector=0;sector<3;sector++){
       assert.equal(d.rank,n);
       assert.equal(accountA.P.upgrade(),false);
     }
-    assert.equal(d.shards,0);
+    assert.equal(d.shards,crystalBalance);
     const bad=JSON.parse(accountA.P.exportJSON());bad.data.skill='nova';
     assert.equal(accountA.P.importJSON(JSON.stringify(bad),V.valid),false);
     assert.equal(d.skill,'burst');
   }
   if(sector===1){
     accountA.tick();assert.ok(accountA.P.upgrade());assert.equal(d.rank,4);
-    assert.equal(d.shards,0);
+    assert.equal(d.shards,crystalBalance);
     d.skill='nova';
     accountA.tick();assert.equal(accountA.P.upgrade(),false);
   }
@@ -156,7 +174,10 @@ for(let sector=0;sector<3;sector++){
 assert.deepEqual(accountA.P.data.stars,[1,1,1]);
 assert.equal(accountA.P.data.bag.length,12);
 assert.ok(accountA.P.boat().unlocked);
+assert.ok(Shards.upgrade(accountA.P.data,0));
+accountA.reload();
 const replay=play(accountA,4);
+assert.equal(replay.r.loadout.magnet,1);
 assert.equal(replay.reward.fresh,false);
 assert.equal(replay.reward.extra,96);
 assert.deepEqual(replay.reward.loot,[]);
@@ -226,7 +247,7 @@ assert.equal(G.progression(99999).next,0);
 // La nova frappe derrière le personnage et son temps de recharge est distinct.
 function cast(spell,talisman,grip){
   const rank=spell==='nova'?4:0;
-  const r=V.start(2,rank,[],{area:0,level:1,gear:[[0,0],[1,0],[talisman,0]],skill:spell});
+  const r=V.start(2,rank,[],{area:0,magnet:0,level:1,gear:[[0,0],[1,0],[talisman,0]],skill:spell});
   if(grip)r.powers=[5];
   while(!r.enemies.length)V.step(r,idle);
   const sample=r.enemies[0];
@@ -254,7 +275,7 @@ for(const [stop,amount] of [[3,1],[4,2]]){
   const {r,reward}=play(failed,1,'storm',stop);
   assert.equal(r.stage,'lost');
   assert.equal(reward.loot.length,amount);
-  assert.equal(failed.P.data.shards,(stop-1)*20);
+  assert.equal(failed.P.data.shards,(stop-1)*20+r.collected);
   assert.deepEqual(failed.P.data.stars,[0,0,0]);
   assert.equal(G.sector(failed.P.data,1),false);
 }
@@ -291,12 +312,15 @@ for(const [stop,amount] of [[3,1],[4,2]]){
   const lost=play(user,1,'storm',2);
   assert.equal(lost.r.stage,'lost');
   assert.equal(lost.reward.treasure,10);
-  assert.equal(user.P.data.shards,30);
+  assert.equal(user.P.data.shards,30+lost.r.collected);
 }
 
 // Les acteurs, les avertissements au sol et les tirs d’une ancienne partie
 // doivent tous subir le même décalage. La transformation n'a lieu qu'une fois.
 function checkReposition(old,r){
+  assert.equal(r.loadout.magnet,0);
+  assert.equal(r.collected,0);
+  assert.deepEqual(r.crystals,[]);
   assert.equal(r.travel,false);
   assert.equal(r.found,0);
   assert.equal(r.room,old.room);
@@ -347,7 +371,7 @@ migrated.reload();
 const result=play(migrated,legacy.data.run.seed);
 assert.equal(result.r.stage,'won');
 assert.equal(result.reward.fresh,false);
-assert.equal(migrated.P.data.shards,148);
+assert.equal(migrated.P.data.shards,148+result.r.collected);
 assert.equal(migrated.P.data.wins,3);
 assert.deepEqual(migrated.P.data.stars,[3,0,0]);
 assert.equal(migrated.P.data.xp,result.reward.xp);
@@ -365,6 +389,28 @@ assert.deepEqual(imported.P.data,restored.P.data);
 restored.reload();
 const king=play(restored,legacyV2.data.run.seed);
 assert.equal(king.r.stage,'won');
-assert.equal(restored.P.data.shards,100);
+assert.equal(restored.P.data.shards,100+king.r.collected);
 assert.deepEqual(restored.P.data.stars,[1,1,1]);
-console.log('Campagne, coffres, forge, sorts, reprises et migrations 0.1 et 0.2 validés.');
+// La migration 0.3 conserve la vague en cours sans créer de cristaux rétroactifs.
+// La deuxième salle doit commencer avec la même horde qu’une nouvelle partie.
+{
+  const old=legacyV3.data.run,user=account(legacyV3),run=user.P.data.run;
+  assert.equal(user.P.data.magnet,0);
+  assert.ok(V.valid(run));
+  assert.deepEqual(run,{...old,loadout:{...old.loadout,magnet:0},crystals:[],collected:0,magnetTime:0});
+  const manual=account();
+  assert.ok(manual.P.importJSON(JSON.stringify(legacyV3),V.valid));
+  assert.deepEqual(manual.P.data,user.P.data);
+  user.reload();
+  const resumed=user.P.data.run,fresh=V.start(old.seed);
+  for(const r of [resumed,fresh]){
+    for(let i=0;i<60*90&&!r.travel;i++)V.step(r,pilot(r));
+    assert.ok(r.travel&&r.room===2);
+    assert.equal(r.earned,20);
+    assert.ok(V.valid(r));
+  }
+  assert.equal(resumed.kills,6);
+  assert.equal(fresh.kills,10);
+  assert.deepEqual(resumed.queue,fresh.queue);
+}
+console.log('Campagne, coffres, forge, sorts, reprises et migrations 0.1 à 0.3 validés.');

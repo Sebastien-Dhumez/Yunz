@@ -1,6 +1,6 @@
 # Yunz · Les Cendres de Vesper
 
-**Brief de développement à partir de la version 0.3**
+**Brief de développement à partir de la version 0.4.0**
 
 Tu poursuis un hack’n’slash roguelite jouable sur navigateur mobile. Lis le README, lance les tests, puis repars des sources existantes. Prends en charge la conception, la programmation, les graphismes, les animations, les effets visuels, les bruitages, la composition musicale, l’interface et l’équilibrage. Travaille en français. Préserve les profils et les expéditions en cours. L’objectif à terme est une sortie sur Google Play et l’App Store. Attends une demande explicite pour engager une publication sur les stores ou activer des transactions.
 
@@ -14,11 +14,17 @@ Néri franchit les grilles de Vesper pour arracher son nom au registre. Elle por
 
 Un appui sur Jouer doit suffire pour se retrouver dans l’arène. Les conseils apparaissent pendant l’action. Vise quelques minutes par expédition. Chaque secteur se joue en cinq salles, avec un choix de pouvoir après les salles 2 et 4. La troisième propose une voie de soin ou le défi de l’Autel du sang. La cinquième accueille un gardien en deux phases. Une victoire déverrouille le secteur suivant. Laisse les lieux déjà vaincus accessibles pour compléter la collection.
 
-Une défaite conserve les fragments des salles terminées, le butin acquis et l’expérience. Affiche le temps, les gains et les pièces reçues. Permets de les comparer et de les équiper depuis le bilan. Propose un retour au sanctuaire ou un départ immédiat.
+Une défaite conserve les fragments des salles terminées, des coffres et des cristaux récupérés, le butin acquis et l’expérience. Affiche le temps, les gains et les pièces reçues. Permets de les comparer et de les équiper depuis le bilan. Propose un retour au sanctuaire ou un départ immédiat.
 
 ### Continuité du monde depuis la 0.3
 
 Les cinq salles de chaque secteur sont désormais cinq places dans un même monde de 3 840 × 2 160 unités. Maintiens une vraie caméra à défilement dans les deux axes et des commandes fixes. Les chemins et les six coffres de chaque secteur sont reportés sur la carte. Préserve l’exploration libre, la marche guidée facultative, l’absence de téléportation entre les lieux, la sauvegarde des positions et des coffres, ainsi que la génération locale des tuiles. Conserve la construction automatique de la version web par Vercel.
+
+### Hordes et cristaux depuis la 0.4.0
+
+Préserve les vagues de 2, 3 puis 5 monstres du premier combat. Sur la voie du soin, les trois secteurs comptent respectivement 67, 68 et 81 ennemis hors gardiens. L’Autel du sang en ajoute six. Échelonne les attaques des groupes de sept au maximum. Garde les gardiens seuls.
+
+Dans `src/shards.js`, sépare les tirages aléatoires de cristaux de ceux du combat. Fais voler les cristaux en spirale vers Néri à portée et crédite les fragments à l’arrivée. Un violet vaut 1 fragment, un cyan en vaut 3. Au Sanctuaire, l’Aimant d’âme offre 4 m de portée. Les améliorations permanentes à 15, 45 et 90 fragments portent cette distance à 8, 13 et 20 m. Brasier et Nova funèbre doublent la portée pendant 1,5 s.
 
 ## 3. Commandes et sensations
 
@@ -62,7 +68,7 @@ Le modèle économique visé est un jeu gratuit avec une progression initiale g�
 
 Commence à présenter les accélérateurs après les trois premiers rangs. Les deux bonus s’additionnent sur le gain de base. Aucun multiplicateur sur le reliquaire. Garde **Continuer** et **Rejouer** immédiatement accessibles au bilan. Si une publicité est annulée, indisponible ou interrompue, conserve les gains de base.
 
-**Simulation d’un futur rang à 600 fragments**, en partant de zéro, sans reliquaire, sur une même journée, avec tous les bonus disponibles au départ.
+**Simulation d’un futur rang à 600 fragments**, en partant de zéro, hors reliquaire, coffres et cristaux, sur une même journée, avec tous les bonus disponibles au départ.
 
 | Stratégie | Victoires nécessaires | Calcul |
 | --- | ---: | --- |
@@ -134,7 +140,9 @@ Lors du passage dans Codex, commence par reproduire le lancement, exécuter les 
 | --- | --- | --- |
 | 0.1 · ChatGPT | Prototype initial de combat, trois rangs et sauvegarde locale | Une victoire, une défaite, une reprise et une nouvelle partie fonctionnent |
 | 0.2 · ChatGPT | Vesper, trois secteurs, équipement, forge, deux sorts, simulateur | Les choix modifient les stratégies et les sauvegardes 0.1 restent utilisables |
-| 0.4 · Reprise Codex | Projet reproductible, tests, profilage, deuxième terre, deuxième personnage | Une installation neuve peut reconstruire et lancer le jeu |
+| 0.3 · Les routes de Vesper | Cartes continues, coffres, marche guidée et Vercel | Les trois secteurs sont traversables et la reprise conserve le trajet |
+| 0.4.0 · L’Aimant d’âme | Hordes, cristaux et attraction améliorée au Sanctuaire | Les sauvegardes 0.1 à 0.3 reprennent leurs vagues jusqu’au lieu suivant |
+| 0.5 · Les forges de l’éclipse | Reprise Codex, profilage, deuxième terre et deuxième personnage | Une installation neuve peut reconstruire et lancer le jeu |
 | Alpha mobile | Commandes peaufinées, synchronisation, progression étendue, premiers paquets Android et iOS | Tests de reprise, de stabilité, de consommation et d’accessibilité sur appareils réels |
 | Bêta | Campagne complète, équilibrage, localisation, économie et intégrations en environnement de test | Les achats, les refus, les interruptions et les restaurations ont été éprouvés |
 | 1.0 | Versions candidates, pages de présentation, assistance et suivi des incidents | Validation humaine des versions et des informations de publication avant envoi |
@@ -154,7 +162,8 @@ Exécute les tests disponibles et indique le résultat réel. En l’absence d�
 | Écho | Une frappe de base à 26 rejouée à 70 % donne 18 dégâts après arrondi, une esquive parfaite donne 26. Aucun Écho ne s’engendre lui-même. |
 | Pouvoirs | Les 15 paires possibles des six pouvoirs s’exécutent sans boucle infinie. Une relance ne propose pas de carte déjà acquise. |
 | Génération | Sur 100 graines de test, sortie et boss sont accessibles. Les deux routes peuvent être prises. |
-| Victoire et défaite | La victoire rapporte 100 fragments de base, la défaite après deux salles en rapporte 40. Une relance efface les bonus temporaires. |
+| Victoire et défaite | La victoire rapporte 100 fragments de base, la défaite après deux salles en rapporte 40, hors coffres et cristaux. Une relance efface les bonus temporaires. |
+| Cristaux | Vérifie avec `node tests/shards.cjs` les portées, les deux sorts et la reprise en plein vol sans double gain. |
 | Sanctuaire | Les rangs 1 à 3 coûtent ensemble 100 fragments. L’achat est enregistré une seule fois, même après un double appui. |
 | Absence | Vérifie 0 min, 90 min, 8 h et 36 h, l’horloge reculée, deux collectes rapprochées et la reprise après fermeture. |
 | Affichage et son | Teste notamment 360 × 800 et 844 × 390 en pixels CSS. Aucun bouton essentiel masqué, aucun son doublé après trois mises en pause. |

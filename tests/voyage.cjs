@@ -6,7 +6,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const src = f => fs.readFileSync(path.resolve(__dirname,'../src',f+'.js'),'utf8');
-const {V,World} = vm.runInThisContext('(()=>{'+['world','rpg','voyage'].map(src).join('\n')+'\nreturn {V:Voyage,World}})()');
+const {V,G,World} = vm.runInThisContext('(()=>{'+['world','shards','rpg','voyage'].map(src).join('\n')+'\nreturn {V:Voyage,G:RPG,World}})()');
 const idle={x:0,y:0,attack:false,dash:false,wave:false,aim:true};
 const clone = o=>JSON.parse(JSON.stringify(o));
 assert.equal(World.W,3840);
@@ -35,8 +35,17 @@ function play(seed,route='calm',rank=0,style='dodge',stopAt=6){
   let r=V.start(seed,rank);
   assert.equal(r.travel,false);
   assert.ok(V.dist(r,World.places(r)[0])<30);
-  const summary={spawns:0,clears:[],power:[],phases:0,echoes:0,stuns:0,ms:[],relic:false,arrivals:[]};
+  const summary={spawns:0,clears:[],power:[],phases:0,echoes:0,stuns:0,ms:[],relic:false,arrivals:[],kills:0,dropped:0,collected:0};
+  const value=crystals=>crystals.reduce((sum,q)=>sum+q.value,0);
   function event(tag,x,y,n){
+    if(tag==='death')summary.kills++;
+    if(tag==='drop'){
+      const batch=r.crystals.slice(-n);
+      assert.equal(batch.length,n);
+      assert.ok(batch.every(q=>q.value===1||q.value===3));
+      summary.dropped+=value(batch);
+    }
+    if(tag==='pickup')summary.collected+=n;
     if(tag==='clear'){
       assert.equal(r.earned,20*r.room);
       assert.equal(summary.clears.length+1,r.room);
@@ -107,6 +116,9 @@ function play(seed,route='calm',rank=0,style='dodge',stopAt=6){
   const before=JSON.stringify(r);
   for(let i=0;i<60;i++)V.step(r,idle,event);
   assert.equal(JSON.stringify(r),before,'Une partie close doit rester figée');
+  assert.equal(summary.kills,r.kills);
+  assert.equal(summary.collected,r.collected);
+  assert.equal(summary.dropped,r.collected+value(r.crystals),'Chaque fragment doit être au sol, en vol ou ramassé');
   return {seed,route,status:r.stage,room:r.room,hp:r.hp,earned:r.earned,time:+r.time.toFixed(1),frame,...summary};
 }
 /* Banc d’essai ciblé de l’Écho. Seules ces deux situations unitaires
@@ -116,6 +128,7 @@ function verifyEcho(perfect){
   const r=V.start(8);
   while(!r.enemies.length)V.step(r,idle);
   const foe=r.enemies[0];
+  r.enemies=[foe];
   Object.assign(foe,{x:r.x+20,y:r.y,delay:5,speed:0,hp:500,max:500});
   Object.assign(r,{last:{dir:0,time:r.time,range:47,dmg:26,combo:3},ifr:0});
   if(perfect)Object.assign(foe,{state:'attack',timer:.05,dir:Math.PI});
@@ -183,6 +196,8 @@ assert.deepEqual(play(1,'calm'),calm,'Rejouer les mêmes commandes avec la même
 assert.equal(calm.status,'won');
 assert.deepEqual(calm.arrivals,[2,3,4,5]);
 assert.equal(calm.earned,100);
+assert.equal(calm.kills,68);
+assert.ok(calm.collected>0&&calm.collected<calm.dropped);
 assert.equal(calm.phases,1);
 assert.ok(calm.echoes>0);
 assert.ok(!calm.relic);
@@ -191,6 +206,7 @@ assert.equal(storm.status,'won');
 assert.deepEqual(storm.arrivals,[2,3,4,5]);
 assert.ok(storm.relic);
 assert.equal(storm.spawns,calm.spawns+1);
+assert.equal(storm.kills,calm.kills+6);
 const loss=play(1,'calm',0,'dodge',3);
 assert.equal(loss.status,'lost');
 assert.equal(loss.earned,40);
@@ -220,34 +236,43 @@ assert.ok(!V.valid({...testSave,earned:60}));
 assert.ok(!V.valid({...testSave,x:World.W+1}));
 assert.ok(!V.valid({...testSave,y:-1}));
 assert.ok(!V.valid({...testSave,found:64}));
+assert.ok(!V.valid({...testSave,collected:-1}));
+assert.ok(!V.valid({...testSave,crystals:[{}]}));
+assert.ok(!V.valid({...testSave,loadout:{...testSave.loadout,magnet:4}}));
 /* Simulation + véritable module de sauvegarde avec support mémoire. */
 const storeMap=new Map();
 const localStorage={getItem:k=>storeMap.get(k)??null,setItem:(k,v)=>storeMap.set(k,v),removeItem:k=>storeMap.delete(k)};
 function mount(){
   return vm.runInNewContext(fs.readFileSync(path.resolve(__dirname,'../src/profile.js'),'utf8')+'\nProfile',{localStorage});
 }
-let profile=mount(),r=V.start(3810),saves=0;
+let profile=mount(),r=V.start(3810),saves=0,resumedFlight=false;
 const journeys=new Set();
 for(let frame=0;frame<60*360;frame++){
   if(r.stage==='combat')V.step(r,pilot(r));
   else if(r.stage==='power')V.choose(r,r.cards[0]);
   else if(r.stage==='route')V.choose(r,'storm');
   else break;
-  if((frame%113===0||r.clearing>1.04||r.stage!=='combat')&&!['lost','won'].includes(r.stage)){
+  const flight=!resumedFlight&&r.crystals.some(q=>q.flight>=0);
+  if((flight||frame%113===0||r.clearing>1.04||r.stage!=='combat')&&!['lost','won'].includes(r.stage)){
     profile.data.run=r;
     if(r.earned)profile.unlockBoat();
     assert(profile.save());profile=mount();
     assert(V.valid(profile.data.run));
     assert.deepEqual(clone(profile.data.run),clone(r));
+    if(flight)resumedFlight=true;
     if(r.travel)journeys.add(r.room);
     r=profile.data.run;saves++;
   }
 }
 assert.equal(r.stage,'won');assert.equal(r.earned,100);
+assert.ok(resumedFlight,'Il faut reprendre au moins une fois en pleine attraction');
+assert.equal(r.collected,play(3810,'storm').collected,'La reprise ne modifie pas les gains');
 assert.deepEqual([...journeys],[2,3,4,5],'Chaque trajet a été repris depuis la sauvegarde');
-profile.data.shards+=r.earned;profile.data.run=null;profile.data.wins++;
+const reward=G.finish(profile.data,r);
+assert.equal(reward.collected,r.collected);
+assert.equal(G.finish(profile.data,r),null);
 profile.save();profile=mount();
-assert.equal(profile.data.shards,100);assert(profile.boat().unlocked);assert.equal(profile.data.run,null);
+assert.equal(profile.data.shards,100+r.collected);assert(profile.boat().unlocked);assert.equal(profile.data.run,null);
 console.log('Reprises intégrées pendant une victoire',saves,'· crédit au bilan',profile.data.shards);
 
 // Les tracés de marche guidée sont indépendants du framerate et du profil.

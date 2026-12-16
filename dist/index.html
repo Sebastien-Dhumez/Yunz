@@ -286,6 +286,39 @@ i{display:inline-flex;align-items:center;justify-content:center;flex:none;font-s
 }
 #minimap.obscures{opacity:.33}
 @media (orientation:portrait){.atlas h2{font-size:clamp(1.20rem,5.7vw,1.66rem);margin-inline:0}.atlas .over{margin-inline:36px}}
+/* Aimant d’âme */
+.armory{grid-template-columns:repeat(3,minmax(0,1fr))}
+.loadout[data-do=magnet] .sigil{background:radial-gradient(#9b56c7,#291832 75%)}
+.loadout[data-do=magnet] path:first-child{fill:#e1b4ff;fill-opacity:1}
+#orbit{display:block;width:min(100%,390px);height:auto;margin:0 auto 10px;image-rendering:pixelated;background:radial-gradient(ellipse,#75378354,transparent 70%)}
+.ranges,.values{display:flex;align-items:center;justify-content:center;gap:6px;margin:12px auto}
+.ranges span{padding:7px 2px;flex:1;background:#180f1d;color:#b29aa8;border:1px solid #553347;border-radius:4px}
+.ranges .unlocked{color:#f3beff}
+.ranges .current{color:#ffebbe;border-color:#ffc66d;background:#683269;box-shadow:0 0 10px #d779f440}
+.magnet b,.values span:first-child{color:#e6b5ff}
+.values{font-size:.92em;gap:18px;color:#94efff}
+.magnet .hint{margin:8px auto}
+@media(orientation:portrait),(max-width:640px){
+ .armory{gap:6px}
+ .armory .loadout{flex-direction:column;text-align:center;padding:6px 1px;gap:1px}
+ .armory strong{font-size:clamp(.84rem,3.8vw,1.08rem)}
+ .armory small{display:block;margin-left:0;font-size:clamp(.72rem,3.1vw,.88rem)}
+ .armory .sigil{margin:5px 0}
+ .big .armory :is(strong,small){font-size:1.06em;overflow-wrap:anywhere}
+ .armory .loadout span{max-width:100%}
+}
+@media(orientation:landscape) and (max-height:500px){
+ .sheet.magnet{width:min(94vw,730px)}
+ #orbit{width:37%;float:left;margin:0 12px 0 0}
+ .magnet .ranges{margin:4px auto}.magnet .values{margin:5px auto;clear:both}
+ .magnet .row{margin:7px auto 0}
+}
+@media(orientation:portrait) and (max-width:520px){
+ .port>.row{gap:7px}
+ .port>.row button{min-width:0;padding:9px 5px;font-size:clamp(.8rem,3.8vw,1rem);flex:1}
+ .port>.hint{margin:8px 0}
+ .port .workshop .block{padding:9px}
+}
 </style></head>
 <body>
 <main id="game">
@@ -2083,7 +2116,7 @@ const Scenery = (() => {
 })();
 
 /*
- * Yunz 0.2 — Les cendres du roi
+ * Yunz 0.4 — Les Cendres de Vesper
  * Partition et synthèse originales, sans échantillons externes.
  * Les temps de la partition sont en croches, les hauteurs en notes MIDI.
  */
@@ -2316,10 +2349,11 @@ const Sound = (() => {
     if(danger||s%3===2)play(b,'hiss',t,5700,3110,.123,.041,.004,0,.26);
     if(fury&&bar%4===3&&s===5)play(b,'cello',t+d/2,112,68,.21,.13);
   }
+  const eighth=()=>20/(sceneName==='port'?59:96);
   function schedule(){
     if(asleep||!ac||!phraseBus||ending)return;
     const time=ac.currentTime;
-    const d=20/(sceneName==='port'?59:96);
+    const d=eighth();
     if(next<time-.03)next=time+.015;
     while(next<time+.145){
       if(levels[0]>.001)beat(next,tick,d);
@@ -2359,11 +2393,40 @@ const Sound = (() => {
     sceneName=key;
     if(ac&&!unavailable&&!keep)changeMusic();
   }
+  // Les cristaux suivent l'accord audible, en tenant compte des croches
+  // déjà programmées. Les rafales progressent dans un seul arpège.
+  const minInterval={hit:.048,drop:.13,pickup:.086,magnet:.5};
+  const arpeggio=[0,1,2,3,4,3,2,1];
+  let step=0;
+  function crystal(key,t,gap){
+    const current=Math.max(0,tick+Math.floor((t-next)/eighth()));
+    const row=maps[sceneName]?.[Math.floor(current/6)%16];
+    const chord=chords[row?.[0]||'e'],up=chord[3]<60?24:12;
+    if(key==='drop'){
+      const f=hz(chord[5]+up);
+      play(effects,'shiver',t+.036,f*1.012,f,.15,.043,.002);
+      play(effects,'sine',t+.038,f*2.035,f*2.01,.082,.019,.002);
+    }else if(key==='pickup'){
+      step=gap>.62?0:(step+1)%arpeggio.length;
+      const n=arpeggio[step],f=hz(chord[3+n%3]+up+(n>=3?12:0));
+      const v=gap<.16?.054:.076;
+      play(effects,'sine',t,f,f*.998,.246,v,.004,.024);
+      play(effects,'sine',t+.006,f*2.016,f*2,.104,v*.38,.002);
+    }else{
+      // Souffle aspiré et résolution aiguë au-dessus du brasier.
+      const f=hz(chord[3]+up);
+      play(effects,'hiss',t,470,2900,.236,.071,.128);
+      play(effects,'sine',t+.035,f*.5,f,.177,.045,.112);
+      play(effects,'shiver',t+.203,f*2,f*1.997,.276,.058,.006);
+    }
+  }
   function sfx(key){
     if(!ac||unavailable||asleep||levels[1]<.001)return;
     const t=ac.currentTime+.006;
-    if(t-(last[key]??-1)<(key==='hit'?.048:.075))return;
+    const gap=t-(last[key]??-1);
+    if(gap<(minInterval[key]??.075))return;
     last[key]=t;
+    if(key==='drop'||key==='pickup'||key==='magnet')return crystal(key,t,gap);
     const bend=.956+Math.random()*.082;
     const fx=(type,x,y,d,v,delay=0,attack=.003)=>play(effects,type,t+delay,x*bend,y*bend,d,v,attack);
     const chime=(n,v=.115,delay=0,d=.72)=>bell(effects,n,t+delay,v,d);
@@ -2444,7 +2507,7 @@ const Profile = (() => {
   function initialEquipment(wins) {
     const worn = [0,1,2];
     return {
-      xp: 0, sector: 0, stars: [wins,0,0], skill: 'burst',
+      xp: 0, magnet: 0, sector: 0, stars: [wins,0,0], skill: 'burst',
       bag: worn.map(id => ({id, level: 0, locked: false})), worn
     };
   }
@@ -2470,7 +2533,7 @@ const Profile = (() => {
   }
 
   function validProgress(d) {
-    if (!uint(d.xp) || !uint(d.sector,2) || !Array.isArray(d.stars) ||
+    if (!uint(d.magnet,3) || !uint(d.xp) || !uint(d.sector,2) || !Array.isArray(d.stars) ||
         d.stars.length !== 3 || !d.stars.every(n => uint(n)) ||
         !(d.skill === 'burst' || (d.skill === 'nova' && d.rank >= 4)) ||
         !Array.isArray(d.bag) || d.bag.length > 12 ||
@@ -2517,6 +2580,7 @@ const Profile = (() => {
         Object.assign(d,initialEquipment(d.wins));
         file.version = VERSION;
       }
+      if (!own(d, "magnet")) d.magnet = 0;
       if (!validProgress(d)) return null;
       if (d.run !== null && (!validRun(d.run) || (validateRun && !validateRun(d.run)))) return null;
       return file;
@@ -2767,6 +2831,110 @@ const World=(()=>{
  }
  const contains=o=>o&&o.x>=0&&o.y>=0&&o.x<=W&&o.y<=H;
  return {W,H,places,paths,chests,nearPath,goal,count,bonus,migrate,contains,guide,aim};
+})();
+
+/* Fragments d’âme. La physique est simulée à pas fixe, même hors champ.
+   Les tirages sont indépendants des vagues, des cartes et du rafraîchissement. */
+const Shards=(()=>{
+ const {hypot,min,max,sin,cos,PI,imul}=Math,TAU=PI*2;
+ const radii=[40,80,130,200],costs=[15,45,90],duration=1.5;
+ const radius=r=>radii[r.loadout.magnet]*(r.magnetTime>0?2:1);
+ const total=r=>r.earned+World.bonus(r)+r.collected;
+ function upgrade(d,from){
+   const cost=costs[from];
+   if(!Number.isInteger(from)||from!==d.magnet||!cost||d.shards<cost)return false;
+   d.shards-=cost;d.magnet++;return true
+ }
+ function init(r){
+   if(!r.loadout||typeof r.loadout!=='object')return;
+   if(r.crystals===undefined&&r.collected===undefined&&r.magnetTime===undefined){
+     r.crystals=[];r.collected=0;r.magnetTime=0;
+     if(r.loadout.magnet===undefined)r.loadout.magnet=0
+   }
+ }
+ function toss(seed){
+   let u=seed>>>0;
+   return ()=>{
+     u=(u+0x9e3779b9)>>>0;
+     let v=imul(u^(u>>>16),0x21f0aaad);v=imul(v^(v>>>15),0x735a2d97);
+     return ((v^(v>>>15))>>>0)/4294967296
+   }
+ }
+ function drop(r,e){
+   const rand=toss(r.seed^imul(e.id,0x68e31da4)^imul(r.loadout.area+1,0x3c6ef35f));
+   const king=e.type==='king',boss=e.type==='boss',lot=rand();
+   const n=boss?6:king?(lot<.45?2:3):lot<.30?0:lot<.85?1:2;
+   const start=rand()*TAU;
+   for(let j=0;j<n;j++){
+     const a=start+TAU*(j+rand()*.16)/n;
+     const length=boss?20+rand()*19:12+rand()*15;
+     const value=(boss&&j<2)||rand()<(king?.24:.10)?3:1;
+     const x=e.x,y=e.y;
+     r.crystals.push({id:e.id*8+j,x,y,z:13,age:0,value,flight:-1,spin:rand()<.5?1:-1,
+        ox:x,oy:y,dx:length*cos(a),dy:length*sin(a),duration:0,burst:boss})
+   }
+   return n
+ }
+ function attract(r,q,d){
+   q.ox=q.x;q.oy=q.y;q.flight=0;
+   q.duration=.39+min(.24,d/750);
+   // La tangente initiale dépend de la position de chute. L'arrivée suit Néri.
+   const a=Math.atan2(r.y-q.y,r.x-q.x)+q.spin*PI/2;
+   const curl=min(30,14+d*.20);
+   q.dx=cos(a)*curl;q.dy=sin(a)*curl
+ }
+ function move(r,q,dt,reach){
+   q.age+=dt;
+   if(q.flight<0){
+     const u=min(1,q.age/.34),k=u*(2-u);
+     q.x=q.ox+q.dx*k;q.y=q.oy+q.dy*k;
+     // Brève éjection, petit rebond puis suspension au-dessus du sol.
+     q.z=5+8*(1-u)+18*sin(PI*u);
+     if(u<1)return false;
+     const t=q.age-.34;
+     q.z=5+(t<.14?4*sin(t*PI/.14):sin((t-.14)*4.7+q.id)*1.6);
+     const d=hypot(q.x-r.x,q.y-r.y);
+     if(!q.burst&&d>reach)return false;
+     attract(r,q,d)
+   }
+   q.flight+=dt;
+   const t=min(1,q.flight/q.duration);
+   const p=t*t*(3-2*t),twist=sin(PI*t),a=q.spin*t*3.65;
+   q.x=q.ox+(r.x-q.ox)*p+(q.dx*cos(a)-q.dy*sin(a))*twist;
+   q.y=q.oy+(r.y-q.oy)*p+(q.dy*cos(a)+q.dx*sin(a))*twist;
+   q.z=5+11*p+12*twist;
+   return t>=1
+ }
+ function step(r,dt){
+   const reach=radius(r);
+   r.magnetTime=max(0,r.magnetTime-dt);
+   if(!r.crystals.length)return 0;
+   let keep=0,amount=0;
+   for(const q of r.crystals){
+     if(move(r,q,dt,reach))amount+=q.value;
+     else r.crystals[keep++]=q
+   }
+   r.crystals.length=keep;
+   r.collected+=amount;
+   return amount
+ }
+ function valid(r){
+   if(!Array.isArray(r.crystals)||r.crystals.length>256||!Number.isInteger(r.collected)||
+       r.collected<0||r.collected>2048||!Number.isFinite(r.magnetTime)||r.magnetTime<0||
+       r.magnetTime>duration||![0,1,2,3].includes(r.loadout?.magnet))return false;
+   const ids=new Set();
+   for(const q of r.crystals){
+     if(!q||!Number.isSafeInteger(q.id)||q.id<0||ids.has(q.id)||![1,3].includes(q.value)||
+        ![-1,1].includes(q.spin)||typeof q.burst!=='boolean'||!World.contains(q)||
+        ![q.x,q.y,q.z,q.age,q.flight,q.ox,q.oy,q.dx,q.dy,q.duration].every(Number.isFinite)||
+        q.z<0||q.z>64||q.age<0||q.age>1e8||Math.abs(q.dx)>42||Math.abs(q.dy)>42||
+        q.ox<0||q.ox>World.W||q.oy<0||q.oy>World.H||
+        !(q.flight===-1?q.duration===0:q.flight>=0&&q.flight<q.duration&&q.duration>=.39&&q.duration<=.64))return false;
+     ids.add(q.id)
+   }
+   return true
+ }
+ return {radii,costs,duration,radius,total,init,drop,step,valid,upgrade}
 })();
 
 /* Vesper — mosaïque du sol. Les positions des pavés, fissures et plantes
@@ -4276,7 +4444,7 @@ const RPG=(()=>{
    return {level,current:xp,next:level===20?0:needed(level)}
  }
  function snapshot(d){
-   return{area:d.sector,level:progression(d.xp).level,skill:d.skill,gear:d.worn.map(id=>[id,d.bag.find(b=>b.id===id)?.level||0])}
+   return{area:d.sector,magnet:d.magnet??0,level:progression(d.xp).level,skill:d.skill,gear:d.worn.map(id=>[id,d.bag.find(b=>b.id===id)?.level||0])}
  }
  function valid(s){
    return !!s&&[0,1,2].includes(s.area)&&['burst','nova'].includes(s.skill)&&Number.isInteger(s.level)&&s.level>=1&&s.level<=20&&
@@ -4311,7 +4479,7 @@ const RPG=(()=>{
    if(!r||d.run!==r||!['won','lost'].includes(r.stage))return null;
    const win=r.stage==='won',area=r.loadout.area,clears=r.earned/20;
    const xp=2*r.kills+10*clears+(win?30+area*10:0);
-   let reward={xp,area,treasure:World.bonus(r),prev:progression(d.xp).level,loot:[],extra:0,fresh:false};
+   let reward={xp,area,collected:r.collected,treasure:World.bonus(r),prev:progression(d.xp).level,loot:[],extra:0,fresh:false};
    d.xp+=xp;reward.level=progression(d.xp).level;
    const pool=[3,4,5].map(i=>i+area*3);
    const count=Number(clears>=2)+Number(win)+Number(r.route==='storm'&&clears>=3);
@@ -4326,7 +4494,7 @@ const RPG=(()=>{
      d.wins++;d.stars[area]++;
      if(reward.fresh&&area<2)d.sector=area+1
    }
-   d.run=null;d.shards+=r.earned+reward.extra+reward.treasure;return reward
+   d.run=null;d.shards+=Shards.total(r)+reward.extra;return reward
  }
  return {sectors,items,slots,quality,forgeCosts,salvage,progression,stats,snapshot,valid,sector,unlocked,change,label,upgradeText,finish}
 })();
@@ -4352,30 +4520,40 @@ const Voyage = (()=>{
  ['Poigne du vide','Ton sort attire les ennemis légers et se recharge 1 s plus tôt.','vortex']
  ];
  const name=r=>r.room===3&&r.route==='storm'?'Autel du sang':RPG.sectors[r.loadout.area].rooms[r.room-1];
- const waves=[[],['c','cc','ccc'],['cr','crc','rrc','ccrc'],['tc','rt','trc','ccrt'],['trc','tcrr','kc','krt'],['b']];
- const other=[
-   waves,
+ // Une ancienne expédition termine sa place avec les groupes déjà enregistrés.
+ const archived=[
+   [[],['c','cc','ccc'],['cr','crc','rrc','ccrc'],['tc','rt','trc','ccrt'],['trc','tcrr','kc','krt'],['b']],
    [[],['cr','ct','rrc'],['tc','ctr','rct','kt'],['rrc','crt','tct','krr'],['rcr','ttr','kk','kkrt'],['b']],
    [[],['tc','cct','kr'],['krc','ttc','crrt','kkt'],['ccrt','ktc','rrtt','kktr'],['kct','ktrr','kkt','kkrc'],['b']]
  ];
+ // Les renforts sont surtout des sentinelles. Les attaques de zone et les
+ // doubles charges restent espacées, même pendant les grandes hordes.
+ const waves=[
+   [[],['cc','ccc','ccccc'],['ccr','ccrcc','crcrc','ccrccc'],['tcc','rctc','tcrcc','ccrctc'],['trcc','tcrrcc','kccc','kcrctc'],['b']],
+   [[],['ccr','ctcc','rcrcc'],['tcc','cctrc','rctcc','kctc'],['crcrc','crtcc','tcct','kcrcrc'],['rccr','tctrc','kckc','kkcrtc'],['b']],
+   [[],['tcc','ccctc','kccrc'],['kcrcc','tctcc','ccrcrt','kcctk'],['ccrctc','kcctc','rctrtc','kckctrc'],['kccct','kctcrr','ckckt','kckcrcc'],['b']]
+ ];
+ function lineup(area,n,route,old=false){
+   const list=(old?archived:waves)[area][n];
+   return n===3&&route==='storm'?[...list,old?'tcrr':'tccrcr']:[...list]
+ }
  function migrate(r){
    if(!r||typeof r!=='object')return r;
-   if(r.loadout){World.migrate(r);return r}
+   if(r.loadout){World.migrate(r);Shards.init(r);return r}
    // Une partie de la version 0.1 garde ses PV, ses tirages et sa salle en cours.
    r.loadout={area:0,level:1,gear:[[0,0],[1,0],[2,0]],skill:'burst'};
-   r.stats=RPG.stats(r.loadout);r.sigil=[];r.hex=4;r.siphon=0;World.migrate(r);
+   r.stats=RPG.stats(r.loadout);r.sigil=[];r.hex=4;r.siphon=0;World.migrate(r);Shards.init(r);
    return r
  }
  const cooldown=r=>((r.loadout.skill==='nova'?7:6)-(r.powers.includes(5)?1:0))*r.stats.cd;
  function random(r){r.rng=(Math.imul(r.rng,1664525)+1013904223)>>>0;return r.rng/4294967296}
  function prep(r,n){
    const site=World.places(r)[n-1];
-   if(n===1){r.x=site.x-12;r.y=site.y+8;r.dir=0;r.found=0}
+   if(n===1){Shards.init(r);r.x=site.x-12;r.y=site.y+8;r.dir=0;r.found=0}
    Object.assign(r,{room:n,travel:n>1,moving:false,stage:'combat',age:0,
      enemies:[],bullets:[],rings:[],echoes:[],wave:0,delay:.35,completed:false,lock:0,combo:0,atk:0,atkDur:0,
      dash:0,ifr:.8,hit:0,cd:0,wd:0,cdHeal:0,last:null,target:0,clearing:0,phase:1,hitStop:0,
-     sigil:[],hex:4,siphon:0,queue:[...other[r.loadout.area][n]],cards:[],buffer:0,wait:0});
-   if(n===3 && r.route==='storm')r.queue.push('tcrr');
+     sigil:[],hex:4,siphon:0,queue:lineup(r.loadout.area,n,r.route),cards:[],buffer:0,wait:0});
    if(n===3 && r.route==='calm')r.hp=min(r.maxHP,r.hp+25);
    if(n===4 && r.route==='storm')r.relic=true;
    if(n===5)r.hp=min(r.maxHP,r.hp+18);
@@ -4383,7 +4561,7 @@ const Voyage = (()=>{
  }
  function start(seed,rank=0,last=[],loadout={area:0,level:1,gear:[[0,0],[1,0],[2,0]],skill:'burst'}){
    const stats=RPG.stats(loadout),cap=(rank?110:100)+stats.hp;
-   return prep({loadout,stats,rank,seed,rng:seed>>>0,hp:cap,maxHP:cap,time:0,uid:0,earned:0,kills:0,
+   return prep({loadout:{...loadout},stats,rank,seed,rng:seed>>>0,hp:cap,maxHP:cap,time:0,uid:0,earned:0,kills:0,
    reroll:rank>=3,powers:[],previous:last.slice(),route:'',relic:false,usedEcho:false,usedWave:false,perfects:0},1)
  }
  function roll(r){
@@ -4402,23 +4580,37 @@ const Voyage = (()=>{
  function limit(o,k=0){
    o.x=clamp(o.x,86+k,World.W-86-k);o.y=clamp(o.y,118+k,World.H-144-k)
  }
+ function arrival(r,dir){
+   // Tester des positions sur des couronnes plus larges près des bords
+   // du monde. Aucune apparition à moins de 106 unités de Néri.
+   const radius=106+random(r)*11;
+   for(let band=0;band<=2;band++){
+     for(let j=0;j<24;j++){
+       const a=dir+Math.ceil(j/2)*(j%2?1:-1)*TAU/24;
+       const x=r.x+cos(a)*(radius+band*51),y=r.y+sin(a)*(radius+band*51);
+       if(x<89||x>World.W-89||y<121||y>World.H-147)continue;
+       if(r.enemies.every(e=>hypot(e.x-x,e.y-y)>43))return {x,y}
+     }
+   }
+   // Grille de secours vers l'intérieur. Les huit points sont espacés de
+   // plus de 2 × 43, donc les six monstres précédents ne peuvent tous les bloquer.
+   const dx=r.x>World.W/2?-1:1,dy=r.y>World.H/2?-1:1;
+   for(let j=1;j<9;j++){
+     const x=r.x+dx*(12+j%3*96),y=r.y+dy*(12+Math.floor(j/3)*96);
+     if(r.enemies.every(e=>hypot(e.x-x,e.y-y)>43))return {x,y}
+   }
+ }
  function spawn(r){
-   let group=r.queue[r.wave++],side=random(r)<.5?-1:1;
+   const group=r.queue[r.wave++],heading=random(r)*TAU;
    [...group].forEach((letter,i)=>{
      let type=({c:'crab',r:'ray',t:'toad',k:'king',b:'boss'})[letter];
      let [hp,dmg,speed,rad]=foes[type],x,y;
      const sector=r.loadout.area;
      hp=health(type,sector);
      speed*=1+.04*sector;dmg+=sector;
-     for(let q=0;q<14;q++){
-       x=clamp(r.x+(i%2===0?side:-side)*(114+random(r)*53),94,World.W-94);
-       y=clamp(r.y-78+random(r)*156,123,World.H-149);
-       if(hypot(x-r.x,y-r.y)>100&&r.enemies.every(e=>hypot(e.x-x,e.y-y)>42))break;
-       side*=-1
-     }
      if(type==='boss'){x=r.x+(r.x>World.W-263?-1:1)*144;y=r.y-16}
-     if(hypot(x-r.x,y-r.y)<85)x=r.x+(r.x>World.W/2?-132:132);
-     const e={id:++r.uid,type,hp,max:hp,dmg,speed,rad,x,y,dir:0,state:'walk',timer:0,total:1,delay:.55+i*.28,
+     else ({x,y}=arrival(r,heading+(i+random(r)*.33)*TAU/group.length));
+     const e={id:++r.uid,type,hp,max:hp,dmg,speed,rad,x,y,dir:0,state:'walk',timer:0,total:1,delay:.55+i*.29,
        hit:0,mark:0,cycle:0,stun:0,gate:0,face:0,pair:0,pairDir:0,kx:0,ky:0,kind:'',second:false,born:.32};
      e.dir=angle(e,r);r.enemies.push(e)
    })
@@ -4429,6 +4621,8 @@ const Voyage = (()=>{
    const dt=DT, power=n=>r.powers.includes(n),say=(tag,o,val,more)=>emit(tag,o.x,o.y,val,more);
    if(r.hitStop>0){r.hitStop-=dt;if(input.attack)r.buffer=.12;if(!input.dash&&!input.wave)return}
    r.time+=dt;r.age+=dt;
+   const picked=Shards.step(r,dt);
+   if(picked)say('pickup',r,picked);
    for(let k of ['lock','atk','dash','ifr','hit','cd','wd','cdHeal','siphon','buffer','wait'])r[k]=max(0,r[k]-dt);
    if(r.clearing>0){
      r.clearing-=dt;
@@ -4488,6 +4682,7 @@ const Voyage = (()=>{
        r.phase=2;set(e,'rest',1.45);e.cycle=2;say('phase',e)
      }
      if(e.hp<=0){r.kills++;say('death',e,e.type);
+       const drops=Shards.drop(r,e);if(drops)say('drop',e,drops);
        if(r.kills%5===0&&!boss&&r.hp<r.maxHP){let gain=min(r.stats.heal,r.maxHP-r.hp);r.hp+=gain;say('heal',r,gain)}
      }
    }
@@ -4525,7 +4720,9 @@ const Voyage = (()=>{
    if(input.wave&&r.wd<=0&&!r.dash){
      const t=target(170);if(t&&aim)r.dir=angle(r,t);
      const nova=r.loadout.skill==='nova';
-     r.wd=cooldown(r);r.usedWave=true;say(nova?'nova':'wave',r,r.dir,power(5));
+     r.wd=cooldown(r);r.usedWave=true;
+     r.magnetTime=Shards.duration;say('magnet',r,Shards.radius(r));
+     say(nova?'nova':'wave',r,r.dir,power(5));
      let affected=r.enemies.filter(e=>nova?dist(r,e)<93+e.rad:dist(r,e)<105+e.rad&&arc(r.dir,angle(r,e))<1.38);
      for(const e of affected){
        let mark=e.mark>0;harm(e,nova?46:36,r,'wave',power(5)?-260:330);
@@ -4586,7 +4783,7 @@ const Voyage = (()=>{
        let move=d>goal?1:(e.type==='ray'&&d<76?-.65:0);
        // Les retardataires réduisent la distance sans se téléporter.
        let pace=e.speed+clamp((d-165)*.67,0,124);
-       e.x+=cos(to)*pace*dt*move;e.y+=sin(to)*pace*dt*move;
+       if(e.delay<=.55){e.x+=cos(to)*pace*dt*move;e.y+=sin(to)*pace*dt*move}
        if(!e.delay&&d<=goal+12&&r.wait<=0&&r.enemies.filter(a=>a.state==='wind').length<2){
          plan(e);r.wait=.37
        }
@@ -4641,13 +4838,13 @@ const Voyage = (()=>{
    }
    r.rings=r.rings.filter(w=>w.rad<w.limit);
    let count=r.enemies.length;r.enemies=r.enemies.filter(e=>e.hp>0);
-   if(count&&!r.enemies.length){r.delay=r.wave>=r.queue.length?.16:.92;r.bullets=[];r.rings=[]}
+   if(count&&!r.enemies.length){r.delay=r.wave>=r.queue.length?.16:.70;r.bullets=[];r.rings=[]}
    if(!r.hp){r.stage='lost';say('stage',r,'lost')}
  }
  function valid(r){
    if(!r||typeof r!=='object')return false;
    migrate(r);
-   if(!World.contains(r)||typeof r.travel!=='boolean'||!Number.isInteger(r.found)||r.found<0||r.found>63)return false;
+   if(!Shards.valid(r)||!World.contains(r)||typeof r.travel!=='boolean'||!Number.isInteger(r.found)||r.found<0||r.found>63)return false;
    if(r.travel&&(r.room===1||r.stage!=='combat'||r.completed||r.wave||r.enemies?.length))return false;
    if(!RPG.valid(r.loadout)||(r.rank<4&&r.loadout.skill==="nova")||!Array.isArray(r.sigil)||r.sigil.length>4||!r.sigil.every(g=>g&&[g.x,g.y,g.ttl].every(Number.isFinite)))return false;
    r.stats=RPG.stats(r.loadout);
@@ -4660,8 +4857,11 @@ const Voyage = (()=>{
    if(r.stage==='power'&&(![2,4].includes(r.room)||new Set(r.cards).size!==3||r.cards.length!==3))return false;
    if(r.stage==='route'&&(r.room!==2||r.powers.length!==1))return false;
    if(!['','calm','storm'].includes(r.route)||r.room>=3&&!r.route)return false;
-   const expected=[...other[r.loadout.area][r.room]];if(r.room===3&&r.route==='storm')expected.push('tcrr');
-   return r.queue.join('|')===expected.join('|')&&r.queue.every(s=>typeof s==='string')&&
+   const matches=old=>{
+     const expected=lineup(r.loadout.area,r.room,r.route,old);
+     return r.queue.length===expected.length&&r.queue.every((s,i)=>s===expected[i])
+   };
+   return (matches(false)||matches(true))&&
      Number.isInteger(r.wave)&&r.wave>=0&&r.wave<=r.queue.length&&
      [0,1,2,3,4].includes(r.rank)&&[1,2].includes(r.phase)&&r.maxHP===(r.rank?110:100)+r.stats.hp&&
      r.hp>0&&r.hp<=r.maxHP&&r.earned===20*(r.room-(r.completed?0:1))&&r.cards.every(item)&&
@@ -4731,10 +4931,118 @@ const View=(()=>{
    if(S.reduced)n=3;
    for(let j=0;j<n;j++){let a=Math.random()*TAU,d=18+Math.random()*75;fx.push({kind:'p',x,y:y-10,dx:cos(a)*d,dy:sin(a)*d-22,col,t:0,dur:.2+Math.random()*.32})}
  }
+ // L'améthyste reprend les facettes de l'icône du compteur. Toute la
+ // lumière diffuse est précalculée, y compris pour les variantes cyan.
+ const trails=new WeakMap(),gems=[];
+ let chain=null,pulse=null;
+ function stone(rare){
+   const i=+rare;
+   if(gems[i])return gems[i];
+   const pixels=['......00...','.....0550..','....054430.','...05444330','..055443210','..054332210','.0543322210','.043321110.','.032211110.','0322111120.','022111230..','.0211230...','..01130....','...030.....','....0......'];
+   const tones=rare?['#091649','#0364bd','#039ce5','#24e6fb','#94fcff','#ffffff']:['#28104a','#6425ba','#9c44fa','#c880ff','#f4beff','#fffbed'];
+   const tile=document.createElement('canvas');
+   tile.width=tile.height=35;
+   const p=tile.getContext('2d'),g=p.createRadialGradient(17,17,1,17,17,17);
+   g.addColorStop(0,'#fff');g.addColorStop(.4,rare?'#20ffffa3':'#e886ffb5');
+   g.addColorStop(1,rare?'#03cefe00':'#9e39ff00');
+   p.fillStyle=g;p.fillRect(0,0,35,35);
+   pixels.forEach((s,y)=>{for(let x=0;x<s.length;x++)if(s[x]!=='.'){
+     p.fillStyle=tones[+s[x]];p.fillRect(12+x,10+y,1,1)
+   }});
+   return gems[i]=tile
+ }
+ function glint(x,y,size,col){
+   x=round(x);y=round(y);
+   c.fillStyle=col;c.fillRect(x-size,y,2*size+1,1);c.fillRect(x,y-size-1,1,2*size+3);
+   c.fillStyle='#fff';c.fillRect(x-1,y,3,1);c.fillRect(x,y-1,1,3)
+ }
+ // Les traînées suivent les positions réellement dessinées, sans les
+ // inscrire dans la sauvegarde. Fenêtre temporelle identique à 30 et 60 Hz.
+ function trail(g,x,y,col){
+   let path=trails.get(g);
+   if(!path){path=[];trails.set(g,path)}
+   if(!path.length||g.flight>path[path.length-1].t)path.push({x,y,t:g.flight});
+   while(path.length>10||path[0].t<g.flight-.15)path.shift();
+   if(path.length<2)return;
+   c.strokeStyle=col;c.lineCap='round';
+   for(let j=1;j<path.length;j++){
+     const a=path[j-1],b=path[j],u=j/path.length;
+     c.globalAlpha=.7*u;c.lineWidth=1+3*u;
+     c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();
+     if(j%3===1){
+       c.fillStyle='#fffaff';c.fillRect(a.x+2*g.spin,a.y-2,2,2)
+     }
+   }
+   c.globalAlpha=1
+ }
+ function crystals(r){
+   if(!r.crystals?.length)return;
+   c.save();
+   for(const g of r.crystals){
+     const x=round(g.x),y=round(g.y-g.z);
+     if(x<cam.x-20||y<cam.y-22||x>cam.x+cam.w+20||y>cam.y+cam.h+22)continue;
+     const rare=g.value===3,flying=g.flight>=0,col=rare?'#7effff':'#ebb5ff';
+     const f=S.reduced?0:g.age*4.8+g.id*2.39;
+     shadow(x,round(g.y)+2,rare?7:5);
+     if(flying&&!S.reduced)trail(g,x,y,col);
+     const size=rare?39:33;
+     const angle=S.reduced?0:round((flying?g.flight*12*g.spin:.25*sin(f))*8)/8;
+     c.save();c.translate(x,y);if(angle)c.rotate(angle);
+     c.drawImage(stone(rare),-(size>>1),-(size>>1),size,size);c.restore();
+     const shine=sin(f);
+     if(!S.reduced&&shine>.43)glint(x-4,y-5,round(shine*2.6),col);
+     if(rare&&!S.reduced)glint(x+7,y+3,1,col)
+   }
+   c.restore()
+ }
+ function magnet(r,t,dt){
+   if(!(r.magnetTime>0)){pulse=null;return}
+   c.save();c.translate(round(r.x),round(r.y));
+   c.globalAlpha=min(1,r.magnetTime*4);
+   for(let j=0;j<3;j++){
+     const a=TAU*j/3+(S.reduced?0:t*3.8);
+     c.strokeStyle=j?'#e095ff':'#69efff';c.lineWidth=1.6;
+     c.beginPath();c.ellipse(0,-1,18,8,0,a,a+1.6);c.stroke();
+     glint(18*cos(a),8*sin(a)-1,1,'#a1f2ff')
+   }
+   if(pulse&&!S.reduced){
+     const u=min(1,pulse.t+=dt/.55),radius=15+(pulse.radius-15)*(1-u)**1.5;
+     c.globalAlpha=.72*sin(PI*u);
+     for(let j=0;j<6;j++){
+       const a=j*TAU/6+u*1.65,col=j%2?'#a6f9ff':'#d99cff';
+       circle(0,-4,radius,'',col,1.3,a-.49,a);
+       glint(cos(a)*radius,sin(a)*radius-4,2,col);
+       c.fillStyle=col;c.fillRect(round(cos(a+.25)*radius*.76),round(sin(a+.25)*radius*.76)-5,2,2)
+     }
+     if(u===1)pulse=null
+   }
+   c.restore()
+ }
+ function pickup(r,dt){
+   if(!chain)return;
+   const u=chain.t+=dt;
+   if(u>.75){chain=null;return}
+   c.save();
+   const x=round(r.x),y=round(r.y);
+   if(u<.27&&!S.reduced){
+     c.globalAlpha=1-u/.27;
+     for(let j=0;j<6;j++){
+       const a=TAU*j/6+u*3,d=9+u*51;
+       glint(x+cos(a)*d,y-13+sin(a)*d,1,j%2?'#a5efff':'#e0adff')
+     }
+   }
+   c.globalAlpha=min(1,(.75-u)*4);
+   const top=y-49-(S.reduced?0:round((1-Math.exp(-7*u))*10));
+   const left=x-(chain.value>9?16:12);
+   c.drawImage(stone(false),left-13,top-16,26,26);
+   txt('+'+chain.value,x+6,top,'#f1cbff',12);c.restore()
+ }
  function cue(k,x,y,v,b){
    let pop=(text,col)=>fx.push({kind:'txt',x:x+Math.random()*13-7,y:y-26,text,col,t:0,dur:.62});
    let aoe=(dur)=>fx.push({kind:k,x,y,t:0,v,b,dur});
-   if(k==='chest'){burst(x,y,'#ffdc62',26);pop('+10','#fff295');flash('Coffre · +10 fragments'+(b?' · +'+b+' PV':''),1.75)}
+   if(k==='pickup')chain={t:0,value:v+(chain&&chain.t<.38?chain.value:0)};
+   else if(k==='magnet')pulse={t:0,radius:v};
+   else if(k==='chest'){burst(x,y,'#ffdc62',26);pop('+10','#fff295');flash('Coffre · +10 fragments'+(b?' · +'+b+' PV':''),1.75)}
    else if(k==='damage'){
      let col=({echo:'#69fff7',hit:'#fff9cf',zap:'#ffea55',wave:'#ffbf52'})[b]||'#fff';
      burst(x,y,col,5);pop(v,col)
@@ -4841,6 +5149,8 @@ const View=(()=>{
      $('battle').classList.toggle('dimL',v>h*.7&&u<min(h*.38,249));
      $('battle').classList.toggle('dimR',v>h*.64&&u>w-min(h*.45,290))
    }
+   magnet(r,t,dt);
+   crystals(r);
    for(let g of r.sigil){
      const x=g.x,y=g.y;
      circle(x,y,29,'#7f032675','#ff604b',1.8);
@@ -4905,6 +5215,7 @@ const View=(()=>{
      if(f.kind==='zap'){c.strokeStyle='#ffef79';c.lineWidth=3;c.beginPath();c.moveTo(f.x,f.y);c.lineTo((f.x+f.v)/2+sin(t*12)*8,(f.y+f.b)/2);c.lineTo(f.v,f.b);c.stroke()}
      c.restore()
    }
+   pickup(r,dt);
    c.restore();
    guides(r,t);
    if(r.hit>.08&&!S.reduced){c.fillStyle='#ff114d26';c.fillRect(0,0,cam.w,cam.h)}
@@ -4914,7 +5225,7 @@ const View=(()=>{
    let a=$('avatar').getContext('2d');a.clearRect(0,0,32,32);a.save();a.scale(1.31,1.31);
    Sprites.hero(a,12,34,0,{dir:PI/2,blue:Profile.data.blue,blade:r.stats.blade,attack:-1});a.restore()
  }
- return {draw,layout,embers,flash,cue,avatar,cam,get nav(){return nav},set nav(p){nav=p},clear(){ready=false;nav=null;fx.length=0;shake=0;$('notice').textContent='';lastText=''}}
+ return {draw,layout,embers,flash,cue,avatar,stone,cam,get nav(){return nav},set nav(p){nav=p},clear(){ready=false;nav=null;chain=pulse=null;fx.length=0;shake=0;$('notice').textContent='';lastText=''}}
 })();
 
 /* Icônes de navigation et panneaux de jeu en français. */
@@ -4967,7 +5278,7 @@ const UI=(()=>{
  function home(){
    $('battle').hidden=true;$('title').hidden=false;hide();
    $('play').firstChild.textContent=data.run?'Reprendre':'Jouer';$('play').classList.toggle('continue',!!data.run);
-   $('dot').hidden=!(Profile.boat().shards||data.shards>=[20,30,50,100][data.rank]);
+   $('dot').hidden=!(Profile.boat().shards||data.shards>=[20,30,50,100][data.rank]||data.shards>=Shards.costs[data.magnet]);
    Sound.scene('port',data.wins>0)
  }
  function hide(){mode='';back='';$('veil').hidden=true;$('dialog').innerHTML='';$('title').inert=false;$('battle').inert=false}
@@ -4998,7 +5309,8 @@ const UI=(()=>{
    const win=r.stage==='won',dur=Math.floor(r.time),{area,xp,extra,loot,level,prev,fresh}=prize,s=RPG.sectors[area];
    const gain=loot.map(id=>'<button class="drop" data-do="item'+id+'" style="--shine:'+RPG.items[id][2]+'">'+equipIcon(id)+RPG.items[id][0]+'</button>').join('');
    panel('result',s.name+' · '+Math.floor(dur/60)+' min '+String(dur%60).padStart(2,'0')+' s',win?(area===2?'Vesper libérée':'Gardien vaincu'):'Retour au sanctuaire',
-    '<div class="figures"><i>'+icon('gem')+' +'+(r.earned+extra+prize.treasure)+' fragments</i><i>'+icon('sword')+r.kills+' vaincus</i><i>+'+xp+' XP</i></div>'+
+    '<div class="figures"><i>'+icon('gem')+' +'+(Shards.total(r)+extra)+' fragments</i><i>'+icon('sword')+r.kills+' vaincus</i><i>+'+xp+' XP</i></div>'+
+    (prize.collected?hint('Dont '+prize.collected+(prize.collected===1?' fragment issu des cristaux':' fragments issus des cristaux')):'')+
     (level>prev?'<h3>Néri atteint le niveau '+level+'</h3>':'')+
     (win?p('<em>'+s.end+'</em>'):hint('Tu conserves ton expérience et ton butin. Après la troisième frappe, esquive pour faire apparaître ton double.'))+
     (loot.length?'<div class="drops">'+gain+'</div>'+hint('Butin conservé · Touche un objet pour l’équiper.'):'')+
@@ -5024,15 +5336,16 @@ const UI=(()=>{
    }
  }
  const equipIcon=id=>'<i class="sigil" style="--tone:'+RPG.items[id][2]+'">'+icon(['sword','armor','pendant'][id%3])+'</i>';
- const nextRun=()=>data.run?hint('Les changements prendront effet à la prochaine expédition.'):'';
+ const nextRun=()=>data.run?hint('Effet à la prochaine expédition.'):'';
  function port(){
    const b=Profile.boat(),co=[20,30,50,100][data.rank],desc=['+10 PV au départ','+2 dégâts sur la première frappe','Une relance de pouvoirs par expédition','Débloque le sort Nova funèbre'][data.rank];
    const s=RPG.snapshot(data),stats=RPG.stats(s),progress=RPG.progression(data.xp);
    panel('port','Sanctuaire de Vesper','Néri · Niveau '+s.level,
     '<div class="xp"><div style="width:'+(progress.next?progress.current/progress.next*100:100)+'%"></div><span>'+(progress.next?progress.current+' / '+progress.next+' XP':'Niveau maximum')+'</span></div>'+
     figures(data.shards,data.shells)+
-    '<div class="armory"><button class="loadout" data-do="bag"><canvas width="60" height="54" id="model"></canvas><span><strong>Équipement</strong><small>'+(100+(data.rank?10:0)+stats.hp)+' PV · Lame '+stats.attack+' %</small></span></button>'+
-    '<button class="loadout" data-do="spells"><i class="sigil">'+icon(data.skill==='nova'?'nova':'fire')+'</i><span><strong>Sort actif</strong><small>'+(data.skill==='nova'?'Nova funèbre':'Brasier')+'</small></span></button></div>'+
+    '<div class="armory"><button class="loadout" data-do="bag"><canvas width="60" height="54" id="model"></canvas><span><strong>Équipement</strong><small>'+(100+(data.rank?10:0)+stats.hp)+' PV · '+stats.attack+' %</small></span></button>'+
+    '<button class="loadout" data-do="spells"><i class="sigil">'+icon(data.skill==='nova'?'nova':'fire')+'</i><span><strong>Sort actif</strong><small>'+(data.skill==='nova'?'Nova funèbre':'Brasier')+'</small></span></button>'+
+    '<button class="loadout" data-do="magnet"><i class="sigil">'+icon('gem')+'</i><span><strong>Aimant d’âme</strong><small>Rayon '+Shards.radii[data.magnet]/10+' m</small></span></button></div>'+
     '<div class="workshop"><div class="block"><h3>Autel · Rang '+data.rank+'</h3>'+
     (desc?p(desc)+row(btn('upgrade','Rang '+(data.rank+1)+' · '+co+' fragments',true,data.shards<co)):p('Les quatre bénédictions sont actives. Change de sort avant le combat.'))+'</div>'+
     '<div class="block"><h3>Reliquaire</h3>'+
@@ -5041,6 +5354,29 @@ const UI=(()=>{
      row(btn('dye',data.unlockedBlue?'Écharpe '+(data.blue?'rouge':'bleue'):'Écharpe bleue · 2 runes',false,!data.unlockedBlue&&data.shells<2))+'</div></div>'+
      nextRun()+row(btn('map','Campagne'),btn('play',data.run?'Reprendre':'Jouer',true),btn('settings','Réglages')),'home',true);
    Sprites.hero($('model').getContext('2d'),27,48,.25,{dir:1.37,blue:data.blue,blade:stats.blade,attack:-1})
+ }
+ function magnet(){
+   const rank=data.magnet,cost=Shards.costs[rank],m=Shards.radii[rank]/10;
+   const levels=Shards.radii.map((d,i)=>'<span class="'+(i===rank?'current':i<rank?'unlocked':'')+'"'+(i===rank?' aria-current="step"':'')+'>'+d/10+' m</span>').join('');
+   panel('magnet','Sanctuaire de Vesper','Aimant d’âme',
+     '<canvas id="orbit" width="262" height="70" aria-hidden="true"></canvas>'+
+     '<div class="ranges">'+levels+'</div>'+
+     p('Néri attire les cristaux à <b>'+m+' m</b>. Brasier et Nova doublent la portée à <b>'+2*m+' m</b> pendant 1,5 s.')+
+     '<div class="values"><span>Violet · 1 fragment</span><span>Cyan · 3 fragments</span></div>'+
+     (cost?row(btn('attune'+rank,'Passer à '+Shards.radii[rank+1]/10+' m · '+cost+' fragments',true,data.shards<cost)):p('Portée maximale atteinte'))+
+     hint('Réserve · '+data.shards+' fragment'+(data.shards===1?'':'s')+(cost&&cost>data.shards?' · Il en manque '+(cost-data.shards):''))+
+     nextRun()+row(btn('port','Sanctuaire'),btn('play',data.run?'Reprendre':'Jouer',true)),'port');
+   const c=$('orbit').getContext('2d');c.imageSmoothingEnabled=false;
+   for(let i=3;i>=0;i--){
+     const width=24+Shards.radii[i]*.42;
+     c.beginPath();c.ellipse(131,44,width,8+width*.13,0,0,2*Math.PI);
+     c.strokeStyle=i===rank?'#f4baff':i<rank?'#916394':'#573452';c.stroke();
+     if(i===rank){c.fillStyle='#be5ce72c';c.fill()}
+   }
+   for(const [x,y,rare] of [[27,29,0],[61,49,1],[91,20,0],[171,37,0],[201,15,1],[234,48,0]]){
+     c.drawImage(View.stone(rare),x-17,y-17)
+   }
+   Sprites.hero(c,131,45,.28,{dir:1.55,blue:data.blue,blade:RPG.stats(RPG.snapshot(data)).blade,attack:-1})
  }
  function bag(){
    let rows='';
@@ -5074,7 +5410,7 @@ const UI=(()=>{
    panel('spells','Sanctuaire','Sort actif',cards([
      card('burst','fire','Brasier','Inflige 36 dégâts dans un cône et repousse les monstres. Recharge de 6 s.',data.skill==='burst'?'Équipé':'Choisir'),
      card('nova','nova','Nova funèbre','Inflige 46 dégâts dans toutes les directions. Recharge de 7 s.',data.rank<4?'Autel de rang 4 requis':data.skill==='nova'?'Équipé':'Choisir')
-   ])+nextRun()+row(btn('port','Sanctuaire'),btn('play',data.run?'Reprendre':'Jouer',true)),'port',true);
+   ])+hint('Les deux sorts doublent la portée de l’aimant pendant 1,5 s.')+nextRun()+row(btn('port','Sanctuaire'),btn('play',data.run?'Reprendre':'Jouer',true)),'port',true);
    if(data.rank<4)$('dialog').querySelector('[data-do="nova"]').disabled=true
  }
  function atlas(fromPause=false){
@@ -5096,7 +5432,7 @@ const UI=(()=>{
  function pause(){
    const r=data.run;
    panel('pause',Voyage.name(r)+' · '+r.room+' / 5','Pause',
-     (r.powers.length?p(listPowers(r)):'')+hint('Néri · '+r.hp+' / '+r.maxHP+' PV · '+(r.earned+World.bonus(r))+' fragments gagnés')+
+     (r.powers.length?p(listPowers(r)):'')+hint('Néri · '+r.hp+' / '+r.maxHP+' PV · '+Shards.total(r)+' fragments gagnés')+
      row(btn('resume','Reprendre',true),btn('atlas','Carte'),btn('help','Guide'),btn('settings','Réglages'))+
      row(btn('home','Sauver et quitter'),btn('leave','Abandonner'))+(Profile.available?'':hint('Stockage local indisponible. Exporte ta partie avant de fermer.')),'resume')
  }
@@ -5144,25 +5480,26 @@ const UI=(()=>{
      '<div class="block"><h3>2. Esquive après une frappe</h3>Touche le bouton violet. Une seconde Néri répète ton dernier coup 0,55 s plus tard. Esquive à l’instant où le tracé rouge s’illumine pour un Écho à pleine puissance.</div>'+
      '<div class="block"><h3>3. Invoque ton sort</h3>Le bouton orange déclenche le Brasier. Au rang 4, essaie la Nova funèbre. Contre un gardien, touche deux faces opposées avec ton Écho et ta lame pour l’étourdir.</div>'+
      '<div class="block"><h3>4. Explore Vesper</h3>Touche la mini-carte pour te repérer. Entre deux combats, suis la flèche dorée ou choisis une destination sur la carte. Chaque coffre rapporte 10 fragments et rend jusqu’à 12 PV.</div>'+
+     '<div class="block"><h3>5. Attire les cristaux</h3>Certains monstres laissent des cristaux. Approche-toi pour les ramasser. Un violet vaut 1 fragment, un cyan en vaut 3. Améliore l’Aimant d’âme au sanctuaire ou lance un sort pour doubler sa portée pendant 1,5 s. Seuls les cristaux ramassés sont conservés à la fin de l’expédition.</div>'+
      hint('Clavier · ZQSD, WASD ou flèches pour marcher. J pour frapper, Espace pour esquiver, K pour le sort, M pour la carte, Échap pour la pause.')+
      row(btn('book','Bestiaire'),btn('back','Compris',true)),returnTo)
  }
  function settings(returnTo){
    const check=(k,s)=>'<label class="setting">'+s+'<input type="checkbox" data-pref="'+k+'" '+(prefs[k]?'checked':'')+'></label>';
    const range=(k,s)=>'<label class="setting">'+s+'<input type="range" min="0" max="1" step=".05" data-pref="'+k+'" value="'+prefs[k]+'"></label>';
-   panel('settings','Yunz  ·  0.3','Réglages',check('muted','Couper le son')+range('music','Musique')+range('effects','Effets sonores')+range('ambient','Ambiance')+check('aim','Visée assistée')+check('left','Commandes gaucher')+check('reduced','Réduire les mouvements')+check('large','Texte agrandi')+check('low','Limiter à 30 images/s')+('vibrate' in navigator?check('vibe','Vibrations'):'')+
+   panel('settings','Yunz  ·  0.4','Réglages',check('muted','Couper le son')+range('music','Musique')+range('effects','Effets sonores')+range('ambient','Ambiance')+check('aim','Visée assistée')+check('left','Commandes gaucher')+check('reduced','Réduire les mouvements')+check('large','Texte agrandi')+check('low','Limiter à 30 images/s')+('vibrate' in navigator?check('vibe','Vibrations'):'')+
    hint(Profile.available?'Sauvegarde automatique dans ce navigateur.':'Stockage indisponible ou autre onglet actif. Exporte ta sauvegarde.')+
    row(btn('export','Exporter'),btn('import','Importer'))+row(btn('back','Terminé',true)),returnTo)
  }
- function leave(){panel('leave','Expédition','Quitter la partie ?',p('Tu conserveras les '+(data.run.earned+World.bonus(data.run))+' fragments gagnés. Les pouvoirs de cette partie seront perdus.')+row(btn('resume','Continuer',true),btn('abandon','Abandonner')),'pause-panel')}
+ function leave(){panel('leave','Expédition','Quitter la partie ?',p('Tu conserveras les '+Shards.total(data.run)+' fragments gagnés. Les pouvoirs de cette partie seront perdus.')+row(btn('resume','Continuer',true),btn('abandon','Abandonner')),'pause-panel')}
  function confirmImport(){prev=back;panel('confirm','Sauvegarde','Restaurer la partie ?',p('Le fichier remplacera ta progression actuelle sur cet appareil.')+row(btn('accept','Restaurer',true),btn('cancel','Annuler')),'cancel')}
- return {home,port,bag,detail,recycle,map,atlas,spells,icon,help,bestiary,animateBook,settings,toast,hide,reward,result,pause,leave,sound,confirmImport,get mode(){return mode},get back(){return back},get prev(){return prev}}
+ return {home,port,magnet,bag,detail,recycle,map,atlas,spells,icon,help,bestiary,animateBook,settings,toast,hide,reward,result,pause,leave,sound,confirmImport,get mode(){return mode},get back(){return back},get prev(){return prev}}
 })();
 
 /* Adaptateurs du navigateur. Les entrées sont lues une fois par pas du jeu. */
 (()=>{
  const $=s=>document.getElementById(s),data=Profile.data,sets=data.settings;
- let run=null,pendingImport='',pointers=new Map(),keys=new Set(),stick=null,jx=0,jy=0,
+ let lastAttune=-Infinity,run=null,pendingImport='',pointers=new Map(),keys=new Set(),stick=null,jx=0,jy=0,
    tap=false,dash=false,wave=false,active=false,t0=0,acc=0,drawAt=0,seenRoom=0,wasTravel=false;
  const setText=(id,text)=>{if($(id).textContent!==String(text))$(id).textContent=text};
  const opts={passive:false};
@@ -5216,6 +5553,13 @@ const UI=(()=>{
      resume();View.nav=World.guide(run,n);View.flash('Vers le coffre · Stick pour annuler');return
    }
    if(/^foe[0-6]$/.test(key)){UI.bestiary(+key[3]);return}
+   if(/^attune[0-2]$/.test(key)&&UI.mode==='magnet'){
+     const now=performance.now();
+     if(now-lastAttune>450&&Shards.upgrade(data,+key.at(-1))){
+       lastAttune=now;Profile.save();Sound.sfx('magnet');UI.magnet()
+     }
+     return
+   }
    const match=key.match(/^(area|item|equip|lock|forge|recycle|salvage)([0-9]+)$/);
    if(match){
      const cmd=match[1],id=Number(match[2]);
@@ -5238,6 +5582,7 @@ const UI=(()=>{
        const fromPause=UI.mode==='pause';if(active){stop();Sound.scene('quiet');Profile.save()}
        UI.atlas(fromPause);break}
      case 'walk':if(UI.mode==='atlas'&&run?.travel){resume();View.nav=World.guide(run);View.flash('Marche guidée · Stick pour annuler')}break;
+     case 'magnet':UI.magnet();break;
      case 'bag':UI.bag();break;
      case 'spells':UI.spells();break;
      case 'burst':case 'nova':
@@ -5342,11 +5687,14 @@ const UI=(()=>{
    }
    tap=dash=wave=false;return a
  }
- const sfx={nova:'nova',hurt:'hurt',wave:'wave',impact:'hit',dash:'dash',perfect:'perfect',echo:'echo',death:'kill',zap:'zap',clear:'loot',heal:'heal',stun:'perfect',phase:'crack',slam:'crack'};
+ const sfx={drop:'drop',pickup:'pickup',magnet:'magnet',nova:'nova',hurt:'hurt',wave:'wave',impact:'hit',dash:'dash',perfect:'perfect',echo:'echo',death:'kill',zap:'zap',clear:'loot',heal:'heal',stun:'perfect',phase:'crack',slam:'crack'};
  function event(tag,x,y,n,b){
    View.cue(tag,x,y,n,b);
    if(tag==='swing')Sound.sfx('swing'+n);else if(tag==='wind')Sound.sfx(n);
    else if(sfx[tag])Sound.sfx(sfx[tag]);
+   if(tag==='pickup'&&!sets.reduced&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+     $('cash').parentNode.animate?.([{boxShadow:'0 0 15px #e392ff',color:'#fff'},{boxShadow:'0 0 0 transparent'}],{duration:350})
+   }
    if(tag==='arrive'){
      View.nav=null;View.flash(Voyage.name(run));music();Profile.save()
    }
@@ -5377,12 +5725,14 @@ const UI=(()=>{
      $('boss').hidden=r.room!==5||r.travel;$('progress').hidden=r.room===5&&!r.travel;
      setText('bossName',RPG.sectors[r.loadout.area].boss);setText('where',Voyage.name(r));$('steps').innerHTML=[1,2,3,4,5].map(i=>'<i class="'+(i===r.room?'now':i<r.room?'passed':'')+'"></i>').join('');
    }
-   setText('hpText',r.hp+' / '+r.maxHP+' PV');$('hp').style.width=r.hp/r.maxHP*100+'%';setText('cash',r.earned+World.bonus(r));
+   setText('hpText',r.hp+' / '+r.maxHP+' PV');$('hp').style.width=r.hp/r.maxHP*100+'%';setText('cash',Shards.total(r));
    if(r.room===5)$('boss').querySelector('.bar div').style.width=(r.enemies.length?r.enemies[0].hp/r.enemies[0].max*100:r.wave?0:100)+'%';
    updateSkill('roll',r.cd,r.travel?.56:r.stats.dash);updateSkill('cast',r.wd,Voyage.cooldown(r));
    let tip='';
-   if(r.travel)tip=View.nav?(View.nav.chest!=null?'Marche vers le coffre':'Marche vers le prochain lieu'):'Suis la flèche ou touche la mini-carte';
-   else if(r.sigil.length)tip='Sors du sceau rouge !';
+   if(r.sigil.length)tip='Sors du sceau rouge !';
+   else if(r.magnetTime>0)tip='Aimant ×2  ·  '+Shards.radius(r)/10+' m';
+   else if(!r.collected&&r.crystals.some(g=>g.flight<0&&g.age>.6&&Voyage.dist(r,g)<140))tip='Approche-toi des cristaux pour les attirer';
+   else if(r.travel)tip=View.nav?(View.nav.chest!=null?'Marche vers le coffre':'Marche vers le prochain lieu'):'Suis la flèche ou touche la mini-carte';
    else if(r.room===1&&r.age<9&&!r.kills)tip=matchMedia('(pointer:coarse)').matches?'Approche-toi et maintiens le bouton rouge':'Déplace-toi avec les flèches et maintiens J';
    else if(r.room===1&&!r.usedEcho)tip=matchMedia('(pointer:coarse)').matches?'Frappe puis esquive avec le bouton violet':'Frappe puis appuie sur Espace pour ton Écho';
    else if(r.room===2&&!r.usedWave)tip=matchMedia('(pointer:coarse)').matches?'Bouton orange · Lance ton sort':'Appuie sur K pour lancer ton sort';

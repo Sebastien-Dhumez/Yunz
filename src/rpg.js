@@ -26,7 +26,7 @@ const RPG=(()=>{
    return {level,current:xp,next:level===20?0:needed(level)}
  }
  function snapshot(d){
-   return{area:d.sector,level:progression(d.xp).level,skill:d.skill,gear:d.worn.map(id=>[id,d.bag.find(b=>b.id===id)?.level||0])}
+   return{area:d.sector,magnet:d.magnet??0,level:progression(d.xp).level,skill:d.skill,gear:d.worn.map(id=>[id,d.bag.find(b=>b.id===id)?.level||0])}
  }
  function valid(s){
    return !!s&&[0,1,2].includes(s.area)&&['burst','nova'].includes(s.skill)&&Number.isInteger(s.level)&&s.level>=1&&s.level<=20&&
@@ -61,7 +61,7 @@ const RPG=(()=>{
    if(!r||d.run!==r||!['won','lost'].includes(r.stage))return null;
    const win=r.stage==='won',area=r.loadout.area,clears=r.earned/20;
    const xp=2*r.kills+10*clears+(win?30+area*10:0);
-   let reward={xp,area,treasure:World.bonus(r),prev:progression(d.xp).level,loot:[],extra:0,fresh:false};
+   let reward={xp,area,collected:r.collected,treasure:World.bonus(r),prev:progression(d.xp).level,loot:[],extra:0,fresh:false};
    d.xp+=xp;reward.level=progression(d.xp).level;
    const pool=[3,4,5].map(i=>i+area*3);
    const count=Number(clears>=2)+Number(win)+Number(r.route==='storm'&&clears>=3);
@@ -76,7 +76,7 @@ const RPG=(()=>{
      d.wins++;d.stars[area]++;
      if(reward.fresh&&area<2)d.sector=area+1
    }
-   d.run=null;d.shards+=r.earned+reward.extra+reward.treasure;return reward
+   d.run=null;d.shards+=Shards.total(r)+reward.extra;return reward
  }
  return {sectors,items,slots,quality,forgeCosts,salvage,progression,stats,snapshot,valid,sector,unlocked,change,label,upgradeText,finish}
 })();

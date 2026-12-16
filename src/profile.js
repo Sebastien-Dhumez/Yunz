@@ -13,7 +13,7 @@ const Profile = (() => {
   function initialEquipment(wins) {
     const worn = [0,1,2];
     return {
-      xp: 0, sector: 0, stars: [wins,0,0], skill: 'burst',
+      xp: 0, magnet: 0, sector: 0, stars: [wins,0,0], skill: 'burst',
       bag: worn.map(id => ({id, level: 0, locked: false})), worn
     };
   }
@@ -39,7 +39,7 @@ const Profile = (() => {
   }
 
   function validProgress(d) {
-    if (!uint(d.xp) || !uint(d.sector,2) || !Array.isArray(d.stars) ||
+    if (!uint(d.magnet,3) || !uint(d.xp) || !uint(d.sector,2) || !Array.isArray(d.stars) ||
         d.stars.length !== 3 || !d.stars.every(n => uint(n)) ||
         !(d.skill === 'burst' || (d.skill === 'nova' && d.rank >= 4)) ||
         !Array.isArray(d.bag) || d.bag.length > 12 ||
@@ -86,6 +86,7 @@ const Profile = (() => {
         Object.assign(d,initialEquipment(d.wins));
         file.version = VERSION;
       }
+      if (!own(d, "magnet")) d.magnet = 0;
       if (!validProgress(d)) return null;
       if (d.run !== null && (!validRun(d.run) || (validateRun && !validateRun(d.run)))) return null;
       return file;

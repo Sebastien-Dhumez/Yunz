@@ -1,3 +1,11 @@
+# Yunz 0.4.0 · L’Aimant d’âme
+
+- Sur la voie du soin, les Faubourgs passent de 41 à 67 monstres, la Nécropole de 41 à 68 et la Cathédrale de 49 à 81, hors gardiens. L’Autel du sang ajoute six ennemis.
+- Le premier combat passe de 6 à 10 monstres. Les vagues comptent jusqu’à sept adversaires avec des attaques échelonnées.
+- Les ennemis peuvent laisser des cristaux qui tourbillonnent vers Néri. Un violet rapporte 1 fragment, un cyan en rapporte 3.
+- Au Sanctuaire, l’Aimant d’âme passe de 4 à 8, 13 puis 20 m pour 15, 45 puis 90 fragments. Brasier et Nova funèbre doublent sa portée pendant 1,5 s.
+- Les sauvegardes 0.1 à 0.3 conservent les vagues du combat en cours. Les nouvelles sauvegardes conservent aussi les cristaux au sol ou en vol.
+
 # Yunz 0.3 · Les routes de Vesper
 
 - Trois cartes continues de 3 840 × 2 160 unités. Les trajets relient cinq places par secteur, sans téléportation entre les affrontements.

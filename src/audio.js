@@ -1,5 +1,5 @@
 /*
- * Yunz 0.2 — Les cendres du roi
+ * Yunz 0.4 — Les Cendres de Vesper
  * Partition et synthèse originales, sans échantillons externes.
  * Les temps de la partition sont en croches, les hauteurs en notes MIDI.
  */
@@ -232,10 +232,11 @@ const Sound = (() => {
     if(danger||s%3===2)play(b,'hiss',t,5700,3110,.123,.041,.004,0,.26);
     if(fury&&bar%4===3&&s===5)play(b,'cello',t+d/2,112,68,.21,.13);
   }
+  const eighth=()=>20/(sceneName==='port'?59:96);
   function schedule(){
     if(asleep||!ac||!phraseBus||ending)return;
     const time=ac.currentTime;
-    const d=20/(sceneName==='port'?59:96);
+    const d=eighth();
     if(next<time-.03)next=time+.015;
     while(next<time+.145){
       if(levels[0]>.001)beat(next,tick,d);
@@ -275,11 +276,40 @@ const Sound = (() => {
     sceneName=key;
     if(ac&&!unavailable&&!keep)changeMusic();
   }
+  // Les cristaux suivent l'accord audible, en tenant compte des croches
+  // déjà programmées. Les rafales progressent dans un seul arpège.
+  const minInterval={hit:.048,drop:.13,pickup:.086,magnet:.5};
+  const arpeggio=[0,1,2,3,4,3,2,1];
+  let step=0;
+  function crystal(key,t,gap){
+    const current=Math.max(0,tick+Math.floor((t-next)/eighth()));
+    const row=maps[sceneName]?.[Math.floor(current/6)%16];
+    const chord=chords[row?.[0]||'e'],up=chord[3]<60?24:12;
+    if(key==='drop'){
+      const f=hz(chord[5]+up);
+      play(effects,'shiver',t+.036,f*1.012,f,.15,.043,.002);
+      play(effects,'sine',t+.038,f*2.035,f*2.01,.082,.019,.002);
+    }else if(key==='pickup'){
+      step=gap>.62?0:(step+1)%arpeggio.length;
+      const n=arpeggio[step],f=hz(chord[3+n%3]+up+(n>=3?12:0));
+      const v=gap<.16?.054:.076;
+      play(effects,'sine',t,f,f*.998,.246,v,.004,.024);
+      play(effects,'sine',t+.006,f*2.016,f*2,.104,v*.38,.002);
+    }else{
+      // Souffle aspiré et résolution aiguë au-dessus du brasier.
+      const f=hz(chord[3]+up);
+      play(effects,'hiss',t,470,2900,.236,.071,.128);
+      play(effects,'sine',t+.035,f*.5,f,.177,.045,.112);
+      play(effects,'shiver',t+.203,f*2,f*1.997,.276,.058,.006);
+    }
+  }
   function sfx(key){
     if(!ac||unavailable||asleep||levels[1]<.001)return;
     const t=ac.currentTime+.006;
-    if(t-(last[key]??-1)<(key==='hit'?.048:.075))return;
+    const gap=t-(last[key]??-1);
+    if(gap<(minInterval[key]??.075))return;
     last[key]=t;
+    if(key==='drop'||key==='pickup'||key==='magnet')return crystal(key,t,gap);
     const bend=.956+Math.random()*.082;
     const fx=(type,x,y,d,v,delay=0,attack=.003)=>play(effects,type,t+delay,x*bend,y*bend,d,v,attack);
     const chime=(n,v=.115,delay=0,d=.72)=>bell(effects,n,t+delay,v,d);

@@ -1,5 +1,5 @@
 {
-  "version": "0.3",
+  "version": "0.4.0",
   "sortie": "dist/index.html",
   "ressources": [
     {
@@ -25,12 +25,13 @@
         "src/scenery.js",
         "src/sprites.js",
         "src/effects.js",
+        "src/shards.js",
         "src/world.js",
         "src/terrain.js",
         "src/monuments.js",
         "src/atlas.js"
       ],
-      "usage": "Cartographie, décors, personnages, animations et particules",
+      "usage": "Cartographie, décors, personnages, animations, cristaux et particules",
       "origine": "Dessins programmés pour Yunz, calculés en mémoire par Canvas 2D"
     },
     {
