@@ -1442,10 +1442,247 @@ const Sprites = (() => {
     });
     gem(hx,hy-6,stun?'3':hot?'J':'k')
   }
+  // La Tisseuse d’astres. Les aiguilles de son astrolabe tournent derrière
+  // son voile. Les deux croissants s’écartent à l’ouverture du second ciel.
+  function weaver(ph,lift,rush,stun,gaze,phase,kind){
+    const risen=phase===2,flare=risen||lift>=.75||rush>.5;
+    const ring=kind==='orbit',rays=kind==='starfall';
+    const y=-35+round(2*sin(ph)+stun*5-lift*4+rush*3),hx=gaze+round(rush*2);
+    const gold=stun?'5':flare?'K':'J',glint=stun?'6':flare?'W':'L';
+    const core=risen?'J':'U',light=risen?'L':'I';
+    function star(x,Y,size){
+      x=round(x);Y=round(Y);
+      line(x-size,Y,x+size,Y,gold);
+      line(x,Y-size-1,x,Y+size+1,gold);
+      if(size>=3){
+        line(x-1,Y-1,x+1,Y+1,light);
+        line(x-1,Y+1,x+1,Y-1,light);
+        shine(x,Y,glint)
+      }
+      dot(x,Y,'W')
+    }
+    const cy=y-5,rx=(risen?39:34)+round(lift*3+rush*5-stun*7);
+    // Filigrane elliptique, index gradués et pierres en mouvement.
+    for(let i=0;i<176;i++){
+      const a=i/176*TAU;
+      const X=rx*cos(a),Y=cy+28*sin(a);
+      dot(X,Y,stun?'4':i%22===0?'L':'N');
+      if(i%4===0)dot(X*.94,cy+26*sin(a),gold);
+      if(i%22===0)line(X*.9,cy+25*sin(a),X*1.08,cy+30*sin(a),gold)
+    }
+    pair(side=>{
+      // Chaque flanc porte un arc lunaire aux pointes effilées.
+      const offset=round((risen?5:1)+lift*3+rush*6-stun*6);
+      for(let j=-27;j<=25;j++){
+        const w=Math.sqrt(1-(j/28)**2),X=round(13+18*w)+offset;
+        const Y=cy+j;
+        const span=round((risen?6:5)*w*w);
+        for(let i=0;i<=span;i++)
+          dot(X-i,Y,i===0?glint:i===1?gold:i===span?'G':i===span-1?'H':j<0?'O':'J');
+        if(span>=4&&j%6===0)dot(X-3,Y,'G')
+      }
+      if(risen&&!stun){
+        // Les éclats extérieurs se déploient comme des plumes d’horloge.
+        for(let j=0;j<3;j++){
+          const bx=offset+27-j*2,by=cy-7-j*6;
+          const tx=bx+13-j+round(sin(ph+j)*1.5),ty=by-8-j*2;
+          for(let k=0;k<=14;k++){
+            const t=k/14,x=bx+t*(tx-bx),Y=by+t*(ty-by)+sin(t*Math.PI)*3;
+            line(x,Y-1,x,Y+round((1-t)*5),'V');
+            dot(x,Y-1,'K');dot(x,Y,'H');if(k<11)dot(x,Y+2,'U')
+          }
+          dot(tx,ty-1,'W')
+        }
+      }
+      const ax=offset+29,ay=cy+1;
+      oval(ax,ay,4,5,'G');oval(ax,ay,3,4,gold);
+      oval(ax,ay,2,3,'v');gem(ax,ay,core);
+      // Pendeloques lestées d’une étoile.
+      let q=ax+round(sin(ph+side)*2),h=ay+19+round(cos(ph+side)*2-lift*4);
+      line(ax,ay+6,q,h,'N');
+      gem(q,h-3,light);star(q,h+2,2)
+    });
+    if(!stun){
+      const tilt=.38*sin(ph),radius=rx+6;
+      for(let i=0;i<132;i++){
+        const a=i*TAU/132,X=radius*cos(a),Y=cy+13*sin(a)+X*tilt;
+        if(i%3!==0)dot(X,Y,flare?'S':'X')
+      }
+      // Avance d’un cran par boucle de huit images.
+      for(let j=0;j<6;j++){
+        const a=(j+ph/TAU)*TAU/6,X=radius*cos(a),Y=cy+13*sin(a)+X*tilt;
+        star(X,Y,risen?3:2)
+      }
+    }
+    // Doublure du manteau et mèches en suspension.
+    pair(side=>{
+      const width=(risen?29:25)+round(lift*7+sin(ph+side)*2);
+      let prev,px,py;
+      for(let i=0;i<width;i++){
+        const u=i/width,edge=round(y+24-7*u*u+sin(ph-u*5+side)*2);
+        const top=y-4+round(19*u*u-sin(u*Math.PI)*lift*8),h=edge-top;
+        if(h<=0)continue;
+        const fold=cos(u*17+side*.4+sin(ph)*.3);
+        rect(i,top,1,h,fold>.7?'P':fold>.1?'V':fold>-.5?'Z':'1');
+        if(h>4)dot(i,edge-3,'N');
+        if(i>7&&h>5){
+          dot(i,top,'X');dot(i,top+1,'P');
+          if(i%5===3)dot(i,edge-6,'S')
+        }
+        if(prev!==undefined)line(i-1,prev,i,edge,gold);
+        dot(i,edge+1,'G');prev=edge;
+        if(i>10&&h>8&&i%5===1){
+          const Y=edge-7-(i%3)*2;
+          if(px)line(px,py,i,Y,'U');
+          dot(i,Y,'Q');dot(i,Y-1,'I');px=i;py=Y
+        }
+      }
+      for(let j=0;j<30;j++){
+        const m=round(9+hx*side+sin(j*.35)*2+j*.24+sin(ph-j*.22+side)*j*.17);
+        const w=j<12?4:round((30-j)*.26),Y=y-20+j;
+        rect(m-w,Y,w*2+1,1,'Y');rect(m,Y,w,1,risen?'U':'X');
+        if(w>2){
+          dot(m+w-1,Y,risen?'I':'S');
+          dot(m-1,Y,'P');
+          dot(m+1,Y,j>12?'U':'S')
+        }
+        if(j<22)dot(m-w+1,Y,'P')
+      }
+    });
+    // Les plis du jupon suivent le flottement du buste avec un retard.
+    for(let j=0;j<25;j++){
+      const t=j/24,sw=round(2*sin(ph-j*.24)*t);
+      const width=round(5+11*t*t+2*t),Y=y+5+j;
+      for(let i=-width;i<=width;i++){
+        const d=Math.abs(i)/width,f=d*4;
+        const row=Y-round(4*d*d*t+2*t*sin(f*Math.PI));
+        const silk=sin(f*Math.PI+.4);
+        const tone=silk>.78?(risen?'U':'P'):silk>0?(risen?'P':'V'):silk>-.55?'Z':'1';
+        const k=sw+i;
+        rect(k,row,1,2,j===24?'G':j===23?gold:j===21?'N':tone);
+        if(d>.94)dot(k,row,'O');
+        if(j<21&&j>7&&Math.abs(i)===round(width*.54))dot(k,row,risen?'J':'X')
+      }
+    }
+    pair(side=>{
+      // Le poignet se lève pour saisir un fil, puis le tend à l’impact.
+      const rise=ring?6:rays?20:side>0?17:10;
+      const px=round(22+side*cos(ph)*2+(ring?9:3)*lift+9*rush-stun*6);
+      const py=y+round(1+sin(ph+side)*2-lift*rise+rush*(rays?4:-6)+stun*9);
+      const elbow=round((px+8)/2),ey=round((py+y)/2)+6;
+      line(7,y-3,elbow,ey,'1',4);line(elbow,ey,px-2,py+1,'1',3);
+      line(7,y-3,elbow,ey,'V',3);line(elbow,ey,px-2,py+1,'P',2);
+      line(elbow,ey-2,px-2,py-1,'X');
+      line(9,y-2,elbow,ey-1,'P');
+      line(9,y+1,elbow,ey+2,'Y');
+      line(elbow,ey+2,px-3,py+3,'N');
+      for(let j=0;j<16;j++){
+        const t=j/15,X=round(elbow+5+t*4+sin(ph-j*.2+side)*t*2),Y=ey+j-2,w=round(7*(1-t));
+        rect(X-w,Y,w+1,1,'Z');dot(X-w,Y,'P');
+        if(w>1)dot(X-1,Y,'X');
+        dot(X,Y,j===15?'K':'N')
+      }
+      line(px-3,py-1,px-1,py+3,'G',1);line(px-3,py-1,px-1,py+3,gold);
+      line(px-1,py,px+3,py-1,'d',1);
+      rect(px,py-1,4,2,'l');rect(px+3,py-2,2,2,'f');dot(px+5,py-3,'i');
+      line(px,py,px-1,py-3,'f');dot(px+1,py-1,'i');
+      if(!stun){
+        const X=px+2,Y=py-7-round(sin(ph+side)),r=round(2+(risen?1:0)+lift*2);
+        if(lift||rush){
+          if(ring){
+            for(let i=0;i<30;i++)dot(X+cos(i*TAU/30)*(r+2),Y+sin(i*TAU/30)*(r+2),gold)
+          }else{
+            oval(X,Y,r+1,r+1,'V');oval(X,Y,r,r,'P');oval(X,Y,r-1,r-1,core)
+          }
+        }
+        star(X,Y,r)
+      }
+      tile(0,y-7,[
+        'ZZZVPPZ....O..',
+        'VVXPPVXNNNQO..',
+        '0VVPVONXPOQO..',
+        'O0ZZOHVVVVNMN.',
+        'JONNMPZZZVMVO.',
+        'JHVPPV1...O..N',
+        'Z1ZZVV1......',
+        'V0XPPV0......',
+        'V1ZVV1.......',
+        'NZ111N.......',
+        'OGNNJO.......',
+        'NOOKOV.......',
+        'PVNMVVP......',
+        'VVPZV1VO.....',
+        'ZPVZ11VNO....'
+      ]);
+      for(let j=0;j<18;j++){
+        const w=round((18-j)*.2),X=round(sin(ph-j*.3)*j*.09)*side,Y=y+6+j;
+        rect(X,Y,w+1,1,risen?'r':'P');
+        dot(X+w,Y,j<13?'N':'J');
+        if(j===8||j===11)dot(X,Y,'Q')
+      }
+    });
+    gem(0,y+3,light);star(0,y-3,2);
+    // Un diadème à trois branches entoure les franges argentées.
+    const top=y-26+stun*3;
+    pair(side=>{
+      const x=hx*side;
+      tile(x,top,[
+        'SSSSSXV.......',
+        '777SSSSX......',
+        'SS777SSSX.....',
+        'SSSSSSXXXP....',
+        '7SSSXSSSXXP...',
+        '7SSSSXS7SXXP..',
+        'SSSXXXS7SSXP..',
+        'SXXPowSS7SXV..',
+        'XPowllXS7SXV..',
+        'owllfflS7SXV..',
+        'llfffflXS7XVGf',
+        'fffffffwSSXfl.',
+        'fffffffwX7ll..',
+        'fffffffwXSJO..',
+        'fffffllwXSXG..',
+        'flflldVVXSXJ..',
+        'lllwd..PXSXK..',
+        'owd....VXSX...',
+        'lww....PXSV...',
+        '.......VXP....',
+        '.......XP.....'
+      ]);
+      if(!stun){
+        rect(x+2,top+10,4,3,'v');dot(x+6,top+9,'0');dot(x+6,top+10,'0');
+        rect(x+2,top+11,3,2,risen?'c':'V');
+        dot(x+3,top+11,risen?'K':'S');dot(x+4,top+11,'W');
+        dot(x+3,top+12,risen?'L':'I');dot(x+5,top+12,'i');
+        dot(x+5,top+13,'o');dot(x+2,top+10,'o')
+      }else line(x+2,top+11,x+5,top+12,'u');
+      dot(x,top+14,'d');
+      rect(x+10,top+11,1,6,'H');dot(x+10,top+11,'L');gem(x+10,top+17,light);
+      tile(x,top-5,[
+        '..........L..',
+        '.........KJ..',
+        '......N..JO..',
+        '......O.OJN..',
+        '......QHJH...',
+        'O....NJHHG...',
+        'J...OJJOG....',
+        'KONOJOG......',
+        'KJJHM........',
+        'ONG..........',
+        'G............'
+      ]);
+      if(risen&&!stun){
+        line(x+5,top,x+14,top-8,'O');line(x+7,top-1,x+14,top-7,'H');
+        star(x+14,top-8,2)
+      }
+    });
+    line(hx,top-7,hx,top,'H');
+    star(hx,top-6,risen?4:3);gem(hx,top+3,stun?'4':risen?'F':'I')
+  }
   function enemy(ctx,x,y,t,o={}){
     x=round(x);y=round(y);
     let kind=o.type||'crab',phase=o.phase||1,ang=o.dir??1.57;
-    const sector=kind==='boss'?Math.max(0,Math.min(3,o.sector|0)):0;
+    const sector=kind==='boss'?Math.max(0,Math.min(4,o.sector|0)):0;
     let frame=Math.floor(t*(kind==='boss'?7:kind==='ray'?13:9)*(o.state==='rest'||o.state==='stun' ? .5 : 1))%8,ph=frame*TAU/8;
     let progress=Math.min(1,Math.max(0,o.progress||0));
     let state=o.state||'walk',stun=+(state==='stun');
@@ -1455,12 +1692,13 @@ const Sprites = (() => {
     if(rush&&kind!=='ray'&&kind!=='toad')rush=[.31,.69,1,.92,.72][Math.min(4,Math.floor(progress*5))];
     let gaze=Math.abs(cos(ang))>.51?1:0,flip=cos(ang)<-.51;
     let key=kind+sector+phase+frame+':'+lift+':'+rush+':'+stun+gaze;
-    if(sector===3&&(lift||rush))key+=':'+o.kind;
+    if(sector>=3&&(lift||rush))key+=':'+o.kind;
     if(lift>=.75)x+=frame%2;
     draw(ctx,x,y,key,kind==='boss'?128:kind==='king'?88:64,flip,o.hit,false,()=>{
       switch(kind){
         case 'boss':
-          if(sector===3)colossus(ph,lift,rush,stun,gaze,phase,o.kind);
+          if(sector===4)weaver(ph,lift,rush,stun,gaze,phase,o.kind);
+          else if(sector===3)colossus(ph,lift,rush,stun,gaze,phase,o.kind);
           else lord(ph,lift,rush,stun,gaze,phase,sector);
           break;
         case 'ray':vampire(ph,lift,rush,stun,gaze);break;

@@ -1,3 +1,11 @@
+# Yunz 0.8.0 · L’Observatoire de minuit
+
+- La victoire aux Forges ouvre un cinquième secteur. Cinq nouveaux lieux, six coffres, trois contrats et un thème musical accompagnent l’ascension du Dôme de minuit.
+- La Tisseuse d’astres trace un anneau et des rayons au sol. À mi-vie, l’étoile passe de six à huit branches. Des effets visuels et sonores annoncent les impacts.
+- Le duel libre permet de choisir le Colosse ou la Tisseuse avec chacun des trois héros. Les accès directs `#duel` et `#observatoire` préservent l’expédition en cours.
+- La Lame du zénith, le Manteau de nébuleuse et la Boussole céleste portent la collection à 18 pièces.
+- La sauvegarde passe au schéma 5 et reprend les schémas 1 à 4. Les identifiants des trouvailles restent stables. La progression demeure locale au navigateur et au domaine.
+
 # Yunz 0.7.0 · Les Contrats de Vesper
 
 - Chaque expédition propose trois contrats facultatifs. La maîtrise du héros, deux coffres et deux corbeaux dorés rapportent jusqu’à 30 fragments au bilan, même en cas de défaite. Les duels restent hors contrat.

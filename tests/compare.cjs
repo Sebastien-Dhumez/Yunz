@@ -82,7 +82,7 @@ const tripleDash={...initial,gear:[triple(33,13),triple(37,15),triple(41,14)].ma
 assert.deepEqual(short(C.rows(tripleDash,triple(44,15))),{dash:['795 ms','786 ms','−9 ms',true]});
 
 // Les deux sens d'une permutation donnent les mêmes valeurs, inversées.
-for(const candidate of [...Array.from({length:15},(_,id)=>fixed(id,2)),...[0,1,2,3,4].map(L.sample)]){
+for(const candidate of [...Array.from({length:G.items.length},(_,id)=>fixed(id,2)),...[0,1,2,3,4].map(L.sample)]){
   const slot=candidate.id%3;
   const before=r.loadout,after={...before,gear:before.gear.map((g,i)=>i===slot?entry(candidate):g)};
   const left=C.rows(before,candidate,4,[5]);

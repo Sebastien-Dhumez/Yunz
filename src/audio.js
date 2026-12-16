@@ -1,5 +1,5 @@
 /*
- * Yunz 0.7 — Les Cendres de Vesper
+ * Yunz 0.8 — Les Cendres de Vesper
  * Partition et synthèse originales, sans échantillons externes.
  * Les temps de la partition sont en croches, les hauteurs en notes MIDI.
  */
@@ -188,6 +188,18 @@ const Sound = (() => {
       ['a',72,-1,69,76,-1,72],['f',77,-1,76,72,69,65],
       ['b',66,69,71,75,-1,71],['e',64,-1,-1,0,0,59]
     ],
+    // « Les heures suspendues ». La boîte à musique gravit l'accord de mi.
+    // Après le sommet en si, un fa naturel annonce le retour à minuit.
+    observatory:[
+      ['e',0,71,76,79,-1,-1],['c',78,-1,76,72,-1,-1],
+      ['d',74,-1,69,66,-1,69],['a',71,-1,72,69,-1,-1],
+      ['c',67,-1,-1,72,76,-1],['m',74,-1,71,66,-1,69],
+      ['h',72,-1,69,66,-1,64],['b',63,-1,-1,0,66,71],
+      ['e',76,-1,79,83,-1,-1],['g',81,-1,79,74,-1,71],
+      ['c',72,-1,76,79,-1,76],['d',78,-1,-1,74,-1,0],
+      ['a',69,-1,72,76,-1,-1],['e',71,-1,67,64,-1,-1],
+      ['f',65,-1,69,72,-1,69],['b',66,-1,63,59,-1,0]
+    ],
     boss:[
       ['e',59,-1,64,67,-1,66],['f',65,-1,-1,60,-1,57],
       ['e',59,-1,64,71,-1,67],['b',66,-1,-1,63,66,69],
@@ -214,6 +226,31 @@ const Sound = (() => {
     const bar=Math.floor(idx/6)%16,s=idx%6,alt=Math.floor(idx/96)%2;
     const line=maps[m][bar],c=chords[line[0]],pitch=line[s+1];
     const n=(kind,key,len,level,pan=0,delay=0)=>note(b,kind,key,t+delay,len*d,level,pan);
+    if(m==='observatory'){
+      // Balancier à deux temps et trois cordes pincées par mesure. Le
+      // deuxième tour inverse les arpèges et fait entrer l'orgue grave.
+      if(s===0){
+        n('cello',c[0],5.8,.115);
+        n('choir',c[2]-.046,6.6,.058,-.35);
+        n('choir',c[3]+.042,6.5,.049,.35,.042);
+        if(alt)n('organ',c[1],5.7,.048);
+        if(bar%8===0)bell(b,52,t,.067,3.8);
+      }
+      if(s%3===0){
+        play(b,'hiss',t,s?1950:2970,810,.078,.073,.003,0,s?.34:-.34);
+        play(b,'cello',t,s?141:178,58,.32,s?.066:.091);
+      }
+      if(s%2===0)n('quill',c[alt?4-s/2:2+s/2],2.65,.066,s===2?.21:-.21);
+      if(pitch>0){
+        let len=1;while(line[s+1+len]===-1)len++;
+        const f=hz(pitch);
+        // Résonance du métal sur la fondamentale, puis bref éclat de verre.
+        play(b,'sine',t,f,f*.998,(len+2.6)*d,.107,.005,.054,.08);
+        play(b,'sine',t,f*2.72,f*2.70,.31,.035,.002,0,-.17);
+        if(len>=2)n('viol',pitch-12,len+1,.055,-.15,.048);
+      }
+      return;
+    }
     if(!s){
       n('cello',c[0],abbey?5.8:2.8,.115);
       n('choir',c[2]-.044,6.53,abbey?.051:.040,-.38);
@@ -253,7 +290,7 @@ const Sound = (() => {
     if(danger||s%3===2)play(b,'hiss',t,5700,3110,.123,.041,.004,0,.26);
     if(fury&&bar%4===3&&s===5)play(b,'cello',t+d/2,112,68,.21,.13);
   }
-  const eighth=()=>20/(sceneName==='port'?59:sceneName==='forge'?84:96);
+  const eighth=()=>20/(sceneName==='port'?59:sceneName==='forge'?84:sceneName==='observatory'?78:96);
   function schedule(){
     if(asleep||!ac||!phraseBus||ending)return;
     const time=ac.currentTime;
@@ -274,8 +311,8 @@ const Sound = (() => {
     }
     ending=!maps[sceneName];
     phraseBus=amp(music,1);
-    atLevel(breeze,sceneName==='quiet'?0:sceneName==='port'?.46:.25,.4);
-    atLevel(embers,sceneName==='quiet'?0:sceneName==='port'?.48:sceneName==='forge'?.71:.31,.3);
+    atLevel(breeze,sceneName==='quiet'?0:sceneName==='port'?.46:sceneName==='observatory'?.38:.25,.4);
+    atLevel(embers,sceneName==='quiet'||sceneName==='observatory'?0:sceneName==='port'?.48:sceneName==='forge'?.71:.31,.3);
     if(ending){
       clearInterval(timer);timer=null;
       if(sceneName==='win'||sceneName==='lose'){
@@ -425,6 +462,25 @@ const Sound = (() => {
         fx('hiss',3720,421,.46,.29);fx('cello',111,36,.57,.23);
         metal(281,.13,.69);metal(421,.095,.43,.064);
         fx('hiss',292,2620,.28,.155,.026,.077);break;
+      case 'astralWind': // Deux appels en quinte, puis une aspiration.
+        fx('shiver',484,494,.315,.13);
+        fx('shiver',726,741,.44,.121,.137);
+        fx('choir',164,329,.64,.099,.011,.13);
+        fx('hiss',410,3040,.7,.25,.016,.43);break;
+      case 'starfall': // Les éclats se répondent de part et d'autre du dôme.
+        fx('hiss',5480,724,.405,.345);
+        fx('cello',182,49,.46,.192);
+        for(let i=0;i<4;i++){
+          const f=hz([88,83,79,76][i]);
+          play(effects,'shiver',t+i*.042,f*1.12,f,.48,.088,.004,0,i%2?.35:-.35);
+        }
+        break;
+      case 'orbit': // Une onde grave, doublée par le chœur en mouvement.
+        fx('hiss',1430,184,.58,.28);
+        fx('cello',132,39,.63,.24);
+        play(effects,'choir',t,330,164,.66,.136,.021,.045,-.38);
+        play(effects,'choir',t+.067,495,247,.71,.115,.029,.045,.38);
+        fx('sine',660,329,.64,.089,.092,.04);break;
       case 'wave':flame(.243);break;
       case 'nova':flame(.256);fx('organ',91,329,.82,.127,.072,.089);
         fx('choir',196,494,.89,.105,.23,.16);metal(932,.088,.88,.13);break;

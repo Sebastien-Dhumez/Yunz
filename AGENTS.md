@@ -2,9 +2,9 @@
 
 Lire le brief dans `Prompt_Yunz.md` et les limites dans `CHANGELOG.md`. Conserver la direction gothique de Vesper. Tester la version de départ avec les commandes du README. Préserver les données de sauvegarde existantes, écrire une migration testée si le schéma évolue. Modifier les sources puis reconstruire l’export. Ne pas modifier le HTML compilé à la main.
 
-Garder le moteur déterministe et les effets indépendants. Préserver la compatibilité tactile, tester 360 × 800 et 844 × 390 avec une attention particulière aux encoches. Maintenir le jeu autonome. À chaque jalon, vérifier les quatre secteurs de Vesper, la voie du soin, l’Autel du sang, les 15 paires de pouvoirs et la reprise sans double attribution des gains.
+Garder le moteur déterministe et les effets indépendants. Préserver la compatibilité tactile, tester 360 × 800 et 844 × 390 avec une attention particulière aux encoches. Maintenir le jeu autonome. À chaque jalon, vérifier les cinq secteurs de Vesper, la voie du soin, l’Autel du sang, les 15 paires de pouvoirs et la reprise sans double attribution des gains.
 
-Garder la caméra libre sur les deux axes et les quatre secteurs continus. Contrôler les trajets et les coffres. Préserver les vagues des sauvegardes 0.1 à 0.3 jusqu’au lieu suivant.
+Garder la caméra libre sur les deux axes et les cinq secteurs continus. Contrôler les trajets et les coffres. Préserver les vagues des sauvegardes 0.1 à 0.3 jusqu’au lieu suivant.
 
 Depuis la version 0.4.0, isoler les tirages de cristaux dans `src/shards.js` pour préserver ceux des combats. Vérifier les quatre portées de l’Aimant d’âme, le bonus des deux sorts et la reprise en plein vol avec `node tests/shards.cjs`. Vérifier la construction Vercel depuis la racine avec `node tools/build.mjs` et exécuter `sh tools/check.sh` avant livraison.
 
@@ -20,4 +20,8 @@ Depuis la version 0.6.2, comparer les pièces avec les valeurs du combat, en dis
 
 Depuis la version 0.6.3, garder les identifiants de Néri (0), d’Orin (1) et de Lyra (2). Vérifier les deux modes de visée, les salves, les Échos et la reprise des étoiles en vol (`run.stars`) avec `node tests/lyra.cjs`. Une salve ne doit toucher chaque ennemi qu’une fois, même après import.
 
-Depuis la version 0.7.0, conserver le schéma 4 et accepter les profils sans données de contrats ni de familier. Vérifier les trois maîtrises, les coffres, les corbeaux, la reprise et le déblocage de Corvin avec `node tests/contracts.cjs`. Créditer chaque prime une seule fois au bilan, même en cas de défaite. Exclure les duels. Maintenir le guidage facultatif et son annulation au stick.
+Depuis la version 0.7.0, accepter les profils de schéma 4 avec ou sans données de contrats et de familier. Vérifier les trois maîtrises, les coffres, les corbeaux, la reprise et le déblocage de Corvin avec `node tests/contracts.cjs`. Créditer chaque prime une seule fois au bilan, même en cas de défaite. Exclure les duels. Maintenir le guidage facultatif et son annulation au stick.
+
+Depuis la version 0.8.0, vérifier les deux phases de la Tisseuse d’astres et la reprise de ses attaques avec `node tests/observatory.cjs`. Utiliser la même géométrie pour les marques au sol et les impacts. Garder les duels `#observatoire` et `#duel` accessibles sans déverrouillage de campagne.
+
+Le schéma 5 ajoute le cinquième secteur. Tester la migration des schémas 1 à 4 sans renuméroter le butin. Les 18 pièces fixes occupent les identifiants 0 à 17. Le premier ennemi porte le numéro 1. Conserver les identifiants du butin généré à partir de 18. Le calcul avec `Loot.FIRST` et `Loot.ordinal` doit rester compatible avec la formule historique `15 + 3 * ((lootBase ?? 0) + e.id) + slot`.

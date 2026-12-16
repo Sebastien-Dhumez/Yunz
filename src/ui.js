@@ -2,6 +2,8 @@
 const UI=(()=>{
  const $=s=>document.getElementById(s),data=Profile.data,prefs=data.settings;
  const paths={
+ spokes:'<path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7"/><circle cx="12" cy="12" r="3" fill="#ffe696"/>',
+ annulus:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="7.5" stroke-width="4" opacity=".32"/>',
  scroll:'<path fill="currentColor" fill-opacity=".12" d="M5 3h14c3 0 3 5 1 5h-3v10q0 3-3 3H5q-3 0-3-5h11q0 5 3 4M5 16V6q0-3 3-3m9 5V6q0-3 2-3M8 8h6m-6 4h4"/>',
  bag:'<path d="M8 6V4q0-2 2-2h4q2 0 2 2v2"/><rect x="3" y="6" width="18" height="15" rx="3" fill="currentColor" fill-opacity=".12"/><path d="M4 10q8 6 16 0M8 18h8"/><path d="m12 10 2 3-2 3-2-3Z" fill="#ffe090"/>',
  compass:'<circle cx="12" cy="12" r="10"/><path fill="currentColor" fill-opacity=".4" d="m18 6-4 8-8 4 4-8Z"/><path fill="currentColor" d="m18 6-4 8-4-4Z"/>',
@@ -133,13 +135,14 @@ const UI=(()=>{
    const i=data.sector,site=RPG.sectors[i];
    panel('campaign','Royaume de Vesper','Campagne','<div class="places">'+RPG.sectors.map((a,j)=>{
      let open=RPG.unlocked(data,j);
-     return '<button class="place '+(i===j?'chosen':'')+'" data-do="area'+j+'" '+(!open||data.run?'disabled':'')+'><canvas width="222" height="102" id="boss'+j+'" aria-hidden="true"></canvas><span><small>'+['I','II','III','IV'][j]+' · '+(open?(data.stars[j]?'Vaincu × '+data.stars[j]:'Accessible'):'Verrouillé')+'</small><strong>'+a.name+'</strong><em>'+a.boss+'</em></span></button>'
+     return '<button class="place '+(i===j?'chosen':'')+'" data-do="area'+j+'" '+(!open||data.run?'disabled':'')+'><canvas width="222" height="102" id="boss'+j+'" aria-hidden="true"></canvas><span><small>'+['I','II','III','IV','V'][j]+' · '+(open?(data.stars[j]?'Vaincu × '+data.stars[j]:'Accessible'):'Verrouillé')+'</small><strong>'+a.name+'</strong><em>'+a.boss+'</em></span></button>'
    }).join('')+'</div>'+p(site.lore)+hint(data.run?'Termine ton expédition pour changer de secteur.':'Vaincs le gardien de chaque secteur pour ouvrir le suivant.')+
-    row(btn('port','Sanctuaire'),btn('duel','Duel d’entraînement'),btn('play',data.run?'Reprendre':'Entrer en jeu',true)),'home',true);
+    row(btn('port','Sanctuaire'),btn('observatory','Duel d’entraînement'),btn('play',data.run?'Reprendre':'Entrer en jeu',true)),'home',true);
    for(let j=0;j<RPG.sectors.length;j++){
      let canvas=$('boss'+j),ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;
      const backdrop=document.createElement('canvas');backdrop.width=480;backdrop.height=270;
-     Scenery.draw(backdrop.getContext('2d'),[1,3,5,5][j],'calm',23,2,1,j);
+     if(j===4)backdrop.getContext('2d').drawImage(observatory(),0,0);
+     else Scenery.draw(backdrop.getContext('2d'),[1,3,5,5][j],'calm',23,2,1,j);
      ctx.drawImage(backdrop,0,0,480,222,0,0,222,102);ctx.fillStyle='#180b1e6e';ctx.fillRect(0,0,222,102);
      ctx.scale(1.13,1.13);Sprites.enemy(ctx,98,86,j+.4,{type:'boss',sector:j,phase:j>=2?2:1,dir:1.55,state:'walk',progress:.4})
    }
@@ -183,7 +186,7 @@ const UI=(()=>{
    }).join('')+'</div>'
  }
  function drawHeroes(duel){
-   const blade=duel?RPG.items[9][2]:RPG.stats(RPG.snapshot(data)).blade;
+   const blade=duel?RPG.items[duelArea===4?12:9][2]:RPG.stats(RPG.snapshot(data)).blade;
    for(let i=0;i<RPG.heroes.length;i++){
      const c=$('figure'+i).getContext('2d'),glow=c.createRadialGradient(98,66,2,98,59,105);
      glow.addColorStop(0,['#e16249','#36a7a5','#c188f5'][i]);glow.addColorStop(.55,['#5f233b','#184158','#483185'][i]);glow.addColorStop(1,'#140c1d');
@@ -260,22 +263,75 @@ const UI=(()=>{
      View.comet(c,{kind:'hit',x:94+d*Math.cos(dir),y:93+d*Math.sin(dir),ox:94,oy:93,dir,combo,wing:j>0},t,'#fff0aa')
    }
  }
- function duel(returnTo='home'){
-   panel('duel','Forges de l’Éclipse · Entraînement','Le Colosse de fer',
-     '<div class="duelIntro"><canvas id="rival" width="216" height="104" aria-hidden="true"></canvas><span>Glisse-toi entre les chaînes incandescentes. Attaque puis esquive pour créer un Écho.</span></div>'+
-     heroCards(true)+hint('Niveau 10 · Équipement prêté · Aucun gain'+(data.run?' · Expédition en cours préservée':'')),returnTo,true);
+ // Les décors de l’Observatoire sont extraits de la cinquième place. Une
+ // vignette reste en mémoire pour éviter de redessiner le secteur en boucle.
+ let dome=null,duelArea=3,duelStart=0,rivalBg=null;
+ function observatory(){
+   if(dome)return dome;
+   const r={loadout:{area:4},room:5,phase:1,seed:39,route:'calm',found:0};
+   Object.assign(r,World.goal(r));
+   const cam={x:r.x-240,y:r.y-259,w:480,h:224};
+   dome=document.createElement('canvas');dome.width=cam.w;dome.height=cam.h;
+   const c=dome.getContext('2d');c.save();c.translate(-cam.x,-cam.y);
+   Terrain.draw(c,r,cam);Monuments.draw(c,r,cam,2);c.restore();
+   return dome
+ }
+ function duel(returnTo='home',area=3){
+   duelArea=area;duelStart=performance.now()/1000;
+   const astral=area===4,boss=RPG.sectors[area];
+   const notes=astral?[
+     ['spokes','Rayons','Passe entre les rayons rouges.'],
+     ['annulus','Anneau','Vise le centre ou sors du cercle.']
+   ]:[
+     ['shield','Chaînes','Évite les bandes brûlantes.'],
+     ['echo','Écho','Frappe puis esquive pour te dédoubler.']
+   ];
+   panel('duel','Duel d’entraînement',boss.boss,
+     '<div class="rivals">'+[3,4].map(i=>'<button data-do="rival'+i+'" aria-pressed="'+(i===area)+'">'+
+       icon(i===4?'astral':'fire')+(i===4?'Observatoire':'Forges')+'</button>').join('')+'</div>'+
+     '<div class="showdown"><canvas id="rival" width="320" height="148" aria-hidden="true"></canvas>'+
+       '<div class="battlePlan">'+notes.map(([sym,name,desc])=>'<div>'+icon(sym)+'<span><b>'+name+'</b>'+desc+'</span></div>').join('')+'</div></div>'+
+     '<h3>Choisis ton héros</h3>'+heroCards(true)+
+     hint('Niveau 10 · Équipement prêté · Aucun gain'+(data.run?'<br> Ton expédition en cours est préservée.':'')),returnTo,true);
+   $('dialog').classList.toggle('celestial',astral);
    drawHeroes(true);
-   const bg=document.createElement('canvas');bg.width=480;bg.height=270;
-   Scenery.draw(bg.getContext('2d'),5,'calm',27,2,2,3);
-   const c=$('rival').getContext('2d');c.imageSmoothingEnabled=false;c.drawImage(bg,60,0,360,174,0,0,216,104);
-   c.fillStyle='#180b1e63';c.fillRect(0,0,216,104);specimen(c,7,108,94,.6,1)
+   rivalBg=document.createElement('canvas');rivalBg.width=320;rivalBg.height=148;
+   const c=rivalBg.getContext('2d');c.imageSmoothingEnabled=false;
+   if(astral)c.drawImage(observatory(),0,0,320,148);
+   else{
+     const bg=document.createElement('canvas');bg.width=480;bg.height=270;
+     Scenery.draw(bg.getContext('2d'),5,'calm',27,2,2,3);
+     c.drawImage(bg,0,0,480,222,0,0,320,148)
+   }
+   const shade=c.createRadialGradient(160,77,5,160,77,194);
+   shade.addColorStop(0,'#12081dbb');shade.addColorStop(.61,'#100d2340');shade.addColorStop(1,'#0e061cd9');
+   c.fillStyle=shade;c.fillRect(0,0,320,148);
+   c.fillStyle='#0c05289d';c.beginPath();c.ellipse(160,132,46,8,0,0,Math.PI*2);c.fill();
+   animateDuel(duelStart)
+ }
+ function animateDuel(t){
+   const c=$('rival').getContext('2d'),time=Math.max(0,t-duelStart);
+   c.imageSmoothingEnabled=false;c.drawImage(rivalBg,0,0);
+   const sky=duelArea===4;
+   if(!prefs.low)for(let i=0;i<30;i++){
+     const x=6+(i*113)%308,y=140-((time*12+i*37)%140);
+     c.globalAlpha=.5+.46*Math.sin(i+time*2.7);
+     c.fillStyle=sky?'#89fff9':'#ffb053';c.fillRect(x,y,2,2);
+     if(i%4===0){c.fillRect(x-2,y,6,1);c.fillRect(x,y-2,1,6)}
+   }
+   c.globalAlpha=1;
+   c.save();c.translate(160,132);c.scale(1.48,1.48);
+   Sprites.enemy(c,0,0,time,{type:'boss',sector:duelArea,phase:2,dir:1.55,state:'walk'});
+   c.restore()
  }
  function duelResult(r){
-   const win=r.stage==='won',left=r.enemies[0]?.hp??0;
-   panel('result','Duel d’entraînement · '+nameOf(r),win?'Colosse vaincu':'Fin du duel',
+   const win=r.stage==='won',left=r.enemies[0]?.hp??0,sky=r.loadout.area===4;
+   const title=win?(sky?'Tisseuse vaincue':'Colosse vaincu'):'Fin du duel';
+   const message=win?(sky?'Les fils d’or se brisent.':'Le Colosse s’effondre.')+' Il te reste '+r.hp+' PV.':
+     'Il restait '+left+' PV '+(sky?'à la Tisseuse. Quand l’anneau apparaît, rapproche-toi pour attaquer.':'au Colosse. Esquive entre les chaînes puis attaque dans son dos.');
+   panel('result','Duel d’entraînement · '+nameOf(r),title,
      '<div class="figures"><i>'+icon('sword')+clock(r.time)+'</i><i>'+icon('echo')+'Esquives parfaites · '+r.perfects+'</i></div>'+
-     p(win?'Le Colosse s’effondre. Il te reste '+r.hp+' PV.':'Il restait '+left+' PV au Colosse. Esquive entre les chaînes puis attaque dans son dos.')+
-     hint('Aucune récompense en entraînement. Ta campagne reste intacte.')+
+     p(message)+hint('Aucune récompense en entraînement. Ta campagne reste intacte.')+
      row(btn('trial'+r.loadout.hero,'Rejouer',true),btn('duel','Changer de héros'),btn('home','Accueil')),'home')
  }
  function magnet(){
@@ -422,8 +478,8 @@ const UI=(()=>{
  }
  function pause(r=data.run){
    if(r.practice){
-     panel('pause','Forges de l’Éclipse · '+clock(r.time),'Duel en pause',
-       p(nameOf(r)+' · '+r.hp+' / '+r.maxHP+' PV')+hint('Place-toi entre les chaînes avant l’impact.')+
+     panel('pause',RPG.sectors[r.loadout.area].name+' · '+clock(r.time),'Duel en pause',
+       p(nameOf(r)+' · '+r.hp+' / '+r.maxHP+' PV')+hint(r.loadout.area===4?'Évite les rayons et la bande rouge de l’anneau.':'Place-toi entre les chaînes avant l’impact.')+
        row(btn('resume','Reprendre',true),btn('settings','Réglages'))+
        row(btn('duel','Changer de héros'),btn('home','Quitter le duel')),'resume');
      return
@@ -443,7 +499,8 @@ const UI=(()=>{
    ['boss',RPG.sectors[0].boss,'Gardien des faubourgs','Quitte la zone rouge. Quand il se repose, frappe dans son dos pour infliger 40 % de dégâts en plus.'],
    ['boss',RPG.sectors[1].boss,'Gardien de la nécropole','Ses projectiles se déploient en éventail. Prends de la distance pour te glisser dans un intervalle.'],
    ['boss',RPG.sectors[2].boss,'Gardien de la cathédrale','Le sceau reste là où tu te trouvais. Sors-en à pied et garde ton esquive pour sa prochaine onde.'],
-   ['boss',RPG.sectors[3].boss,'Gardien des forges','Les chaînes frappent sur les bandes lumineuses. Glisse-toi entre elles. À mi-vie, cinq chaînes tombent à la fois.']
+   ['boss',RPG.sectors[3].boss,'Gardien des forges','Les chaînes frappent sur les bandes lumineuses. Glisse-toi entre elles. À mi-vie, cinq chaînes tombent à la fois.'],
+   ['boss',RPG.sectors[4].boss,'Gardienne de l’Observatoire','Les six rayons se figent au sol. Place-toi entre eux. À mi-vie, elle en lance huit. Pour éviter l’anneau rouge, reste au centre ou recule au-delà du bord.']
  ];
  function specimen(c,i,x,y,t,z){
    c.save();c.translate(x,y);c.scale(z,z);c.imageSmoothingEnabled=false;
@@ -462,10 +519,11 @@ const UI=(()=>{
    const pages=entries.map((e,j)=>'<button data-do="foe'+j+'" aria-pressed="'+(j===folio)+'" aria-label="'+e[1]+'"><canvas width="86" height="86" id="minion'+j+'" aria-hidden="true"></canvas></button>').join('');
    panel('creatures','Bestiaire · '+(folio+1)+' / '+entries.length,title,
       '<div class="folio"><canvas id="portraitMonster" aria-hidden="true" width="240" height="112"></canvas><div><h3>'+attack+' · '+Voyage.health(type,a)+' PV</h3>'+p(tip)+'</div></div>'+
-      '<div class="minions">'+pages+'</div>'+row(btn('guide','Retour au grimoire',true),folio===7&&origin==='home'?btn('duel','Duel d’entraînement'):''),'guide',true);
+      '<div class="minions">'+pages+'</div>'+row(btn('guide','Retour au grimoire',true),folio>=7&&origin==='home'?btn(folio===8?'observatory':'duel','Duel d’entraînement'):''),'guide',true);
    for(let j=0;j<entries.length;j++)specimen($('minion'+j).getContext('2d'),j,43,78,.4,j>=4?.84:j===3?1.25:1.7);
    const bg=document.createElement('canvas');bg.width=480;bg.height=270;
-   Scenery.draw(bg.getContext('2d'),folio>=4?5:folio+1,'calm',27,2,folio>=6?2:1,a);
+   if(a===4)bg.getContext('2d').drawImage(observatory(),0,0);
+   else Scenery.draw(bg.getContext('2d'),folio>=4?5:folio+1,'calm',27,2,folio>=6?2:1,a);
    scene=document.createElement('canvas');scene.width=240;scene.height=112;
    const c=scene.getContext('2d');c.imageSmoothingEnabled=false;c.drawImage(bg,60,0,360,168,0,0,240,112);
    c.fillStyle='#16051c57';c.fillRect(0,0,240,112);
@@ -481,7 +539,7 @@ const UI=(()=>{
      '<div class="block"><h3>4. Explore Vesper</h3>Touche la mini-carte pour te repérer. Entre deux combats, suis les lumières dorées ou touche Rejoindre. Le stick interrompt la marche guidée. Chaque coffre rapporte 10 fragments et rend jusqu’à 12 PV.</div>'+
      '<div class="block"><h3>5. Attire les cristaux</h3>Certains monstres laissent des cristaux. Approche-toi pour les ramasser. Un violet vaut 1 fragment, un cyan en vaut 3. Améliore l’Aimant d’âme au sanctuaire ou lance un sort pour doubler sa portée pendant 1,5 s. Seuls les cristaux ramassés sont conservés à la fin de l’expédition.</div>'+
      '<div class="block"><h3>6. Choisis en chemin</h3>Après les lieux 2 et 4, touche le pouvoir affiché pour en choisir un autre. Avant le lieu 3, tu peux aussi remplacer le soin par le défi de l’Autel du sang. Sans intervention, les choix affichés s’appliquent à l’arrivée.</div>'+
-     '<div class="block"><h3>7. Change de héros</h3>Touche le portrait en haut à gauche de l’accueil. L’Écho de Néri frappe plus fort. Celui d’Orin bloque aussi un coup pendant 1,2 s, toutes les 3,6 s. Lyra tire trois étoiles au troisième coup. Les bonus de lame améliorent ses tirs. Essaie les trois héros en duel dans Campagne.</div>'+
+     '<div class="block"><h3>7. Change de héros</h3>Touche le portrait en haut à gauche de l’accueil. L’Écho de Néri frappe plus fort. Celui d’Orin bloque aussi un coup pendant 1,2 s, toutes les 3,6 s. Lyra tire trois étoiles au troisième coup. Les bonus de lame améliorent ses tirs. Depuis Campagne, essaie les trois héros en duel face au Colosse ou à la Tisseuse d’astres.</div>'+
      '<div class="block"><h3>8. Suis les lueurs</h3>La couleur et les losanges indiquent la rareté des pièces. Entre dans le rayon de ton Aimant d’âme pour les attirer. Entre deux lieux, ouvre la carte et touche une pièce pour la rejoindre. Le bilan ne conserve que le butin ramassé.</div>'+
      '<div class="block"><h3>9. Remplis les contrats</h3>Touche le parchemin en haut de l’écran ou ouvre Contrats depuis le menu Pause. Entre les combats, tu peux rejoindre un coffre ou un corbeau doré. Termine les trois contrats en une expédition pour débloquer Corvin. Il volera à tes côtés dès le prochain départ.</div>'+
      hint('Clavier · ZQSD, WASD ou flèches pour marcher. J pour frapper, Espace pour esquiver, K pour le sort, B pour le butin, C pour les contrats, M pour la carte, G pour le guidage, P pour le pouvoir, R pour la voie, Échap pour la pause.')+
@@ -490,11 +548,11 @@ const UI=(()=>{
  function settings(returnTo){
    const check=(k,s)=>'<label class="setting">'+s+'<input type="checkbox" data-pref="'+k+'" '+(prefs[k]?'checked':'')+'></label>';
    const range=(k,s)=>'<label class="setting">'+s+'<input type="range" min="0" max="1" step=".05" data-pref="'+k+'" value="'+prefs[k]+'"></label>';
-   panel('settings','Yunz  ·  0.7.0','Réglages',check('muted','Couper le son')+range('music','Musique')+range('effects','Effets sonores')+range('ambient','Ambiance')+check('aim','Visée assistée')+check('left','Commandes gaucher')+check('reduced','Réduire les mouvements')+check('large','Texte agrandi')+check('low','Limiter à 30 images/s')+('vibrate' in navigator?check('vibe','Vibrations'):'')+
+   panel('settings','Yunz  ·  0.8.0','Réglages',check('muted','Couper le son')+range('music','Musique')+range('effects','Effets sonores')+range('ambient','Ambiance')+check('aim','Visée assistée')+check('left','Commandes gaucher')+check('reduced','Réduire les mouvements')+check('large','Texte agrandi')+check('low','Limiter à 30 images/s')+('vibrate' in navigator?check('vibe','Vibrations'):'')+
    hint(Profile.available?'Sauvegarde automatique dans ce navigateur.':'Stockage indisponible ou autre onglet actif. Exporte ta sauvegarde.')+
    row(btn('export','Exporter'),btn('import','Importer'))+row(btn('back','Terminé',true)),returnTo)
  }
  function leave(){panel('leave','Expédition','Quitter la partie ?',p('Tu garderas les '+(Shards.total(data.run)+Contracts.reward(data.run))+' fragments et les pièces déjà ramassées. Les pouvoirs temporaires seront perdus.')+row(btn('resume','Continuer',true),btn('abandon','Abandonner')),'pause-panel')}
  function confirmImport(){prev=back;panel('confirm','Sauvegarde','Restaurer la partie ?',p('Le fichier remplacera ta progression actuelle sur cet appareil.')+row(btn('accept','Restaurer',true),btn('cancel','Annuler')),'cancel')}
- return {...armory,contracts,animateContracts,lyra,animateLyra,depart,showDrop,bulk,odds,home,port,heroes,duel,duelResult,clock,magnet,recycle,map,atlas,spells,icon,help,bestiary,animateBook,settings,toast,hide,reward,result,pause,leave,sound,confirmImport,get mode(){return mode},get back(){return back},get prev(){return prev}}
+ return {...armory,animateDuel,get duelArea(){return duelArea},contracts,animateContracts,lyra,animateLyra,depart,showDrop,bulk,odds,home,port,heroes,duel,duelResult,clock,magnet,recycle,map,atlas,spells,icon,help,bestiary,animateBook,settings,toast,hide,reward,result,pause,leave,sound,confirmImport,get mode(){return mode},get back(){return back},get prev(){return prev}}
 })();

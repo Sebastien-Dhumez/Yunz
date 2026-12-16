@@ -3,8 +3,8 @@
 const Atlas=(()=>{
   const {min,max,round,hypot,sin,cos,PI}=Math, TAU=2*PI;
   const paper=[null,null], dark='#1a0f1c',gold='#ffd581';
-  const dim=['#22232b','#191b32','#2a1521','#152437'];
-  const pigments=[[135,94,58],[102,81,91],[143,72,48],[76,93,110]];
+  const dim=['#22232b','#191b32','#2a1521','#152437','#17244a'];
+  const pigments=[[135,94,58],[102,81,91],[143,72,48],[76,93,110],[64,91,144]];
   const project=p=>({x:640*p.x/World.W,y:360*p.y/World.H});
 
   function line(c,x,y,u,v,col,w=1){
@@ -52,7 +52,7 @@ const Atlas=(()=>{
     }
     b.putImageData(img,0,0);c.imageSmoothingEnabled=false;c.drawImage(tex,0,0,640,360);
     if(mini)return;
-    const pen='#201421',light='#edbc7e';
+    const pen='#201421',light=area===4?'#b8eeff':'#edbc7e';
     // Massifs hachurés et bois à l’encre, uniquement sur la grande feuille.
     c.globalAlpha=.6;
     for(let i=0;i<380;i++){
@@ -65,6 +65,16 @@ const Atlas=(()=>{
           poly(c,[u-m,t,u,t-m,u+1,t-m*.5],light+'65');
           line(c,u-m,t,u,t-m,light+'95');
           for(let k=1;k<m-1;k+=3)line(c,u+k,t-m+k+1,u+k*.5,t-1,light+'4a')
+        }
+      }else if(area===4&&z<.46){
+        if(random()<.63)continue;
+        const n=2+round(random()*3);
+        let u=x,v=y;
+        for(let j=0;j<n;j++){
+          const a=u+4+random()*11,b=v+random()*16-8;
+          line(c,u,v,a,b,'#9cc1ef63');
+          diamond(c,u,v,j===0?2.3:1.5,'#cfffff');
+          u=a;v=b
         }
       }else if(z<.46&&area===3){
         // Cheminées et rejets de suie le long des veines de minerai.
@@ -118,8 +128,8 @@ const Atlas=(()=>{
   // Tours, murailles et clochers dessinés à l'échelle de la carte.
   function keep(c,p,i,area){
     c.save();c.translate(round(p.x),round(p.y)-5);
-    const stone=['#90715c','#777091','#925452','#8b8ba0'][area],roof=['#681d30','#35335e','#861b32','#26324e'][area];
-    const w=i===4?30:21,glass=area===1?'#8ae5ef':'#ffc566';
+    const stone=['#90715c','#777091','#925452','#8b8ba0','#879ddd'][area],roof=['#681d30','#35335e','#861b32','#26324e','#204868'][area];
+    const w=i===4?30:21,glass=area===1||area===4?'#8ae5ef':'#ffc566';
     const rect=(x,y,b,h,col)=>{c.fillStyle=col;c.fillRect(x,y,b,h)};
     function tower(x,h,b,spire){
       rect(x-b-1,-h-1,2*b+2,h,dark);rect(x-b,-h,b*2,h-5,'#402334');
@@ -141,7 +151,27 @@ const Atlas=(()=>{
     for(let k=-w;k<w;k+=6)rect(k,-18,3,3,stone);
     tower(-w+4,18+i*2,4,i===0?0:10);
     tower(w-4,20+i*2,4,i===0?0:10);
-    if(area===3){
+    if(area===4){
+      const y=i===3?-41:i===4?-35:-27,r=i===4?15:10;
+      tower(0,-y,r-2,0);
+      circle(c,0,y,r,roof,dark,2);
+      rect(-r,y,r*2,r,dim[area]);
+      rect(-r-1,y,2*r+2,2,gold);
+      for(const d of [-1,0,1]){
+        line(c,0,y-r,d*r*.68,y-1,'#cca164',1);
+        rect(d*5-1,y+4,2,5,glass)
+      }
+      if(i===4){
+        haze(c,0,y+11,27,'#53e1ffdc');
+        circle(c,0,y+11,9,dim[area],gold,1.5);
+        circle(c,-1,y+11,6,glass);circle(c,1,y+9,5,roof)
+      }
+      if(i===0||i===3){
+        line(c,-2,y-5,18,y-16,dark,7);
+        line(c,-2,y-6,18,y-17,gold,3);
+        line(c,15,y-20,20,y-12,gold,3)
+      }else diamond(c,0,y-r-4,4,gold,dark,1);
+    }else if(area===3){
       // L’abbaye et la chapelle gardent leurs flèches. Les fourneaux
       // se reconnaissent à leurs cheminées de fer et à l’éclipse finale.
       if(i===1||i===2)tower(0,32,8,17);

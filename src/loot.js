@@ -1,7 +1,10 @@
 /* Le butin dépend de la graine et de l’adversaire. Aucune lecture des
    générateurs réservés aux combats, aux cartes ou aux cristaux. */
 const Loot=(()=>{
- const CAP=180;
+ // Le premier monstre porte le numéro 1. Ne pas déplacer les identifiants
+ // de la réserve quand la collection du sanctuaire s’agrandit.
+ const CAP=180,FIRST=18;
+ const ordinal=id=>Math.floor((id-FIRST)/3)+1;
  const tiers=['Normal','Magique','Rare','Légendaire','Mythique'];
  const colors=['#d7dfea','#6bbdff','#ffe16c','#ff954b','#ff78e6'];
  // Les indices de nom restent stables pour les sauvegardes et les icônes.
@@ -43,7 +46,7 @@ const Loot=(()=>{
  }
  function valid(o){
    if(!o||typeof o!=='object'||Array.isArray(o)||Object.keys(o).length!==6||
-     !Number.isSafeInteger(o.id)||o.id<15||!Number.isInteger(o.tier)||o.tier<0||o.tier>=tiers.length||
+     !Number.isSafeInteger(o.id)||o.id<FIRST||!Number.isInteger(o.tier)||o.tier<0||o.tier>=tiers.length||
      !Number.isInteger(o.name)||o.name<0||o.name>=names[o.id%3].length||
      !Number.isInteger(o.level)||o.level<0||o.level>3||typeof o.locked!=='boolean'||
      !Array.isArray(o.mods)||o.mods.length!==o.tier+1)return false;
@@ -82,7 +85,7 @@ const Loot=(()=>{
      const [key]=pool.splice(draw(i?pool.length:3),1),b=bands[key];
      mods.push([key,b[tier]+draw(b[tier+1]-b[tier])])
    }
-   const id=15+3*((r.loadout.lootBase??0)+e.id)+slot;
+   const id=FIRST+3*((r.loadout.lootBase??0)+e.id-1)+slot;
    return {id,tier,name,mods,level:0,locked:false}
  }
  // Une pièce reste sur la carte jusqu'à l'arrivée de son vol. Espacer
@@ -119,7 +122,7 @@ const Loot=(()=>{
  function guardian(r){
    if(!r.completed||r.room!==5)return;
    const n=r.uid+(r.loadout.lootBase??0);
-   return r.ground?.find(q=>Math.floor((q.item.id-15)/3)===n)
+   return r.ground?.find(q=>ordinal(q.item.id)===n)
  }
  const waiting=q=>q&&q.flight<0&&!q.burst;
  function target(r,id){
@@ -145,5 +148,5 @@ const Loot=(()=>{
    }
    return stats
  }
- return {CAP,tiers,colors,title,describe,valid,roll,drop,step,guardian,waiting,target,sample,apply,salvage,odds}
+ return {CAP,FIRST,ordinal,tiers,colors,title,describe,valid,roll,drop,step,guardian,waiting,target,sample,apply,salvage,odds}
 })();

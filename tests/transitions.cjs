@@ -38,7 +38,7 @@ const arrived=r=>{
   assert.equal(events.filter(e=>e[0]==='arrive').length,1);
   return events.find(e=>e[0]==='arrive')[2]
 };
-for(let area=0;area<4;area++){
+for(let area=0;area<5;area++){
   let r=V.start(42,3,[],{area,skill:'burst',level:1,gear:[[0,0],[1,0],[2,0]],magnet:0});
   for(let room=1;room<=4;room++){
     r.hp=50;
@@ -97,4 +97,4 @@ const chest=V.start(11);atEnd(chest);chest.guide=0;
 Object.assign(chest,W.chests(chest)[0]);
 V.step(chest,idle);assert.equal(chest.guide,undefined);assert.equal(chest.found,1);
 assert(V.valid(chest));
-console.log('OK · 16 fins de manche sans arrêt, esquive, attraction, choix automatiques et reprise des menus 0.4.0.');
+console.log('OK · 20 fins de manche sans arrêt, esquive, attraction, choix automatiques et reprise des menus 0.4.0.');

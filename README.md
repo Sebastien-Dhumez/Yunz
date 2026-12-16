@@ -1,4 +1,23 @@
-# Yunz 0.7.0 · Les Cendres de Vesper
+# Yunz 0.8.0 · Les Cendres de Vesper
+
+## L’Observatoire de minuit
+
+**Pour affronter la Tisseuse d’astres tout de suite**, ajouter `#observatoire` à l’adresse du jeu puis choisir Néri, Orin ou Lyra. Dans **Campagne → Duel d’entraînement**, on peut passer de la Tisseuse au Colosse. Le duel utilise un équipement de prêt. Il ne rapporte rien et laisse la campagne en cours intacte.
+
+**Pour explorer le cinquième secteur**, vaincre le Colosse de fer aux Forges de l’Éclipse. Si les Forges sont déjà terminées, sélectionner l’Observatoire dans **Campagne** entre deux expéditions.
+
+La Cour des comètes ouvre le chemin vers le Jardin des lunes, la Galerie du zodiaque et la Flèche sidérale. Six coffres et les trois contrats de Vesper attendent les explorateurs. La voie du soin compte 92 ennemis avant la gardienne, celle du sang en compte 98.
+
+Au **Dôme de minuit**, surveiller les marques rouges au sol.
+
+- **Rayons** — Se glisser entre deux branches de l’étoile. Elle en compte six au départ, puis huit quand la Tisseuse tombe à la moitié de ses PV.
+- **Anneau** — Se rapprocher de la gardienne pour gagner le centre libre ou reculer au-delà du bord extérieur avant l’impact.
+
+| Pièce de collection | Effet de base |
+| --- | --- |
+| Lame du zénith | +28 % de dégâts de lame ou de tir et +20 % aux Échos |
+| Manteau de nébuleuse | +38 PV et 3 dégâts de moins par coup reçu |
+| Boussole céleste | +25 % de dégâts de sort et durée de recharge de l’esquive réduite de 20 % |
 
 ## Première partie
 
@@ -27,7 +46,7 @@ Les bonus de dégâts de lame et de vitesse de frappe renforcent les tirs. **Lam
 
 ## Les Contrats de Vesper
 
-Sur chacune des quatre cartes, trois contrats facultatifs démarrent automatiquement à chaque expédition. Consulter **Accueil → Contrats** ou ajouter `#contrats` à l’adresse au lancement. En partie, toucher le parchemin près du nom du lieu, ouvrir **Pause → Contrats** ou appuyer sur **C**.
+Les trois contrats facultatifs démarrent automatiquement à chaque expédition sur l’une des cinq cartes. Consulter **Accueil → Contrats** ou ajouter `#contrats` à l’adresse au lancement. En partie, toucher le parchemin près du nom du lieu, ouvrir **Pause → Contrats** ou appuyer sur **C**.
 
 | Contrat | Objectif en une expédition | Prime |
 | --- | --- | ---: |
@@ -73,11 +92,11 @@ La première pièce tombe au plus tard au sixième ennemi vaincu de chaque expé
 
 Pour chaque effet, la plus petite valeur d’un palier dépasse la plus grande du précédent. Selon la pièce, le tirage peut modifier les dégâts de lame, du sort ou des Échos, la durée de frappe, les PV maximum, le soin tous les cinq ennemis ou la recharge du sort ou de l’esquive. Les réductions de durée se multiplient entre elles. Ouvrir **Grimoire → Rareté du butin** ou ajouter `#butin` à l’adresse pour consulter cinq exemples.
 
-Au bilan, les pièces ramassées rejoignent **Sanctuaire → Équipement**, même après une défaite ou un abandon. Elles restent distinctes des 15 pièces de collection. La réserve accueille 180 pièces générées. S’il manque de la place, les nouvelles pièces portées passent en premier, puis les plus rares. Le surplus est transformé en fragments. Les anciennes pièces restent intactes. **Recyclage** permet de vérifier et recycler ensemble les pièces normales et magiques, en préservant les pièces portées, protégées ou déjà renforcées.
+Au bilan, les pièces ramassées rejoignent **Sanctuaire → Équipement**, même après une défaite ou un abandon. Elles restent distinctes des 18 pièces de collection. La réserve accueille 180 pièces générées. S’il manque de la place, les nouvelles pièces portées passent en premier, puis les plus rares. Le surplus est transformé en fragments. Les anciennes pièces restent intactes. **Recyclage** permet de vérifier et recycler ensemble les pièces normales et magiques, en préservant les pièces portées, protégées ou déjà renforcées.
 
 ## Les Forges de l’Éclipse
 
-**Essayer le Colosse dès maintenant** — Dans Campagne, toucher **Duel d’entraînement**, puis le portrait du héros souhaité. Le suffixe `#duel` à l’ouverture du jeu conduit directement à ce choix. Le duel utilise un équipement de prêt, deux pouvoirs, Brasier et le niveau 10. Les chaînes frappent sur les bandes lumineuses, d’abord trois puis cinq à mi-vie. Se placer entre elles et profiter du temps de récupération du Colosse pour frapper. La pause permet de changer de héros et de recommencer. Les duels ne donnent ni expérience, ni fragments, ni victoire de campagne. Ils ne remplacent jamais une partie sauvegardée.
+**Essayer le Colosse dès maintenant** — Dans **Campagne → Duel d’entraînement**, sélectionner le Colosse puis le portrait du héros souhaité. Le suffixe `#duel` à l’ouverture du jeu conduit directement à ce choix. Le duel utilise un équipement de prêt, deux pouvoirs, Brasier et le niveau 10. Les chaînes frappent sur les bandes lumineuses, d’abord trois puis cinq à mi-vie. Se placer entre elles et profiter du temps de récupération du Colosse pour frapper. La pause permet de changer de héros et de recommencer. Les duels ne donnent ni expérience, ni fragments, ni victoire de campagne. Ils ne remplacent jamais une partie sauvegardée.
 
 **Débloquer la quatrième région** — Vaincre le Roi des Cendres à la Cathédrale écarlate. Si le Roi est déjà vaincu, terminer la partie en cours puis sélectionner les Forges dans Campagne. Les cinq lieux et six coffres des Forges prolongent la campagne. La voie du soin compte 85 ennemis avant le Colosse, celle du sang en compte 91.
 
@@ -87,7 +106,7 @@ Au bilan, les pièces ramassées rejoignent **Sanctuaire → Équipement**, mêm
 | Plastron de braise | +35 PV et 8 PV supplémentaires récupérés tous les cinq ennemis |
 | Astre captif | +40 % aux Échos et durée de recharge du sort réduite de 20 % |
 
-## Explorer les quatre secteurs
+## Explorer les cinq secteurs
 
 La caméra suit le héros dans les deux axes sur une surface de 3 840 × 2 160 unités par secteur. Seule la partie visible du décor et ses abords sont dessinés. Les éléments du décor s’estompent au passage du personnage.
 
@@ -119,7 +138,11 @@ Le reliquaire s’ouvre après la première salle. Il recueille un fragment par 
 
 ## Sauvegarde
 
-La progression est locale à chaque navigateur et adresse. Pour changer d’appareil ou passer du fichier HTML au site, choisir **Réglages → Exporter** dans la version de départ, puis **Réglages → Importer** dans la nouvelle. Vérifier le fichier avant de confirmer le remplacement. Les sauvegardes des versions 0.1 à 0.6.3 restent utilisables. Les données des contrats et de Corvin sont facultatives dans le schéma 4. Les étoiles de Lyra en vol poursuivent leur trajectoire à la reprise sans toucher une seconde fois les mêmes adversaires. Les équipements déjà ramassés dans une partie en cours restent dans le sac. Un combat suspendu conserve ses vagues. Les nouvelles hordes arrivent au lieu suivant. La reprise conserve aussi les cristaux et les équipements au sol ou en vol et les cartes déjà tirées, même depuis un ancien écran de choix. Les versions antérieures à la 0.6.3 ne reconnaissent pas Lyra. Certains navigateurs refusent le stockage des fichiers locaux. Utiliser alors l’export manuel avant de fermer.
+La progression est locale à chaque navigateur et adresse. Pour changer d’appareil ou passer du fichier HTML au site, choisir **Réglages → Exporter** dans la version de départ, puis **Réglages → Importer** dans la nouvelle. Vérifier le fichier avant de confirmer le remplacement.
+
+La version 0.8.0 reprend les sauvegardes des versions 0.1 à 0.7.0. Elle les convertit au schéma 5 en ajoutant l’Observatoire aux secteurs suivis. Elle préserve les victoires, les contrats, Corvin et les identifiants des pièces déjà obtenues. Les profils antérieurs aux contrats restent utilisables.
+
+Les étoiles de Lyra en vol poursuivent leur trajectoire à la reprise sans toucher une seconde fois les mêmes adversaires. Les équipements déjà ramassés dans une partie en cours restent dans le sac. Un combat suspendu conserve ses vagues. Les nouvelles hordes arrivent au lieu suivant. La reprise conserve aussi les cristaux et les équipements au sol ou en vol et les cartes déjà tirées, même depuis un ancien écran de choix. Les versions antérieures à la 0.6.3 ne reconnaissent pas Lyra. Certains navigateurs refusent le stockage des fichiers locaux. Utiliser alors l’export manuel avant de fermer.
 
 ## Déploiement automatique sur Vercel
 
@@ -143,7 +166,7 @@ Utiliser Node.js 20 ou plus récent. Aucun paquet à télécharger. Depuis la ra
 sh tools/check.sh
 ```
 
-Sous Windows, exécuter les commandes Node du script une par une, dont `node tests/contracts.cjs`, `node tests/lyra.cjs`, `node tests/compare.cjs`, `node tests/armory.cjs`, `node tests/loot.cjs`, `node tests/drops.cjs`, `node tests/forge.cjs`, `node tests/shards.cjs`, `node tests/transitions.cjs` et `node tests/guide.cjs`. Pour une simple reconstruction, `node tools/build.mjs` suffit. Le script historique `python3 tools/build.py` reproduit également le document. Le résultat est `dist/index.html`. Pour examiner les tailles d’écran, copier ce fichier sous le nom `tests/play.html` puis ouvrir `tests/mobile.html`. Le simulateur facultatif `tests/economie.html` est indépendant. Il ne modifie aucun profil et ne déclenche aucun achat.
+Sous Windows, exécuter les commandes Node du script une par une, dont `node tests/observatory.cjs`, `node tests/contracts.cjs`, `node tests/lyra.cjs`, `node tests/compare.cjs`, `node tests/armory.cjs`, `node tests/loot.cjs`, `node tests/drops.cjs`, `node tests/forge.cjs`, `node tests/shards.cjs`, `node tests/transitions.cjs` et `node tests/guide.cjs`. Pour une simple reconstruction, `node tools/build.mjs` suffit. Le script historique `python3 tools/build.py` reproduit également le document. Le résultat est `dist/index.html`. Pour examiner les tailles d’écran, copier ce fichier sous le nom `tests/play.html` puis ouvrir `tests/mobile.html`. Le simulateur facultatif `tests/economie.html` est indépendant. Il ne modifie aucun profil et ne déclenche aucun achat.
 
 - `src/world.js` décrit les lieux et les trajets. `src/terrain.js`, `src/monuments.js` et `src/atlas.js` dessinent le paysage et les cartes.
 - `src/voyage.js` gère les combats, les tirages par graine et les choix de salle à 60 pas par seconde.
@@ -155,7 +178,7 @@ Sous Windows, exécuter les commandes Node du script une par une, dont `node tes
 - `src/raven.js` dessine les corbeaux dorés et Corvin.
 - `src/audio.js` synthétise musique, ambiances et bruitages via Web Audio.
 - `src/main.js` traite les commandes, les écrans et le rendu. `src/ui.js` contient les menus et le bestiaire.
-- `src/profile.js` gère le reliquaire et la sauvegarde locale de schéma 4 sous la clé historique `yunz.profile.v1`, avec copie de secours.
+- `src/profile.js` gère le reliquaire et la sauvegarde locale de schéma 5 sous la clé historique `yunz.profile.v1`, avec copie de secours.
 - `assets/manifest.json` décrit les ressources. La licence de la police Nunito est incluse dans le dossier.
 
 Cette version est un prototype solo. Il n’y a ni compte de jeu, ni synchronisation en ligne, ni paiement, ni publicité intégrée.

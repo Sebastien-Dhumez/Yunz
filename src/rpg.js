@@ -12,7 +12,10 @@ const RPG=(()=>{
    end:'Le nom de Néri disparaît du registre. L’aube traverse les vitraux de Vesper. Sous les dalles, un marteau frappe trois fois.'},
   {name:'Forges de l’Éclipse',boss:'Le Colosse de fer',sigil:'fire',rooms:['Viaduc des scories','Abbaye du fer','Chapelle de la braise','Hauts fourneaux','Cœur de la forge'],
    lore:'Sous l’abbaye, le Colosse retient le soleil dans ses chaînes. Orin reconnaît le bruit de son ancien atelier.',
-   end:'Le dernier maillon cède. Sur les toits de Vesper, la neige fond. Pour la première fois depuis cent ans, les cloches sonnent midi.'}
+   end:'Le dernier maillon cède. Sur les toits de Vesper, la neige fond. Pour la première fois depuis cent ans, les cloches sonnent midi.'},
+  {name:'Observatoire de minuit',boss:'La Tisseuse d’astres',sigil:'astral',rooms:['Cour des comètes','Jardin des lunes','Galerie du zodiaque','Flèche sidérale','Dôme de minuit'],
+   lore:'Au douzième coup, Lyra aperçoit un fil d’or entre le clocher et la lune. Là-haut, la Tisseuse s’apprête à remonter le temps.',
+   end:'Lyra dénoue le dernier fil. Pour la première fois, la grande aiguille dépasse midi. Dans les rues de Vesper, chacun découvre le bruit de la minute suivante.'}
  ];
  const heroes=['Néri','Orin','Lyra'];
  const slots=['Arme','Armure','Talisman'], items=[
@@ -20,12 +23,14 @@ const RPG=(()=>{
    ['Épine de Vesper','+10 % de dégâts de lame','#ffe6ab'],['Cotte du Veilleur','+18 PV','#ffbd5b'],['Œil de corbeau','+25 % aux Échos','#eeab4a'],
    ['Rapière des ombres','+14 % de dégâts et frappes 10 % plus rapides','#cd99ff'],['Manteau funèbre','+20 PV et +5 PV tous les 5 ennemis','#d0a6ff'],['Sablier du prélat','Sort rechargé 20 % plus vite','#d3acfc'],
    ['Reine des épines','+20 % de dégâts et le 3ᵉ coup rend 2 PV toutes les 2 s','#ff7661'],['Égide royale','+30 PV et −2 dégâts reçus par coup','#ff8766'],['Cœur du roi','+35 % aux Échos et esquive rechargée 20 % plus vite','#ff8d72'],
-   ['Tranche-soleil','+25 % de dégâts de lame et frappes 10 % plus rapides','#ffdb7a'],['Plastron de braise','+35 PV et +8 PV tous les 5 ennemis','#ff995d'],['Astre captif','+40 % aux Échos et −20 % de recharge du sort','#8ef5ff']
+   ['Tranche-soleil','+25 % de dégâts de lame et frappes 10 % plus rapides','#ffdb7a'],['Plastron de braise','+35 PV et +8 PV tous les 5 ennemis','#ff995d'],['Astre captif','+40 % aux Échos et −20 % de recharge du sort','#8ef5ff'],
+   ['Lame du zénith','+28 % de dégâts de lame et +20 % aux Échos','#bcacff'],['Manteau de nébuleuse','+38 PV et −3 dégâts reçus par coup','#7ce2ff'],['Boussole céleste','+25 % aux sorts et esquive rechargée 20 % plus vite','#ffe698']
  ];
  const lyraTraits={
   3:'+10 % de dégâts de tir',6:'+14 % de dégâts et tirs 10 % plus rapides',
   9:'+20 % de dégâts et le 3ᵉ tir rend 2 PV toutes les 2 s',
-  12:'+25 % de dégâts de tir et tirs 10 % plus rapides'
+  12:'+25 % de dégâts de tir et tirs 10 % plus rapides',
+  15:'+28 % de dégâts de tir et +20 % aux Échos'
  };
  const quality=Loot.tiers;
  const forgeCosts=[15,35,70];
@@ -46,7 +51,7 @@ const RPG=(()=>{
    });
    // Chaque monstre a un numéro unique dans l’expédition. Le décalage
    // évite les collisions avec le stock, y compris après un recyclage.
-   const lootBase=(d.stash||[]).reduce((n,o)=>Math.max(n,Math.floor((o.id-15)/3)),0);
+   const lootBase=(d.stash||[]).reduce((n,o)=>Math.max(n,Loot.ordinal(o.id)),0);
    return{area:d.sector,hero:d.hero??0,magnet:d.magnet??0,level:progression(d.xp).level,skill:d.skill,gear,...(lootBase?{lootBase}:{})}
  }
  function valid(s){
@@ -62,9 +67,9 @@ const RPG=(()=>{
  }
  function stats(s){
    const [[w,a],[v,b],[t,c]]=s.gear,l=s.level-1;
-   const result={blade:items[w]?.[2]||Loot.colors[s.gear[0][2]?.tier]||'#fff3cb',attack:100+2*l+a*4+({3:10,6:14,9:20,12:25}[w]||0),
-    hp:l*3+b*6+({4:18,7:20,10:30,13:35}[v]||0),spell:100+c*7,speed:(w===6||w===12) ? .9 : 1,leech:w===9,
-    heal:v===7?11:v===13?14:6,armor:v===10?2:0,echo:t===5?1.25:t===11?1.35:t===14?1.4:1,cd:(t===8||t===14) ? .8 : 1,dash:t===11?1:1.25};
+   const result={blade:items[w]?.[2]||Loot.colors[s.gear[0][2]?.tier]||'#fff3cb',attack:100+2*l+a*4+({3:10,6:14,9:20,12:25,15:28}[w]||0),
+    hp:l*3+b*6+({4:18,7:20,10:30,13:35,16:38}[v]||0),spell:100+c*7+(t===17?25:0),speed:(w===6||w===12) ? .9 : 1,leech:w===9,
+    heal:v===7?11:v===13?14:6,armor:v===16?3:v===10?2:0,echo:(t===5?1.25:t===11?1.35:t===14?1.4:1)+(w===15?.2:0),cd:(t===8||t===14) ? .8 : 1,dash:t===11||t===17?1:1.25};
    return Loot.apply(result,s.gear)
  }
  const isSector=i=>Number.isInteger(i)&&i>=0&&i<sectors.length;
@@ -74,7 +79,7 @@ const RPG=(()=>{
  function sector(d,i){if(d.run||!unlocked(d,i))return false;d.sector=i;return true}
  const label=o=>(generated(o)?Loot.title(o):items[o.id][0])+(o.level?' +'+o.level:'');
  const upgradeText=(o,n=o.level,hero)=>['+'+(4*n)+(hero===2?' % tir':' % lame'),'+'+(6*n)+' PV','+'+(7*n)+' % sort'][o.id%3];
- const salvage=o=>generated(o)?Loot.salvage(o):[4,12,22,32,42][Math.floor(o.id/3)]+5*o.level;
+ const salvage=o=>generated(o)?Loot.salvage(o):[4,12,22,32,42,52][Math.floor(o.id/3)]+5*o.level;
  function change(d,action,id){
    const o=find(d,id);if(!o)return false;
    if(action==='equip')d.worn[id%3]=id;

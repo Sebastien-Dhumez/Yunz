@@ -29,6 +29,12 @@ const Terrain = (() => {
       flower:[0x412c36,0x7d463a,0xd66d37,0xffbe64],fallen:[0x36485c,0x735045,0x966049,0xcb8848],
       soil:0x433e49,gravel:0x837982,stone:0x656877,paver:0x5b6072,
       accent:0xe5a662,alloy:0xa25c3c,enamel:0x1d2b42,glint:0xffdf8d
+    },{ // Sous-bois alpin, glycine, mosaïque de lapis et d’or
+      earth:[0x111730,0x151f39,0x192f44,0x1e4252,0x2d595f,0x4c7b79],
+      blade:[0x101b34,0x164058,0x25736e,0x529e99,0x97e6c6],
+      flower:[0x551d65,0xa84aa8,0xec99da,0xffeee6],fallen:[0x44326e,0x6a4892,0xa076c3,0x789dd4],
+      soil:0x303454,gravel:0x7d99b2,stone:0x4b5476,paver:0x5c6e8f,
+      accent:0xe8c180,alloy:0xa38458,enamel:0x182043,glint:0x9ff8ff
     }
   ];
   const ink=0x171427, ivory=0xffeed4;
@@ -202,10 +208,23 @@ const Terrain = (() => {
     }
     pens[k]=blend(col,pens[k],.17)
   }
+  // Bordure de marbre et tesselles de turquoise serties dans le laiton.
+  function inlay(edge,band,k){
+    const d=round(edge),r=abs(d+3),notch=abs(band-21);
+    if(d>9){pens[k]=blend(pens[k],0x101631,.034*(27-d));return}
+    if(d< -11)return;
+    let c=r===8||r===5||d===9?ink:r===7?0xc2a166:r===6?0x685362:
+      r===4?0x58638d:r===3?0x1d304d:r===2?0x206382:0x54aebf;
+    if(d>5)c=d===6?0x9489a5:0x383b61;
+    const m=notch+r;
+    if(m<10)c=m===9?ink:m===8?0xb38154:m===7?0xffdc92:m>3?0x1c2442:m===3?0x295a83:m>1?0x5dbad2:0xe1ffff;
+    else if(r<5&&(band<2||band===11||band===31))c=band?0x4a5172:ink;
+    pens[k]=c
+  }
   // Les rigoles sont encastrées sous une grille. La largeur et la distance
   // au bord sont calculées sur l’union des tronçons, sans raccord aux tuiles.
   const edges=new Float32Array(W),bands=new Uint8Array(W);
-  function foundry(){
+  function causeways(){
     if(!lanes.length)return;
     for(let j=0;j<H;j++){
       const y=j+originY;
@@ -239,6 +258,7 @@ const Terrain = (() => {
       for(let i=first;i<=last;i++){
         const edge=edges[i],x=i+originX,k=j*W+i;
         if(edge>=27||plaza(x,y)<-1)continue;
+        if(area===4){inlay(edge,bands[i],k);continue}
         if(edge< -10){
           iron(x,y,k);
           if(edge> -21)pens[k]=blend(pens[k],0xe57d39,.023*(21+edge));
@@ -295,7 +315,7 @@ const Terrain = (() => {
         local=hash(i-777,j);
         const x=14*i+int(0,13),y=12*j+int(0,11);
         const g=plaza(x,y),d=min(distance(x,y),g),v=noise(x/37,y/23);
-        if(area===3&&g>0&&d<=20||random()<(d<-20?.84:d<2?.36:.29))continue;
+        if(area===3&&g>0&&d<=20||area===4&&g>0&&d>=-12&&d<10||random()<(d<-20?.84:d<2?.36:.29))continue;
         const trail=d<10;
         if(random()<(trail?.64:.33)){
           const n=int(2,9);
@@ -325,6 +345,35 @@ const Terrain = (() => {
       }
     }
   }
+  // Les constellations sont gravées dans l’émail sombre de chaque place.
+  const stars=[
+    [[-48,-15],[-25,-25],[-7,-16],[11,-13],[45,-14],[40,9],[7,10],[11,-13]],
+    [[-49,1],[-29,19],[-6,-14],[19,4],[37,-24]],
+    [[-30,-26],[-6,-6],[2,1],[9,9],[35,22],[-13,27],[9,9],[29,-24],[-30,-26]],
+    [[-38,-21],[-16,4],[21,-4],[38,16],[1,24],[-16,4]],
+    [[-42,21],[-17,10],[6,-4],[25,-16],[43,-24],null,[-35,-15],[-11,-14],[6,-4],[19,17],[29,27]]
+  ];
+  function constellation(x,y,n){
+    const nodes=stars[n];
+    ellipse(x,y,65,47,0x142140,.85);
+    for(let i=0;i<96;i++){
+      const h=hash(i,n),u=(h&127)-64,v=(h>>>10&127)-64;
+      if(u*u+v*v*2<3900)put(x+u,y+v,h%5?0x6282a6:0x91dce7,.7)
+    }
+    for(let i=1;i<nodes.length;i++){
+      if(!nodes[i]||!nodes[i-1])continue;
+      const [u,v]=nodes[i-1],[a,b]=nodes[i];
+      line(x+u,y+v+1,x+a,y+b+1,ink);
+      line(x+u,y+v,x+a,y+b,palette.accent,.8)
+    }
+    nodes.forEach((p,i)=>{
+      if(!p)return;
+      const u=x+p[0],v=y+p[1],r=i===0||i===2?6:3;
+      diamond(u,v,r,r+1,ink);diamond(u,v,r-1,r,palette.alloy);
+      row(u-r,v,2*r+1,palette.accent);line(u,v-r-1,u,v+r+1,palette.accent);
+      diamond(u,v,1,2,palette.glint)
+    })
+  }
   // Cinq emblèmes incrustés dans le dallage, entre deux filets de cuivre.
   function arms(x,y,n){
     const P=palette,F=P.accent,B=ink,E=P.enamel;
@@ -334,7 +383,8 @@ const Terrain = (() => {
       diamond(x+u,y+v,h+2,h+2,B,.87);diamond(x+u,y+v,h+1,h+1,F,.75);
       diamond(x+u,y+v,h,h,E);put(x+u,y+v-1,P.glint,.93)
     };
-    if(area===3&&n===4){
+    if(area===4)constellation(x,y,n);
+    else if(area===3&&n===4){
       // L’éclipse et l’enclume du Colosse.
       ellipse(x,y-16,23,16,B,.96);ellipse(x,y-16,22,15,F,.88);
       ellipse(x+4,y-19,18,13,E,.98);
@@ -421,7 +471,7 @@ const Terrain = (() => {
       ring(d,.948,ink,.7);ring(d-1,.948,F,.76)
     }
     ornament(165,.948,128,true);
-    if(abs(x-originX-W/2)>W/2+137||abs(y-originY-H/2)>H/2+110)return;
+    if(abs(x-originX-W/2)>W/2+143||abs(y-originY-H/2)>H/2+120)return;
     for(const d of [99,101,125])ring(d,.75,ink,.21);
     for(let i=0;i<8;i++){
       const point=(r,a)=>[x+sin(i*PI/4+a)*r,y+cos(i*PI/4+a)*r*.75];
@@ -430,7 +480,20 @@ const Terrain = (() => {
       line(...point(86,0),...point(108,0),P.alloy,.75);
       medallion(...point(125,0),5)
     }
-    if(area===3){
+    if(area===4){
+      for(let i=0;i<16;i++){
+        const a=i*PI/8,u=round(x+132*sin(a)),v=round(y+107*cos(a));
+        if(i%2===0){medallion(u,v,4);continue}
+        ellipse(u,v,12,10,ink,.88);ellipse(u,v,11,9,F,.8);ellipse(u,v,10,8,P.enamel);
+        ellipse(u,v,7,6,P.glint,.82);
+        // Le terminateur décrit les huit phases de la lune.
+        const phase=(i-1)/2;
+        for(let j=-6;j<=6;j++){
+          const w=round(7*sqrt(1-j*j/36)),d=round((w+.5)*(1+cos(phase*PI/4)));
+          row(phase<4?u-w:u+w-d+1,v+j,d,P.enamel)
+        }
+      }
+    }else if(area===3){
       // L’engrenage sertit chaque médaillon dans l’ardoise. Une flamme
       // en cuivre émaillé occupe l’emplacement libre entre deux dents.
       for(let i=0;i<24;i++){
@@ -470,7 +533,7 @@ const Terrain = (() => {
     nearby=sites.filter(p=>p.x>l-205&&p.x<r+205&&p.y>t-205&&p.y<b+205);
     lanes=trails.filter(p=>p.right>l-90&&p.left<r+90&&p.bottom>t-90&&p.top<b+90);
     base();paving();
-    if(area===3)foundry();
+    if(area===3||area===4)causeways();
     litter();
     for(const p of nearby)site(p);
     border();

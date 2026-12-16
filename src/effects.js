@@ -266,12 +266,13 @@ const View=(()=>{
    else if(k==='guard')burst(x,y,'#6dfff2',6);
    else if(k==='block'){aoe(.32);burst(x,y,'#a9fffa',14);pop('Bloqué !','#a5fff2',51)}
    else if(k==='furnace')shake=.16;
+   else if(k==='starfall'||k==='orbit'){shake=.11;burst(x,y-20,'#ffe7a7',14)}
    else if(k==='wave'||k==='sweep'||k==='nova')aoe(.37);
    else if(k==='slam'){aoe(.31);shake=.18}
    else if(k==='zap')aoe(.2);
    else if(k==='dash')burst(x,y,'#bafff7',9);
    else if(k==='stun')flash('Garde brisée !',1.25);
-   else if(k==='phase')flash('Le gardien entre en rage !',1.45);
+   else if(k==='phase')flash(b===4?'La Tisseuse déploie ses ailes !':'Le gardien entre en rage !',1.45);
    else if(k==='clear')flash(v===1?'Reliquaire ouvert  ·  +20 fragments':'+20 fragments',1)
  }
  // Les bandes sont ancrées dans le décor dès l’armement. Le dessin et
@@ -301,6 +302,65 @@ const View=(()=>{
      box(x-3,-3,5,1,hot?'#fff':'#ffe6b4')
    }
    links.set(key,cv);return cv
+ }
+ // Les limites colorées suivent exactement la figure testée au moment de
+ // l’impact. Le filet doré progresse vers sa cible sans déplacer le danger.
+ function constellation(e,t){
+   const {x,y,inner,outer,halfWidth:w,angles}=Voyage.astral(e);
+   const hit=e.state==='attack',u=clip(1-e.timer/e.total,0,1),urgent=!hit&&e.timer<=.19;
+   const glow=hit?'#fffbd9':urgent?'#ffe381':'#ff7169',ink=hit?'#ffb947bf':urgent?'#fa3e5299':'#b00d4288';
+   function sparkle(px,py,size){
+     c.fillStyle='#ffbc4c';c.fillRect(px-size,py-1,size*2,2);c.fillRect(px-1,py-size,2,size*2);
+     c.fillStyle='#fff9ce';c.fillRect(px-1.5,py-1.5,3,3)
+   }
+   c.save();c.translate(x,y);
+   if(hit)c.globalAlpha=1-u;
+   if(angles.length){
+     const length=outer-inner;
+     for(const a of angles){
+       c.save();c.rotate(a);
+       c.fillStyle=ink;c.fillRect(inner,-w,length,2*w);
+       c.lineWidth=1.5;c.strokeStyle=glow;c.strokeRect(inner,-w,length,2*w);
+       if(hit){
+         c.fillStyle='#ff663e';c.fillRect(inner,-5,length,10);
+         c.fillStyle='#fff6bf';c.fillRect(inner,-2,length,4)
+       }else{
+         c.fillStyle='#ffdeb6';
+         for(const dy of [-w,w-1])c.fillRect(outer-length*u,dy,length*u,1.5);
+         c.strokeStyle='#ff979ca1';c.lineWidth=1;c.beginPath();
+         for(let j=inner+6;j<outer-8;j+=18){
+           c.moveTo(j+5,-4);c.lineTo(j,0);c.lineTo(j+5,4)
+         }
+         c.stroke()
+       }
+       sparkle(outer-6,0,5);
+       if(!S.low&&!S.reduced)sparkle(outer-7-(length-14)*(hit?1-u:u),0,hit?9:4);
+       c.restore()
+     }
+   }else{
+     c.fillStyle=ink;c.beginPath();c.arc(0,0,outer,0,TAU);c.arc(0,0,inner,0,TAU,true);c.fill('evenodd');
+     for(const r of [inner,outer]){
+       circle(0,0,r,'',glow,2);
+       circle(0,0,r+(r===outer?-4:4),'','#ffb1819c',1)
+     }
+     if(hit){
+       const wave=inner+(outer-inner)*u;
+       circle(0,0,wave,'','#ff9e38dc',9);circle(0,0,wave,'','#fff4bd',4)
+     }else{
+       circle(0,0,(outer+inner)*.5,'','#ffc391aa',1);
+       circle(0,0,outer-2,'','#ffe598',3,-PI/2,-PI/2+u*TAU);
+       circle(0,0,inner+2,'','#ffe598',3,-PI/2,-PI/2+u*TAU)
+     }
+     const n=S.low?8:16;
+     for(let j=0;j<n;j++){
+       c.save();c.rotate(TAU*j/n+(S.reduced?0:t*.18));
+       const d=(outer+inner)*.5;
+       c.lineWidth=1;c.strokeStyle=glow;
+       c.beginPath();c.moveTo(d-15,0);c.lineTo(d,7);c.lineTo(d+15,0);c.lineTo(d,-7);c.closePath();c.stroke();
+       sparkle(d,0,hit?8:4);c.restore()
+     }
+   }
+   c.restore()
  }
  function furnace(e){
    const hot=e.state==='attack',u=clip(1-e.timer/e.total,0,1);
@@ -673,6 +733,7 @@ const View=(()=>{
    }
    for(let e of r.enemies){
      if(e.kind==='chains'&&(e.state==='wind'||e.state==='attack'))furnace(e);
+     else if((e.kind==='orbit'||e.kind==='starfall')&&(e.state==='wind'||e.state==='attack'))constellation(e,t);
      else if(e.state==='wind')danger(e)
    }
    for(let m of r.rings)if(m.rad>0){

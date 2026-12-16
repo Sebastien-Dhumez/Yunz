@@ -325,4 +325,4 @@ for(let area=0;area<G.sectors.length;area++){
     }
   }
 }
-console.log('112 parcours guidés validés.');
+console.log('140 parcours guidés validés.');

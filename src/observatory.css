@@ -1,0 +1,118 @@
+/* Chapitre V et duels libres */
+.sheet.campaign{width:min(96vw,960px)}
+.campaign .places{grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.campaign .place{min-width:0}
+.campaign .place span{padding-inline:6px;align-content:start}
+.campaign .place strong{line-height:1.15}
+.campaign .place em{font-size:.87em}
+.campaign .place canvas{object-fit:cover}
+.campaign .place:last-child:not(:disabled){background:linear-gradient(130deg,#283363,#21153f)}
+.creatures .minions{grid-template-columns:repeat(9,minmax(0,1fr));max-width:615px}
+.sheet.duel{--a:#ffb878;--b:#73333c;padding:18px 22px 16px}
+.sheet.duel.celestial{--a:#9ef9ff;--b:#364484;background:radial-gradient(ellipse at 60% -30%,#49408b,transparent 58%),linear-gradient(150deg,#21132e,#13152e 60%,#1d1223)}
+.duel .close{position:absolute;top:6px;right:5px;margin:0;float:none;background:none}
+.sheet.duel .over{color:var(--a);margin:0 24px;font-size:.73rem}
+.sheet.duel h2{color:#ffe8b4;margin:5px 16px 13px}
+.sheet.duel h3{margin:14px auto 10px;color:#ffe1a4;display:flex;align-items:center;justify-content:center;gap:12px}
+.duel h3:before,.duel h3:after{content:'';height:1px;width:13%;background:linear-gradient(90deg,transparent,#dfa567)}
+.duel h3:after{transform:rotate(180deg)}
+.rivals{display:flex;gap:6px;max-width:420px;margin:0 auto 12px}
+.rivals button{color:#c9bdd3;font-size:.98em;border:1px solid #97788b99;border-radius:4px;flex:1;background:#0e091c8f;gap:6px}
+.rivals svg.art{width:20px;height:20px}
+.rivals button[aria-pressed=true]{color:var(--a);background:linear-gradient(var(--b),#1a1328);border-color:var(--a);box-shadow:inset 0 0 0 2px #15102a}
+.showdown{display:grid;grid-template-columns:50% 1fr;border:1px solid #dab88589;background:#0a0817ad;overflow:hidden;border-radius:6px}
+.showdown canvas{display:block;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+.battlePlan{display:flex;flex-direction:column;justify-content:center;text-align:left;padding-inline:14px;color:#e5e0ee}
+.battlePlan>div{display:flex;align-items:center;gap:12px;padding:12px 0;line-height:1.25;font-size:.92em}
+.battlePlan>div+div{border-top:1px solid #ffdcba31}
+.battlePlan svg.art{color:#ff918a;width:1.95em;height:1.95em}
+.battlePlan b{display:block;font:700 1.15em Georgia,serif;color:#ffdd9c;margin-bottom:3px}
+.duel .roster{margin:8px 0 9px}
+.duel .hint{font-size:.83em;line-height:1.28;margin:0}
+@media(orientation:portrait){
+ .sheet.campaign{width:min(94vw,540px)}
+ .campaign .places{grid-template-columns:1fr;margin:9px 0;gap:7px}
+ .campaign .place span{flex:1;padding:6px 5px}
+ .campaign .place canvas{width:32%;height:auto;max-height:86px}
+ .campaign .row [data-do=observatory]{grid-column:span 2;grid-row:1}
+ .campaign .place small{font-size:.66em}
+ .campaign .place strong{font-size:1em}
+ .campaign .place em{font-size:.8em}
+ .sheet.campaign .row{margin-top:8px}
+ .creatures .minions{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;max-width:350px}
+ .creatures .minions button:nth-child(5){grid-column:1}
+}
+@media(max-width:599px) and (orientation:portrait){
+ .sheet.duel h2{font-size:clamp(1.3rem,6.45vw,1.72rem);margin-inline:0}
+ .sheet.duel .over{font-size:.65rem}
+ .sheet.duel .showdown{grid-template-columns:1fr}
+ .showdown canvas{max-height:clamp(110px,18.5vh,163px);height:auto}
+ .battlePlan{flex-direction:row;padding:8px 4px;gap:3px}
+ .battlePlan>div{font-size:.82em;gap:5px;padding:1px 5px;align-items:flex-start;flex:1}
+ .battlePlan svg.art{width:16px;height:16px}
+ .battlePlan>div+div{border-top:0;border-left:1px solid #ffdcba31;padding-left:9px}
+ .battlePlan b{font-size:1.08em}
+ .duel .roster{gap:7px}
+ .duel .fighter{min-height:80px}
+ .duel .fighter span{padding-block:5px;gap:0}
+ .duel .fighter strong{font-size:1.07rem}
+ .duel .fighter b{min-height:25px}
+ .duel .fighter small,.duel .fighter em{font-size:.76rem}
+ .sheet.duel h3{margin:10px auto 8px;font-size:1.05rem}
+ .sheet.duel .hint{font-size:.79rem}
+ .rivals button{font-size:.88rem;min-height:40px}
+}
+@media(orientation:portrait) and (max-height:730px){
+ .sheet.duel{padding:14px 12px}
+ .sheet.duel .over,.duel .fighter small,.sheet.campaign .hint{display:none}
+ .sheet.duel h2{margin:4px 24px 10px 0;font-size:1.24rem}
+ .rivals{margin-bottom:8px}
+ .sheet.duel .roster{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .sheet.duel .fighter{display:flex;gap:0;flex-direction:column;text-align:center}
+ .sheet.duel .fighter span{align-items:center}
+ .sheet.duel .fighter em{font-size:.7rem}
+ .sheet.duel .fighter canvas{height:clamp(61px,11vh,78px);border:0}
+ .sheet.duel .fighter b{min-height:31px;font-size:.76rem}
+ .campaign .places{gap:5px}
+ .campaign .place canvas{max-height:65px}
+ .campaign p{font-size:.84rem}
+ .campaign .place span{line-height:1.1}
+}
+@media(orientation:landscape) and (max-height:575px){
+ .sheet.duel{position:relative;padding:11px 15px;display:grid;grid-template-columns:47% auto;grid-template-rows:auto auto 1fr auto;column-gap:13px;width:min(95vw,840px)}
+ .sheet.duel h2{grid-column:1/3;grid-row:1;margin:2px 34px 10px;font-size:1.38rem}
+ .sheet.duel .over,.sheet.duel h3,.sheet.duel .fighter small{display:none}
+ .rivals{grid-column:1;grid-row:2;margin:0 0 8px}
+ .rivals button{min-height:38px;font-size:.87rem}
+ .showdown{grid-template-columns:1fr;grid-column:1;grid-row:3;grid-template-rows:minmax(0,1fr) auto}
+ .showdown canvas{min-height:0;max-height:36vh}
+ .battlePlan{padding:4px 10px}
+ .battlePlan>div{font-size:.8rem;gap:6px;padding:5px 0}
+ .battlePlan b{display:inline;margin-right:6px;font-size:1em}
+ .battlePlan svg.art{width:16px;height:16px}
+ .sheet.duel .roster{grid-column:2;grid-row:2/4;grid-template-columns:1fr;gap:7px;margin:0}
+ .sheet.duel .fighter{position:relative;display:grid;grid-template-columns:30% auto;grid-template-rows:1fr;min-height:62px;align-items:stretch}
+ .sheet.duel .fighter canvas{width:100%;height:100%;object-fit:cover;min-height:0;border:0}
+ .sheet.duel .fighter b{display:none}
+ .sheet.duel .fighter span{padding:5px 22px 5px 9px;justify-content:center;align-items:flex-start}
+ .sheet.duel .fighter:after{content:'›';font:1.6rem Georgia,serif;color:var(--aura);position:absolute;right:8px;top:50%;transform:translateY(-55%)}
+ .sheet.duel .hint{grid-row:4;grid-column:1/3;margin:7px auto 0;font-size:.77rem}
+ .sheet.duel .hint br{display:none}
+ .sheet.duel .hint{white-space:normal}
+ .creatures .minions{max-width:455px}
+}
+@media(orientation:landscape) and (max-width:720px){
+ .campaign .places{gap:5px}
+ .sheet.campaign .place strong,.sheet.campaign .place em{font-size:.74rem;overflow-wrap:anywhere}
+ .sheet.campaign .place small{font-size:.59rem;letter-spacing:0}
+ .sheet.campaign .place canvas{height:51px}
+ .sheet.duel{padding:8px 11px;column-gap:8px}
+ .sheet.duel h2{font-size:1.2rem;margin-bottom:7px}
+ .duel .close{top:0}
+ .battlePlan{padding:3px 6px}
+ .rivals button{font-size:.78rem;gap:3px}
+ .rivals .art{width:16px;height:16px}
+ .sheet.duel .fighter{min-height:53px}
+ .battlePlan>div{font-size:.75rem;line-height:1.15;padding:3px 0}
+ .showdown canvas{max-height:31vh}
+}

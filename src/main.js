@@ -19,7 +19,7 @@
  function stop(){active=false;release();acc=0}
  function restoreGuide(){
    if(run.guide===undefined){View.nav=null;return}
-   if(run.guide===6||run.guide>=15){View.nav=World.guide(run,run.guide);return}
+   if(run.guide===6||run.guide>=Loot.FIRST){View.nav=World.guide(run,run.guide);return}
    if(!run.travel){View.nav=null;return}
    const chest=run.guide===-1?null:run.guide;
    if(!View.nav||View.nav.chest!==chest)View.nav=World.guide(run,chest)
@@ -33,8 +33,8 @@
  function rememberCards(){
    if(run.room===3&&run.cards.length)data.lastTrio=run.cards.slice()
  }
- function music(){Sound.scene(run.completed?'quiet':run.room===5&&!run.travel?(run.phase===2?'rage':'boss'):run.loadout.area===3?'forge':'sea')}
- function play(trialHero=null){
+ function music(){Sound.scene(run.completed?'quiet':run.room===5&&!run.travel?(run.phase===2?'rage':'boss'):run.loadout.area===4?'observatory':run.loadout.area===3?'forge':'sea')}
+ function play(trialHero=null,trialArea=3){
    stop();UI.hide();
    // Le duel ne devient jamais data.run. Les sauvegardes périodiques et la
    // reprise après mise en veille restent celles de la campagne.
@@ -43,7 +43,7 @@
      let a=new Uint32Array(1);if(globalThis.crypto?.getRandomValues)crypto.getRandomValues(a);else a[0]=Date.now()>>>0;
      data.run=Voyage.start(a[0],data.rank,data.lastTrio,RPG.snapshot(data));data.attempts++;
    }
-   run=duel?Voyage.practice(trialHero):data.run;
+   run=duel?Voyage.practice(trialHero,trialArea):data.run;
    $('battle').classList.toggle('practice',duel);
    const mage=run.loadout.hero===2;
    $('battle').classList.toggle('mage',mage);
@@ -103,7 +103,8 @@
      return
    }
    if(/^trial[0-2]$/.test(key)&&(UI.mode==='duel'||UI.mode==='lyra'||(UI.mode==='result'&&run?.practice))){
-     play(+key.at(-1));return
+     const area=UI.mode==='duel'?UI.duelArea:UI.mode==='result'?run.loadout.area:3;
+     play(+key.at(-1),area);return
    }
    if(/^tier[0-4]$/.test(key)&&UI.mode==='odds'){UI.odds(+key.at(-1));return}
    const dropAction=key.match(/^(found|wear|restore)([0-9]+)$/);
@@ -117,7 +118,7 @@
      }
      return
    }
-   if(/^foe[0-7]$/.test(key)){UI.bestiary(+key[3]);return}
+   if(/^foe[0-8]$/.test(key)){UI.bestiary(+key[3]);return}
    if(/^attune[0-2]$/.test(key)&&UI.mode==='magnet'){
      const now=performance.now();
      if(now-lastAttune>450&&Shards.upgrade(data,+key.at(-1))){
@@ -154,10 +155,13 @@
        }
        break;
      case 'heroes':UI.heroes(UI.mode==='port'?'port':'home');break;
-     case 'duel':{
-       const from=UI.mode;
+     case 'rival3':case 'rival4':
+       if(UI.mode==='duel')UI.duel(UI.back,+key.at(-1));
+       break;
+     case 'duel':case 'observatory':{
+       const from=UI.mode,area=run?.practice?run.loadout.area:key==='observatory'?4:3;
        if(run?.practice)home();
-       UI.duel(({campaign:'map',heroes:'heroes',creatures:'foe7'})[from]||'home');break}
+       UI.duel(({campaign:'map',heroes:'heroes',creatures:'foe'+(4+area)})[from]||'home',area);break}
      case 'book':UI.bestiary();break;
      case 'guide':UI.help();break;
      case 'map':UI.map();break;
@@ -339,11 +343,11 @@
    }
    tap=dash=wave=false;return a
  }
- const sfx={guard:'guard',block:'block',furnace:'furnace',drop:'drop',pickup:'pickup',magnet:'magnet',nova:'nova',hurt:'hurt',wave:'wave',impact:'hit',dash:'dash',perfect:'perfect',echo:'echo',death:'kill',zap:'zap',clear:'loot',heal:'heal',stun:'perfect',phase:'crack',slam:'crack'};
+ const sfx={starfall:'starfall',orbit:'orbit',guard:'guard',block:'block',furnace:'furnace',drop:'drop',pickup:'pickup',magnet:'magnet',nova:'nova',hurt:'hurt',wave:'wave',impact:'hit',dash:'dash',perfect:'perfect',echo:'echo',death:'kill',zap:'zap',clear:'loot',heal:'heal',stun:'perfect',phase:'crack',slam:'crack'};
  function event(tag,x,y,n,b){
-   View.cue(tag,x,y,n,b);
+   View.cue(tag,x,y,n,tag==='phase'?run.loadout.area:b);
    if(tag==='star'||tag==='starEcho')Sound.sfx(tag,n);
-   else if(tag==='swing')Sound.sfx('swing'+n);else if(tag==='wind')Sound.sfx(n);
+   else if(tag==='swing')Sound.sfx('swing'+n);else if(tag==='wind')Sound.sfx(n==='starfall'||n==='orbit'?'astralWind':n);
    else if(sfx[tag])Sound.sfx(sfx[tag]);
    if(tag==='gearDrop')saveFind=true;
    if(tag==='gear'){
@@ -443,7 +447,9 @@
    let tip='';
    if(r.travel||r.completed){setText('tip','');return}
    const guard=r.loadout.hero===1,chains=r.enemies[0];
-   if(chains?.kind==='chains'&&chains.state==='wind')tip='Place-toi entre les chaînes !';
+   if(chains?.kind==='starfall'&&chains.state==='wind')tip='Glisse-toi entre les rayons !';
+   else if(chains?.kind==='orbit'&&chains.state==='wind')tip='Évite l’anneau rouge !';
+   else if(chains?.kind==='chains'&&chains.state==='wind')tip='Place-toi entre les chaînes !';
    else if(r.guard>0)tip='Écho protecteur · Garde active';
    else if(r.sigil.length)tip='Sors du sceau rouge !';
    else if(r.magnetTime>0)tip='Aimant ×2  ·  '+Shards.radius(r)/10+' m';
@@ -476,6 +482,10 @@
      if(!sets.low||now-drawAt>=31||!active){
        sync();View.draw(run,Math.min(.08,(now-drawAt)/1000));drawAt=now
      }
+   }else if(UI.mode==='duel'){
+     if(!sets.reduced&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&now-drawAt>(sets.low?85:55)){
+       UI.animateDuel(now/1000);drawAt=now
+     }
    }else if(UI.mode==='contracts'){
      if(!sets.reduced&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&now-drawAt>(sets.low?65:33)){
        UI.animateContracts(now/1000);drawAt=now
@@ -502,6 +512,7 @@
  if(location.hash==='#contrats')UI.contracts();
  if(location.hash==='#lyra')UI.lyra();
  if(location.hash==='#duel')UI.duel();
+ if(location.hash==='#observatoire')UI.duel('home',4);
  if(location.hash==='#butin')UI.odds(2,'home');
  if(location.hash==='#comparaison')UI.demo();
  if(location.hash==='#equipement')UI.bag(0);

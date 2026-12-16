@@ -1,6 +1,6 @@
 # Yunz · Les Cendres de Vesper
 
-**Brief de développement à partir de la version 0.7.0**
+**Brief de développement à partir de la version 0.8.0**
 
 Tu poursuis un hack’n’slash roguelite jouable sur navigateur mobile. Lis le README, lance les tests, puis repars des sources existantes. Prends en charge la conception, la programmation, les graphismes, les animations, les effets visuels, les bruitages, la composition musicale, l’interface et l’équilibrage. Travaille en français. Préserve les profils et les expéditions en cours. L’objectif à terme est une sortie sur Google Play et l’App Store. Attends une demande explicite pour engager une publication sur les stores ou activer des transactions.
 
@@ -22,7 +22,7 @@ Les cinq salles de chaque secteur sont désormais cinq places dans un même mond
 
 ### Hordes et cristaux depuis la 0.4.0
 
-Préserve les vagues de 2, 3 puis 5 monstres du premier combat. Sur la voie du soin, les quatre secteurs comptent respectivement 67, 68, 81 et 85 ennemis hors gardiens. L’Autel du sang en ajoute six. Échelonne les attaques des groupes de sept au maximum. Garde les gardiens seuls.
+Préserve les vagues de 2, 3 puis 5 monstres du premier combat. Sur la voie du soin, les cinq secteurs comptent respectivement 67, 68, 81, 85 et 92 ennemis hors gardiens. L’Autel du sang en ajoute six. Échelonne les attaques des groupes de sept au maximum. Garde les gardiens seuls.
 
 Dans `src/shards.js`, sépare les tirages aléatoires de cristaux de ceux du combat. Fais voler les cristaux en spirale vers le héros à portée et crédite les fragments à l’arrivée. Un violet vaut 1 fragment, un cyan en vaut 3. Au Sanctuaire, l’Aimant d’âme offre 4 m de portée. Les améliorations permanentes à 15, 45 et 90 fragments portent cette distance à 8, 13 et 20 m. Brasier et Nova funèbre doublent la portée pendant 1,5 s.
 
@@ -33,6 +33,12 @@ Ne fige pas le héros en fin de manche. Conserve sa direction, ses esquives et l
 ### Les Forges depuis la 0.5.0
 
 Néri et Orin partagent équipement et expérience. L’Écho d’Orin inflige 15 % de dégâts en moins que celui de Néri. Il lève aussi une garde qui absorbe un coup pendant 1,2 s, toutes les 3,6 s. Conserve le choix du héros pour le prochain départ et le héros d’origine pour l’expédition en cours. Les Forges s’ouvrent après le Roi des Cendres. Le duel libre accessible via `#duel` laisse essayer le Colosse dès le début, sans gain ni écrasement de la campagne.
+
+### L’Observatoire depuis la 0.8.0
+
+Déverrouille l’Observatoire de minuit après la victoire sur le Colosse de fer. Relie la Cour des comètes, le Jardin des lunes, la Galerie du zodiaque, la Flèche sidérale et le Dôme de minuit. Conserve les six coffres, les contrats, les deux voies et les trajets guidés. Le secteur apporte trois pièces de collection, la Lame du zénith, le Manteau de nébuleuse et la Boussole céleste.
+
+Permets d’essayer la Tisseuse d’astres dès le premier lancement avec `#observatoire`. Dans le duel d’entraînement, propose le choix entre les deux gardiens et les trois héros. Préserve l’accès `#duel` au Colosse. Le duel ne modifie ni les gains ni la partie de campagne suspendue.
 
 ## 3. Commandes et sensations
 
@@ -48,7 +54,7 @@ La portée de base est de 17 m. Le troisième tir lance trois étoiles simultan�
 
 ## 4. Adversaires
 
-La sentinelle d’os charge en ligne droite, le vampire ailé tire en reculant, l’acolyte du néant lance un cercle et le chevalier noir enchaîne deux charges. Limite le nombre de menaces simultanées. Préserve la lisibilité de l’anticipation, du contact et de la récupération. Le bestiaire animé du grimoire et de la pause permet de reconnaître les huit adversaires.
+La sentinelle d’os charge en ligne droite, le vampire ailé tire en reculant, l’acolyte du néant lance un cercle et le chevalier noir enchaîne deux charges. Limite le nombre de menaces simultanées. Préserve la lisibilité de l’anticipation, du contact et de la récupération. Le bestiaire animé du grimoire et de la pause permet de reconnaître les neuf adversaires.
 
 | Secteur | Gardien | Enjeu |
 | --- | --- | --- |
@@ -56,6 +62,9 @@ La sentinelle d’os charge en ligne droite, le vampire ailé tire en reculant, 
 | Nécropole des voiles | L’Évêque creux | Passer entre les projectiles de ses salves en éventail |
 | Cathédrale écarlate | Le Roi des Cendres | Quitter le sceau au sol tout en gardant une esquive pour la prochaine onde |
 | Forges de l’Éclipse | Le Colosse de fer | Éviter les bandes des trois puis cinq chaînes en fusion |
+| Observatoire de minuit | La Tisseuse d’astres | Se glisser entre six puis huit rayons. Pour l’anneau, gagner le centre ou dépasser le bord extérieur. |
+
+Pour la Tisseuse, fige les marques rouges au début de l’attaque. Utilise la même géométrie pour dessiner les zones dangereuses et calculer les dégâts. Conserve la direction, le nombre de branches et le temps restant après une sauvegarde.
 
 ## 5. Pouvoirs et butin
 
@@ -65,7 +74,7 @@ Une arme, une armure et un talisman composent l’équipement. Trois pièces com
 
 ### Équipements aléatoires depuis la 0.6.0
 
-Préserver les 15 pièces de collection. Générer séparément le butin des monstres de campagne. Les cinq raretés normal, magique, rare, légendaire et mythique correspondent à un, deux, trois, quatre et cinq effets distincts. Pour un effet donné, maintenir des plages de valeurs strictement croissantes et sans chevauchement. Appliquer les bonus dans les combats. Garantir une première trouvaille au plus tard à la sixième élimination et une pièce au moins rare à chaque gardien. Conserver les probabilités du README et les exemples du grimoire en accord avec le moteur.
+Préserver les 18 pièces de collection. Générer séparément le butin des monstres de campagne. Les cinq raretés normal, magique, rare, légendaire et mythique correspondent à un, deux, trois, quatre et cinq effets distincts. Pour un effet donné, maintenir des plages de valeurs strictement croissantes et sans chevauchement. Appliquer les bonus dans les combats. Garantir une première trouvaille au plus tard à la sixième élimination et une pièce au moins rare à chaque gardien. Conserver les probabilités du README et les exemples du grimoire en accord avec le moteur.
 
 Afficher le butin sans interrompre le joueur. Permettre de comparer les pièces, de les porter en cours de partie et de restaurer la pièce initiale. Conserver les tirages après reprise et ne créditer qu’une fois le bilan. Protéger la collection, les pièces du sac et les sauvegardes antérieures. Vérifier le traitement des 180 emplacements, les bonus, la forge et le recyclage groupé.
 
@@ -79,7 +88,7 @@ Séparer la pièce portée des autres objets du même type. Afficher le nombre d
 
 ## 6. Progression
 
-Chaque salle rapporte 20 fragments. Chaque adversaire rapporte 2 XP, chaque salle 10 XP, chaque gardien un bonus de 30, 40 ou 50 XP. Le niveau suivant demande 80 XP au départ et 35 de plus à chaque niveau. Chaque niveau ajoute 3 PV et 2 points de pourcentage de dégâts de lame. Plafond actuel de 20 niveaux.
+Chaque salle rapporte 20 fragments. Chaque adversaire rapporte 2 XP, chaque salle 10 XP, chaque gardien un bonus de 30, 40, 50, 60 ou 70 XP selon le secteur. Le niveau suivant demande 80 XP au départ et 35 de plus à chaque niveau. Chaque niveau ajoute 3 PV et 2 points de pourcentage de dégâts de lame. Plafond actuel de 20 niveaux.
 
 Les rangs de l’autel coûtent 20, 30, 50 puis 100 fragments. Ils apportent successivement 10 PV, 2 dégâts sur la première frappe, une relance des pouvoirs et l’accès à la Nova funèbre. Appliquer les choix du sanctuaire au départ de l’expédition. En cours de partie, conserver les changements faits dans **Butin** et la possibilité de remettre la pièce de départ, même après une reprise.
 
@@ -91,7 +100,7 @@ Sur chaque carte, suis automatiquement trois contrats facultatifs par expéditio
 
 Fais apparaître un corbeau par trajet entre deux lieux jusqu’à la deuxième rencontre. Rends le tableau accessible depuis l’accueil, `#contrats` et la pause, ou avec **C** en partie. Entre deux lieux, propose un guidage vers le corbeau ou le coffre fermé le plus proche. Rends la main dès que le joueur bouge le stick.
 
-Crédite chaque prime une seule fois au bilan, même après une défaite. Exclus les duels. Les trois réussites dans la même expédition débloquent définitivement Corvin. Ce familier suit le héros sans effet sur le combat. Permets de l’activer ou de le désactiver dans **Contrats**. Conserve le schéma 4 et accepte les profils sans ces nouveaux champs.
+Crédite chaque prime une seule fois au bilan, même après une défaite. Exclus les duels. Les trois réussites dans la même expédition débloquent définitivement Corvin. Ce familier suit le héros sans effet sur le combat. Permets de l’activer ou de le désactiver dans **Contrats**. Accepte les anciens profils de schéma 4 avec ou sans ces champs.
 
 ## 7. Publicités récompensées et boutique
 
@@ -120,7 +129,7 @@ Le simulateur de la 0.2 est accessible dans `tests/economie.html`, sous le titre
 
 ## 8. Univers et suite
 
-Privilégie une ambiance de RPG gothique, avec une histoire lisible dans le décor et des objectifs courts. Le registre, le blason du corbeau, les cierges et la lanterne de Néri doivent guider le regard. La clé du Veilleur ouvre la nécropole. La mitre fendue du prélat cache le dernier fragment du sceau royal. Lorsque Néri libère Vesper, l’aube traverse enfin les vitraux. Sous les vitraux se réveillent les Forges de l’Éclipse. Le Colosse retient le soleil dans ses chaînes. Orin reconnaît le bruit de son ancien atelier.
+Privilégie une ambiance de RPG gothique, avec une histoire lisible dans le décor et des objectifs courts. Le registre, le blason du corbeau, les cierges et la lanterne de Néri doivent guider le regard. La clé du Veilleur ouvre la nécropole. La mitre fendue du prélat cache le dernier fragment du sceau royal. Lorsque Néri libère Vesper, l’aube traverse enfin les vitraux. Sous les vitraux se réveillent les Forges de l’Éclipse. Le Colosse retient le soleil dans ses chaînes. Orin reconnaît le bruit de son ancien atelier. Quand le dernier maillon cède et que les cloches sonnent midi, Lyra aperçoit un fil d’or tendu entre le clocher et la lune. Au Dôme de minuit, la Tisseuse d’astres s’apprête à remonter le temps.
 
 ## 9. Direction artistique
 
@@ -130,7 +139,7 @@ Prépare séparément la composition verticale et la composition horizontale de 
 
 ## 10. Musiques et bruitages
 
-Conserve le thème en mesure à six croches, les accords mineurs, le clavecin, l’orgue et les cloches. Différencie l’accueil, l’exploration, les gardiens, la seconde phase et le bilan. Les annonces de danger doivent rester audibles sur un petit haut-parleur. Donne une signature au métal, aux doubles spectraux et à la forge. Utilise le vent, les braises et les corbeaux avec parcimonie. Garde des volumes séparés pour musique, effets et ambiance. Interromps la synthèse en arrière-plan.
+Conserve le thème en mesure à six croches, les accords mineurs, le clavecin, l’orgue et les cloches. Différencie l’accueil, l’exploration, les gardiens, la seconde phase et le bilan. Les annonces de danger doivent rester audibles sur un petit haut-parleur. Donne une signature au métal, aux doubles spectraux et à la forge. Conserve le thème musical de l’Observatoire et distingue les sons de l’anneau et des rayons. Utilise le vent, les braises et les corbeaux avec parcimonie. Garde des volumes séparés pour musique, effets et ambiance. Interromps la synthèse en arrière-plan.
 
 ## 11. Architecture et passage de ChatGPT à Codex
 
@@ -157,6 +166,8 @@ Prévois les encoches, les barres du navigateur et les changements d’orientati
 Enregistre séparément le profil permanent, la partie en cours et les préférences. Inclus la version du schéma, la graine, l’état du générateur ou les tirages déjà effectués, l’étape, les PV, les pouvoirs, les crédits de salles et le contenu du reliquaire. Sauvegarde après chaque choix, récompense et achat de rang. Conserve une dernière copie valide pour récupérer une écriture interrompue.
 
 Permets d’exporter et d’importer une sauvegarde de test au format JSON pour changer d’environnement. Valide les données avant import et préserve la sauvegarde précédente si le fichier est invalide. Si le navigateur refuse le stockage, préviens le joueur, garde la partie en mémoire et propose l’export. Ne promets pas une sauvegarde entre deux aperçus hébergés à des adresses différentes.
+
+Le schéma 5 ajoute le cinquième secteur au suivi des victoires. Préserve la migration des schémas 1 à 4, les contrats et le choix d’afficher Corvin. Réserve les identifiants 0 à 17 aux pièces de collection. Garde les identifiants du butin généré à partir de 18, y compris dans les sauvegardes antérieures.
 
 ### Dossier de reprise pour Codex
 
@@ -186,6 +197,7 @@ Lors du passage dans Codex, commence par reproduire le lancement, exécuter les 
 | 0.6.2 · L’armurerie de Vesper | Sac par type, filtres et comparaison avant/après | Les gains et pertes reflètent les calculs du combat et la consultation préserve le profil |
 | 0.6.3 · Lyra, mage des astres | Troisième héros, visée indépendante du déplacement et salve à trois étoiles | Les tirs déjà lancés reprennent leur vol sans doubler les impacts |
 | 0.7.0 · Les Contrats de Vesper | Trois contrats par expédition, guidage et familier cosmétique | La reprise conserve les objectifs sans doubler les primes. Un duel ne rapporte rien. |
+| 0.8.0 · L’Observatoire de minuit | Cinquième secteur, Tisseuse d’astres, trois pièces et choix du duel | Les trois héros peuvent vaincre la Tisseuse. La reprise préserve les attaques annoncées et les anciennes trouvailles. |
 | Alpha mobile | Commandes peaufinées, synchronisation, progression étendue, premiers paquets Android et iOS | Tests de reprise, de stabilité, de consommation et d’accessibilité sur appareils réels |
 | Bêta | Campagne complète, équilibrage, localisation, économie et intégrations en environnement de test | Les achats, les refus, les interruptions et les restaurations ont été éprouvés |
 | 1.0 | Versions candidates, pages de présentation, assistance et suivi des incidents | Validation humaine des versions et des informations de publication avant envoi |
@@ -207,7 +219,8 @@ Exécute les tests disponibles et indique le résultat réel. En l’absence d�
 | Pouvoirs | Les 15 paires possibles des six pouvoirs s’exécutent sans boucle infinie. Une relance ne propose pas de carte déjà acquise. |
 | Génération | Sur 100 graines de test, sortie et boss sont accessibles. Les deux routes peuvent être prises. |
 | Victoire et défaite | La victoire rapporte 100 fragments de base, la défaite après deux salles en rapporte 40, hors coffres, cristaux et contrats. Une relance efface les bonus temporaires. |
-| Contrats | Vérifie les trois héros, la reprise, les primes et Corvin avec `node tests/contracts.cjs`. Contrôle aussi le guidage et son annulation au stick sur les quatre cartes. |
+| Contrats | Vérifie les trois héros, la reprise, les primes et Corvin avec `node tests/contracts.cjs`. Contrôle aussi le guidage et son annulation au stick sur les cinq cartes. |
+| Observatoire | Vérifie les deux phases, la géométrie des impacts et la reprise avec `node tests/observatory.cjs`. Contrôle les deux duels sans modifier la campagne. |
 | Cristaux | Vérifie avec `node tests/shards.cjs` les portées, les deux sorts et la reprise en plein vol sans double gain. |
 | Comparaison | Vérifie les écarts avec `node tests/compare.cjs` et les parcours du sac au sanctuaire et en expédition avec `node tests/armory.cjs`. |
 | Sanctuaire | Les rangs 1 à 3 coûtent ensemble 100 fragments. L’achat est enregistré une seule fois, même après un double appui. |

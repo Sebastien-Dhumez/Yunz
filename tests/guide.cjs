@@ -74,7 +74,7 @@ function checkDrop(run,origin){
   assert.equal(W.guide(r,item.id),null);
   assert(V.valid(r))
 }
-for(let area=0;area<4;area++){
+for(let area=0;area<5;area++){
   const r=V.start(42,0,[],{area,skill:'burst',level:1,gear:[[0,0],[1,0],[2,0]],magnet:0});
   for(let room=2;room<=5;room++){
     // Isoler le dernier pas de la salle précédente, sans rejouer les hordes.
@@ -99,5 +99,5 @@ for(let area=0;area<4;area++){
     assert(!r.travel&&V.valid(r))
   }
 }
-assert.equal(journeys,112);assert.equal(extra,192);
-console.log('OK · '+journeys+' trajets guidés, 16 retours au butin et '+extra+' reprises près des bifurcations et des places.');
+assert.equal(journeys,140);assert.equal(extra,240);
+console.log('OK · '+journeys+' trajets guidés, 20 retours au butin et '+extra+' reprises près des bifurcations et des places.');

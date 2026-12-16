@@ -4,8 +4,8 @@
 const Profile = (() => {
   'use strict';
   // La clé de stockage reste stable, seul le schéma interne évolue.
-  const KEY = 'yunz.profile.v1', BACKUP = KEY + '.backup', VERSION = 4;
-  const SECTORS = 4, SLOTS = 3;
+  const KEY = 'yunz.profile.v1', BACKUP = KEY + '.backup', VERSION = 5;
+  const SECTORS = 5, SLOTS = 3;
   // Comme RPG.valid, réserver les identifiants de la prochaine expédition.
   const MAX_BASE = (Number.MAX_SAFE_INTEGER - 1000) / SLOTS;
   const HOUR = 3600000, LIMIT = 12 * HOUR, COSTS = [20, 30, 50, 100];
@@ -16,7 +16,7 @@ const Profile = (() => {
   function initialEquipment(wins) {
     const worn = [0,1,2];
     return {
-      xp: 0, magnet: 0, hero: 0, sector: 0, stars: [wins,0,0,0], skill: 'burst',
+      xp: 0, magnet: 0, hero: 0, sector: 0, stars: [wins,0,0,0,0], skill: 'burst',
       bag: worn.map(id => ({id, level: 0, locked: false})), worn, stash: []
     };
   }
@@ -58,7 +58,7 @@ const Profile = (() => {
       owned.add(item.id);
     }
     let last = 0;
-    const ordinal = id => Math.floor((id - SLOTS * (SECTORS + 1)) / SLOTS);
+    const ordinal = Loot.ordinal;
     for (const item of d.stash) {
       if (!Loot.valid(item) || owned.has(item.id)) return false;
       owned.add(item.id);
@@ -98,7 +98,7 @@ const Profile = (() => {
           throw new Error('Clé non prise en charge');
         return value;
       });
-      if (!obj(file) || ![1,2,3,VERSION].includes(file.version) || !uint(file.savedAt) ||
+      if (!obj(file) || ![1,2,3,4,VERSION].includes(file.version) || !uint(file.savedAt) ||
           !uint(file.revision) || !obj(file.data) || !obj(file.cargo)) return null;
       const d = file.data, c = file.cargo;
       if (!own(d,'companion')) d.companion='locked';
@@ -127,10 +127,11 @@ const Profile = (() => {
       }
       // Les schémas 1 à 3 ne possèdent que la collection de pièces fixes.
       if (file.version < 4) d.stash = [];
-      // Valider les trois anciens secteurs avant d’ajouter les Forges.
-      // Le profil peut avoir changé de héros depuis le début de l’expédition.
-      if (!validProgress(d, file.version === 2 ? 3 : SECTORS)) return null;
-      if (file.version === 2) d.stars.push(0);
+      // Valider avant l’extension. Le premier schéma reçoit initialEquipment
+      // ci-dessus. La réserve et l’expédition suspendue gardent leurs numéros.
+      const sectors = file.version === 2 ? 3 : [3,4].includes(file.version) ? 4 : SECTORS;
+      if (!validProgress(d, sectors)) return null;
+      while (d.stars.length < SECTORS) d.stars.push(0);
       file.version = VERSION;
       if (d.run !== null && (!validRun(d.run) || (validateRun && !validateRun(d.run)))) return null;
       return file;

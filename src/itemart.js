@@ -3,7 +3,7 @@
 const ItemArt=(()=>{
  const size=28, cache=new Map();
  // Les pièces de collection gardent leurs propres couleurs et silhouettes.
- const heirlooms=[[0,1,0],[7,0,1],[1,6,8],[4,7,9],[3,5,7]];
+ const heirlooms=[[0,1,0],[7,0,1],[1,6,8],[4,7,9],[3,5,7],[6,2,6]];
  function palette(color){
    const rgb=color.slice(1).match(/../g).map(c=>parseInt(c,16));
    const tint=(target,n)=>'#'+rgb.map((v,i)=>Math.round(v+(target[i]-v)*n).toString(16).padStart(2,'0')).join('');
@@ -192,7 +192,7 @@ const ItemArt=(()=>{
    return pixels.map((p,i)=>p||([i-size,i+size,i-1,i+1].some(j=>pixels[j])?'x':''))
  }
  function art(o){
-   const slot=o.id%3,heritage=o.id<15,tier=heritage?Math.floor(o.id/3):o.tier;
+   const slot=o.id%3,heritage=!RPG.generated(o),tier=heritage?Math.floor(o.id/3):o.tier;
    const form=heritage?heirlooms[tier][slot]:o.name;
    const key=heritage?'h'+o.id:slot+':'+tier+':'+form;
    if(!cache.has(key)){

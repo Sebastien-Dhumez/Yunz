@@ -13,7 +13,10 @@ const World=(()=>{
     [[365,520,0],[1055,1820,0],[1770,340,1],[2200,1830,2],[2670,575,2],[3520,1640,3]]],
    // Forges de l’Éclipse. La dernière rampe remonte vers le cœur au nord-est.
    [[[440,685],[1240,1480],[1990,760],[2770,1190],[3360,520]],
-    [[350,1470,0],[1180,380,0],[1810,1810,1],[2160,1440,2],[2560,355,2],[3420,1640,3]]]
+    [[350,1470,0],[1180,380,0],[1810,1810,1],[2160,1440,2],[2560,355,2],[3420,1640,3]]],
+   // L’Observatoire suit les cinq étoiles d’une constellation en W.
+   [[[450,520],[1150,1510],[1920,835],[2670,1540],[3370,450]],
+    [[335,1410,0],[1115,370,0],[1740,1820,1],[2240,360,2],[2760,735,3],[3465,1585,3]]]
  ].map(([ps,cs],area)=>{
    const places=ps.map(point),chests=cs.map(point),paths=[];
    const branches=[];
@@ -75,12 +78,12 @@ const World=(()=>{
  // rejoindre depuis n’importe quelle position, y compris après une reprise.
  function guide(r,index=null){
    // Les coffres sont numérotés de 0 à 5. Les pièces ont un identifiant
-   // supérieur ou égal à 15 et un point de chute fixé dès leur apparition.
+   // supérieur ou égal à 18 et un point de chute fixé dès leur apparition.
    if(index===6){
      const end=Contracts.anchor(r);
      return end?{...end,raven:true,via:bypass(r,[],end)}:null
    }
-   if(index>=15){
+   if(index>=Loot.FIRST){
      const q=Loot.target(r,index);
      if(!q)return null;
      const end={x:q.ox+q.dx,y:q.oy+q.dy};

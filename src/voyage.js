@@ -48,7 +48,8 @@ const Voyage = (()=>{
    [[],['cc','ccc','ccccc'],['ccr','ccrcc','crcrc','ccrccc'],['tcc','rctc','tcrcc','ccrctc'],['trcc','tcrrcc','kccc','kcrctc'],['b']],
    [[],['ccr','ctcc','rcrcc'],['tcc','cctrc','rctcc','kctc'],['crcrc','crtcc','tcct','kcrcrc'],['rccr','tctrc','kckc','kkcrtc'],['b']],
    [[],['tcc','ccctc','kccrc'],['kcrcc','tctcc','ccrcrt','kcctk'],['ccrctc','kcctc','rctrtc','kckctrc'],['kccct','kctcrr','ckckt','kckcrcc'],['b']],
-   [[],['rctc','kccrc','kcctctc'],['kctcc','tcrcc','ckrkcc','ktccr'],['kccrc','tcctcc','kkcrcc','rtcckt'],['tckrcc','kctrcc','kcckct','krckctc'],['b']]
+   [[],['rctc','kccrc','kcctctc'],['kctcc','tcrcc','ckrkcc','ktccr'],['kccrc','tcctcc','kkcrcc','rtcckt'],['tckrcc','kctrcc','kcckct','krckctc'],['b']],
+   [[],['crctc','kccrtc','rtccctc'],['kcrcc','tcctcr','crkcrc','ktcctc'],['rctccr','tckccr','kctkcc','rcctctc'],['kctcrc','tcrkcc','crkctcc','kctckcr'],['b']]
  ];
  function lineup(area,n,route,old=false){
    const list=(old?archived:waves)[area][n];
@@ -84,8 +85,10 @@ const Voyage = (()=>{
    reroll:rank>=3,powers:[],previous:last.slice(),route:'',relic:false,usedEcho:false,usedWave:false,perfects:0},1)
  }
  // Le duel utilise son propre équipement et ne peut pas être repris en campagne.
- function practice(hero=0){
-   const r=start(505,4,[],{area:3,hero:RPG.isHero(hero)?hero:0,level:10,gear:[[9,1],[10,1],[11,1]],skill:'burst'});
+ function practice(hero=0,area=3){
+   if(area!==4)area=3;
+   const gear=[0,1,2].map(slot=>[area*3+slot,1]);
+   const r=start(505,4,[],{area,hero:RPG.isHero(hero)?hero:0,level:10,gear,skill:'burst'});
    prep(r,5);delete r.contracts;
    const p=World.goal(r);
    return Object.assign(r,{practice:true,travel:false,reroll:false,route:'calm',powers:[0,1],x:p.x-72,y:p.y+8})
@@ -99,6 +102,32 @@ const Voyage = (()=>{
      lanes.push(e.vertical?{x:e.tx+d-13,y:e.ty-148,w:26,h:296}:{x:e.tx-148,y:e.ty+d-13,w:296,h:26})
    }
    return lanes
+ }
+ // La Tisseuse reste immobile pendant l'annonce. Le rendu et les impacts
+ // partagent les mêmes bornes, même après une reprise en pleine attaque.
+ const constellations=[
+   ['starfall','orbit','volley','starfall','slam','orbit'],
+   ['orbit','slam','starfall','orbit','bells','starfall','volley','orbit']
+ ];
+ const stellar=kind=>kind==='starfall'||kind==='orbit';
+ const astralWind=phase=>phase===1?1.2:1.1;
+ function astral(e){
+   const {x,y}=e;
+   if(e.kind==='orbit')return {x,y,inner:50,outer:119,halfWidth:0,angles:[]};
+   if(e.kind!=='starfall')return null;
+   const angles=Array.from({length:e.spokes},(_,i)=>e.dir+TAU*i/e.spokes);
+   return {x,y,inner:16,outer:182,halfWidth:9,angles}
+ }
+ function astralHit(e,r){
+   const zone=astral(e),x=r.x-zone.x,y=r.y-zone.y;
+   if(!zone.angles.length){
+     const d=hypot(x,y);
+     return d>=zone.inner&&d<=zone.outer
+   }
+   return zone.angles.some(a=>{
+     const along=x*cos(a)+y*sin(a);
+     return along>=zone.inner&&along<=zone.outer&&abs(x*sin(a)-y*cos(a))<=zone.halfWidth
+   })
  }
  function roll(r){
    let ids=powers.map((_,i)=>i).filter(i=>!r.powers.includes(i));
@@ -418,7 +447,10 @@ const Voyage = (()=>{
    }
    function plan(e){
      const b=e.type==='boss',a=angle(e,r);
-     if(b&&r.loadout.area===3){
+     if(b&&r.loadout.area===4){
+       const pattern=constellations[r.phase-1];
+       e.kind=pattern[e.cycle++%pattern.length]
+     }else if(b&&r.loadout.area===3){
        const pattern=r.phase===2?['chains','bells','chains','sweep','chains','slam']:['chains','sweep','chains','slam'];
        e.kind=pattern[e.cycle++%pattern.length]
      }else e.kind=b?['slam','sweep','bells'][e.cycle++%(r.phase===2?3:2)]:e.type;
@@ -429,7 +461,10 @@ const Voyage = (()=>{
      }
      if(b&&r.loadout.area===1&&e.cycle%3===2)e.kind='volley';
      if(b&&r.loadout.area===2&&e.cycle%4===2)e.kind='volley';
-     e.dir=e.face=a;e.tx=r.x;e.ty=r.y;e.done=false;set(e,'wind',duration);say('wind',e,e.type)
+     if(stellar(e.kind))duration=astralWind(r.phase);
+     if(e.kind==='starfall')e.spokes=r.phase===1?6:8;
+     e.dir=e.face=a;e.tx=r.x;e.ty=r.y;e.done=false;set(e,'wind',duration);
+     say('wind',e,stellar(e.kind)?e.kind:e.type)
    }
    for(let e of r.enemies){
      if(e.hp<=0)continue;
@@ -443,7 +478,8 @@ const Voyage = (()=>{
        // Les retardataires réduisent la distance sans se téléporter.
        let pace=e.speed+clamp((d-165)*.67,0,124);
        if(e.delay<=.55){e.x+=cos(to)*pace*dt*move;e.y+=sin(to)*pace*dt*move}
-       if(!e.delay&&d<=goal+12&&r.wait<=0&&r.enemies.filter(a=>a.state==='wind').length<2){
+       const reach=b&&r.loadout.area===4?132:goal+12;
+       if(!e.delay&&d<=reach&&r.wait<=0&&r.enemies.filter(a=>a.state==='wind').length<2){
          plan(e);r.wait=.37
        }
      }else if(e.state==='wind'&&e.timer<=0){
@@ -460,6 +496,10 @@ const Voyage = (()=>{
        if(k==='chains'){
          if(chains(e).some(l=>r.x>=l.x&&r.x<=l.x+l.w&&r.y>=l.y&&r.y<=l.y+l.h))hurt(e.dmg);
          say('furnace',e)
+       }
+       if(stellar(k)){
+         if(astralHit(e,r))hurt(e.dmg);
+         say(k,e)
        }
        if(k==='sweep'){if(d<91&&arc(to,e.dir)<1.9)hurt(e.dmg);say('sweep',e,e.dir)}
      }else if(e.state==='attack'){
@@ -519,7 +559,7 @@ const Voyage = (()=>{
      if(!Number.isFinite(r.guard)||!Number.isFinite(r.guardCd)||
        r.guard<0||r.guard>GUARD||r.guardCd<r.guard||r.guardCd>GUARD_CD)return false
    }else if(r.guard!==undefined||r.guardCd!==undefined)return false;
-   const fromRun=g=>Math.floor((g[0]-15)/3)>(r.loadout.lootBase??0);
+   const fromRun=g=>Loot.ordinal(g[0])>(r.loadout.lootBase??0);
    if(r.initialGear!==undefined&&(!RPG.valid({...r.loadout,gear:r.initialGear})||r.initialGear.some(fromRun)))return false;
    if(r.loadout.gear.some(fromRun)&&!Array.isArray(r.finds))return false;
    if(r.finds!==undefined||r.ground!==undefined){
@@ -532,7 +572,7 @@ const Voyage = (()=>{
      }
      for(const o of [...finds,...ground.map(q=>q.item)]){
        if(!Loot.valid(o)||o.level!==0||o.locked)return false;
-       const n=Math.floor((o.id-15)/3)-base;
+       const n=Loot.ordinal(o.id)-base;
        if(n<1||n>r.uid||seen.has(n)||!Array.isArray(r.enemies)||r.enemies.some(e=>e?.id===n))return false;
        seen.add(n);
        const g=r.loadout.gear[o.id%3];
@@ -560,7 +600,7 @@ const Voyage = (()=>{
    if(r.guide!==undefined){
      if(!Number.isSafeInteger(r.guide))return false;
      if(r.guide===6){if(!Contracts.anchor(r))return false}
-     else if(r.guide>=15){if(!Loot.target(r,r.guide))return false}
+     else if(r.guide>=Loot.FIRST){if(!Loot.target(r,r.guide))return false}
      else if(!r.travel||r.guide< -1||r.guide>5||(r.guide>=0&&r.found&(1<<r.guide)))return false
    }
    if(r.stage!=='combat'&&!r.completed)return false;
@@ -575,6 +615,16 @@ const Voyage = (()=>{
      const expected=lineup(r.loadout.area,r.room,r.route,old);
      return r.queue.length===expected.length&&r.queue.every((s,i)=>s===expected[i])
    };
+   const validAstral=e=>{
+     if(!stellar(e.kind))return true;
+     if(r.loadout.area!==4||r.room!==5||e.type!=='boss'||e.kx||e.ky)return false;
+     if(e.kind==='starfall'&&![6,8].includes(e.spokes))return false;
+     // Un changement de phase ou un étourdissement interrompt la figure.
+     if(e.state!=='wind'&&e.state!=='attack')return true;
+     const duration=e.state==='wind'?astralWind(r.phase):.32;
+     return e.timer>0&&e.timer<=duration&&e.total===duration&&
+       (e.kind==='orbit'||e.spokes===(r.phase===1?6:8))
+   };
    const ok=(matches(false)||matches(true))&&
      Number.isInteger(r.wave)&&r.wave>=0&&r.wave<=r.queue.length&&
      [0,1,2,3,4].includes(r.rank)&&[1,2].includes(r.phase)&&r.maxHP===(r.rank?110:100)+r.stats.hp&&
@@ -583,7 +633,7 @@ const Voyage = (()=>{
      (r.last===null?r.atk<=0:hit(r.last))&&(!r.dash||Number.isFinite(r.dashDir))&&
      r.enemies.every(e=>fields(e,'x y id dir hp max kx ky mark pair gate hit timer total delay cycle speed rad dmg born')&&
        Object.hasOwn(foes,e.type)&&['walk','wind','attack','rest','stun'].includes(e.state)&&
-       (e.kind!=='slam'||fields(e,'tx ty'))&&
+       validAstral(e)&&(e.kind!=='slam'||fields(e,'tx ty'))&&
        (e.kind!=='chains'||r.loadout.area===3&&e.type==='boss'&&fields(e,'tx ty')&&
          typeof e.vertical==='boolean'&&[3,5].includes(e.laneCount)))&&
      r.rings.every(e=>fields(e,'x y rad limit speed dmg')&&(e.gap===null||Number.isFinite(e.gap)))&&
@@ -591,5 +641,5 @@ const Voyage = (()=>{
    if(ok&&r.stage!=='combat')depart(r);
    return ok
  }
- return {start,practice,starAim,starRange,chains,migrate,health,cooldown,pending,choose,step,name,powers,valid,DT,GUARD,GUARD_CD,clamp,dist,angle,arc}
+ return {start,practice,starAim,starRange,chains,astral,migrate,health,cooldown,pending,choose,step,name,powers,valid,DT,GUARD,GUARD_CD,clamp,dist,angle,arc}
 })();

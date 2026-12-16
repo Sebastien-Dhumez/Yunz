@@ -1,12 +1,14 @@
 # Prochains jalons envisagés
 
-## Suite de la campagne après les Forges
+## Défis rejouables après l’Observatoire
 
-Prototyper un cinquième secteur et un nouveau gardien. Vérifier que chacun des trois héros peut terminer l’expédition et ses trois contrats en quelques minutes. Préserver le parcours gratuit et la reprise des profils de la 0.1 à la 0.7.0.
+Prototyper un mode sans fin par paliers courts. Alterner les combinaisons de monstres et les règles de combat. Permettre au joueur de rentrer au sanctuaire après chaque palier et de conserver ses gains. Rejouer un même défi avec les trois héros pour comparer les stratégies.
+
+Vérifier qu’une reprise restaure la vague, les bonus et le score sans doubler les récompenses. Conserver la campagne gratuite et la reprise des profils des versions 0.1 à 0.8.0.
 
 ## Validation mobile
 
-Mesurer la latence des commandes, le temps du premier choix, les durées, les défaites et les progressions sur téléphones physiques. Contrôler les changements d’orientation, la mise en veille, le retour audio, les encoches et le mode gaucher. Tester le guidage vers un corbeau ou un coffre, son annulation au stick et la reprise sans double prime. Comparer les solutions de distribution Android et iOS sur la même scène.
+Mesurer la latence des commandes, le temps du premier choix, les durées, les défaites et les progressions sur téléphones physiques. Contrôler les changements d’orientation, la mise en veille, le retour audio, les encoches et le mode gaucher. Tester le guidage vers un corbeau ou un coffre, son annulation au stick et la reprise sans double prime. Vérifier la lisibilité des huit rayons de la Tisseuse et des bords de son anneau en portrait et en paysage, y compris avec les mouvements réduits. Comparer les solutions de distribution Android et iOS sur la même scène.
 
 ## Avant diffusion
 

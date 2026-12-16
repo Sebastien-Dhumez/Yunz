@@ -138,7 +138,7 @@ function arrive(r){
   }
   assert.equal(C.nearestChest(r),null);
 }
-// Les 16 trajets sont accessibles, y compris depuis l'autre côté du seuil
+// Les 20 trajets sont accessibles, y compris depuis l'autre côté du seuil
 // du prochain combat. Restaurer le guidage au milieu de chaque marche.
 function follow(r){
   const anchor=C.anchor(r),{events,emit}=log();
@@ -162,7 +162,7 @@ function follow(r){
   V.step(r,idle,emit);
   assert.deepEqual(events,['raven']);
 }
-for(let area=0;area<4;area++){
+for(let area=0;area<5;area++){
   const r=start(0,area);
   assert.deepEqual(r.contracts,{mastery:0,ravens:0});
   assert.equal(C.anchor(r),null);assert(!V.valid({...r,guide:6}));
@@ -274,4 +274,4 @@ for(const hero of [0,1,2]){
   assert.deepEqual(events,[]);
   r.stage='lost';assert.equal(G.finish({run:r},r),null)
 }
-console.log('Contrats validés · 3 héros, 32 marches guidées, 8 combinaisons de primes, reprise et Corvin.');
+console.log('Contrats validés · 3 héros, 40 marches guidées, 8 combinaisons de primes, reprise et Corvin.');

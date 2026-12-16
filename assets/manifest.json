@@ -1,5 +1,5 @@
 {
-  "version": "0.7.0",
+  "version": "0.8.0",
   "sortie": "dist/index.html",
   "ressources": [
     {
@@ -17,6 +17,7 @@
         "src/logo.svg",
         "src/armory.css",
         "src/contracts.css",
+        "src/observatory.css",
         "src/contracts.js",
         "src/armory.js",
         "src/ui.js"
