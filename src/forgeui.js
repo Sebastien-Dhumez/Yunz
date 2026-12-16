@@ -10,8 +10,10 @@ const ForgeUI=({$,data,panel,icon,art,tone,btn,row,p,hint,clock,mode})=>{
  const names=()=>({attack:data.hero===2?'Tir':'Lame',speed:data.hero===2?'Durée du tir':'Durée de frappe',
    echo:'Échos',hp:'PV max.',heal:'PV / 5 ennemis',cd:'Recharge du sort',dash:'Délai esquive',spell:'Sort'});
  const glyphs={attack:'sword',speed:'zap',echo:'echo',hp:'heart',heal:'heart',cd:'vortex',dash:'dash',spell:'fire'};
- const families=['Classique','Dégâts','Résistances'];
- const family=key=>!Loot.elementKey(key)?0:Loot.elements.includes(key)?1:2;
+ const families=['Classique','Dégâts','Résistances','Attaque','Défense','Mobilité','Altérations'];
+ const family=key=>Loot.runes[key]?families.indexOf(Loot.runes[key].group):
+   !Loot.elementKey(key)?0:Loot.elements.includes(key)?1:2;
+ const related=()=>Reforge.options(item,index).filter(o=>family(o.key)===family(q.key));
  const rune=k=>'<i class="smithRune" style="color:'+Loot.elementColors[k]+'">'+icon(k)+'</i>';
  function open(id=null,area=data.sector){
    original=id;struck=-1;duelArea=area;
@@ -47,6 +49,7 @@ const ForgeUI=({$,data,panel,icon,art,tone,btn,row,p,hint,clock,mode})=>{
    if(mode()!=='smithy'||page!=='edit')return;
    if(control==='forgePiece'&&pieces[value]){item=pieces[value];choose(0)}
    else if(control==='forgeEffect'&&item.mods[value])choose(+value);
+   else if(control==='forgeRune'&&related().some(o=>o.key===value))choose(index,value);
    else if(control==='forgeDuel'&&RPG.sectors[value]){duelArea=+value;show('edit')}
    else return;
    Sound.sfx('rune');$(control).focus({preventScroll:true})
@@ -69,12 +72,37 @@ const ForgeUI=({$,data,panel,icon,art,tone,btn,row,p,hint,clock,mode})=>{
        '<option value="'+i+'"'+(i===index?' selected':'')+'>'+text(mod)+'</option>').join('')+'</select>':'')+'</div>';
    return '<div class="smithSource"><canvas id="hearth" width="400" height="136" aria-label="Le forgeron de Vesper à son enclume"></canvas>'+piece+(editable?effect:'')+'</div>'
  }
+ // Le sélecteur natif ouvre la famille entière. Les flèches permettent
+ // de parcourir les effets sans perdre de vue la comparaison.
+ function runePicker(options){
+   const pos=options.findIndex(o=>o.key===q.key);
+   const list=options.map(({key,value,polish},i)=>'<option value="'+key+'"'+(i===pos?' selected':'')+'>'+
+     (polish?'Polir · ':'')+text([key,value])+'</option>').join('');
+   const arrow=(action,label)=>'<button id="'+action+'" data-do="'+action+'" aria-label="'+label+'">'+
+     icon('return')+'</button>';
+   return '<div class="smithPicker">'+arrow('smithPrev','Effet précédent')+
+     '<div class="smithSelect"><div><small>'+(q.polish?'Polir':'Graver')+' · '+(pos+1)+' / '+options.length+
+     '</small><strong>'+text(q.after.mods[index])+'</strong></div><b>⌄</b>'+
+     '<select id="forgeRune" aria-label="Effet proposé">'+list+'</select></div>'+
+     arrow('smithNext','Effet suivant')+'</div>'
+ }
+ function details(){
+   const effect=Loot.runes[q.key];
+   if(!effect)return '';
+   const [low,high]=Loot.range(q.key,item.tier);
+   const cap=(q.key==='cost'?'−':'+')+effect.cap+' '+effect.unit;
+   const capped=RPG.stats(Compare.replace(RPG.snapshot(data),q.after))[q.key]>=effect.cap;
+   const label=!capped?'Plafond du bonus':q.rows.some(r=>r.key===q.key)?'Plafond atteint':'Déjà au plafond';
+   return '<div class="smithInfo">'+effect.info+'<small>'+Loot.tiers[item.tier]+' · '+
+     (low===high?low:low+'–'+high)+' '+effect.unit+'<b'+(capped?' class="atCap"':'')+'>'+
+     label+' · '+cap+'</b></small></div>'
+ }
  function choices(){
    const labels=names(),active=family(q.key),groups=families.map(()=>[]);
    for(const option of Reforge.options(item,index))groups[family(option.key)].push(option);
-   const tabs=families.map((label,i)=>!groups[i].length?'':'<button id="smithGroup'+i+'" data-do="smithGroup'+i+'" role="tab" aria-controls="smithOptions" aria-selected="'+(i===active)+'" tabindex="'+(i===active?0:-1)+'">'+label+'</button>').join('');
-   return '<div id="smithTabs" role="tablist" aria-label="Famille de la retouche">'+tabs+'</div>'+
-   '<div id="smithOptions" class="smithChoices" role="tabpanel" aria-labelledby="smithGroup'+active+'">'+groups[active].map(({key,value,polish})=>{
+   const tabs=families.map((label,i)=>'<button id="smithGroup'+i+'" data-do="smithGroup'+i+'" role="tab" aria-controls="smithOptions" aria-selected="'+(i===active)+'" tabindex="'+(i===active?0:-1)+'"'+(groups[i].length?'':' disabled')+'>'+label+'</button>').join('');
+   const options=groups[active];
+   const body=Loot.runes[q.key]?runePicker(options):'<div class="smithChoices">'+options.map(({key,value,polish})=>{
      const element=Loot.elementKey(key);
      const title=element?Loot.elementNames[element]+(polish?'<small>Polir</small>':''):polish?'Polir':labels[key];
      const unit=['hp','heal'].includes(key)?'':' %';
@@ -83,7 +111,9 @@ const ForgeUI=({$,data,panel,icon,art,tone,btn,row,p,hint,clock,mode})=>{
      const color=element?' class="smithElement" style="--rune:'+Loot.elementColors[element]+'"':'';
      return '<button data-do="rune-'+key+'" aria-label="'+label+'" aria-pressed="'+(q.key===key)+'"'+color+'>'+
        icon(element||(polish?'star':glyphs[key]))+'<span>'+title+'</span><b>'+sign+value+unit+'</b></button>'
-   }).join('')+'</div>'
+   }).join('')+'</div>';
+   return '<div id="smithTabs" role="tablist" aria-label="Famille de la retouche">'+tabs+'</div>'+
+     '<div id="smithOptions" role="tabpanel" aria-labelledby="smithGroup'+active+'">'+body+'</div>'
  }
  function duelPicker(){
    const {attack,weak}=Loot.affinity(duelArea),name=Loot.elementNames;
@@ -96,8 +126,9 @@ const ForgeUI=({$,data,panel,icon,art,tone,btn,row,p,hint,clock,mode})=>{
      '<select id="forgeDuel" aria-label="Gardien à affronter">'+list+'</select></div>'
  }
  function impact(){
-   return '<div class="smithStats" aria-live="polite"><div class="smithLabel">'+RPG.heroes[data.hero]+' · Si la pièce est portée</div>'+
-     q.rows.map(r=>'<div class="smithStat"><span>'+r.label+'</span><span>'+r.before+'</span><i>→</i><b class="'+(r.good?'gain':'loss')+'">'+r.after+'</b></div>').join('')+'</div>'
+   const changes=q.rows.map(r=>'<div class="smithStat"><span>'+r.label+'</span><span>'+r.before+'</span><i>→</i><b class="'+(r.good?'gain':'loss')+'">'+r.after+'</b></div>').join('');
+   return '<div class="smithStats" aria-live="polite">'+details()+'<div class="smithLabel">'+RPG.heroes[data.hero]+' · Si la pièce est portée</div>'+
+     (changes||'<div class="smithNote">Aucun changement des statistiques.</div>')+'</div>'
  }
  function review(done){
    return '<div class="smithReview"><div class="smithLabel">'+(done?(demo()?'Simulation terminée':q.polish?'Effet poli':'Effet gravé'):q.polish?'Polir au maximum ?':'Graver cet effet ?')+'</div>'+
@@ -143,10 +174,10 @@ const ForgeUI=({$,data,panel,icon,art,tone,btn,row,p,hint,clock,mode})=>{
    if(tabs)tabs.onkeydown=e=>{
      if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
      e.preventDefault();
-     const list=Array.from(tabs.children),next=list.indexOf(e.target)+(e.key==='ArrowLeft'?-1:1);
+     const list=Array.from(tabs.children).filter(el=>!el.disabled),next=list.indexOf(e.target)+(e.key==='ArrowLeft'?-1:1);
      list[e.key==='Home'?0:e.key==='End'?list.length-1:(next+list.length)%list.length].click()
    };
-   for(const id of ['forgePiece','forgeEffect','forgeDuel']){
+   for(const id of ['forgePiece','forgeEffect','forgeRune','forgeDuel']){
      const select=$(id);
      if(select)select.onchange=()=>change(id,select.value)
    }
@@ -157,16 +188,21 @@ const ForgeUI=({$,data,panel,icon,art,tone,btn,row,p,hint,clock,mode})=>{
  function command(key){
    if(mode()!=='smithy')return;
    if(page==='edit'){
-     if(/^smithGroup[0-2]$/.test(key)){
+     if(/^smithGroup[0-6]$/.test(key)){
        const id=+key.at(-1),first=Reforge.options(item,index).find(o=>family(o.key)===id);
        if(!first||id===family(q.key))return;
        Sound.sfx('rune');choose(index,selection[id]??first.key);
+       $(key).focus({preventScroll:true})
+     }else if((key==='smithPrev'||key==='smithNext')&&Loot.runes[q.key]){
+       const list=related(),i=list.findIndex(o=>o.key===q.key);
+       const next=(i+list.length+(key==='smithPrev'?-1:1))%list.length;
+       Sound.sfx('rune');choose(index,list[next].key);
        $(key).focus({preventScroll:true})
      }else if(key.startsWith('rune-')){
        const name=key.slice(5);
        if(!Reforge.options(item,index).some(o=>o.key===name))return;
        Sound.sfx('rune');choose(index,name);
-       $('dialog').querySelector('[aria-pressed=true]').focus({preventScroll:true})
+       ($('forgeRune')||$('dialog').querySelector('[aria-pressed=true]')).focus({preventScroll:true})
      }else if(key==='smithReview'&&(demo()||data.shards>=q.cost))show('review')
    }else if(page==='review'){
      if(key==='smithCancel')show('edit');

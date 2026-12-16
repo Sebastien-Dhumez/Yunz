@@ -11,7 +11,10 @@ const Armory=({$,data,panel,icon,btn,hint,row,art,tone,quality,properties,mode})
  const grade=o=>empty(o)?'Aucune pièce':quality(o);
  const glyph=(o,i)=>empty(o)?'<i class="jewel unfilled" style="--tone:#978b9e">'+ItemArt.empty(i??o.slot)+'</i>':art(o);
  const matchesElement=(o,element)=>o.mods?.some(([key])=>Loot.elementKey(key)===element);
+ const matches=(o,filter)=>runeCatalog[filter]?o.mods?.some(([k])=>k===filter):matchesElement(o,filter);
+ const isFilter=k=>Loot.elements.includes(k)||Object.hasOwn(runeCatalog,k);
  function elementIcon(key){
+   if(runeCatalog[key])return '<i class="wardElement">'+runeGlyph(key)+'</i>';
    const element=Loot.elementKey(key);
    return element?'<i class="wardElement" style="--el:'+Loot.elementColors[element]+'">'+icon(element)+'</i>':''
  }
@@ -66,31 +69,41 @@ const Armory=({$,data,panel,icon,btn,hint,row,art,tone,quality,properties,mode})
    const newest=(a,b)=>b.o.id-a.o.id;
    const rare=(a,b)=>(b.o.tier??-1)-(a.o.tier??-1)||b.o.level-a.o.level||newest(a,b);
    list.sort(order==='recent'?newest:order==='name'?(a,b)=>name(a.o).localeCompare(name(b.o),'fr'):rare);
-   const filtered=Loot.elements.includes(order)?list.filter(v=>matchesElement(v.o,order)):
+   const filtered=isFilter(order)?list.filter(v=>matches(v.o,order)):
      order==='up'?list.filter(v=>v.rows.length&&v.rows.every(x=>x.good)):order==='safe'?list.filter(v=>v.o.locked):list;
    return {filtered,total:list.length}
  }
  function itemLine(c,o,rows){
    const effects=Compare.effects(o,c.set.hero),n=effects.length;
-   const subtitle=o.initial?(grade(o)==='Départ'?'Pièce de départ':'Au départ · '+grade(o)):grade(o)+' · '+(n>1?n+' effets':effects[0]||'Aucun bonus');
+   const bonus=o.mods?.find(([k])=>k===c.state.order&&runeCatalog[k]);
+   const subtitle=bonus?Loot.describe(...bonus,c.set.hero):o.initial?(grade(o)==='Départ'?'Pièce de départ':'Au départ · '+grade(o)):grade(o)+' · '+(n>1?n+' effets':effects[0]||'Aucun bonus');
    return control(o.initial?'initialGear':(c.field?'found':'item')+o.id,
      glyph(o)+'<span class="wardName"><strong>'+name(o)+protect(o)+'</strong><small>'+subtitle+elementList(o)+'</small></span>'+
      balance(rows,false)+arrow,'wardLine','style="--tone:'+accent(o)+'"')
  }
  function inventory(c){
    const {state,field,set,hero}=c,{slot,order}=state,wear=current(c,slot);
-   const element=Loot.elements.includes(order)?order:null;
+   const element=isFilter(order)?order:null;
    const tabs=labels.map((s,i)=>{
-     const o=current(c,i),n=c.options.filter(a=>eligible(c,a,i)&&(!element||matchesElement(a,element))).length;
+     const o=current(c,i),n=c.options.filter(a=>eligible(c,a,i)&&(!element||matches(a,element))).length;
      return control('slot'+i, glyph(o,i)+'<span>'+s+'</span>'+(n?'<b>'+n+'</b>':''),'wardSlot wardAt'+i,
        'style="--tone:'+accent(o)+'" aria-pressed="'+(i===slot)+'" aria-label="'+s+' · '+name(o)+' · '+n+' à comparer"')
    }).join('');
    const {filtered,total}=choices(c);
    const options=[['tier','Rareté'],['recent','Récentes'],['name','Nom'],['up','Sans perte'],...(field?[]:[['safe','Protégées']])];
    const option=([id,text])=>'<option value="'+id+'" '+(id===order?'selected':'')+'>'+text+'</option>';
-   const orderBy='<div class="wardFilter">'+(element?elementIcon(element):'')+'<select id="gearOrder" aria-label="Trier ou filtrer les pièces">'+
+   // N'afficher que les propriétés présentes dans le sac, tous emplacements confondus.
+   const available=new Set(c.options.filter(o=>!ids(c).includes(o.id)).flatMap(o=>o.mods?.map(([k])=>k)||[]));
+   const families=new Map();
+   for(const [k,{name,group}] of Object.entries(runeCatalog))if(available.has(k)||k===order){
+     families.set(group,(families.get(group)||'')+option([k,name]))
+   }
+   const filters=[...families].map(([group,html])=>'<optgroup label="'+group+'">'+html+'</optgroup>').join('');
+   const effect=runeCatalog[order];
+   const orderBy='<div class="wardFilter'+(effect?' wardByEffect':'')+'">'+(element?elementIcon(element):'')+
+     (effect?'<span aria-hidden="true">'+effect.name+'</span>':'')+'<select id="gearOrder" aria-label="Trier ou filtrer les pièces">'+
      options.map(option).join('')+'<optgroup label="Dégâts ou résistance">'+
-     Loot.elements.map(k=>option([k,Loot.elementNames[k]])).join('')+'</optgroup></select></div>';
+     Loot.elements.map(k=>option([k,Loot.elementNames[k]])).join('')+'</optgroup>'+filters+'</select></div>';
    const active=control('wornInfo','<span class="wardName"><small>'+(empty(wear)?RPG.slots[slot]:check+' Équipé · '+grade(wear))+'</small><strong>'+name(wear)+protect(wear)+'</strong></span>'+(empty(wear)?'':arrow),
        'wearLine','style="--tone:'+accent(wear)+'"'+(empty(wear)?' disabled':''));
    const advice=field&&data.run.ground?.some(Loot.waiting)?'Des pièces t’attendent au sol. Ouvre la carte pour les retrouver.':
@@ -112,7 +125,17 @@ const Armory=({$,data,panel,icon,btn,hint,row,art,tone,quality,properties,mode})
      '<section class="wardStock"><div class="wardOrder"><strong>À comparer <span>'+filtered.length+'</span></strong>'+orderBy+'</div>'+scroll+'</section></div>'+actions,field?fieldBack:'port');
    dress([['wardHero',set]]);
    $('wardScroll').scrollTop=state.scroll;
-   $('gearOrder').onchange=e=>{state.order=e.target.value;state.scroll=0;inventory(c)}
+   $('gearOrder').onchange=e=>{
+     state.order=e.target.value;state.scroll=0;
+     if(isFilter(state.order)){
+       const hasMatch=i=>c.options.some(o=>eligible(c,o,i)&&matches(o,state.order));
+       if(!hasMatch(state.slot)){
+         const first=labels.findIndex((_,i)=>hasMatch(i));
+         if(first>=0)state.slot=first
+       }
+     }
+     inventory(c)
+   }
  }
  function bag(slot){
    if(slot!==undefined)bagState={...listState(),slot};

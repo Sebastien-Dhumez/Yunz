@@ -1,6 +1,6 @@
 # Yunz · Les Cendres de Vesper
 
-**Brief de développement à partir de la version 0.12.1**
+**Brief de développement à partir de la version 0.13.0**
 
 Tu poursuis un hack’n’slash roguelite jouable sur navigateur mobile. Lis le README, lance les tests, puis repars des sources existantes. Prends en charge la conception, la programmation, les graphismes, les animations, les effets visuels, les bruitages, la composition musicale, l’interface et l’équilibrage. Travaille en français. Préserve les profils et les expéditions en cours. L’objectif à terme est une sortie sur Google Play et l’App Store. Attends une demande explicite pour engager une publication sur les stores ou activer des transactions.
 
@@ -96,21 +96,29 @@ Séparer la pièce portée des autres objets du même type. Afficher le nombre d
 
 ### La Forge des braises depuis la 0.10.0
 
-Ouvrir l’atelier depuis **Sanctuaire → Forge**, **Gérer → Retoucher un effet** ou `#forge`. Réserver les retouches au butin généré déjà en réserve. Proposer des exemples gratuits si elle est vide. **Graver** remplace un seul effet par une propriété compatible et absente de la pièce. Prendre le milieu de la plage de cette rareté et arrondir à l’entier inférieur. **Polir** maximise l’effet choisi s’il reste une marge.
+Ouvrir l’atelier depuis **Sanctuaire → Forge**, **Gérer → Retoucher un effet** ou `#forge`. Réserver les retouches au butin généré déjà en réserve. Proposer six exemples gratuits, y compris si la réserve est vide. **Graver** remplace un seul effet par une propriété compatible et absente de la pièce. Prendre le milieu de la plage de cette rareté et arrondir à l’entier inférieur. **Polir** maximise l’effet choisi s’il reste une marge.
 
-Afficher le prix du README et comparer le héros portant la même pièce avant et après retouche. **Essayer** prête une copie de l’équipement du prochain départ avec la modification proposée pour un duel sans récompense. Garder le Veilleur pour l’onglet **Classique** et proposer les cinq gardiens dans **Dégâts** et **Résistances**. Attendre la confirmation avant de débiter les fragments. Préserver les autres effets, la rareté, le rang et la protection.
+Afficher le prix du README et comparer le héros portant la même pièce avant et après retouche. **Essayer** prête une copie de l’équipement du prochain départ avec la modification proposée pour un duel sans récompense. Garder le Veilleur pour l’onglet **Classique** et proposer les cinq gardiens dans les six autres onglets. Attendre la confirmation avant de débiter les fragments. Préserver les autres effets, la rareté, le rang et la protection.
 
 ### Les cinq éléments depuis la 0.11.0
 
 Sur les six types de butin, tirer aussi des dégâts et des résistances au feu, à l’eau, à la terre, au vent et à la foudre. Garder les plages du README, le nombre d’effets par rareté et l’absence de doublons. Conserver les pièces existantes. Afficher les cumuls et les affinités dans **Sanctuaire → Éléments** et `#elements`. Permettre le filtrage par élément et la comparaison de chaque bonus dans le sac.
 
-Additionner les bonus de dégâts sur les frappes, les tirs, les Échos et les sorts. Multiplier par 1,5 le seul bonus qui exploite la faiblesse du secteur avant l’arrondi final. Cumuler la résistance à l’élément des attaques ennemies sur les sept emplacements, jusqu’à 75 %. L’appliquer après l’armure et garder au moins 1 PV de dégâts par coup reçu.
+Additionner les bonus de dégâts sur les frappes, les tirs, les Échos et les sorts. Multiplier par 1,5 le seul bonus qui exploite la faiblesse du secteur avant l’arrondi final. Cumuler la résistance à l’élément des attaques ennemies sur les sept emplacements, jusqu’à 75 %. L’appliquer après l’armure. Conserver au moins 1 point de dégâts pour un coup reçu avant absorption par le bouclier.
 
 ### Les sept emplacements depuis la 0.12.0
 
 Proposer une arme, une armure, une amulette, un casque, des bottes et deux anneaux distincts. Les quatre nouveaux emplacements commencent vides. Tirer les six types de butin à chances égales, avec huit modèles par type. Conserver les plages de rareté, les probabilités élémentaires et les bonus de renforcement du README. Comparer et remplacer chaque anneau indépendamment, au sanctuaire et pendant une expédition.
 
 Montrer les pièces portées sur Néri, Orin et Lyra. Ancrer les objets aux poses de marche, d’attaque et d’esquive. Garder les effets visibles sans masquer les attaques ennemies. Reprendre en combat la tenue de l’expédition en cours. Permettre l’essayage via `#tenues` sans modifier le profil.
+
+### Le grimoire des effets depuis la 0.13.0
+
+Préserver les huit bonus classiques, les dix effets élémentaires et les 39 effets des familles **Attaque**, **Défense**, **Mobilité** et **Altérations**. Pour chaque ligne de butin de campagne, conserver 30 % de chances de tirer un bonus classique, 35 % un effet élémentaire et 35 % un effet des quatre nouvelles familles. Les six types de pièces peuvent recevoir chacun des 39 nouveaux effets. Appliquer les plafonds de la tenue entière avant de comparer deux pièces. Dans la forge, afficher les valeurs de la rareté et le plafond du cumul.
+
+Traiter les frappes de Néri et d’Orin et leurs Échos comme physiques. Les tirs de Lyra, ses Échos et les sorts sont magiques. Garder les critiques à 150 % avant bonus. Conserver la réserve de 100 points d’énergie du sort et les attaques de base et esquives gratuites. Les contrôles d’équipement durent deux fois moins longtemps sur les gardiens. Distinguer le saignement, qui inflige des dégâts, de l’hémorragie, qui réduit les soins ennemis.
+
+Depuis **Sanctuaire → Effets** et `#effets`, permettre de choisir un héros et de combiner un à cinq effets au maximum mythique. Présenter les 39 nouveautés et trois bonus classiques de vitesse d’attaque, de vie maximale et de recharge du sort. L’essai gratuit propose trois vagues, dont un gardien. Préserver la sélection au retour et exclure l’essai des récompenses, de la campagne et de l’ascension.
 
 ## 6. Progression
 
@@ -195,6 +203,8 @@ Permets d’exporter et d’importer une sauvegarde de test au format JSON pour 
 
 Le schéma 7 conserve séparément la campagne et l’ascension en cours. Migre les schémas 1 à 6 en gardant les anciens talismans comme amulettes et en ajoutant quatre emplacements vides aux équipements de campagne. Garde l’équipement de prêt de la Tour, les cinq secteurs, les contrats et le choix d’afficher Corvin. Réserve les identifiants 0 à 17 aux pièces de collection. Garde les identifiants du butin généré à partir de 18, y compris dans les sauvegardes antérieures.
 
+Préserver le bouclier restant, l’énergie du sort, les altérations, les dégâts différés et l’état du générateur propre aux effets en combat. Valider ces données à l’import. Empêcher de recharger le bouclier en retirant puis en remettant une pièce.
+
 ### Dossier de reprise pour Codex
 
 Dès que plusieurs fichiers deviennent utiles, regroupe les sources, les ressources et la documentation dans une archive de projet. Conserve un fichier de lancement prêt à jouer. À chaque jalon, mets à jour les éléments suivants.
@@ -229,6 +239,7 @@ Lors du passage dans Codex, commence par reproduire le lancement, exécuter les 
 | 0.11.0 · Les cinq éléments | Dégâts et résistances, affinités par secteur, filtres et forge | Les valeurs affichées correspondent au combat. Les anciennes pièces conservent leurs effets. |
 | 0.12.0 · Les sept emplacements | Nouveaux objets, deux anneaux, équipement animé et essayage | Les sept pièces restent distinctes après reprise et suivent les mouvements de chaque héros. |
 | 0.12.1 · Caméra de Lyra | Cadrage indépendant des cibles et commandes translucides en bord de carte | Une salve ou l’arrivée du gardien laisse Lyra immobile au même endroit à l’écran. |
+| 0.13.0 · Le grimoire des effets | 39 effets supplémentaires, essai gratuit et forge par famille | Les plafonds affichés correspondent au combat. Tester une combinaison préserve le profil et les deux parties suspendues. |
 | Alpha mobile | Commandes peaufinées, synchronisation, progression étendue, premiers paquets Android et iOS | Tests de reprise, de stabilité, de consommation et d’accessibilité sur appareils réels |
 | Bêta | Campagne complète, équilibrage, localisation, économie et intégrations en environnement de test | Les achats, les refus, les interruptions et les restaurations ont été éprouvés |
 | 1.0 | Versions candidates, pages de présentation, assistance et suivi des incidents | Validation humaine des versions et des informations de publication avant envoi |
@@ -257,7 +268,8 @@ Exécute les tests disponibles et indique le résultat réel. En l’absence d�
 | Cristaux | Vérifie avec `node tests/shards.cjs` les portées, les deux sorts et la reprise en plein vol sans double gain. |
 | Comparaison | Vérifie les écarts avec `node tests/compare.cjs` et les parcours du sac au sanctuaire et en expédition avec `node tests/armory.cjs`. |
 | Éléments | Vérifie les dix effets, les cumuls, les affinités et la reprise avec `node tests/elements.cjs`. |
-| Forge des braises | Lancer `node tests/reforge.cjs`. Vérifier les cinq raretés, le double appui et l’import des pièces retouchées. |
+| Forge des braises | Lancer `node tests/reforge.cjs` et `node tests/forgeui.cjs`. Vérifier les sept familles, les cinq raretés, le double appui et l’import des pièces retouchées. |
+| Grimoire des effets | Lancer `node tests/arcana.cjs`. Vérifier les dégâts, les soins, les contrôles, le bouclier, l’énergie et la reprise. Essayer une combinaison depuis `#effets` sans créditer de récompense. |
 | Équipement | Lancer `node tests/gear.cjs`. Contrôler les deux anneaux, la reprise des sept emplacements et l’affichage des tenues sur les trois héros. |
 | Sanctuaire | Les rangs 1 à 3 coûtent ensemble 100 fragments. L’achat est enregistré une seule fois, même après un double appui. |
 | Absence | Vérifie 0 min, 90 min, 8 h et 36 h, l’horloge reculée, deux collectes rapprochées et la reprise après fermeture. |

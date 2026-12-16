@@ -427,7 +427,7 @@ const Sound = (() => {
   }
   // Les cristaux suivent l'accord audible, en tenant compte des croches
   // déjà programmées. Les rafales progressent dans un seul arpège.
-  const minInterval={hit:.048,drop:.13,pickup:.086,magnet:.5,raven:.32,contract:.35,familiar:.94};
+  const minInterval={crit:.14,heal:.58,hit:.048,drop:.13,pickup:.086,magnet:.5,raven:.32,contract:.35,familiar:.94};
   const arpeggio=[0,1,2,3,4,3,2,1];
   let step=0;
   function harmony(t){
@@ -513,6 +513,12 @@ const Sound = (() => {
     last[key]=t;
     if(key==='raven'||key==='familiar')return flight(t,key==='familiar');
     if(key==='contract')return contract(t);
+    if(key==='crit'){
+      const c=harmony(t);
+      play(effects,'hiss',t,2600,530,.115,.108,-.08);
+      bell(effects,c[4]+12,t+.025,.081,.27);
+      return
+    }
     if(key==='rune'){
       const c=harmony(t);
       note(effects,'quill',c[4],t,.18,.082,-.16);

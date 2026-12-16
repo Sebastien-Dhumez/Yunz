@@ -4,7 +4,7 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const assert=require('node:assert/strict');
 const src=f=>fs.readFileSync(path.resolve(__dirname,'../src',f+'.js'),'utf8');
 const load=vm.runInThisContext('(globalThis=>{'+
- ['loot','tower','profile','world','shards','contracts','rpg','voyage'].map(src).join('\n')+
+ ['loot','tower','profile','world','shards','contracts','rpg','arcana','voyage'].map(src).join('\n')+
  '\nreturn {P:Profile,V:Voyage,G:RPG,T:Tower}})');
 const {T,V,G}=load({}),pilot=require('./towerpilot.cjs')(V),copy=o=>JSON.parse(JSON.stringify(o));
 const idle={x:0,y:0};

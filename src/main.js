@@ -55,8 +55,8 @@
    $('swing').setAttribute('aria-label',mage?'Tirer une étoile':'Frapper');
    $('minimap').hidden=duel||!!ascent;$('wallet').hidden=duel;$('duelClock').hidden=!duel||!!test;$('leaveTest').hidden=!test;
    if(test){
-     $('leaveTest').textContent=test.fitting?'Tenues':'Forge';
-     $('leaveTest').setAttribute('aria-label',test.fitting?'Retour aux tenues':'Retour à la forge')
+     $('leaveTest').textContent=test.runeTrial?'Effets':test.fitting?'Tenues':'Forge';
+     $('leaveTest').setAttribute('aria-label',test.runeTrial?'Retour aux effets':test.fitting?'Retour aux tenues':'Retour à la forge')
    }
    ending=false;bannerUntil=0;$('lootBanner').hidden=true;
    $('satchel').style.removeProperty('--tone');
@@ -65,7 +65,8 @@
    $('cast').querySelector('i').innerHTML=UI.icon(run.loadout.skill==='nova'?'nova':'fire');
    $('cast').setAttribute('aria-label',run.loadout.skill==='nova'?'Nova funèbre':'Brasier');
    if(!run.age){
-     if(ascent)View.flash(Voyage.name(run),1.25);
+     if(run.runeTrial)View.flash('Essai mythique',1);
+     else if(ascent)View.flash(Voyage.name(run),1.25);
      else if(run.room===1)View.flash(RPG.sectors[run.loadout.area].name)
    }
    sync();View.layout(run);View.draw(run,.1);if(!duel)Profile.save();music();
@@ -88,6 +89,7 @@
    }
    if(run.practice){
      stop();Sound.scene(run.stage==='won'?'win':'lose');if(run.fitting)return endTrial(run.stage==='won'?'Victoire · Duel terminé':'Défaite · Réessaie avec une autre tenue');
+     if(run.runeTrial)return endTrial(run.stage==='won'?'Victoire · Trois vagues vaincues':'Défaite · Essaie une autre combinaison');
      if(run.testForge)UI.forge.verdict(run);else UI.duelResult(run);return
    }
    if(run!==data.run)return;stop();if(giveUp)run.stage='lost';
@@ -110,13 +112,15 @@
    View.flash(id==='storm'?'Autel du sang · Défi':id==='calm'?'Voie du soin':Voyage.powers[id][0],1.2)
  }
  function endTrial(message){
-   const fitting=run.fitting;
+   const {fitting,runeTrial}=run;
    stop();run=forgeOriginRun;forgeOriginRun=null;
    UI.home();View.layout();
-   if(fitting)UI.showFit(message);else UI.forge.restore()
+   if(runeTrial)UI.runes.restore(message);else if(fitting)UI.showFit(message);else UI.forge.restore()
  }
  function command(key){
    if(key==='back'){if(UI.back)command(UI.back);return}
+   if(key==='runes'&&UI.mode==='port'){UI.runes.open();return}
+   if(UI.mode==='runes'&&key.startsWith('rune')&&key!=='runeTry'){UI.runes.action(key);return}
    if(key==='elements'){
      if(UI.mode==='pause'&&run)UI.elements.open('pause-panel',run);
      else if(UI.mode==='port'||UI.mode==='campaign')UI.elements.open(UI.mode==='campaign'?'map':'port');
@@ -133,8 +137,8 @@
      if(data.stash.some(o=>o.id===id))UI.forge.open(id);
      return
    }
-   if(key==='smithTry'||key==='fitTry'){
-     const test=key==='fitTry'?UI.gearTrial():UI.forge.trial();
+   if(key==='smithTry'||key==='fitTry'||key==='runeTry'&&UI.mode==='runes'){
+     const test=key==='runeTry'?UI.runes.trial():key==='fitTry'?UI.gearTrial():UI.forge.trial();
      if(!test)return;
      if(!run?.testForge)forgeOriginRun=run;
      play(null,3,null,test);return
@@ -433,11 +437,12 @@
    }
    tap=dash=wave=false;return a
  }
- const sfx={starfall:'starfall',orbit:'orbit',guard:'guard',block:'block',furnace:'furnace',drop:'drop',pickup:'pickup',magnet:'magnet',nova:'nova',hurt:'hurt',wave:'wave',impact:'hit',dash:'dash',perfect:'perfect',echo:'echo',death:'kill',zap:'zap',clear:'loot',heal:'heal',stun:'perfect',phase:'crack',slam:'crack'};
+ const sfx={crit:'crit',starfall:'starfall',orbit:'orbit',guard:'guard',block:'block',furnace:'furnace',drop:'drop',pickup:'pickup',magnet:'magnet',nova:'nova',hurt:'hurt',wave:'wave',impact:'hit',dash:'dash',perfect:'perfect',echo:'echo',death:'kill',zap:'zap',clear:'loot',heal:'heal',stun:'perfect',phase:'crack',slam:'crack'};
  function event(tag,x,y,n,b){
    View.cue(tag,x,y,n,tag==='phase'?run.loadout.area:b,run);
    if(tag==='star'||tag==='starEcho')Sound.sfx(tag,n);
    else if(tag==='swing')Sound.sfx('swing'+n);else if(tag==='wind')Sound.sfx(n==='starfall'||n==='orbit'?'astralWind':n);
+   else if(tag==='affix'&&['block','shield','dodge'].includes(n))Sound.sfx(n==='dodge'?'perfect':'block');
    else if(sfx[tag])Sound.sfx(sfx[tag]);
    if(tag==='gearDrop')saveFind=true;
    if(run.tower&&(tag==='spawn'||tag==='pickup'))saveFind=true;
@@ -542,7 +547,13 @@
        $('contractsHud').classList.toggle('allDone',n===3)
      }
    }
-   if(r.room===5)$('boss').querySelector('.bar div').style.width=(r.enemies.length?r.enemies[0].hp/r.enemies[0].max*100:r.wave?0:100)+'%';
+   if(r.runeTrial){
+     $('progress').hidden=true;$('boss').hidden=false;
+     const last=r.wave===r.queue.length;
+     setText('bossName',last?RPG.sectors[0].boss:'Essai · Vague '+Math.max(1,r.wave)+' / '+r.queue.length);
+     const hp=r.enemies.reduce((n,e)=>n+Math.max(0,e.hp),0);
+     $('boss').querySelector('.bar div').style.width=(r.waveHP?hp/r.waveHP*100:100)+'%'
+   }else if(r.room===5)$('boss').querySelector('.bar div').style.width=(r.enemies.length?r.enemies[0].hp/r.enemies[0].max*100:r.wave?0:100)+'%';
    updateSkill('roll',r.cd,r.travel?.56:r.stats.dash);updateSkill('cast',r.wd,Voyage.cooldown(r));
    travelHud(r);
    let tip='';
@@ -577,12 +588,14 @@
  function frame(now){
    let elapsed=Math.min(.09,(now-t0)/1000);t0=now;
    if(active){
+     const current=run;
      acc+=Math.max(0,elapsed);
      while(acc>=Voyage.DT&&active){
        acc-=Voyage.DT;Voyage.step(run,read(),event);
        if(saveFind){saveFind=false;if(run===data.run||run===data.tower?.run)Profile.save()}
      }
-     if(!sets.low||now-drawAt>=31||!active){
+     // Un essai terminé a déjà rendu la main au menu ou à la partie suspendue.
+     if(run===current&&(!sets.low||now-drawAt>=31||!active)){
        sync();View.draw(run,Math.min(.08,(now-drawAt)/1000));drawAt=now
      }
    }else if(['bag','finds','detail','found','example','fitting'].includes(UI.mode)){
@@ -631,6 +644,7 @@
    data.tower=null;Profile.save();UI.toast('Ascension invalide. Tes gains et tes records sont conservés.')
  }
  UI.sound();UI.home();View.layout();
+ if(location.hash==='#effets')UI.runes.open();
  if(location.hash==='#elements')UI.elements.open('port',null,true);
  if(location.hash==='#forge')UI.forge.open();
  if(location.hash==='#tour')UI.tower.lobby();

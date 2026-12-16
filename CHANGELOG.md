@@ -1,3 +1,11 @@
+# Yunz 0.13.0 · Le grimoire des effets
+
+- Le butin passe de 18 à 57 effets possibles. Les 39 nouveautés couvrent l’attaque, la défense, la mobilité et les altérations. Chaque pièce garde un à cinq effets distincts selon sa rareté.
+- **Sanctuaire → Effets** ou `#effets` permet de combiner jusqu’à cinq effets parmi 42. Chaque effet atteint sa valeur maximale mythique. L’essai gratuit se joue en trois vagues avec un équipement de prêt, sans gain ni dépense.
+- Les ennemis blessés peuvent récupérer des PV en frappant le héros. L’hémorragie réduit leurs soins. La ténacité raccourcit l’entrave des coups puissants.
+- La forge affiche les plages et les plafonds des nouveaux effets. Les quatre nouvelles familles permettent d’essayer la retouche contre chacun des cinq gardiens.
+- Le schéma 7 est conservé. Les anciennes pièces gardent leurs effets et les essais laissent la campagne et la Tour intactes.
+
 # Yunz 0.12.1 · Caméra de Lyra
 
 - Le cadre reste centré sur Lyra pendant les changements de cible, les salves et l’arrivée du gardien. Les impacts des étoiles conservent leurs effets lumineux sans secouer l’écran.

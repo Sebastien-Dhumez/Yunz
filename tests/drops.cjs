@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const src=f=>fs.readFileSync(path.resolve(__dirname,'../src',f+'.js'),'utf8');
 const load=vm.runInThisContext('localStorage=>{const globalThis={localStorage};'+
-  ['loot','profile','world','shards','contracts','rpg','voyage'].map(src).join('\n')+
+  ['loot','profile','world','shards','contracts','rpg','arcana','voyage'].map(src).join('\n')+
   '\nreturn {V:Voyage,G:RPG,P:Profile,L:Loot,W:World,S:Shards}}');
 const {V,G,L,W,S}=load();
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -205,6 +205,18 @@ function lose(d){
   // Cette graine donne une arme mythique puis un anneau normal.
   const [weapon,ring]=byDrop(r.finds);
   assert.deepEqual(byDrop(r.finds).map(o=>[L.kind(o),o.tier]),[[0,4],[5,0]]);
+  // La même graine conserve les identifiants, les types, les raretés et
+  // l’élément. Les nouvelles runes sont utilisables dès le ramassage.
+  const rolled=clone(weapon.mods);
+  assert.ok(G.equipFind(d,r,weapon.id)&&G.equipFind(d,r,ring.id));
+  assert.equal(r.stats.armorPen,29);assert.equal(r.stats.stun,1);
+  assert.deepEqual(reload(p).data.run.stats,r.stats);
+  assert.ok(G.restoreGear(d,r,ring.id)&&G.restoreGear(d,r,weapon.id));
+  // Reprendre à présent les deux objets de la sauvegarde 0.12.1. Une
+  // partie en cours garde ses anciens affixes sans relancer les dés.
+  weapon.mods=[['speed',10],['attack',21],['cd',14],['hp',33],['earth',20]];
+  ring.mods=[['echo',9]];
+  assert.deepEqual(reload(p).data.run.finds,r.finds);
   assert.equal(d.stash.length,0);
   assert.equal(G.change(d,'equip',weapon.id),false);
   assert.equal(G.equipFind(d,clone(r),weapon.id),false);
@@ -280,7 +292,7 @@ function lose(d){
   r=firstRoom(d,144);
   assert.equal(r.stats.attack,100+mods.get('attack')+12);
   const next=byDrop(r.finds)[0];
-  assert.deepEqual(next.mods,w.mods);
+  assert.deepEqual(next.mods,rolled);
   assert.notEqual(next.id,w.id,'Une graine rejouée produit une nouvelle instance');
   assert.ok(G.equipFind(d,r,next.id));
   assert.ok(G.change(d,'equip',0));

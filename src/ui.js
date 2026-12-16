@@ -169,7 +169,8 @@ const UI=(()=>{
     '<button class="loadout" data-do="spells"><i class="sigil">'+icon(data.skill==='nova'?'nova':'fire')+'</i><span><strong>Sort actif</strong><small>'+(data.skill==='nova'?'Nova funèbre':'Brasier')+'</small></span></button>'+
     '<button class="loadout" data-do="magnet"><i class="sigil">'+icon('gem')+'</i><span><strong>Aimant d’âme</strong><small>Rayon '+Shards.radii[data.magnet]/10+' m</small></span></button></div>'+
     '<div class="elAccess"><button data-do="smithy" class="smithEntry">'+icon('smith')+'<strong>Forge</strong><span>'+(data.stash.length?'Retoucher un effet':'Essai gratuit')+'</span></button>'+
-    '<button data-do="elements" class="smithEntry">'+icon('lightning')+'<strong>Éléments</strong><span>Dégâts et résistances</span></button></div>'+
+    '<button data-do="elements" class="smithEntry">'+icon('lightning')+'<strong>Éléments</strong><span>Dégâts et résistances</span></button>'+
+    '<button data-do="runes" class="smithEntry">'+icon('nova')+'<strong>Effets</strong><span>Essai gratuit</span></button></div>'+
     '<div class="workshop"><div class="block"><h3>Autel · Rang '+data.rank+'</h3>'+
     (desc?p(desc)+row(btn('upgrade','Rang '+(data.rank+1)+' · '+co+' fragments',true,data.shards<co)):p('Les quatre bénédictions sont actives. Change de sort avant le combat.'))+'</div>'+
     '<div class="block"><h3>Reliquaire</h3>'+
@@ -392,6 +393,7 @@ const UI=(()=>{
      '<em>'+quality(o)+(o.mods?' · '+count(o.mods.length):'')+'</em></div></div>'+
      '<ul>'+mods.map(m=>'<li>'+m+'</li>').join('')+(o.level?'<li class="forged">Forge · '+RPG.upgradeText(o,o.level,hero)+'</li>':'')+'</ul></section>'
  }
+ const runes=createRuneUI({$,data,panel,icon,btn,row});
  const elements=ElementUI({$,data,panel,icon,btn,row});
  const armory=Armory({$,data,panel,icon,btn,hint,row,art,tone,quality,properties,mode:()=>mode});
  let oddsBack='home';
@@ -493,8 +495,8 @@ const UI=(()=>{
  function pause(r=data.run){
    if(r.tower){tower.pause(r);return}
    if(r.testForge){
-     panel('pause',(r.fitting?'Essayage · ':'Forge des braises · ')+clock(r.time),'Essai en pause',p(nameOf(r)+' · '+r.hp+' / '+r.maxHP+' PV')+
-       elements.affinities(r.loadout.area,true)+row(btn('resume','Reprendre',true),btn('smithReturn',r.fitting?'Retour aux tenues':'Retour à la forge')),'resume');
+     panel('pause',(r.runeTrial?'Grimoire des effets · ':r.fitting?'Essayage · ':'Forge des braises · ')+clock(r.time),'Essai en pause',p(nameOf(r)+' · '+r.hp+' / '+r.maxHP+' PV')+
+       elements.affinities(r.loadout.area,true)+row(btn('resume','Reprendre',true),btn('smithReturn',r.runeTrial?'Retour aux effets':r.fitting?'Retour aux tenues':'Retour à la forge')),'resume');
      return
    }
    if(r.practice){
@@ -568,7 +570,7 @@ const UI=(()=>{
  function settings(returnTo){
    const check=(k,s)=>'<label class="setting">'+s+'<input type="checkbox" data-pref="'+k+'" '+(prefs[k]?'checked':'')+'></label>';
    const range=(k,s)=>'<label class="setting">'+s+'<input type="range" min="0" max="1" step=".05" data-pref="'+k+'" value="'+prefs[k]+'"></label>';
-   panel('settings','Yunz  ·  0.12.1','Réglages',check('muted','Couper le son')+range('music','Musique')+range('effects','Effets sonores')+range('ambient','Ambiance')+check('aim','Visée assistée')+check('left','Commandes gaucher')+check('reduced','Réduire les mouvements')+check('large','Texte agrandi')+check('low','Limiter à 30 images/s')+('vibrate' in navigator?check('vibe','Vibrations'):'')+
+   panel('settings','Yunz  ·  0.13.0','Réglages',check('muted','Couper le son')+range('music','Musique')+range('effects','Effets sonores')+range('ambient','Ambiance')+check('aim','Visée assistée')+check('left','Commandes gaucher')+check('reduced','Réduire les mouvements')+check('large','Texte agrandi')+check('low','Limiter à 30 images/s')+('vibrate' in navigator?check('vibe','Vibrations'):'')+
    hint(Profile.available?'Sauvegarde automatique dans ce navigateur.':'Stockage indisponible ou autre onglet actif. Exporte ta sauvegarde.')+
    row(btn('export','Exporter'),btn('import','Importer'))+row(btn('back','Terminé',true)),returnTo)
  }
@@ -576,5 +578,5 @@ const UI=(()=>{
  function confirmImport(){prev=back;panel('confirm','Sauvegarde','Restaurer la partie ?',p('Le fichier remplacera ta progression actuelle sur cet appareil.')+row(btn('accept','Restaurer',true),btn('cancel','Annuler')),'cancel')}
  const tower=TowerUI({panel,icon,clock,btn,row,p,hint,drawHeroes});
  const forge=ForgeUI({$,data,panel,icon,art,tone,btn,row,p,hint,clock,mode:()=>mode});
- return {elements,forge,tower,...armory,animateDuel,get duelArea(){return duelArea},contracts,animateContracts,lyra,animateLyra,depart,showDrop,bulk,odds,home,port,heroes,duel,duelResult,clock,magnet,recycle,map,atlas,spells,icon,help,bestiary,animateBook,settings,toast,hide,reward,result,pause,leave,sound,confirmImport,get mode(){return mode},get back(){return back},get prev(){return prev}}
+ return {runes,elements,forge,tower,...armory,animateDuel,get duelArea(){return duelArea},contracts,animateContracts,lyra,animateLyra,depart,showDrop,bulk,odds,home,port,heroes,duel,duelResult,clock,magnet,recycle,map,atlas,spells,icon,help,bestiary,animateBook,settings,toast,hide,reward,result,pause,leave,sound,confirmImport,get mode(){return mode},get back(){return back},get prev(){return prev}}
 })();

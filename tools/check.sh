@@ -9,6 +9,9 @@ node tests/compare.cjs
 node tests/gear.cjs
 node tests/armory.cjs
 node tests/reforge.cjs
+node tests/forgeui.cjs
+node tests/arcana.cjs
+node tests/runeui.cjs
 node tests/elements.cjs
 node tests/shards.cjs
 node tests/forge.cjs

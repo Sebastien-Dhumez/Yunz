@@ -1,4 +1,45 @@
-# Yunz 0.12.1 · Les Cendres de Vesper
+# Yunz 0.13.0 · Les Cendres de Vesper
+
+## Le grimoire des effets
+
+Ouvrir **Sanctuaire → Effets** ou ajouter `#effets` à l’adresse du jeu. Le grimoire permet d’essayer **42 effets**. Il réunit les 39 nouveautés et trois bonus classiques de vitesse d’attaque, de vie maximale et de recharge du sort.
+
+1. Choisir un effet pour lire les valeurs par rareté, le cumul porté et son éventuel plafond.
+2. Toucher **Ajouter à l’essai** ou retirer une pierre en la touchant. Conserver **un à cinq effets**. Chaque effet de l’essai prend sa valeur maximale mythique.
+3. Choisir le héros et toucher **Essai gratuit**. Au niveau 10 avec Brasier, affronter deux groupes de trois monstres puis le Veilleur. La sélection reste disponible au retour. L’essai ne rapporte rien et préserve le sac, la campagne et la Tour.
+
+**Exemple pour Lyra.** Associer **Chance de critique**, **Dégâts critiques**, **Portée d’attaque**, **Poison** et **Omnivampirisme**. Lyra tire alors à 18,87 m avec 22 % de chances de porter un coup à 185 % des dégâts habituels. Le poison continue de blesser les cibles quand Lyra recule et l’omnivampirisme lui rend 6 % des dégâts infligés en PV.
+
+### Les 39 nouveaux effets
+
+Le butin offre désormais **57 effets**. Chaque ligne a 35 % de chances de recevoir l’un des 39 nouveaux effets, 35 % l’un des dix [effets élémentaires](#les-cinq-éléments) et 30 % l’un des huit bonus classiques. La rareté détermine le nombre de lignes et leurs valeurs. Un même effet peut se cumuler sur plusieurs pièces jusqu’au plafond de la tenue.
+
+| Famille | Effets et plafonds cumulés |
+| --- | --- |
+| Attaque · Dégâts | Chance de critique 60 %. Un critique inflige 150 % des dégâts de base, jusqu’à 300 % avec les bonus. Dégâts physiques et magiques +100 % chacun, pénétration de chaque défense 75 %. |
+| Attaque · Soins | Vol de vie 18 % sur les attaques directes. Omnivampirisme 12 % sur tous les dégâts. |
+| Attaque · Visée | Portée +30 %, zone des sorts +50 %, précision +60 %. |
+| Défense · Protection | Armure physique et résistance magique 45 % chacune, réduction générale 25 %, régénération en combat 8 PV/s, bouclier 90 PV. |
+| Défense · Réaction | Esquive passive 25 %, blocage 45 % de chances d’absorber 60 % du coup, épines 200 %, ténacité 75 %. |
+| Mobilité · Vitesse et sort | Déplacement +35 %, régénération d’énergie +60 %, coût du sort −40 %. |
+| Mobilité · Esquive | À chaque esquive, jusqu’à 65 % de chances de devenir furtif pendant 1,5 s, 65 % de devenir inarrêtable pendant 2 s et 30 % de devenir invulnérable pendant 1 s. |
+| Altérations · Dégâts continus | Saignement, poison et brûlure infligent chacun jusqu’à 90 % des dégâts de l’impact sur 3 s. |
+| Altérations · Contrôles | Le gel ralentit la cible de 45 % au maximum. Étourdissement, immobilisation, peur et charme ont chacun jusqu’à 25 % de chances de se déclencher, silence et aveuglement jusqu’à 40 %. |
+| Altérations · Affaiblissement | Pendant 3 s, vulnérabilité jusqu’à +35 % de dégâts reçus, faiblesse jusqu’à −30 % de dégâts infligés et hémorragie jusqu’à −90 % de soins reçus. |
+
+Dans **Équipement** et **Butin**, la liste de tri permet de filtrer les pièces par effet. Les choix du grimoire correspondent aux effets présents sur les pièces disponibles. Si aucune pièce ne correspond dans l’emplacement sélectionné, le filtre ouvre le premier emplacement qui contient une pièce compatible.
+
+### Choisir ses effets
+
+Les **dégâts physiques** renforcent les frappes de Néri et d’Orin et leurs Échos. Les **dégâts magiques** renforcent les tirs de Lyra, ses Échos et les sorts des trois héros. La pénétration ignore une part de la défense correspondante. La précision élargit l’arc des frappes ou la zone de contact des étoiles.
+
+Les impacts des attaques, Échos et sorts peuvent être critiques. La protection des ennemis, déjà incluse dans les dégâts de base, varie de 12 à 35 % selon le monstre et le type de dégâts. Les deux défenses des gardiens valent 30 %.
+
+L’**armure physique** protège des charges, des frappes au sol et des balayages. La résistance magique atténue notamment les projectiles, les anneaux et les chaînes. Le bouclier se recharge à chaque lieu. En campagne et en essai, les coups du chevalier noir, les frappes au sol et les chaînes qui retirent des PV ralentissent la marche de 35 % pendant 0,8 s. La ténacité raccourcit cette entrave. L’effet Inarrêtable en protège le héros.
+
+Les gardiens subissent les **contrôles** des équipements deux fois moins longtemps. En campagne et en essai, un monstre blessé récupère la moitié des PV qu’il retire au héros, après arrondi. L’hémorragie réduit ce soin. Le saignement inflige des dégâts physiques sur la durée, le poison des dégâts toxiques et la brûlure des dégâts de feu.
+
+L’**énergie du sort** se reconstitue jusqu’à 100 points sur la durée de recharge du sort. Réduire le coût de 10 % permet de relancer le sort dès 90 points. Après un premier lancer à pleine jauge, il reste donc 10 points. Accélérer la régénération permet d’atteindre le seuil plus tôt. Les attaques de base et l’esquive restent gratuites.
 
 ## Les sept emplacements
 
@@ -37,7 +78,7 @@ Ouvrir **Sanctuaire → Éléments** ou ajouter `#elements` à l’adresse du je
 
 **Dégâts.** Les bonus des cinq éléments s’additionnent sur les frappes, les tirs, les Échos et les sorts. La faiblesse du secteur multiplie uniquement le bonus correspondant par 1,5. Aux Forges, +10 % d’eau et +8 % de vent donnent donc +23 % de dégâts. Le jeu arrondit le résultat final à l’entier le plus proche.
 
-**Résistances.** Les résistances des sept emplacements s’additionnent par élément, jusqu’à 75 %. Après l’armure, seule la résistance à l’attaque du secteur réduit les dégâts. Aux Forges, 25 % de résistance au feu ramènent un coup de 20 à 15 PV. Un coup qui touche inflige au moins 1 PV.
+**Résistances.** Les résistances des sept emplacements s’additionnent par élément, jusqu’à 75 %. Après l’armure et les réductions de dégâts, seule la résistance élémentaire correspondant au secteur s’applique. Aux Forges, 25 % de résistance au feu ramènent un coup de 20 à 15 PV avant le bouclier. Celui-ci peut absorber le coup entier.
 
 Chaque effet tiré sur une pièce de butin a **35 % de chances** d’être élémentaire. Parmi les effets élémentaires, 70 % renforcent les dégâts sur les armes et les anneaux. Sur les armures et les casques, 70 % renforcent une résistance. Les amulettes et les bottes répartissent les deux à parts égales. Les dix effets sont possibles sur chaque type de pièce. Une pièce peut cumuler dégâts et résistance du même élément, sans répéter un effet.
 
@@ -51,11 +92,12 @@ Chaque effet tiré sur une pièce de butin a **35 % de chances** d’être élé
 
 ## La Forge des braises
 
-Ouvrir **Sanctuaire → Forge** ou ajouter `#forge` à l’adresse du jeu. Depuis la fiche d’une pièce en réserve, choisir **Gérer → Retoucher un effet**. Seules les trouvailles de campagne déjà en réserve peuvent être retouchées. Les pièces de collection sont exclues. Si la réserve est vide, l’atelier propose des exemples gratuits.
+Ouvrir **Sanctuaire → Forge** ou ajouter `#forge` à l’adresse du jeu. Depuis la fiche d’une pièce en réserve, choisir **Gérer → Retoucher un effet**. Seules les trouvailles de campagne déjà en réserve peuvent être retouchées. Les pièces de collection sont exclues. Six exemples gratuits permettent de simuler une retouche, même avec une réserve vide.
 
-1. Choisir la pièce, l’effet à modifier et l’onglet **Classique**, **Dégâts** ou **Résistances**. **Graver** remplace l’effet par un autre bonus compatible et absent de la pièce. Sa valeur est la moyenne du minimum et du maximum pour cette rareté, arrondie à l’entier inférieur. **Polir** porte l’effet actuel au maximum de sa rareté s’il ne l’a pas déjà atteint.
-2. Comparer les caractéristiques du héros avant et après la retouche, comme s’il portait la pièce dans les deux cas. **Essayer** lance un duel gratuit avec une copie de l’équipement du prochain départ et la retouche proposée. L’onglet **Classique** donne accès au Veilleur. Les deux autres permettent de choisir l’un des cinq gardiens. Le duel ne rapporte rien et laisse la campagne et la Tour intactes.
-3. Vérifier le prix en fragments et confirmer pour appliquer la retouche. Annuler ne coûte rien. La pièce conserve ses autres effets, son rang, sa rareté et sa protection.
+1. Choisir la pièce et l’effet à modifier. Les onglets **Classique**, **Dégâts** et **Résistances** regroupent les bonus historiques. Dans **Attaque**, **Défense**, **Mobilité** et **Altérations**, parcourir les nouveaux effets avec les flèches ou ouvrir la liste pour accéder directement à l’un d’eux. Vérifier la plage de valeurs et le plafond du cumul.
+2. **Graver** remplace l’effet par un autre bonus compatible et absent de la pièce. Sa valeur est la moyenne du minimum et du maximum pour cette rareté, arrondie à l’entier inférieur. **Polir** porte l’effet actuel au maximum de sa rareté s’il ne l’a pas déjà atteint.
+3. Comparer les caractéristiques du héros avant et après la retouche, comme s’il portait la pièce dans les deux cas. **Essayer** lance un duel gratuit avec une copie de l’équipement du prochain départ et la retouche proposée. L’onglet **Classique** donne accès au Veilleur. Les six autres permettent de choisir l’un des cinq gardiens. Le duel ne rapporte rien et laisse la campagne et la Tour intactes.
+4. Vérifier le prix en fragments et confirmer pour appliquer la retouche. Annuler ne coûte rien. La pièce conserve ses autres effets, son rang, sa rareté et sa protection.
 
 | Rareté | Graver | Polir |
 | --- | ---: | ---: |
@@ -125,7 +167,7 @@ Toucher le portrait en haut à gauche de l’accueil ou ouvrir **Sanctuaire → 
 
 - **Néri** frappe au corps à corps. Son Écho répète le coup à 70 % de sa puissance ou à 100 % après une esquive parfaite.
 - **Orin** peut bloquer un coup pendant 1,2 s lorsqu’il crée un Écho. Sa garde se recharge en 3,6 s et ne se consomme pas sur une esquive parfaite. Son double inflige 15 % de dégâts de moins que celui de Néri.
-- **Lyra**, mage des astres, tire à **17 m**. La visée assistée cible par défaut l’ennemi le plus proche à portée, même en reculant. Désactiver **Visée assistée** dans les réglages pour tirer dans la direction de Lyra.
+- **Lyra**, mage des astres, tire à **17 m** avant les bonus de portée. La visée assistée cible par défaut l’ennemi le plus proche à portée, même en reculant. Désactiver **Visée assistée** dans les réglages pour tirer dans la direction de Lyra.
 
 ### Essayer Lyra
 
@@ -135,7 +177,7 @@ La caméra suit les déplacements de Lyra. Changer de cible ou lancer une salve 
 
 Maintenir **l’étoile turquoise** ou **J**. Au troisième tir, Lyra lance trois étoiles à la fois. Avec l’assistance, les deux étoiles latérales cherchent d’autres cibles. À défaut, elles partent en éventail. Chaque ennemi ne peut subir qu’un impact par salve. Esquiver juste après ce tir pour que l’Écho répète la salve.
 
-Les bonus de dégâts de lame et de vitesse de frappe renforcent les tirs. **Lame sépulcrale** porte le troisième tir et son Écho à 23,8 m. Brasier et Nova funèbre restent des sorts distincts.
+Les bonus classiques de dégâts de lame et de vitesse de frappe renforcent les tirs. **Lame sépulcrale** porte le troisième tir et son Écho à 23,8 m avant les bonus de portée. Brasier et Nova funèbre restent des sorts distincts.
 
 ## Les Contrats de Vesper
 
@@ -183,7 +225,7 @@ La première pièce tombe au plus tard au sixième ennemi vaincu de chaque expé
 | Légendaire | 4 | +13 à 16 % | 4 % | 8 % | 25 % |
 | Mythique | 5 | +17 à 22 % | 1 % | 2 % | 5 % |
 
-Pour chaque effet, la plus petite valeur d’un palier dépasse la plus grande du précédent. En plus des [effets élémentaires](#les-cinq-éléments), le tirage peut modifier les dégâts de lame, du sort ou des Échos, la durée de frappe, les PV maximum, le soin tous les cinq ennemis ou la recharge du sort ou de l’esquive. Les réductions de durée se multiplient entre elles. Ouvrir **Grimoire → Rareté du butin** ou ajouter `#butin` à l’adresse pour consulter cinq exemples.
+Pour chaque effet, la plus petite valeur d’un palier dépasse la plus grande du précédent. Les huit bonus classiques modifient les dégâts de lame, du sort ou des Échos, la durée de frappe, les PV maximum, le soin tous les cinq ennemis ou la recharge du sort ou de l’esquive. Les réductions de durée se multiplient entre elles. Consulter le [grimoire des effets](#le-grimoire-des-effets) pour les nouveaux bonus. Ouvrir **Grimoire → Rareté du butin** ou ajouter `#butin` à l’adresse pour consulter cinq exemples.
 
 Au bilan, les pièces ramassées rejoignent **Sanctuaire → Équipement**, même après une défaite ou un abandon. Elles restent distinctes des 18 pièces de collection. La réserve accueille 180 pièces générées. S’il manque de la place, les nouvelles pièces portées passent en premier, puis les plus rares. Le surplus est transformé en fragments. Les anciennes pièces restent intactes. **Recyclage** permet de vérifier et recycler ensemble les pièces normales et magiques, en préservant les pièces portées, protégées ou déjà renforcées.
 
@@ -233,7 +275,9 @@ Le reliquaire s’ouvre après la première salle. Il recueille un fragment par 
 
 La progression est locale à chaque navigateur et adresse. Pour changer d’appareil ou passer du fichier HTML au site, choisir **Réglages → Exporter** dans la version de départ, puis **Réglages → Importer** dans la nouvelle. Vérifier le fichier avant de confirmer le remplacement.
 
-La version 0.12.1 reprend les sauvegardes de la 0.1 à la 0.12.0. Le schéma 7 ajoute quatre emplacements vides au sanctuaire et dans la campagne en cours. Les anciens talismans deviennent des amulettes. Chaque objet conserve son identifiant, ses effets et ses retouches. Les contrats, Corvin, l’ascension en cours, les records et le Nimbe sont conservés. La Tour garde son équipement de prêt.
+La version 0.13.0 reprend les sauvegardes de la 0.1 à la 0.12.1 et conserve le schéma 7. À l’import d’un profil antérieur au schéma 7, les anciens talismans deviennent des amulettes et quatre emplacements vides s’ajoutent au sanctuaire et à la campagne. Chaque objet conserve son identifiant, ses effets et ses retouches. Les contrats, Corvin, l’ascension en cours, les records et le Nimbe sont conservés. La Tour garde son équipement de prêt.
+
+La reprise conserve le bouclier restant, l’énergie du sort et les altérations en cours. Retirer puis remettre une pièce pendant un combat ne restaure pas les points de bouclier consommés. Pour rouvrir une sauvegarde contenant les nouveaux effets, utiliser la version 0.13.0 ou une version ultérieure compatible.
 
 Les étoiles de Lyra en vol poursuivent leur trajectoire à la reprise sans toucher une seconde fois les mêmes adversaires. Les équipements déjà ramassés dans une partie en cours restent dans le sac. Un combat suspendu conserve ses vagues. Les nouvelles hordes arrivent au lieu suivant. La reprise conserve aussi les cristaux et les équipements au sol ou en vol et les cartes déjà tirées, même depuis un ancien écran de choix. Les versions antérieures à la 0.6.3 ne reconnaissent pas Lyra. Certains navigateurs refusent le stockage des fichiers locaux. Utiliser alors l’export manuel avant de fermer.
 
@@ -259,10 +303,15 @@ Utiliser Node.js 20 ou plus récent. Aucun paquet à télécharger. Depuis la ra
 sh tools/check.sh
 ```
 
-Pour vérifier le suivi de Lyra, les bords de carte et la rotation de l’écran, lancer `node tests/camera.cjs`. Pour vérifier l’équipement, lancer `node tests/gear.cjs` pour les sept emplacements, `node tests/armory.cjs` pour les parcours du sac et `node tests/elements.cjs` pour les cinq éléments. Sous Windows, exécuter les commandes Node de `tools/check.sh` une par une. Pour tester la Forge des braises, lancer `node tests/reforge.cjs`. Pour la Tour, lancer `node tests/towerbattle.cjs` puis `node tests/tower.cjs`. Pour une simple reconstruction, `node tools/build.mjs` suffit. Le script historique `python3 tools/build.py` reproduit également le document. Le résultat est `dist/index.html`. Pour examiner les tailles d’écran, copier ce fichier sous le nom `tests/play.html` puis ouvrir `tests/mobile.html`. Le simulateur facultatif `tests/economie.html` est indépendant. Il ne modifie aucun profil et ne déclenche aucun achat.
+Pour tester les effets en combat, lancer `node tests/arcana.cjs`. Les 126 associations du grimoire se vérifient avec `node tests/runeui.cjs`. Pour la Forge des braises, lancer `node tests/reforge.cjs` et `node tests/forgeui.cjs`. Les tirages et les comparaisons se vérifient avec `node tests/loot.cjs` et `node tests/compare.cjs`.
+
+Pour vérifier le suivi de Lyra, les bords de carte et la rotation de l’écran, lancer `node tests/camera.cjs`. Pour vérifier l’équipement, lancer `node tests/gear.cjs` pour les sept emplacements, `node tests/armory.cjs` pour les parcours du sac et `node tests/elements.cjs` pour les cinq éléments. Pour la Tour, lancer `node tests/towerbattle.cjs` puis `node tests/tower.cjs`. Sous Windows, exécuter les commandes Node de `tools/check.sh` une par une.
+
+Pour une simple reconstruction, `node tools/build.mjs` suffit. Le script historique `python3 tools/build.py` reproduit également le document. Le résultat est `dist/index.html`. Pour examiner les tailles d’écran, copier ce fichier sous le nom `tests/play.html` puis ouvrir `tests/mobile.html`. Le simulateur facultatif `tests/economie.html` est indépendant. Il ne modifie aucun profil et ne déclenche aucun achat.
 
 - `src/world.js` décrit les lieux et les trajets. `src/terrain.js`, `src/monuments.js` et `src/atlas.js` dessinent le paysage et les cartes.
 - `src/voyage.js` gère les combats, les tirages par graine et les choix de salle à 60 pas par seconde.
+- `src/arcana.js` applique les effets en combat. `src/runeui.js` et `src/runeui.css` présentent le grimoire des effets et l’essai gratuit.
 - `src/tower.js` définit les étages, les récompenses et les records. `src/towerart.js`, `src/towerui.js` et `src/tower.css` présentent la Tour.
 - `src/shards.js` gère les cristaux et la trajectoire d’attraction commune aux cristaux et aux équipements.
 - `src/loot.js` gère les tirages, les affinités élémentaires et le ramassage du butin. `src/itemart.js` dessine leurs icônes.

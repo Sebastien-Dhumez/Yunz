@@ -4,12 +4,12 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const assert=require('node:assert/strict');
 const src=f=>fs.readFileSync(path.resolve(__dirname,'../src',f+'.js'),'utf8');
 const load=vm.runInThisContext('(globalThis=>{'+
- ['loot','tower','profile','world','shards','contracts','rpg','voyage','compare','reforge'].map(src).join('\n')+
+ ['loot','tower','profile','world','shards','contracts','rpg','arcana','voyage','compare','reforge'].map(src).join('\n')+
  '\nreturn {P:Profile,L:Loot,T:Tower,G:RPG,V:Voyage,C:Compare,F:Reforge}})');
 const {P,L,T,G,V,C,F}=load({}),pilot=require('./towerpilot.cjs')(V);
 const copy=o=>JSON.parse(JSON.stringify(o)),idle={x:0,y:0};
 const engrave=[8,14,24,40,65],polish=[5,9,16,26,42];
-const keys=['attack','speed','echo','spell','dash','cd','hp','heal',...L.elements,...L.elements.map(L.resistKey)];
+const keys=['attack','speed','echo','spell','dash','cd','hp','heal',...L.elements,...L.elements.map(L.resistKey),...Object.keys(L.runes)];
 function rejected(d,q){
  const before=copy(d);
  assert.equal(F.commit(d,q),false);
@@ -32,7 +32,7 @@ for(const item of pieces.values()){
    assert.equal(new Set(choices.map(o=>o.key)).size,choices.length);
    for(const key of keys){
      const candidate=copy(item),allowed=[];
-     for(let v=1;v<=40;v++){
+     for(let v=1;v<=60;v++){
        candidate.mods[index]=[key,v];
        if(L.valid(candidate))allowed.push(v)
      }

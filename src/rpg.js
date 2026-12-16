@@ -145,8 +145,10 @@ const RPG=(()=>{
    return (d.stash?.length||0)+reserved<Loot.CAP
  }
  function switchGear(r,slot,gear){
+   const before=Arcana.energy(r);
    r.loadout={...r.loadout,gear:r.loadout.gear.map((g,i)=>slot===i?gear:g)};
    r.stats=stats(r.loadout);
+   Arcana.setGear(r,false,before);
    r.maxHP=(r.rank?110:100)+r.stats.hp;
    // Changer de pièce ne remplit ni la barre de vie ni les sorts.
    r.hp=Math.min(r.hp,r.maxHP);

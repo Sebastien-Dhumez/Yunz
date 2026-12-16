@@ -37,7 +37,6 @@ const Loot=(()=>{
  const resistKey=k=>'res'+k[0].toUpperCase()+k.slice(1);
  const defences=elements.map(resistKey);
  const elementKey=k=>elements.includes(k)?k:elements[defences.indexOf(k)]??null;
- const pools=classics.map(keys=>keys.concat(elements,defences));
  // Attaques des ennemis, puis vulnérabilité commune à tout le secteur.
  const affinities=[
    {attack:'earth',weak:'wind'},{attack:'water',weak:'lightning'},{attack:'wind',weak:'fire'},
@@ -75,6 +74,58 @@ const Loot=(()=>{
    bands[k]=[4,7,10,14,18,23];
    bands[resistKey(k)]=[6,9,13,17,21,26]
  }
+ // Une seule définition pour le tirage, les limites de cumul, la comparaison
+ // et les explications de la forge. Le plafond s'applique à la tenue complète.
+ const runes={};
+ const life=[1,2,3,4,5,7],low=[1,3,5,7,9,12],mid=[3,6,9,13,17,23],high=[5,10,15,21,28,36];
+ const family=group=>(key,name,range,cap,info,unit='%')=>{
+   runes[key]={name,group,unit,cap,info};bands[key]=range
+ };
+ const offenseRune=family('Attaque');
+ offenseRune('crit','Chance de critique',mid,60,'Un coup critique inflige 150 % des dégâts habituels avant bonus.');
+ offenseRune('critDmg','Dégâts critiques',high,150,'Ajoute ce bonus aux 150 % de dégâts de base d’un coup critique.');
+ offenseRune('physical','Dégâts physiques',mid,100,'Renforce les frappes de Néri et d’Orin et celles de leurs Échos.');
+ offenseRune('magic','Dégâts magiques',mid,100,'Renforce les tirs de Lyra, ses Échos et les sorts des trois héros.');
+ offenseRune('armorPen','Pénétration d’armure',high,75,'Ignore une partie de l’armure adverse lors des dégâts physiques.');
+ offenseRune('magicPen','Pénétration magique',high,75,'Ignore une partie de la résistance adverse lors des dégâts magiques.');
+ offenseRune('drain','Vol de vie',life,18,'Rend une part des dégâts de tes attaques directes sous forme de PV.');
+ offenseRune('omni','Omnivampirisme',life,12,'Rend une part de tous les dégâts infligés, y compris les dégâts sur la durée.');
+ offenseRune('reach','Portée d’attaque',low,30,'Allonge la portée des frappes et des tirs.');
+ offenseRune('area','Zone d’effet',mid,50,'Élargit le rayon de Brasier et de Nova funèbre.');
+ offenseRune('accuracy','Précision',mid,60,'Élargit la zone de contact des étoiles et l’arc des frappes.');
+ const defenseRune=family('Défense');
+ defenseRune('defense','Armure physique',mid,45,'Réduit les dégâts physiques reçus.');
+ defenseRune('ward','Résistance magique',mid,45,'Réduit les dégâts magiques reçus.');
+ defenseRune('regen','Régénération',life,8,'Restaure des points de vie chaque seconde de combat.','PV/s');
+ defenseRune('shield','Bouclier',high,90,'Absorbe les dégâts avant la vie. Se recharge à chaque lieu.','PV');
+ defenseRune('dodge','Esquive passive',low,25,'Chance d’éviter entièrement un coup reçu.');
+ defenseRune('block','Blocage',mid,45,'Chance de bloquer 60 % des dégâts d’un coup.');
+ defenseRune('thorns','Épines',[8,15,24,34,46,61],200,'Renvoie à l’attaquant un pourcentage des PV perdus.');
+ defenseRune('mitigation','Réduction des dégâts',low,25,'Réduit les dégâts reçus, quelle que soit leur nature.');
+ defenseRune('tenacity','Ténacité',high,75,'Réduit la durée de l’entrave causée par les coups puissants.');
+ const movementRune=family('Mobilité');
+ movementRune('move','Déplacement',low,35,'Augmente la vitesse de marche en combat et en exploration.');
+ movementRune('energy','Régénération d’énergie',mid,60,'Accélère la récupération de l’énergie du sort.');
+ movementRune('cost','Coût du sort',low,40,'Diminue l’énergie nécessaire pour lancer le sort.');
+ movementRune('stealth','Furtivité',high,65,'À l’esquive, chance de ne plus être ciblé pendant 1,5 s.');
+ movementRune('unstoppable','Inarrêtable',high,65,'À l’esquive, chance de devenir insensible aux entraves pendant 2 s.');
+ movementRune('invuln','Invulnérabilité',low,30,'À l’esquive, chance de devenir invulnérable pendant 1 s.');
+ const statusRune=family('Altérations');
+ statusRune('bleed','Saignement',high,90,'Ajoute une part des dégâts de l’impact en dégâts physiques sur 3 s.');
+ statusRune('poison','Poison',high,90,'Ajoute une part des dégâts de l’impact en dégâts toxiques sur 3 s.');
+ statusRune('burn','Brûlure',high,90,'Ajoute une part des dégâts de l’impact en dégâts de feu sur 3 s.');
+ statusRune('chill','Gel',mid,45,'Ralentit la cible pendant 2 s.');
+ statusRune('stun','Étourdissement',low,25,'À l’impact, chance de neutraliser la cible pendant 0,7 s.');
+ statusRune('root','Immobilisation',low,25,'À l’impact, chance de clouer la cible au sol pendant 1,2 s.');
+ statusRune('silence','Silence',mid,40,'À l’impact, chance de priver la cible de compétences pendant 1,8 s.');
+ statusRune('blind','Aveuglement',mid,40,'À l’impact, chance de faire rater les attaques simples pendant 1,5 s.');
+ statusRune('fear','Peur',low,25,'À l’impact, chance de faire fuir la cible pendant 0,9 s.');
+ statusRune('charm','Charme',low,25,'Chance de retourner la cible contre un allié proche pendant 1,6 s. Seule, elle reste distraite.');
+ statusRune('vulnerable','Vulnérabilité',low,35,'Augmente les dégâts reçus par la cible pendant 3 s.');
+ statusRune('weakness','Faiblesse',low,30,'Réduit les dégâts infligés par la cible pendant 3 s.');
+ statusRune('hemorrhage','Hémorragie',high,90,'Pendant 3 s, la cible récupère moins de PV quand elle te blesse.');
+ const runeKeys=Object.keys(runes);
+ const pools=classics.map(keys=>keys.concat(elements,defences,runeKeys));
  const effects={
    attack:v=>'+'+v+' % de dégâts de lame',
    hp:v=>'+'+v+' PV maximum',
@@ -92,6 +143,10 @@ const Loot=(()=>{
    effects[resistKey(k)]=v=>'+'+v+' % de résistance '+resistanceNames[i]
  });
  function describe(key,value,hero){
+   if(Object.hasOwn(runes,key)){
+     const {name,unit}=runes[key];
+     return name+' '+(key==='cost'?'−':'+')+value+' '+unit
+   }
    if(hero===2&&key==='attack')return '+'+value+' % de dégâts de tir';
    if(hero===2&&key==='speed')return '−'+value+' % de durée des tirs';
    return effects[key](value)
@@ -152,6 +207,16 @@ const Loot=(()=>{
      const [key]=choices.splice(draw(choices.length),1),b=bands[key];
      mods[i]=[key,b[tier]+draw(b[tier+1]-b[tier])]
    }
+   // Conserver les lignes élémentaires à l'identique. Parmi les 65 % de
+   // lignes restantes, 30 parts restent classiques et 35 deviennent runiques.
+   if(r.loadout.gear?.length===7){
+     const available=runeKeys.slice();
+     for(let i=0;i<mods.length;i++){
+       if(elementKey(mods[i][0])||draw(65)<30)continue;
+       const [key]=available.splice(draw(available.length),1),b=bands[key];
+       mods[i]=[key,b[tier]+draw(b[tier+1]-b[tier])]
+     }
+   }
    const id=FIRST+3*((r.loadout.lootBase??0)+e.id-1)+slot%3;
    return {id,tier,name,mods,level:0,locked:false,...(slot>=3?{kind:slot}:{})}
  }
@@ -210,6 +275,7 @@ const Loot=(()=>{
      for(const [key,v] of piece.mods){
        if(key==='speed'||key==='cd'||key==='dash')stats[key]*=1-v/100;
        else if(key==='echo')stats.echo+=v/100;
+       else if(Object.hasOwn(runes,key))stats[key]=Math.min(runes[key].cap,(stats[key]??0)+v);
        else stats[key]=(stats[key]??0)+v
      }
    }
@@ -218,6 +284,6 @@ const Loot=(()=>{
  }
  const pool=slot=>pools[slot].slice();
  const range=(key,tier)=>[bands[key][tier],bands[key][tier+1]-1];
- return {kind,fits,elements,resistKey,elementKey,elementNames,elementColors,affinity,bonus,protect,dominant,contribution,
+ return {kind,fits,runes,elements,resistKey,elementKey,elementNames,elementColors,affinity,bonus,protect,dominant,contribution,
    CAP,FIRST,ordinal,tiers,colors,title,describe,valid,roll,drop,step,guardian,waiting,target,sample,apply,salvage,odds,pool,range}
 })();

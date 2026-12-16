@@ -4,7 +4,7 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const assert=require('node:assert/strict');
 const src=f=>fs.readFileSync(path.resolve(__dirname,'../src',f+'.js'),'utf8');
 const {V,World,createCamera}=vm.runInThisContext('(()=>{'+
-  ['world','shards','loot','contracts','rpg','voyage','camera'].map(src).join('\n')+
+  ['world','shards','loot','contracts','rpg','arcana','voyage','camera'].map(src).join('\n')+
   '\nreturn {V:Voyage,World,createCamera}})()');
 const idle={x:0,y:0};
 const lyra=()=>V.start(47,0,[],{area:0,hero:2,level:1,gear:[[0,0],[1,0],[2,0]],skill:'burst'});

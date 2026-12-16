@@ -1,5 +1,5 @@
 {
-  "version": "0.12.1",
+  "version": "0.13.0",
   "sortie": "dist/index.html",
   "ressources": [
     {
@@ -20,6 +20,8 @@
         "src/observatory.css",
         "src/elements.css",
         "src/elements.js",
+        "src/runeui.js",
+        "src/runeui.css",
         "src/forge.css",
         "src/forgeui.js",
         "src/tower.css",
@@ -43,6 +45,7 @@
         "src/itemart.js",
         "src/camera.js",
         "src/effects.js",
+        "src/arcana.js",
         "src/shards.js",
         "src/world.js",
         "src/terrain.js",

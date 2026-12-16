@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const source=name=>fs.readFileSync(path.join(__dirname,'../src',name+'.js'),'utf8');
 const script=new vm.Script("'use strict';\n"+
-  ['loot','tower','profile','world','shards','contracts','rpg','voyage','compare','itemart','armory','towerui','reforge','forgeui','elements','ui'].map(source).join('\n')+
+  ['loot','tower','profile','world','shards','contracts','rpg','arcana','voyage','compare','itemart','armory','towerui','reforge','forgeui','elements','runeui','ui'].map(source).join('\n')+
   '\n;({UI,d:Profile.data,G:RPG,L:Loot,V:Voyage,C:Compare})');
 
 const clean=s=>s.replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim();
@@ -189,6 +189,7 @@ function checkValues(view,rows){
 for(const field of [false,true]){
   const {d,G,L,UI,V,render,gear,order}=load();
   const items=[];
+  for(const [i,k] of ['poison','crit','energy','speed','hp','cd'].entries())items.push({id:18+4*i,tier:0,level:0,name:0,locked:false,mods:[[k,L.range(k,0)[0]]]});
   for(const key of L.elements)for(const slot of [0,1,2])for(const def of [false,true]){
     const id=18+3*items.length+slot;
     items.push({id,tier:0,level:0,name:0,locked:false,mods:[[def?L.resistKey(key):key,def?7:4]]})
@@ -199,6 +200,13 @@ for(const field of [false,true]){
     render(()=>UI.finds('resume'))
   }else{
     d.stash=items;render(()=>UI.bag(0))
+  }
+  for(const [i,k] of ['poison','crit','energy','speed','hp','cd'].entries()){
+    const jump=order(k);
+    assert(jump.actions.includes((field?'found':'item')+items[i].id));
+    const view=gear('slot'+i%3);
+    assert.deepEqual(view.actions.filter(a=>/^(item|found)\d+$/.test(a)),[(field?'found':'item')+items[i].id]);
+    assert.ok(view.text.includes(L.describe(...items[i].mods[0])));
   }
   for(const key of L.elements){
     order(key);

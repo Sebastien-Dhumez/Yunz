@@ -11,7 +11,8 @@ const Compare=(()=>{
    ['dash','Recharge esquive','s'],
    ['heal','Soin / 5 ennemis','PV'],
    ['armor','Dégâts bloqués',''],
-   ['leech','Vol de vie',''],
+   ['leech','Soin au 3ᵉ coup',''],
+   ...Object.entries(Loot.runes).map(([key,{name,unit}])=>[key,name,unit]),
    ...Loot.elements.flatMap(key=>{
      const name=Loot.elementNames[key].toLowerCase();
      return [[key,key==='water'?'Dégâts d’eau':'Dégâts de '+name,'%'],
@@ -19,7 +20,7 @@ const Compare=(()=>{
    })
  ];
  const mageLabels={attack:'Dégâts de tir',speed:'Durée du tir'};
- const shorter=key=>key==='speed'||key==='cd'||key==='dash';
+ const shorter=key=>key==='speed'||key==='cd'||key==='dash'||key==='cost';
  const bare={level:1,gear:RPG.slots.map(()=>[-1,0])};
  const base=RPG.stats(bare);
 
@@ -36,6 +37,7 @@ const Compare=(()=>{
    // Les puissances et la durée des frappes sont exprimées en pourcentage
    // de leur base. Les temps de recharge sont les durées complètes en combat.
    return {...stats,hp:stats.hp+(rank?110:100),speed:stats.speed*100,echo:stats.echo*100,
+     critDmg:150+(stats.critDmg??0),cost:100-(stats.cost??0),
      cd:Voyage.cooldown({loadout,stats,powers})}
  }
  function rows(loadout,item,rank=0,powers=[],slot){
@@ -79,7 +81,7 @@ const Compare=(()=>{
        if(stats.leech)list[key]='+2 PV au 3ᵉ coup (délai 2 s)';
        continue
      }
-     if(Loot.elementKey(key)){
+     if(Loot.elementKey(key)||Object.hasOwn(Loot.runes,key)){
        if(stats[key])list[key]=Loot.describe(key,stats[key],hero);
        continue
      }

@@ -4,7 +4,7 @@
 const fs = require('node:fs'), path = require('node:path');
 const vm = require('node:vm'), assert = require('node:assert/strict');
 const src = f => fs.readFileSync(path.resolve(__dirname, '../src',f+'.js'),'utf8');
-const {G,V,World,Shards,Loot} = vm.runInThisContext('(()=>{'+['world','shards','loot','contracts','rpg','voyage'].map(src).join('\n')+'\nreturn {G:RPG,V:Voyage,World,Shards,Loot}})()');
+const {G,V,World,Shards,Loot} = vm.runInThisContext('(()=>{'+['world','shards','loot','contracts','rpg','arcana','voyage'].map(src).join('\n')+'\nreturn {G:RPG,V:Voyage,World,Shards,Loot}})()');
 const loadProfile=vm.runInThisContext('((localStorage,Date,globalThis)=>{'+src('loot')+'\n'+src('profile')+'\nreturn Profile})');
 const clone = o=>JSON.parse(JSON.stringify(o));
 // Depuis le schéma 7, les pièces existantes restent à leur place. Le casque,

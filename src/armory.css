@@ -66,6 +66,10 @@
 .wardOrder select{appearance:none;-webkit-appearance:none;color:#ffde9e;border-radius:6px;border:1px solid #805640;background:#241628;font:700 .9em Nunito,sans-serif;cursor:pointer;min-height:44px;padding:5px 29px 5px 10px;width:100%}
 .wardFilter .wardElement{position:absolute;left:10px;top:50%;transform:translateY(-50%);pointer-events:none}
 .wardFilter .wardElement+select{padding-left:34px}
+.wardByEffect{width:63%;max-width:16em}
+.wardByEffect span{display:flex;align-items:center;padding:4px 27px 4px 34px;border-radius:6px;border:1px solid #805640;background:#241628;min-height:44px;font:700 .88em/1.12 Nunito,sans-serif;color:#ffde9e;overflow-wrap:anywhere}
+.wardByEffect select{position:absolute;inset:0;height:100%;opacity:0}
+.wardByEffect:focus-within{outline:2px solid #ffefc0;border-radius:6px}
 .wardElement{color:var(--el)}
 .wardrobe .wardElement .art{display:block;color:inherit;width:1.13em;height:1.13em}
 .wardElements{vertical-align:middle;gap:3px;margin-left:6px}

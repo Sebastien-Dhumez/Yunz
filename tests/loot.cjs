@@ -58,11 +58,13 @@ for(const [type,rate,weights] of [
   weights.forEach((p,i)=>checkFrequency(freq[i],found,p));
 }
 
-// Chaque effet atteint plusieurs valeurs dans chaque tranche. Un tirage au
-// plus bas du rang supérieur dépasse le meilleur du rang précédent.
-const keys=['attack','hp','speed','spell','echo','heal','dash','cd',...L.elements,...L.elements.map(L.resistKey)];
+// Un tirage au plus bas du rang supérieur dépasse toujours le meilleur
+// du rang précédent. Certains soins progressent d'un point par palier.
+const runes=Object.keys(L.runes);
+assert.equal(runes.length,39);
+const keys=['attack','hp','speed','spell','echo','heal','dash','cd',...L.elements,...L.elements.map(L.resistKey),...runes];
 const ranges=Object.fromEntries(keys.map(k=>[k,L.tiers.map(()=>new Set())]));
-const chances=Array.from({length:6},()=>({lines:0,elem:0,offense:0}));
+const chances=Array.from({length:6},()=>({lines:0,elem:0,offense:0,runes:0}));
 const titles=new Set(),slots=chances.map(()=>new Set());
 const prices=[4,8,14,24,40];
 for(let seed=0;seed<50000;seed++){
@@ -79,24 +81,49 @@ for(let seed=0;seed<50000;seed++){
     const count=chances[L.kind(o)];count.lines++;
     if(L.elementKey(key))count.elem++;
     if(L.elements.includes(key))count.offense++;
+    if(L.runes[key])count.runes++;
     slots[L.kind(o)].add(key);
   }
 }
 for(const [i,t] of chances.entries()){
   checkFrequency(t.elem,t.lines,.35);
+  checkFrequency(t.runes,t.lines,.35);
   checkFrequency(t.offense,t.elem,[.70,.30,.50,.30,.50,.70][i])
 }
 assert.equal(titles.size,48);
 for(const [kind,pool] of slots.entries()){
-  assert.equal(pool.size,17);assert.deepEqual(pool,new Set(L.pool(kind)));
+  assert.equal(pool.size,56);assert.deepEqual(pool,new Set(L.pool(kind)));
 }
 for(const key of keys){
   let max=0;
-  for(const values of ranges[key]){
-    assert.ok(values.size>=2,key);
+  for(const [tier,values] of ranges[key].entries()){
+    const [lo,hi]=L.range(key,tier);
+    assert.ok(lo>max&&lo<=hi,key);
+    if(lo===hi)assert.ok(['drain','omni','regen'].includes(key),key);
+    assert.ok(values.size>=(lo===hi?1:2),key);
     assert.ok(Math.min(...values)>max,key);
     max=Math.max(...values);
     assert.ok(L.describe(key,max).includes(String(max)));
+  }
+}
+// Les quantités des 39 runes sont validées à l'import et cumulées sans
+// perte avant leur plafond, même si les deux anneaux portent la même rune.
+for(const key of runes){
+  const {name,unit,info,group,cap}=L.runes[key];
+  assert.ok(name&&unit&&info&&group&&Number.isInteger(cap),key);
+  for(let tier=0;tier<5;tier++){
+    const [lo,hi]=L.range(key,tier);
+    assert.ok(hi<=cap,key);
+    const other=L.elements.slice(0,tier).map(k=>[k,L.range(k,tier)[0]]);
+    const make=(v,kind=0,i=0)=>({id:L.FIRST+3*i+kind%3,name:0,tier,level:0,locked:false,mods:[[key,v],...other],
+      ...(kind>=3?{kind}:{})});
+    for(const v of [lo,hi,lo-1,hi+1,lo+.5,String(lo)])assert.equal(L.valid(make(v)),v===lo||v===hi,key);
+    const gear=[0,1,2,3,4,5,5].map((kind,i)=>{
+      const piece=make(hi,kind,i);
+      assert.ok(L.valid(piece)&&L.fits(piece,i));
+      return [piece.id,0,piece]
+    });
+    assert.equal(L.apply({},gear)[key],Math.min(cap,7*hi),key);
   }
 }
 
@@ -135,4 +162,4 @@ assert.ok(Math.abs(stats.echo-1.38)<1e-8);
 assert.ok(Math.abs(stats.speed-.95*.90)<1e-8);
 assert.ok(Math.abs(stats.cd-.88*.91)<1e-8);
 assert.ok(Math.abs(stats.dash-1.25*.85)<1e-8);
-console.log('Butin · 300 000 tirages, garantie au 6ᵉ ennemi, 5 raretés, 48 noms, 18 effets, cumuls et validation.');
+console.log('Butin · 300 000 tirages, garantie au 6ᵉ ennemi, 5 raretés, 48 noms, 57 effets, cumuls et validation.');

@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const source=name=>fs.readFileSync(path.join(__dirname,'../src',name+'.js'),'utf8');
 const {C,G,L,V}=vm.runInThisContext('(()=>{'+
-  ['world','shards','loot','contracts','rpg','voyage','compare'].map(source).join('\n')+
+  ['world','shards','loot','contracts','rpg','arcana','voyage','compare'].map(source).join('\n')+
   '\nreturn {C:Compare,G:RPG,L:Loot,V:Voyage}})()');
 const fixed=(id,level=0)=>({id,level,locked:false});
 const entry=o=>G.generated(o)?[o.id,o.level,o]:[o.id,o.level];
@@ -36,6 +36,33 @@ const empty={...initial,gear:[[-1,0],[-1,0],[-1,0]]};
 assert.deepEqual(short(C.rows(empty,fixed(4),1)),{hp:['110 PV','128 PV','+18 PV',true]});
 assert.deepEqual(short(C.rows(initial,fixed(1,1))),{hp:['100 PV','106 PV','+6 PV',true]});
 assert.deepEqual(short(C.rows(initial,fixed(8),0,[5])),{cd:['5 s','4 s','−1 s',true]});
+
+// Une pièce affiche son bonus. Sur le héros, on lit le multiplicateur
+// critique et le coût restant, avec la bonne couleur pour une réduction.
+for(const [key,{name,unit}] of Object.entries(L.runes)){
+  const value=L.range(key,0)[0],o=item(33,0,[[key,value]]);
+  const line=C.rows(initial,o).find(v=>v.key===key);
+  const before=key==='critDmg'?150:key==='cost'?100:0;
+  assert.equal(line.label,name);
+  assert.equal(line.before,before+' '+unit);
+  assert.equal(line.after,(before+(key==='cost'?-value:value))+' '+unit);
+  assert.ok(line.good&&line.delta.startsWith(key==='cost'?'−':'+'));
+  assert.deepEqual(C.effects(o),[L.describe(key,value)]);
+  assert.deepEqual(C.pairedEffects(o,null),[[L.describe(key,value),undefined]]);
+  const removed=C.rows(C.replace(initial,o),fixed(0)).find(v=>v.key===key);
+  assert.ok(!removed.good&&removed.before===line.after&&removed.after===line.before);
+}
+const vamp=(id,amount)=>item(id,4,[['omni',amount],['fire',18],['water',18],['wind',18],['earth',18]]);
+const vampKit={...initial,gear:[vamp(33,6),vamp(37,6),vamp(41,6)].map(entry)};
+assert.equal(G.stats(vampKit).omni,12);
+assert.ok(!C.rows(vampKit,fixed(0)).some(v=>v.key==='omni'),'Le plafond masque la perte excédentaire');
+assert.deepEqual(short(C.rows(C.replace(vampKit,fixed(0)),fixed(1))).omni,['12 %','6 %','−6 pts',false]);
+const fastSpell=item(33,2,[['cost',5],['energy',10],['cd',7]]);
+assert.deepEqual(short(C.rows(initial,fastSpell)),{
+  cd:['6 s','4,82 s','−1,18 s',true],
+  energy:['0 %','10 %','+10 pts',true],
+  cost:['100 %','95 %','−5 pts',true]
+});
 
 // Les pièces combinent des bonus générés, la forge et les propriétés
 // de collection. La comparaison sous Poigne du vide inclut le délai de Nova.

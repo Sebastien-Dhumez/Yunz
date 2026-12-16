@@ -6,7 +6,10 @@ const Voyage = (()=>{
   angle=(a,b)=>atan2(b.y-a.y,b.x-a.x), arc=(a,b)=>abs(atan2(sin(a-b),cos(a-b)));
  const DT=1/60,GUARD=1.2,GUARD_CD=3.6,RADIUS=205;
  const STAR_RANGE=170,STAR_SPEED=330,STAR_SPREAD=.34;
- const starRange=(combo,long)=>combo===3&&long?STAR_RANGE*1.4:STAR_RANGE;
+ const reach=(range,s)=>range*(1+(s?.reach||0)/100);
+ const starRange=(combo,long,s)=>reach(combo===3&&long?STAR_RANGE*1.4:STAR_RANGE,s);
+ const starRadius=s=>3+.12*(s?.accuracy||0);
+ const swingArc=(combo,s)=>(combo===3?1.86:1.26)*(1+(s?.accuracy||0)/100);
  const starPower=(combo,rank)=>combo===3?32:combo===2?20:rank>=2?20:18;
  // La visée reste indépendante du stick. Lyra peut reculer en tirant.
  // Le centre cherche la cible la plus proche. Les deux rayons latéraux
@@ -71,7 +74,7 @@ const Voyage = (()=>{
    r.stats=RPG.stats(r.loadout);r.sigil=[];r.hex=4;r.siphon=0;World.migrate(r);Shards.init(r);
    return r
  }
- const cooldown=r=>r.rule==='haste'?3:((r.loadout.skill==='nova'?7:6)-(r.powers.includes(5)?1:0))*r.stats.cd;
+ const {cooldown,energy}=Arcana;
  function random(r){r.rng=(Math.imul(r.rng,1664525)+1013904223)>>>0;return r.rng/4294967296}
  function prep(r,n){
    const site=World.places(r)[n-1];
@@ -84,6 +87,7 @@ const Voyage = (()=>{
    if(n===5)r.hp=min(r.maxHP,r.hp+18);
    if(r.loadout.hero===1)r.guard=r.guardCd=0;
    if(r.loadout.hero===2)r.stars=[];
+   Arcana.setGear(r,true);
    return r
  }
  function start(seed,rank=0,last=[],loadout={area:0,level:1,gear:[[0,0],[1,0],[2,0],[-1,0],[-1,0],[-1,0],[-1,0]],skill:'burst'}){
@@ -107,6 +111,19 @@ const Voyage = (()=>{
    prep(r,5);delete r.contracts;
    const p=World.goal(r);
    return Object.assign(r,{practice:true,testForge:true,travel:false,reroll:false,route:'calm',x:p.x-72,y:p.y+8})
+ }
+ // Les lignes d'essai ne sont jamais inscrites dans l'inventaire.
+ function runeTrial(hero,keys){
+   if(!RPG.isHero(hero)||!Array.isArray(keys)||!keys.length||keys.length>5||
+     new Set(keys).size!==keys.length||!keys.every(k=>typeof k==='string'&&
+       (Object.hasOwn(Loot.runes,k)||['speed','hp','cd'].includes(k))))return null;
+   const mods=keys.map(k=>[k,Loot.range(k,4)[1]]);
+   const r=start(130,4,[],{area:0,hero,level:10,gear:[[0,0],[1,0],[2,0]],skill:'burst'});
+   Loot.apply(r.stats,[[18,0,{id:18,tier:4,mods}]]);
+   r.maxHP=r.hp=110+r.stats.hp;
+   Arcana.setGear(r,true);
+   delete r.contracts;
+   return Object.assign(r,{practice:true,testForge:true,runeTrial:true,queue:['ccr','kct','b'],reroll:false})
  }
  // Un étage a son propre tirage, son équipement de prêt et une seule place.
  // Les PV restants et les pouvoirs sont fournis par la montée en cours.
@@ -244,8 +261,10 @@ const Voyage = (()=>{
      else ({x,y}=arrival(r,heading+(i+random(r)*.33)*TAU/group.length));
      const e={id:++r.uid,type,hp,max:hp,dmg,speed,rad,x,y,dir:0,state:'walk',timer:0,total:1,delay:.55+i*.29,
        hit:0,mark:0,cycle:0,stun:0,gate:0,face:0,pair:0,pairDir:0,kx:0,ky:0,kind:'',second:false,born:.32};
+     if(r.runeTrial&&type==='boss')e.max=e.hp=720;
      e.dir=angle(e,r);r.enemies.push(e)
-   })
+   });
+   if(r.runeTrial)r.waveHP=r.enemies.reduce((n,e)=>n+e.max,0)
  }
  function set(e,state,t){e.state=state;e.timer=t;e.total=t}
  function step(r,input,emit=()=>{}){
@@ -265,7 +284,7 @@ const Voyage = (()=>{
      say('clear',r,r.room)
    }
    function next(){depart(r);say('stage',r,'combat')}
-   if(r.completed&&!r.tower&&r.room<5)next();
+   if(r.completed&&!r.tower&&!r.practice&&r.room<5)next();
    if(r.hitStop>0){r.hitStop-=dt;if(input.attack)r.buffer=.12;if(!input.dash&&!input.wave)return}
    r.time+=dt;r.age+=dt;
    Loot.step(r,dt,say);
@@ -273,7 +292,8 @@ const Voyage = (()=>{
    if(picked)say('pickup',r,picked);
    for(let k of ['lock','atk','dash','ifr','hit','cd','wd','cdHeal','siphon','buffer','wait'])r[k]=max(0,r[k]-dt);
    if(r.loadout.hero===1){r.guard=max(0,r.guard-dt);r.guardCd=max(0,r.guardCd-dt)}
-   if(r.completed&&(r.room===5||r.tower)){
+   Arcana.tick(r,dt,say);
+   if(r.completed&&(r.room===5||r.tower||r.practice)){
      // Après le gardien, rester libre de marcher jusqu'à sa pièce. Le délai
      // de bilan laisse les cristaux et les équipements déjà attirés arriver.
      r.clearing=max(0,r.clearing-dt);
@@ -298,14 +318,15 @@ const Voyage = (()=>{
        if(r.wave<r.queue.length){spawn(r);say('spawn',r,r.wave)}
        else {
          liberated();
-         if(r.room===5||r.tower)return;
+         if(r.room===5||r.tower||r.practice)return;
          next()
        }
      }
    }
    const v=hypot(input.x,input.y),walk=atan2(input.y,input.x),aim=input.aim!==false;
    r.moving=v>.12;
-   if(r.dash<=0&&r.moving){if(!r.atk)r.dir=walk;const speed=(r.travel?181:103)*(r.atk?.86:1)*min(1,v)*dt;r.x+=cos(walk)*speed;r.y+=sin(walk)*speed}
+   if(r.dash<=0&&r.moving){if(!r.atk)r.dir=walk;const speed=(r.travel?181:103)*(r.atk?.86:1)*
+     (1+(r.stats.move||0)/100)*(r.arcana?.hinder ? .65 : 1)*min(1,v)*dt;r.x+=cos(walk)*speed;r.y+=sin(walk)*speed}
    function target(reach){
      let best,score=1e6;
      for(const e of r.enemies){
@@ -318,18 +339,27 @@ const Voyage = (()=>{
    function harm(e,n,source,kind,knock=0,combo=0){
      if(e.hp<=0)return;
      let boss=e.type==='boss',a=angle(e,source);
-     if(kind==='hit'||kind==='echo')n*=r.stats.attack/100;
-     if(kind==='echo')n*=r.stats.echo*(r.loadout.hero===1 ? .85 : 1);
-     if(kind==='wave'||kind==='zap')n*=r.stats.spell/100;
-     if(e.mark>0)n*=1.15;
-     if(boss&&e.state==='rest'&&arc(e.face,a)>PI/2)n*=1.4;
-     if(boss&&e.state==='stun')n*=1.25;
-     // Un seul impact et un seul arrondi, y compris pour les salves de Lyra.
-     const extra=Loot.bonus(r.stats,r.loadout.area);
-     n=extra?round(n*(100+extra)/100+1e-9):round(n);e.hp-=n;e.hit=.12;
-     if(combo===3&&power(1))e.mark=3;
-     if(knock&&!boss&&e.type!=='king'){e.kx=-cos(a)*knock;e.ky=-sin(a)*knock}
-     say('damage',e,n,kind);
+     const dot=Arcana.periodic.includes(kind),direct=!dot&&kind!=='thorns'&&kind!=='charm';
+     let crit=false;
+     if(direct){
+       if(kind==='hit'||kind==='echo')n*=r.stats.attack/100;
+       if(kind==='echo')n*=r.stats.echo*(r.loadout.hero===1 ? .85 : 1);
+       if(kind==='wave'||kind==='zap')n*=r.stats.spell/100;
+       if(e.mark>0)n*=1.15;
+       if(boss&&e.state==='rest'&&arc(e.face,a)>PI/2)n*=1.4;
+       if(boss&&e.state==='stun')n*=1.25;
+       ({n,crit}=Arcana.attack(r,e,n,kind));
+       const extra=Loot.bonus(r.stats,r.loadout.area);
+       n=extra?round(n*(100+extra)/100+1e-9):round(n);
+       if(combo===3&&power(1))e.mark=3;
+       if(knock&&!boss&&e.type!=='king'){e.kx=-cos(a)*knock;e.ky=-sin(a)*knock}
+     }
+     const dealt=min(n,e.hp);
+     e.hp-=n;e.hit=.12;
+     if(kind==='thorns')say('affix',e,'thorns',n);
+     else say(dot?'dot':crit?'crit':'damage',e,n,kind);
+     Arcana.siphon(r,kind,dealt,say);
+     if(direct&&e.hp>0)Arcana.inflict(r,e,n,say);
      if(kind==='echo'&&!(r.loadout.hero??0))Contracts.master(r,say);
      if(boss&&['hit','echo'].includes(kind)){
        if(e.pair>0&&e.pairType!==kind&&e.gate<=0&&arc(a,e.pairDir)>PI*.56){
@@ -378,7 +408,7 @@ const Voyage = (()=>{
        for(const e of r.enemies){
          if(e.hp<=0||p.skip.includes(e.id))continue;
          const x=e.x-p.x,y=e.y-p.y,along=x*ux+y*uy,side=x*uy-y*ux;
-         const inner=(e.rad+3)**2-side*side;
+         const inner=(e.rad+starRadius(r.stats))**2-side*side;
          if(inner<0)continue;
          const edge=Math.sqrt(inner),enter=max(0,along-edge);
          if(along+edge<0||enter>d||enter>=near)continue;
@@ -405,7 +435,7 @@ const Voyage = (()=>{
      let count=0;
      for(let e of r.enemies){
        if(e.hp<=0||dist(e,o)>o.range+e.rad)continue;
-       if(dist(e,o)>e.rad+7&&arc(angle(o,e),o.dir)>(o.combo===3?1.86:1.26))continue;
+       if(dist(e,o)>e.rad+7&&arc(angle(o,e),o.dir)>swingArc(o.combo,r.stats))continue;
        harm(e,o.dmg*mul,o,kind,o.combo===3?100:10,o.combo);count++
      }
      if(count)impact(o,kind,o.combo)
@@ -420,7 +450,7 @@ const Voyage = (()=>{
          r.guard=GUARD;r.guardCd=GUARD_CD;say('guard',r)
        }
      }
-     say('dash',r)
+     Arcana.dash(r,say);say('dash',r)
    }
    if(r.dash>0){r.x+=cos(r.dashDir)*dt*(r.travel?330:195);r.y+=sin(r.dashDir)*dt*(r.travel?330:195)}
    limit(r);
@@ -436,10 +466,11 @@ const Voyage = (()=>{
    if(input.wave&&r.wd<=0&&!r.dash){
      const t=target(170);if(t&&aim)r.dir=angle(r,t);
      const nova=r.loadout.skill==='nova';
-     r.wd=cooldown(r);r.usedWave=true;
+     Arcana.cast(r);r.usedWave=true;
      r.magnetTime=Shards.duration;say('magnet',r,Shards.radius(r));
      say(nova?'nova':'wave',r,r.dir,power(5));
-     let affected=r.enemies.filter(e=>nova?dist(r,e)<93+e.rad:dist(r,e)<105+e.rad&&arc(r.dir,angle(r,e))<1.38);
+     const radius=(nova?93:105)*(1+(r.stats.area||0)/100);
+     const affected=r.enemies.filter(e=>dist(r,e)<radius+e.rad&&(nova||arc(r.dir,angle(r,e))<1.38));
      for(const e of affected){
        let mark=e.mark>0;harm(e,nova?46:36,r,'wave',power(5)?-260:330);
        if(power(2)){
@@ -454,17 +485,17 @@ const Voyage = (()=>{
    if((input.attack||r.buffer>0)&&!r.lock&&!r.dash){
      r.buffer=0;r.combo=r.last&&r.time-r.last.time<.72?r.combo%3+1:1;
      if(ranged){
-       const range=starRange(r.combo,power(4));
+       const range=starRange(r.combo,power(4),r.stats);
        const guide=starAim(r,{x:r.x,y:r.y,dir:r.dir,range,combo:r.combo},aim);
        r.dir=guide.dirs[0];r.target=guide.target;
        r.atkDur=(r.combo===3?.48:.36)*r.stats.speed;
        r.last={time:r.time,dir:r.dir,combo:r.combo,dmg:starPower(r.combo,r.rank),range}
      }else{
-       const t=target(73);if(t&&aim){r.dir=angle(r,t);r.target=t.id}
+       const t=target(reach(73,r.stats));if(t&&aim){r.dir=angle(r,t);r.target=t.id}
        if(t&&dist(r,t)>t.rad+24&&aim){r.x+=cos(r.dir)*6;r.y+=sin(r.dir)*6;limit(r)}
        r.atkDur=(r.combo===3?.398:.292)*r.stats.speed;
        r.last={time:r.time,dir:r.dir,combo:r.combo,dmg:[0,r.rank>=2?14:12,16,26][r.combo],
-         range:r.combo===3?(power(4)?65:47):40};
+         range:reach(r.combo===3?(power(4)?65:47):40,r.stats)};
        say('swing',r,r.combo)
      }
      r.lock=r.atk=r.atkDur;r.struck=false
@@ -479,7 +510,7 @@ const Voyage = (()=>{
    }
    r.echoes=r.echoes.filter(g=>g.age<(power(0)?1.2:.88));
    if(ranged&&r.stars.length)moveStars();
-   function hurt(n){
+   function hurt(n,source,magic=true,heavy=false){
      if(r.ifr>0){
        if(r.dash>.044&&!r.perfect){
          r.perfect=true;r.perfects++;say('perfect',r);
@@ -490,10 +521,10 @@ const Voyage = (()=>{
      }
      // Une esquive parfaite est prioritaire et ne consomme pas la garde.
      if(r.loadout.hero===1&&r.guard>0){r.guard=0;say('block',r);Contracts.master(r,say);return}
-     n=Loot.protect(r.stats,r.loadout.area,n-r.stats.armor);r.hp=max(0,r.hp-n);r.ifr=.57;r.hit=.2;say('hurt',r,n)
+     Arcana.defend(r,source,n,magic,heavy,say,harm)
    }
    function ring(e,delay,gap){
-     r.rings.push({x:e.x,y:e.y,speed:e.type==='boss'?103:72,dmg:e.dmg,rad:-delay*103,limit:e.type==='boss'?208:107,gap,done:false})
+     r.rings.push({owner:e.id,x:e.x,y:e.y,speed:e.type==='boss'?103:72,dmg:e.dmg,rad:-delay*103,limit:e.type==='boss'?208:107,gap,done:false})
    }
    function plan(e){
      const b=e.type==='boss',a=angle(e,r);
@@ -518,52 +549,79 @@ const Voyage = (()=>{
    }
    for(let e of r.enemies){
      if(e.hp<=0)continue;
+     Arcana.pulse(e,dt,harm);
+     if(e.hp<=0)continue;
+     const h=e.hexes,slow=h?.chill?1-h.chillPct/100:1;
+     const simple=['crab','king','ray'].includes(e.type);
+     if(h?.root||h?.stun||h?.charm||h?.fear)e.kx=e.ky=0;
      for(let k of ['delay','timer','mark','hit','gate','pair','born'])e[k]=max(0,e[k]-dt);
      e.x+=e.kx*dt;e.y+=e.ky*dt;e.kx*=.87;e.ky*=.87;
      const d=dist(r,e),b=e.type==='boss',to=angle(e,r);
+     // Une interruption annule aussi le signal au sol. Une attaque déjà
+     // partie, comme un projectile, continue son trajet indépendamment.
+     if(h?.stun||h?.fear||h?.charm){
+       if(e.state==='wind'||e.state==='attack'){set(e,'walk',0);e.second=false;e.delay=.22}
+       if(!h.stun&&h.charm){
+         h.turn=max(0,h.turn-dt);
+         let ally,near=180;
+         for(const other of r.enemies)if(other!==e&&other.hp>0&&dist(e,other)<near){
+           ally=other;near=dist(e,other)
+         }
+         if(ally){
+           e.dir=angle(e,ally);
+           if(near>60&&!h.root){e.x+=cos(e.dir)*80*dt*slow;e.y+=sin(e.dir)*80*dt*slow}
+           else if(!h.turn){h.turn=.65;say('zap',e,ally.x,ally.y);harm(ally,e.dmg,e,'charm')}
+         }
+       }else if(!h.stun&&h.fear&&!h.root){
+         e.dir=to+PI;e.x-=cos(to)*74*dt*slow;e.y-=sin(to)*74*dt*slow
+       }
+       limit(e,b?18:0,r);continue
+     }
+     if(h?.silence&&!simple&&e.state==='wind'){set(e,'walk',0);e.delay=.22}
      if(e.state==='walk'){
+       if(r.arcana?.stealth)continue;
        e.dir=to;
        const goal=b?62:e.type==='ray'?142:e.type==='toad'?75:67;
        let move=d>goal?1:(e.type==='ray'&&d<76?-.65:0);
        // Les retardataires réduisent la distance sans se téléporter.
        let pace=e.speed+clamp((d-165)*.67,0,124);
-       if(e.delay<=.55){e.x+=cos(to)*pace*dt*move;e.y+=sin(to)*pace*dt*move}
+       if(e.delay<=.55&&!h?.root){e.x+=cos(to)*pace*dt*move*slow;e.y+=sin(to)*pace*dt*move*slow}
        const reach=b&&r.loadout.area===4?132:goal+12;
-       if(!e.delay&&d<=reach&&r.wait<=0&&r.enemies.filter(a=>a.state==='wind').length<2){
+       if(!e.delay&&d<=reach&&(!h?.silence||simple)&&r.wait<=0&&r.enemies.filter(a=>a.state==='wind').length<2){
          plan(e);r.wait=.37
        }
      }else if(e.state==='wind'&&e.timer<=0){
        let k=e.kind;
        set(e,'attack',k==='king'?.34:.32);
-       if(k==='ray'){r.bullets.push({x:e.x,y:e.y,vx:cos(e.dir)*94,vy:sin(e.dir)*94,life:4.6})}
+       if(k==='ray'&&!h?.blind){r.bullets.push({owner:e.id,x:e.x,y:e.y,vx:cos(e.dir)*94,vy:sin(e.dir)*94,life:4.6})}
        if(k==='volley'){
          const count=r.phase===2?3:2;
-         for(let j=-count;j<=count;j++)r.bullets.push({x:e.x,y:e.y,vx:cos(e.dir+j*.34)*86,vy:sin(e.dir+j*.34)*86,life:4.2})
+         for(let j=-count;j<=count;j++)r.bullets.push({owner:e.id,x:e.x,y:e.y,vx:cos(e.dir+j*.34)*86,vy:sin(e.dir+j*.34)*86,life:4.2})
        }
        if(k==='toad')ring(e,0,null);
        if(k==='bells'){let gap=to+1.02;ring(e,0,gap);ring(e,.78,gap-.55)}
-       if(k==='slam'){if(hypot(e.tx-r.x,e.ty-r.y)<38)hurt(e.dmg);emit('slam',e.tx,e.ty)}
+       if(k==='slam'){if(hypot(e.tx-r.x,e.ty-r.y)<38)hurt(e.dmg,e,false,true);emit('slam',e.tx,e.ty)}
        if(k==='chains'){
-         if(chains(e).some(l=>r.x>=l.x&&r.x<=l.x+l.w&&r.y>=l.y&&r.y<=l.y+l.h))hurt(e.dmg);
+         if(chains(e).some(l=>r.x>=l.x&&r.x<=l.x+l.w&&r.y>=l.y&&r.y<=l.y+l.h))hurt(e.dmg,e,true,true);
          say('furnace',e)
        }
        if(stellar(k)){
-         if(astralHit(e,r))hurt(e.dmg);
+         if(astralHit(e,r))hurt(e.dmg,e);
          say(k,e)
        }
-       if(k==='sweep'){if(d<91&&arc(to,e.dir)<1.9)hurt(e.dmg);say('sweep',e,e.dir)}
+       if(k==='sweep'){if(d<91&&arc(to,e.dir)<1.9)hurt(e.dmg,e,false);say('sweep',e,e.dir)}
      }else if(e.state==='attack'){
        if(['crab','king'].includes(e.type)){
-         const speed=e.type==='king'?310:235;
+         const speed=h?.root?0:(e.type==='king'?310:235)*slow;
          e.x+=cos(e.dir)*speed*dt;e.y+=sin(e.dir)*speed*dt;
-         if(!e.done&&dist(r,e)<e.rad+8){e.done=true;hurt(e.dmg)}
+         if(!e.done&&dist(r,e)<e.rad+8){e.done=true;if(!h?.blind)hurt(e.dmg,e,false,e.type==='king')}
        }
        if(e.timer<=0){
-         if(e.type==='king'&&!e.second){plan(e);e.second=true}
+         if(e.type==='king'&&!e.second&&!r.arcana?.stealth){plan(e);e.second=true}
          else {e.second=false;set(e,'rest',b?1.48:e.type==='king'?1.5:.84)}
        }
      }else if((e.state==='rest'||e.state==='stun')&&!e.timer){set(e,'walk',0);e.delay=b?.18:.43+random(r)*.33}
-     if(e.state==='walk'||e.state==='rest'){
+     if(!h?.root&&(e.state==='walk'||e.state==='rest')){
        for(let other of r.enemies)if(other!==e&&other.hp>0&&dist(e,other)<e.rad+other.rad+2){
          let a=angle(other,e);e.x+=cos(a)*.52;e.y+=sin(a)*.52
        }
@@ -588,13 +646,13 @@ const Voyage = (()=>{
      p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;
      if(dist(p,r)<12){
        const dmg=7+r.loadout.area;
-       hurt(r.tower?max(1,round(dmg*Tower.plan(r.tower).damage)):dmg);p.life=0
+       hurt(r.tower?max(1,round(dmg*Tower.plan(r.tower).damage)):dmg,r.enemies.find(e=>e.id===p.owner));p.life=0
      }
    }
    r.bullets=r.bullets.filter(p=>p.life>0&&World.contains(p));
    for(let w of r.rings){
      w.rad+=dt*w.speed;
-     if(!w.done&&w.rad>0&&abs(dist(w,r)-w.rad)<6&&(w.gap===null||arc(w.gap,angle(w,r))>.6)){w.done=true;hurt(w.dmg)}
+     if(!w.done&&w.rad>0&&abs(dist(w,r)-w.rad)<6&&(w.gap===null||arc(w.gap,angle(w,r))>.6)){w.done=true;hurt(w.dmg,r.enemies.find(e=>e.id===w.owner))}
    }
    r.rings=r.rings.filter(w=>w.rad<w.limit);
    let count=r.enemies.length;r.enemies=r.enemies.filter(e=>e.hp>0);
@@ -602,7 +660,7 @@ const Voyage = (()=>{
    if(count&&!r.enemies.length){
      r.bullets=[];r.rings=[];if(ranged)r.stars=[];
      if(r.wave<r.queue.length)r.delay=.70;
-     else if(r.tower)liberated();
+     else if(r.tower||r.runeTrial)liberated();
      else if(r.room===5)r.delay=.16;
      else {liberated();next()}
    }
@@ -642,7 +700,7 @@ const Voyage = (()=>{
      r.collected+r.crystals.reduce((sum,q)=>sum+q.value,0)===drops.crystals.reduce((sum,q)=>sum+q.value,0)
  }
  function valid(r,tower=false){
-   if(!r||typeof r!=='object'||r.practice)return false;
+   if(!r||typeof r!=='object'||r.practice||r.runeTrial||r.testForge||r.fitting)return false;
    if(tower===true){
      if(!Number.isSafeInteger(r.tower)||r.tower<1||!RPG.isHero(r.loadout?.hero))return false
    }else{
@@ -683,14 +741,25 @@ const Voyage = (()=>{
    r.stats=r.tower?ref.stats:RPG.stats(r.loadout);
    const fields=(o,keys)=>o&&keys.split(' ').every(k=>Number.isFinite(o[k])&&Math.abs(o[k])<1e8);
    const item=k=>Number.isInteger(k)&&k>=0&&k<powers.length;
+   // Une pièce peut être remplacée après le tir. Garder la portée
+   // mémorisée par les Échos et étoiles jusqu'à leur dernier impact.
+   const maxReach=r.initialGear?Loot.runes.reach.cap:r.stats.reach||0;
+   const validRange=o=>{
+     const span=starRange(o.combo,r.powers.includes(4));
+     return [STAR_RANGE,span].some(v=>{
+       const bonus=round(100*(o.range/v-1));
+       return bonus>=0&&bonus<=maxReach&&o.range===reach(v,{reach:bonus})
+     })
+   };
    const hit=o=>fields(o,'dir time dmg range combo')&&[1,2,3].includes(o.combo)&&
-     (r.loadout.hero!==2||(o.range===STAR_RANGE||o.range===starRange(o.combo,r.powers.includes(4)))&&o.dmg===starPower(o.combo,r.rank));
+     (r.loadout.hero!==2||validRange(o)&&o.dmg===starPower(o.combo,r.rank));
    if(!['queue','cards','previous','powers','enemies','rings','bullets','echoes'].every(k=>Array.isArray(r[k])&&r[k].length<40))return false;
+   if(!Arcana.valid(r))return false;
    if(!Object.keys(ref).every(k=>typeof r[k]===typeof ref[k]&&(typeof ref[k]!=='number'||Number.isFinite(r[k]))))return false;
    if(r.loadout.hero===2){
      const validStar=p=>fields(p,'x y ox oy dir remaining combo mul cast')&&World.contains(p)&&World.contains({x:p.ox,y:p.oy})&&
        [1,2,3].includes(p.combo)&&typeof p.wing==='boolean'&&(!p.wing||p.combo===3)&&
-       p.remaining>0&&p.remaining<=starRange(p.combo,r.powers.includes(4))&&p.cast>=0&&p.cast<=r.time&&
+       p.remaining>0&&p.remaining<=starRange(p.combo,r.powers.includes(4),{reach:maxReach})&&p.cast>=0&&p.cast<=r.time&&
        (p.kind==='hit'&&p.mul===1||p.kind==='echo'&&[1,.7,.35].some(n=>p.mul===n*(r.relic?1.15:1)))&&
        Array.isArray(p.skip)&&p.skip.length<=2&&p.skip.every(n=>Number.isSafeInteger(n)&&n>0&&n<=r.uid);
      if(!Array.isArray(r.stars)||r.stars.length>24||!r.stars.every(validStar))return false
@@ -739,5 +808,5 @@ const Voyage = (()=>{
    if(ok&&r.stage!=='combat')depart(r);
    return ok
  }
- return {start,practice,sparring,floor,starAim,starRange,chains,astral,migrate,health,cooldown,pending,choose,step,name,powers,valid,DT,GUARD,GUARD_CD,RADIUS,clamp,dist,angle,arc}
+ return {start,practice,sparring,runeTrial,floor,starAim,starRange,starRadius,swingArc,energy,chains,astral,migrate,health,cooldown,pending,choose,step,name,powers,valid,DT,GUARD,GUARD_CD,RADIUS,clamp,dist,angle,arc}
 })();
