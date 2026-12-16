@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+for m in src/*.js; do node --check "$m"; done
+node tests/profile.cjs
+node tests/voyage.cjs
+node tests/campaign.cjs
+node tools/build.mjs

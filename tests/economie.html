@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Simulation — aucun achat réel</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--or:#e8bf82;--ivoire:#f9eacf;--trait:#79543f;--clair:#d8bfbe}
+body{margin:0;padding:clamp(12px,4vw,36px);min-height:100vh;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 5%,#482132,transparent 58%),#100b18;color:var(--ivoire);font:1rem/1.5 system-ui,sans-serif}
+main{width:min(100%,690px);background:linear-gradient(160deg,#2c1b2a,#170f1b);border:1px solid var(--trait);padding:clamp(16px,5vw,36px);box-shadow:0 12px 40px #0006,inset 0 0 0 5px #1a0e18,inset 0 0 0 6px #79543f80}
+h1{font:normal clamp(1.6rem,4vw,2.1rem)/1.14 Georgia,serif;text-align:center;margin:14px 0}
+p{margin:0;color:var(--clair)}
+header{text-align:center}
+.crest{color:var(--or);display:flex;align-items:center;justify-content:center;gap:12px;font:700 .83rem Georgia,serif;letter-spacing:.18em}
+.crest:before,.crest:after{content:'';height:1px;width:16%;background:var(--trait)}
+.control{margin:24px 0 12px;padding:15px 0 10px;border-block:1px solid var(--trait)}
+label{display:flex;justify-content:space-between;align-items:center;color:var(--or);gap:8px;font-weight:600}
+input,button{font:inherit;min-height:44px;accent-color:#e8bf82;color:inherit}
+input[type=number]{background:#150e17;border:1px solid var(--trait);padding:4px;width:6em;text-align:center;border-radius:4px}
+input[type=range]{width:100%;margin:0;cursor:pointer;display:block}
+article{display:grid;grid-template-columns:1fr auto;gap:3px 12px;align-items:baseline;padding:12px 0}
+h2{font:normal 1.14rem Georgia,serif;margin:0}
+article b{color:var(--or);font-variant-numeric:tabular-nums}
+article p{grid-column:1/-1;font-size:.88rem}
+.track{grid-column:1/-1;background:#46313e;height:6px;border-radius:2px;overflow:hidden;margin:5px 0}
+.track i{display:block;height:100%;background:linear-gradient(90deg,#9c364b,#e18377)}
+article:last-child i{background:linear-gradient(90deg,#b47437,#ffe3a2)}
+footer{margin-top:14px;border-top:1px solid var(--trait);padding-top:15px;font-size:.9rem}
+footer p+p{margin-top:6px}
+button{color:var(--or);display:block;margin:10px auto 0;border:0;text-decoration:underline;text-underline-offset:4px;background:none;cursor:pointer}
+:focus-visible{outline:2px solid #fff3da;outline-offset:3px}
+</style>
+<main>
+<header>
+<div class="crest">YUNZ ◆ VESPER</div>
+<h1>Simulation — aucun achat réel</h1>
+<p>Combien de victoires faut-il pour atteindre l’objectif en une journée, en partant de zéro ?</p>
+</header>
+<div class="control">
+<label>Objectif en fragments <input id="goal" type="number" inputmode="numeric" min="1" max="5000" value="600"></label>
+<input id="slider" type="range" min="1" max="5000" value="600" aria-label="Ajuster l’objectif en fragments">
+</div>
+<section id="results" aria-live="polite" aria-label="Comparaison des quatre scénarios"></section>
+<footer>
+<p>Chaque victoire rapporte 100 fragments. Une publicité volontaire ajoute 50 fragments, dans la limite d’une par victoire et de deux par jour.</p>
+<p>Le carnet du veilleur ajoute 25 fragments sur les huit premières victoires. Les bonus se cumulent dès la première victoire.</p>
+<button type="button" id="reset">Revenir à 600 fragments</button>
+</footer>
+</main>
+<script>
+'use strict';
+function estimate(goal,ads,book){
+  if(!Number.isInteger(goal)||goal<1||goal>5000)throw new RangeError('Objectif hors limites');
+  let wins=0,total=0;
+  while(total<goal){
+    wins++;
+    total+=100+(ads&&wins<=2?50:0)+(book&&wins<=8?25:0);
+  }
+  return {wins,total,bonus:total-100*wins};
+}
+const scenarios=[['Jeu seul',false,false],['Publicités volontaires',true,false],['Carnet du veilleur',false,true],['Carnet et publicités',true,true]];
+const field=document.getElementById('goal'),slider=document.getElementById('slider'),results=document.getElementById('results');
+function render(input){
+  const goal=Math.min(5000,Math.max(1,Math.round(Number(input)||1)));
+  slider.value=goal;
+  const max=estimate(goal,false,false).wins;
+  results.innerHTML=scenarios.map(([title,ads,book])=>{
+    const {wins,total,bonus}=estimate(goal,ads,book);
+    return '<article><h2>'+title+'</h2><b>'+wins+(wins===1?' victoire':' victoires')+'</b>'+
+      '<div class="track" aria-hidden="true"><i style="width:'+100*wins/max+'%"></i></div>'+
+      '<p>'+total+' fragments'+(bonus?' dont '+bonus+' de bonus':'')+'</p></article>';
+  }).join('');
+}
+function sync(value){render(value);field.value=slider.value}
+field.addEventListener('input',()=>{if(field.value&&field.validity.valid)render(field.value)});
+field.addEventListener('change',()=>sync(field.value));
+slider.addEventListener('input',()=>sync(slider.value));
+document.getElementById('reset').addEventListener('click',()=>sync(600));
+sync(600);
+</script>
+</html>

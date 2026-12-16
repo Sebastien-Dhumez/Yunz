@@ -1,0 +1,246 @@
+/* Yunz · sauvegardes locales et reliquaire.
+   Les clés historiques boat, shards et shells désignent le reliquaire, les
+   fragments d’âme et les runes. Le jeu transmet les transitions de visibilité. */
+const Profile = (() => {
+  'use strict';
+  // La clé de stockage reste stable, seul le schéma interne évolue.
+  const KEY = 'yunz.profile.v1', BACKUP = KEY + '.backup', VERSION = 2;
+  const HOUR = 3600000, LIMIT = 12 * HOUR, COSTS = [20, 30, 50, 100];
+  const defaults = {
+    music: .55, effects: .8, ambient: .4, muted: false, left: false,
+    reduced: false, aim: true, large: false, vibe: false, low: false
+  };
+  function initialEquipment(wins) {
+    const worn = [0,1,2];
+    return {
+      xp: 0, sector: 0, stars: [wins,0,0], skill: 'burst',
+      bag: worn.map(id => ({id, level: 0, locked: false})), worn
+    };
+  }
+  const data = {
+    rank: 0, shards: 0, shells: 0, blue: false, unlockedBlue: false,
+    wins: 0, attempts: 0, run: null, lastTrio: [], settings: {...defaults},
+    ...initialEquipment(0)
+  };
+  // Chaque ressource a sa propre réserve en millisecondes. Lorsque l'une
+  // plafonne, l'autre continue à cumuler ses fractions jusqu'à son plafond.
+  let cargo = { unlocked: false, crystalMs: 0, shellMs: 0 };
+  let storage = null, available = false, hidden = false;
+  let revision = 0, stamp = Date.now(), lastSave = 0, lastWritten = null;
+  let prevUpgrade = -Infinity, prevDye = -Infinity;
+  const uint = (x, max = Number.MAX_SAFE_INTEGER) =>
+    Number.isSafeInteger(x) && x >= 0 && x <= max;
+  const obj = x => x !== null && typeof x === 'object' && !Array.isArray(x);
+  const own = (o,k) => Object.prototype.hasOwnProperty.call(o,k);
+
+  function validRun(r) {
+    return obj(r) && uint(r.room,5) && r.room > 0 && Number.isFinite(r.hp) &&
+      Number.isSafeInteger(r.seed) && Array.isArray(r.powers) && r.powers.length <= 6;
+  }
+
+  function validProgress(d) {
+    if (!uint(d.xp) || !uint(d.sector,2) || !Array.isArray(d.stars) ||
+        d.stars.length !== 3 || !d.stars.every(n => uint(n)) ||
+        !(d.skill === 'burst' || (d.skill === 'nova' && d.rank >= 4)) ||
+        !Array.isArray(d.bag) || d.bag.length > 12 ||
+        !Array.isArray(d.worn) || d.worn.length !== 3) return false;
+    const owned = new Set();
+    for (const item of d.bag) {
+      if (!obj(item) || !uint(item.id,11) || owned.has(item.id) ||
+          !uint(item.level,3) || typeof item.locked !== 'boolean') return false;
+      owned.add(item.id);
+    }
+    // Dans l'ordre, les emplacements sont l'arme, l'armure et le talisman.
+    return d.worn.every((id,slot) =>
+      id === -1 || (owned.has(id) && id % 3 === slot));
+  }
+
+  function decode(raw, validateRun) {
+    if (!raw || typeof raw !== 'string' || raw.length > 5000000) return null;
+    try {
+      const file = JSON.parse(raw, (key, value) => {
+        if (key === '__proto__' || key === 'constructor' || key === 'prototype')
+          throw new Error('Clé non prise en charge');
+        return value;
+      });
+      if (!obj(file) || (file.version !== 1 && file.version !== VERSION) || !uint(file.savedAt) ||
+          !uint(file.revision) || !obj(file.data) || !obj(file.cargo)) return null;
+      const d = file.data, c = file.cargo;
+      if (!uint(d.rank, COSTS.length) || !uint(d.shards) || !uint(d.shells) ||
+          !uint(d.wins) || !uint(d.attempts) || typeof d.blue !== 'boolean' ||
+          typeof d.unlockedBlue !== 'boolean' || (d.blue && !d.unlockedBlue) ||
+          !obj(d.settings) || !Array.isArray(d.lastTrio) || d.lastTrio.length > 3 ||
+          !d.lastTrio.every(id => Number.isSafeInteger(id) ||
+                                 (typeof id === 'string' && id.length < 100)) ||
+          typeof c.unlocked !== 'boolean' || !uint(c.crystalMs,LIMIT) ||
+          !uint(c.shellMs,LIMIT) || (!c.unlocked && (c.crystalMs || c.shellMs))) return null;
+      for (const [k,v] of Object.entries(defaults)) {
+        const value = d.settings[k];
+        if (!own(d.settings,k) || typeof value !== typeof v ||
+            (typeof v === 'number' && !(value >= 0 && value <= 1))) return null;
+      }
+      // Migration locale à l'objet décodé. Le combat sauvegardé est transmis
+      // intact au moteur, y compris les choix déjà tirés dans l'ancien secteur.
+      if (file.version === 1) {
+        if (d.rank > 3) return null;
+        Object.assign(d,initialEquipment(d.wins));
+        file.version = VERSION;
+      }
+      if (!validProgress(d)) return null;
+      if (d.run !== null && (!validRun(d.run) || (validateRun && !validateRun(d.run)))) return null;
+      return file;
+    } catch { return null; }
+  }
+
+  function apply(file) {
+    const d = file.data;
+    for (const k of Object.keys(data)) if (k !== 'settings') data[k] = d[k];
+    for (const k of Object.keys(defaults)) data.settings[k] = d.settings[k];
+    cargo = {...file.cargo};
+  }
+
+  function awardAbsence(from, now) {
+    if (!cargo.unlocked || now <= from) return;
+    const elapsed = Math.min(LIMIT, now - from);
+    cargo.crystalMs = Math.min(LIMIT, cargo.crystalMs + elapsed);
+    cargo.shellMs = Math.min(LIMIT, cargo.shellMs + elapsed);
+  }
+
+  function pack(pretty = false) {
+    return JSON.stringify({version: VERSION, revision, savedAt: stamp, data, cargo},
+                          null, pretty ? 2 : 0);
+  }
+
+  function save() {
+    const now = Date.now();
+    if (!hidden) stamp = now;
+    lastSave = now;
+    if (!storage) return false;
+    try {
+      // Un autre onglet a déjà sauvegardé ce profil. Éviter qu'un onglet
+      // obsolète écrase une collecte, une victoire ou une partie plus récente.
+      if (lastWritten !== null && storage.getItem(KEY) !== lastWritten) {
+        storage = null;
+        return available = false;
+      }
+      const previous = lastWritten;
+      revision++;
+      const raw = pack();
+      if (!decode(raw)) return false;
+      storage.setItem(KEY,raw);
+      lastWritten = raw;
+      available = true;
+      // Chaque écriture est atomique. Un échec du miroir laisse le principal valide.
+      try { storage.setItem(BACKUP,raw); } catch {
+        if (previous === null) try { storage.removeItem(BACKUP); } catch {}
+      }
+      return true;
+    } catch {
+      return available = false;
+    }
+  }
+
+  function init() {
+    try {
+      storage = globalThis.localStorage;
+      if (!storage) return;
+      const raw = storage.getItem(KEY);
+      const file = decode(raw) || decode(storage.getItem(BACKUP));
+      if (file) {
+        apply(file);
+        revision = file.revision;
+        awardAbsence(file.savedAt, Date.now());
+      }
+      lastWritten = raw;
+      save();
+    } catch { storage = null; available = false; }
+  }
+
+  function foreground() {
+    if (!hidden) return;
+    hidden = false;
+    awardAbsence(stamp, Date.now());
+    save();
+  }
+  function background() {
+    if (hidden) return;
+    hidden = true;
+    stamp = Date.now();
+    save();
+  }
+  function heartbeat() {
+    if (!hidden && Math.abs(Date.now() - lastSave) >= 5000) save();
+  }
+
+  function unlockBoat() {
+    if (cargo.unlocked) return false;
+    cargo.unlocked = true;
+    save();
+    return true;
+  }
+
+  function boat() {
+    const {unlocked, crystalMs, shellMs} = cargo;
+    const shards = Math.floor(crystalMs / HOUR);
+    const shells = Math.floor(shellMs / (6*HOUR));
+    const remaining = Math.min(
+      shards < 12 ? HOUR - crystalMs % HOUR : Infinity,
+      shells < 2 ? 6*HOUR - shellMs % (6*HOUR) : Infinity
+    );
+    return {unlocked, shards, shells,
+      next: unlocked && isFinite(remaining) ? Math.ceil(remaining / 1000) : 0};
+  }
+
+  function collect() {
+    const {unlocked, shards, shells} = boat();
+    if (!unlocked || !(shards || shells)) return false;
+    data.shards += shards;
+    data.shells += shells;
+    cargo.crystalMs %= HOUR;
+    cargo.shellMs %= 6*HOUR;
+    save();
+    return true;
+  }
+
+  function upgrade() {
+    const cost = COSTS[data.rank], now = Date.now();
+    if (!cost || data.shards < cost || Math.abs(now-prevUpgrade) < 300) return false;
+    prevUpgrade = now;
+    data.shards -= cost;
+    data.rank++;
+    save();
+    return true;
+  }
+
+  function dye() {
+    const now = Date.now();
+    if (Math.abs(now-prevDye) < 300) return false;
+    if (!data.unlockedBlue) {
+      if (data.shells < 2) return false;
+      data.shells -= 2;
+      data.unlockedBlue = true;
+    }
+    prevDye = now;
+    data.blue = !data.blue;
+    save();
+    return true;
+  }
+
+  function importJSON(text, validateRun) {
+    const file = decode(text, validateRun);
+    if (!file || (file.data.run !== null && typeof validateRun !== 'function')) return false;
+    // Un fichier est un instantané, sa date ne doit pas générer de butin.
+    apply(file);
+    prevUpgrade = prevDye = -Infinity;
+    stamp = Date.now();
+    save();
+    return true;
+  }
+
+  init();
+  return {
+    data, get available() { return available; },
+    save, unlockBoat, boat, collect, upgrade, dye, background, foreground,
+    heartbeat, exportJSON: () => pack(true), importJSON
+  };
+})();

@@ -1,0 +1,168 @@
+# Yunz · Les Cendres de Vesper
+
+**Brief de développement à partir de la version 0.3**
+
+Tu poursuis un hack’n’slash roguelite jouable sur navigateur mobile. Lis le README, lance les tests, puis repars des sources existantes. Prends en charge la conception, la programmation, les graphismes, les animations, les effets visuels, les bruitages, la composition musicale, l’interface et l’équilibrage. Travaille en français. Préserve les profils et les expéditions en cours. L’objectif à terme est une sortie sur Google Play et l’App Store. Attends une demande explicite pour engager une publication sur les stores ou activer des transactions.
+
+## 1. Intention
+
+> À Vesper, minuit dure depuis cent ans. Chaque soir, le Veilleur raye un nom du registre des vivants. Cette nuit, Néri a vu la plume s’arrêter sur le sien.
+
+Néri franchit les grilles de Vesper pour arracher son nom au registre. Elle porte une longue écharpe rouge, une lame claire et une lanterne. Lorsqu’elle esquive, un double spectral reste derrière elle et répète sa dernière frappe. Le joueur doit pouvoir raconter comment il a attiré un gardien sur son Écho et l’a frappé dans le dos. Préserve ce geste distinctif à travers les futurs chapitres.
+
+## 2. Déroulé d’une partie
+
+Un appui sur Jouer doit suffire pour se retrouver dans l’arène. Les conseils apparaissent pendant l’action. Vise quelques minutes par expédition. Chaque secteur se joue en cinq salles, avec un choix de pouvoir après les salles 2 et 4. La troisième propose une voie de soin ou le défi de l’Autel du sang. La cinquième accueille un gardien en deux phases. Une victoire déverrouille le secteur suivant. Laisse les lieux déjà vaincus accessibles pour compléter la collection.
+
+Une défaite conserve les fragments des salles terminées, le butin acquis et l’expérience. Affiche le temps, les gains et les pièces reçues. Permets de les comparer et de les équiper depuis le bilan. Propose un retour au sanctuaire ou un départ immédiat.
+
+### Continuité du monde depuis la 0.3
+
+Les cinq salles de chaque secteur sont désormais cinq places dans un même monde de 3 840 × 2 160 unités. Maintiens une vraie caméra à défilement dans les deux axes et des commandes fixes. Les chemins et les six coffres de chaque secteur sont reportés sur la carte. Préserve l’exploration libre, la marche guidée facultative, l’absence de téléportation entre les lieux, la sauvegarde des positions et des coffres, ainsi que la génération locale des tuiles. Conserve la construction automatique de la version web par Vercel.
+
+## 3. Commandes et sensations
+
+Le pouce gauche dirige Néri, le pouce droit commande trois actions. Chaque frappe part d’un appui sur le grand bouton rouge ou d’un maintien. Le bouton violet esquive dans la direction du mouvement, ou en arrière à l’arrêt. Le bouton orange déclenche le sort actif. Prends en charge les gauchers, le clavier et la visée assistée. Annule les entrées lors d’une perte de visibilité, d’une interruption tactile ou d’une rotation.
+
+L’enchaînement inflige 12, 16 et 26 dégâts de base. Le troisième coup balaie un arc plus large. Une esquive dans les 1,2 seconde après une frappe laisse une image de Néri. Elle répète l’attaque 0,55 seconde plus tard à 70 % de sa puissance, ou à 100 % après une esquive parfaite. Un Écho ne crée jamais de nouvel Écho. Une frappe et son double sur des côtés opposés du gardien dans un intervalle de 0,4 seconde l’étourdissent pendant 1,8 seconde. Un délai de huit secondes évite les blocages permanents.
+
+## 4. Adversaires
+
+La sentinelle d’os charge en ligne droite, le vampire ailé tire en reculant, l’acolyte du néant lance un cercle et le chevalier noir enchaîne deux charges. Limite le nombre de menaces simultanées. Préserve la lisibilité de l’anticipation, du contact et de la récupération. Le bestiaire animé du grimoire et de la pause permet de reconnaître les sept adversaires.
+
+| Secteur | Gardien | Enjeu |
+| --- | --- | --- |
+| Faubourgs de Vesper | Le Veilleur | Sortir de la zone rouge et saisir l’ouverture derrière lui |
+| Nécropole des voiles | L’Évêque creux | Passer entre les projectiles de ses salves en éventail |
+| Cathédrale écarlate | Le Roi des Cendres | Quitter le sceau au sol tout en gardant une esquive pour la prochaine onde |
+
+## 5. Pouvoirs et butin
+
+Le Brasier agit devant Néri. La Nova funèbre touche les ennemis dans toutes les directions. Six pouvoirs modifient ces combats. Double spectral rejoue le coup une seconde fois, Marque impie amplifie les dégâts suivants, Foudre noire relie les ennemis proches, Pacte vermeil soigne une esquive parfaite, Lame sépulcrale allonge la troisième frappe et Poigne du vide rapproche les cibles. Suggère les synergies au deuxième choix. L’Autel du sang donne une horde supplémentaire, un tirage d’équipement et la Griffe du spectre qui renforce les Échos de 15 %.
+
+Une arme, une armure et un talisman composent l’équipement. Trois pièces communes sont fournies au départ. Chaque secteur ajoute trois pièces à trouver. Garantir un tirage dès la fin de la deuxième salle, un autre à la victoire, et convertir les doublons en fragments quand la collection du secteur est complète. La forge coûte successivement 15, 35 et 70 fragments par pièce. Le joueur peut protéger ses pièces. Exclure les objets équipés, protégés ou initiaux du recyclage.
+
+## 6. Progression
+
+Chaque salle rapporte 20 fragments. Chaque adversaire rapporte 2 XP, chaque salle 10 XP, chaque gardien un bonus de 30, 40 ou 50 XP. Le niveau suivant demande 80 XP au départ et 35 de plus à chaque niveau. Chaque niveau ajoute 3 PV et 2 points de pourcentage de dégâts de lame. Plafond actuel de 20 niveaux.
+
+Les rangs de l’autel coûtent 20, 30, 50 puis 100 fragments. Ils apportent successivement 10 PV, 2 dégâts sur la première frappe, une relance des pouvoirs et l’accès à la Nova funèbre. Appliquer le profil permanent au départ de l’expédition et conserver ce même équipement pendant toute la partie, même après une reprise.
+
+Le reliquaire se déverrouille après la première salle. Accorder un fragment par heure d’absence et une rune toutes les six heures, avec une réserve de douze heures. Afficher les montants et le délai du prochain gain. Préserver les fractions après collecte. Les deux premières runes permettent de choisir une autre couleur d’écharpe.
+
+## 7. Publicités récompensées et boutique
+
+Le modèle économique visé est un jeu gratuit avec une progression initiale généreuse puis des paliers plus longs. Propose deux moyens explicites de réduire le nombre de parties nécessaires. Le parcours gratuit doit rester intéressant et permettre de terminer la campagne.
+
+| Option | Effet de départ | Conditions |
+| --- | --- | --- |
+| Publicité récompensée | +50 fragments après une victoire | Choix volontaire au bilan, deux fois par jour au maximum, une fois par victoire |
+| Objet acheté · Carnet du veilleur | +25 fragments sur chacune des 8 prochaines victoires, soit 200 au total | Ne consomme aucune charge sur une défaite. Affiche le solde de charges. Aucun empilement sur une même victoire. |
+| Apparences | Écharpes, armures, lanternes et thèmes du sanctuaire | Aperçu avant achat, effets de combat inchangés |
+
+Commence à présenter les accélérateurs après les trois premiers rangs. Les deux bonus s’additionnent sur le gain de base. Aucun multiplicateur sur le reliquaire. Garde **Continuer** et **Rejouer** immédiatement accessibles au bilan. Si une publicité est annulée, indisponible ou interrompue, conserve les gains de base.
+
+**Simulation d’un futur rang à 600 fragments**, en partant de zéro, sans reliquaire, sur une même journée, avec tous les bonus disponibles au départ.
+
+| Stratégie | Victoires nécessaires | Calcul |
+| --- | ---: | --- |
+| Jeu seul | 6 | 6 × 100 = 600 |
+| Deux publicités | 5 | 5 × 100 + 2 × 50 = 600 |
+| Carnet seul | 5 | 5 × 125 = 625 |
+| Carnet et deux publicités | 4 | 4 × 125 + 2 × 50 = 600 |
+
+Garde le prix, les plafonds et le calendrier des offres configurables. Ne crée ni fausse urgence, ni perte de progression en cas d’absence, ni interruption publicitaire en combat. Écarte les coffres payants à gain aléatoire. Mesure la satisfaction et les abandons autant que l’usage des offres.
+
+Le simulateur de la 0.2 est accessible dans `tests/economie.html`, sous le titre **Simulation — aucun achat réel**. Le jeu normal doit fonctionner même sans ce simulateur. En production, sépare la validation des achats et des publicités de l’affichage du bouton. Enregistre une seule attribution par identifiant de transaction vérifié. Teste les annulations, les doublons, les délais de réponse et les restaurations applicables.
+
+## 8. Univers et suite
+
+Privilégie une ambiance de RPG gothique, avec une histoire lisible dans le décor et des objectifs courts. Le registre, le blason du corbeau, les cierges et la lanterne de Néri doivent guider le regard. La clé du Veilleur ouvre la nécropole. La mitre fendue du prélat cache le dernier fragment du sceau royal. Lorsque Néri libère Vesper, l’aube traverse enfin les vitraux. Pour le prochain chapitre, envisager une terre de forges et un héros dont l’Écho protège au lieu de frapper.
+
+## 9. Direction artistique
+
+Crée un pixel art original inspiré des RPG 16 bits en vue de dessus légèrement inclinée. Conserve des silhouettes expressives et des décors animés. Utilise de la pierre aux reflets violets, de l’or vieilli, du grenat et des ombres d’encre. Les feux des braseros se reflètent sur le sol, les vitraux colorent la poussière et les bannières bougent dans le vent. Évite les reflets rouges trompeurs autour des attaques. Donne à chaque danger une forme et un rythme reconnaissables en plus de sa couleur.
+
+Prépare séparément la composition verticale et la composition horizontale de l’accueil. Garde des fonds de jeu lisibles sur petits écrans. Dessine des poses de marche, d’attaque, d’anticipation, de recul et d’étourdissement. Assure une transition douce entre ces poses et ancre les pieds dans le monde. Produis des créations originales et recense les ressources et leurs licences dans le manifeste.
+
+## 10. Musiques et bruitages
+
+Conserve le thème en mesure à six croches, les accords mineurs, le clavecin, l’orgue et les cloches. Différencie l’accueil, l’exploration, les gardiens, la seconde phase et le bilan. Les annonces de danger doivent rester audibles sur un petit haut-parleur. Donne une signature au métal, aux doubles spectraux et à la forge. Utilise le vent, les braises et les corbeaux avec parcimonie. Garde des volumes séparés pour musique, effets et ambiance. Interromps la synthèse en arrière-plan.
+
+## 11. Architecture et passage de ChatGPT à Codex
+
+### Prototype web
+
+Privilégie HTML, CSS, JavaScript modulaire, Canvas 2D et Web Audio pour les premières versions. Une autre technologie est acceptable si le projet existant la justifie. Garde des sources séparées et fournis un moyen de produire un HTML autonome avec ressources intégrées. N’impose aucun CDN, clé secrète ou service distant au prototype.
+
+| Domaine | Responsabilité |
+| --- | --- |
+| Simulation | Horloge à pas fixe, déplacements, collisions, dégâts, états et graine aléatoire |
+| Contenu | Paramètres des salles, pouvoirs, ennemis, objets, dialogues et coûts |
+| Présentation | Caméra, sprites, particules, interface, entrées tactiles et clavier |
+| Audio | Partition, sons, priorités et reprise après interruption |
+| Progression | Inventaire, déblocages, reliquaire, sauvegardes versionnées et migrations |
+| Services | Adaptateurs remplaçables pour stockage, heure, synchronisation, publicités et achats |
+| Vérification | Scénarios reproductibles, tests des calculs et mode de diagnostic désactivé par défaut |
+
+Fais tourner la simulation à un pas fixe de 1/60 s et plafonne le rattrapage après une interruption. Vise un affichage à 60 images par seconde sur le téléphone de référence, avec un mode allégé à 30 images par seconde. Réduis d’abord les particules, les reflets et les effets secondaires. Ne change jamais les fenêtres d’esquive selon la puissance du téléphone.
+
+Prévois les encoches, les barres du navigateur et les changements d’orientation. Vise des cibles tactiles d’au moins 48 pixels CSS, réglables et inversables pour les gauchers. Offre une aide à la visée, une taille de texte ajustable, un mode à mouvements réduits et une option de vibration désactivable sur les appareils compatibles.
+
+### Sauvegarde et continuité
+
+Enregistre séparément le profil permanent, la partie en cours et les préférences. Inclus la version du schéma, la graine, l’état du générateur ou les tirages déjà effectués, l’étape, les PV, les pouvoirs, les crédits de salles et le contenu du reliquaire. Sauvegarde après chaque choix, récompense et achat de rang. Conserve une dernière copie valide pour récupérer une écriture interrompue.
+
+Permets d’exporter et d’importer une sauvegarde de test au format JSON pour changer d’environnement. Valide les données avant import et préserve la sauvegarde précédente si le fichier est invalide. Si le navigateur refuse le stockage, préviens le joueur, garde la partie en mémoire et propose l’export. Ne promets pas une sauvegarde entre deux aperçus hébergés à des adresses différentes.
+
+### Dossier de reprise pour Codex
+
+Dès que plusieurs fichiers deviennent utiles, regroupe les sources, les ressources et la documentation dans une archive de projet. Conserve un fichier de lancement prêt à jouer. À chaque jalon, mets à jour les éléments suivants.
+
+- `README.md` explique comment démarrer, tester, reconstruire l’export et récupérer une sauvegarde.
+- `AGENTS.md` rappelle les décisions de conception, les commandes de test et les règles de compatibilité des sauvegardes.
+- `CHANGELOG.md` distingue les fonctionnalités livrées, les corrections, les régressions connues et les limites.
+- `ROADMAP.md` précise le prochain objectif jouable et ses critères de validation.
+- `assets/manifest.json` associe à chaque ressource son origine, sa méthode de création, son fichier source, son export et les informations de droits disponibles.
+- `src/`, `assets/`, `tests/` et `tools/` contiennent le code lisible, les ressources, les scénarios de vérification et les outils de génération.
+
+Lors du passage dans Codex, commence par reproduire le lancement, exécuter les tests et importer une sauvegarde de la version précédente. Préserve l’apparence, les timings et les données de référence. Ne décide d’un changement de moteur qu’après avoir mesuré les performances sur appareils réels. Compare alors une intégration mobile du jeu web et un portage vers un moteur 2D sur la même scène de test.
+
+## 12. Feuille de route et préparation des stores
+
+| Jalon | Livraison attendue | Condition de passage |
+| --- | --- | --- |
+| 0.1 · ChatGPT | Prototype initial de combat, trois rangs et sauvegarde locale | Une victoire, une défaite, une reprise et une nouvelle partie fonctionnent |
+| 0.2 · ChatGPT | Vesper, trois secteurs, équipement, forge, deux sorts, simulateur | Les choix modifient les stratégies et les sauvegardes 0.1 restent utilisables |
+| 0.4 · Reprise Codex | Projet reproductible, tests, profilage, deuxième terre, deuxième personnage | Une installation neuve peut reconstruire et lancer le jeu |
+| Alpha mobile | Commandes peaufinées, synchronisation, progression étendue, premiers paquets Android et iOS | Tests de reprise, de stabilité, de consommation et d’accessibilité sur appareils réels |
+| Bêta | Campagne complète, équilibrage, localisation, économie et intégrations en environnement de test | Les achats, les refus, les interruptions et les restaurations ont été éprouvés |
+| 1.0 | Versions candidates, pages de présentation, assistance et suivi des incidents | Validation humaine des versions et des informations de publication avant envoi |
+
+Prépare le français dès le début et sépare les textes du code afin de permettre une traduction anglaise. Ne mets aucun texte indispensable dans les images. Pour la boutique, crée une icône lisible en petite taille avec la lanterne et ses deux pans rouges, des captures de gameplay réel, une courte bande-annonce, les descriptions, les notes de version et les coordonnées d’assistance à compléter avec l’éditeur.
+
+Au moment de la publication, consulte les documents officiels à jour d’Apple et de Google. Vérifie les exigences applicables au public visé, à la classification, aux données collectées, au consentement, aux SDK publicitaires, aux achats intégrés, aux comptes et à leur suppression, aux versions des systèmes et aux tests de distribution. Vérifie aussi la disponibilité du nom **Yunz**, les droits sur les ressources et les informations de l’éditeur. Distingue les éléments préparés de ceux qui restent à faire valider. Ne prétends jamais qu’une application est acceptée tant que la plateforme ne l’a pas confirmé.
+
+## 13. Vérifications avant chaque livraison
+
+Exécute les tests disponibles et indique le résultat réel. En l’absence d’un téléphone physique, indique le navigateur, les dimensions simulées et ce qui reste à confirmer sur appareil. Utilise des graines et des horloges de test pour reproduire les anomalies.
+
+| Scénario | Critère de réussite |
+| --- | --- |
+| Premier lancement | Le premier ennemi est accessible en moins de 15 secondes après avoir touché Jouer. Aucun tutoriel plein écran ne bloque l’action. |
+| Multitactile | Néri peut courir, frapper et esquiver. Une interruption tactile ne laisse pas de direction active. |
+| Écho | Une frappe de base à 26 rejouée à 70 % donne 18 dégâts après arrondi, une esquive parfaite donne 26. Aucun Écho ne s’engendre lui-même. |
+| Pouvoirs | Les 15 paires possibles des six pouvoirs s’exécutent sans boucle infinie. Une relance ne propose pas de carte déjà acquise. |
+| Génération | Sur 100 graines de test, sortie et boss sont accessibles. Les deux routes peuvent être prises. |
+| Victoire et défaite | La victoire rapporte 100 fragments de base, la défaite après deux salles en rapporte 40. Une relance efface les bonus temporaires. |
+| Sanctuaire | Les rangs 1 à 3 coûtent ensemble 100 fragments. L’achat est enregistré une seule fois, même après un double appui. |
+| Absence | Vérifie 0 min, 90 min, 8 h et 36 h, l’horloge reculée, deux collectes rapprochées et la reprise après fermeture. |
+| Affichage et son | Teste notamment 360 × 800 et 844 × 390 en pixels CSS. Aucun bouton essentiel masqué, aucun son doublé après trois mises en pause. |
+| Stabilité | Après dix relances, aucun ennemi résiduel, écouteur dupliqué, son persistant ni hausse continue de mémoire attribuable aux parties terminées. |
+| Monétisation, dès son ajout | Une annulation conserve le gain de base. Deux confirmations du même événement ne donnent qu’un bonus. |
+
+Pour l’équilibrage, relève la durée médiane des parties, le moment du premier choix, les causes de décès, la fréquence d’utilisation des pouvoirs, les victoires par stratégie, les gains actifs et passifs ainsi que le nombre de parties entre deux déblocages. Commence par un journal local de test. Demande à des testeurs ce qu’ils ont compris de l’Écho et quelle combinaison ils voudraient essayer ensuite. Si la réponse est floue, améliore les signaux visuels et les situations de jeu avant d’ajouter des menus.
+
+## 14. Livraison
+
+Interviens d’abord sur la demande en cours. Vérifie la reconstruction, les tests de combat, la migration et l’affichage mobile. Fournis une version jouable, le document HTML autonome et les sources à jour. Signale les choix et les limites de vérification. Pour la suite, utilise la feuille de route et les retours du joueur.

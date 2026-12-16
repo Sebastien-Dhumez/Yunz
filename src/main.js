@@ -1,0 +1,261 @@
+/* Adaptateurs du navigateur. Les entrées sont lues une fois par pas du jeu. */
+(()=>{
+ const $=s=>document.getElementById(s),data=Profile.data,sets=data.settings;
+ let run=null,pendingImport='',pointers=new Map(),keys=new Set(),stick=null,jx=0,jy=0,
+   tap=false,dash=false,wave=false,active=false,t0=0,acc=0,drawAt=0,seenRoom=0,wasTravel=false;
+ const setText=(id,text)=>{if($(id).textContent!==String(text))$(id).textContent=text};
+ const opts={passive:false};
+ const ids={attack:'swing',wave:'cast',dash:'roll'};
+ function clearStick(){
+   stick=null;jx=jy=0;
+   $('knob').style.removeProperty('left');$('knob').style.removeProperty('top');
+   $('base').style.removeProperty('left');$('base').style.removeProperty('top')
+ }
+ function release(){
+   keys.clear();pointers.clear();tap=dash=wave=false;clearStick();
+   Object.values(ids).forEach(id=>$(id).classList.remove('pressed'))
+ }
+ function stop(){active=false;release();acc=0;View.nav=null}
+ function music(){Sound.scene(run.room===5&&!run.travel?(run.phase===2?'rage':'boss'):'sea')}
+ function play(){
+   stop();UI.hide();
+   if(!data.run){
+     let a=new Uint32Array(1);if(globalThis.crypto?.getRandomValues)crypto.getRandomValues(a);else a[0]=Date.now()>>>0;
+     data.run=Voyage.start(a[0],data.rank,data.lastTrio,RPG.snapshot(data));data.attempts++;
+   }
+   run=data.run;seenRoom=0;$('title').hidden=true;$('battle').hidden=false;
+   View.clear();View.avatar(run);
+   $('cast').querySelector('i').innerHTML=UI.icon(run.loadout.skill==='nova'?'nova':'fire');
+   $('cast').setAttribute('aria-label',run.loadout.skill==='nova'?'Nova funèbre':'Brasier');
+   if(!run.age&&run.room===1)View.flash(RPG.sectors[run.loadout.area].name);sync();View.layout();View.draw(run,.1);Profile.save();music();
+   if(run.stage==='combat'){active=true;t0=performance.now()}else UI.reward()
+ }
+ function pause(){if(!active)return;stop();Sound.scene('quiet');Profile.save();UI.pause()}
+ function resume(){if(!run)return;UI.hide();release();music();View.layout();active=true;t0=performance.now();acc=0}
+ function home(){stop();Profile.save();run=null;UI.home();View.layout()}
+ function finish(giveUp=false){
+   if(!run||!data.run)return;stop();if(giveUp)run.stage='lost';
+   const prize=RPG.finish(data,run);
+   Profile.save();Sound.scene(run.stage==='won'?'win':'lose');
+   if(giveUp)home();else{
+     UI.result(run,prize);
+     if(prize.prev<prize.level)Sound.sfx('level');else if(prize.loot.length)Sound.sfx('chest')
+   }
+ }
+ function choose(id){
+   if(!run||!Voyage.choose(run,id))return;
+   Sound.sfx('select');
+   if(run.stage==='combat'){play();if(run.room===3)View.flash(Voyage.name(run)+(id==='calm'?' · Soin':' · Défi'));else View.flash(RPG.sectors[run.loadout.area].boss)}
+   else{if(run.room===2)data.lastTrio=[...run.cards];Profile.save();UI.reward()}
+ }
+ function command(key){
+   if(key==='back'){command(UI.back);return}
+   if(/^treasure[0-5]$/.test(key)&&UI.mode==='atlas'&&run?.travel){
+     const n=+key.at(-1);if(run.found&(1<<n))return;
+     resume();View.nav=World.guide(run,n);View.flash('Vers le coffre · Stick pour annuler');return
+   }
+   if(/^foe[0-6]$/.test(key)){UI.bestiary(+key[3]);return}
+   const match=key.match(/^(area|item|equip|lock|forge|recycle|salvage)([0-9]+)$/);
+   if(match){
+     const cmd=match[1],id=Number(match[2]);
+     if(cmd==='area'){if(RPG.sector(data,id)){Profile.save();UI.map();Sound.sfx('select')}return}
+     if(cmd==='item'){UI.detail(id);return}
+     if(cmd==='recycle'){UI.recycle(id);return}
+     if(cmd==='salvage'&&UI.mode!=='recycle')return;
+     if(RPG.change(data,cmd,id)){
+       Profile.save();Sound.sfx(cmd==='forge'?'forge':'select');
+       if(cmd==='salvage'){UI.bag();UI.toast('Fragments récupérés')}else UI.detail(id)
+     }
+     return
+   }
+   switch(key){
+     case 'book':UI.bestiary();break;
+     case 'guide':UI.help();break;
+     case 'map':UI.map();break;
+     case 'atlas':{
+       if(!run||run.stage!=='combat')return;
+       const fromPause=UI.mode==='pause';if(active){stop();Sound.scene('quiet');Profile.save()}
+       UI.atlas(fromPause);break}
+     case 'walk':if(UI.mode==='atlas'&&run?.travel){resume();View.nav=World.guide(run);View.flash('Marche guidée · Stick pour annuler')}break;
+     case 'bag':UI.bag();break;
+     case 'spells':UI.spells();break;
+     case 'burst':case 'nova':
+       if(key==='nova'&&data.rank<4)return;
+       data.skill=key;Profile.save();UI.port();Sound.sfx('select');break;
+     case 'home':home();break;
+     case 'new':case 'play':play();break;
+     case 'port':stop();run=null;UI.home();UI.port();View.layout();break;
+     case 'pause':pause();break;
+     case 'resume':resume();break;
+     case 'help':UI.help(UI.mode==='pause'?'pause-panel':'home');break;
+     case 'settings':UI.settings(UI.mode==='pause'?'pause-panel':UI.mode==='port'?'port':'home');break;
+     case 'pause-panel':UI.pause();break;
+     case 'sound':sets.muted=!sets.muted;UI.sound();Profile.save();break;
+     case 'full':
+       try{let p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();if(p)p.catch(()=>UI.toast('Plein écran indisponible ici.'))}
+       catch{UI.toast('Plein écran indisponible ici.')}break;
+     case 'again':case 'storm':case 'calm':choose(key);break;
+     case 'dye':case 'upgrade':case 'collect':
+       if(Profile[key]()){Sound.sfx('loot');UI.port();UI.toast(key==='upgrade'?'Rang '+data.rank+' débloqué':key==='dye'?'Écharpe équipée':'Récolte ajoutée')};break;
+     case 'leave':UI.leave();break;
+     case 'abandon':finish(true);break;
+     case 'export':{
+       Profile.save();let url=URL.createObjectURL(new Blob([Profile.exportJSON()],{type:'application/json'})),a=document.createElement('a');
+       a.href=url;a.download='Yunz_sauvegarde.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);break}
+     case 'import':$('file').click();break;
+     case 'cancel':pendingImport='';UI.settings(UI.prev);break;
+     case 'accept':
+       if(Profile.importJSON(pendingImport,Voyage.valid)){UI.sound();home();UI.toast('Partie restaurée')}
+       else{UI.settings(UI.prev);UI.toast('Fichier invalide. Partie actuelle conservée.')}
+       pendingImport='';break;
+     default:if(/^p[0-5]$/.test(key))choose(Number(key[1]))
+   }
+ }
+ $('file').onchange=async e=>{
+   let f=e.target.files[0];e.target.value='';if(!f)return;
+   if(f.size>1000000){UI.toast('Fichier trop volumineux.');return}
+   try{pendingImport=await f.text();UI.confirmImport()}catch{UI.toast('Lecture impossible.')}
+ };
+ document.addEventListener('input',e=>{
+   const n=e.target,k=n.dataset.pref;
+   if(!k)return;
+   sets[k]=n.type==='checkbox'?n.checked:Number(n.value);
+   UI.sound();Profile.save()
+ });
+ document.addEventListener('click',e=>{
+   let b=e.target.closest('button[data-do]');if(!b||b.disabled)return;
+   Sound.start();if(b.dataset.do!=='sound')Sound.sfx('click');command(b.dataset.do);
+ });
+ document.addEventListener('contextmenu',e=>e.preventDefault());
+ document.addEventListener('keydown',e=>{
+   if(e.altKey||e.ctrlKey||e.metaKey)return;
+   if(e.code==='KeyM'&&(active||UI.mode==='atlas')&&!e.repeat){
+     e.preventDefault();command(active?'atlas':'back');return
+   }
+   if(e.code==='Escape'){
+     e.preventDefault();if(e.repeat)return;
+     if(active)pause();else if(UI.back)command(UI.back);return;
+   }
+   if(!active)return;
+   if(!['KeyW','KeyA','KeyS','KeyD','KeyZ','KeyQ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyJ','KeyK','Space'].includes(e.code))return;
+   e.preventDefault();keys.add(e.code);if(e.repeat)return;
+   if(e.code==='Space')dash=true;if(e.code==='KeyK')wave=true;if(e.code==='KeyJ')tap=true
+ });
+ document.addEventListener('keyup',e=>keys.delete(e.code));
+ const zone=$('stickzone');
+ function track(e){
+   if(stick?.id!==e.pointerId)return;const x=e.clientX-stick.x,y=e.clientY-stick.y,n=Math.hypot(x,y),range=stick.rad;
+   const q=Math.max(range,n);jx=x/q;jy=y/q;$('knob').style.left=(50+jx*36)+'%';$('knob').style.top=(50+jy*36)+'%'
+ }
+ zone.addEventListener('pointerdown',e=>{
+   if(!active||stick||e.button!==0)return;e.preventDefault();
+   const rect=zone.getBoundingClientRect(),base=$('base').getBoundingClientRect(),r=base.width/2;
+   let x=Voyage.clamp(e.clientX,rect.left+r*.75,rect.right-r*.75),y=Voyage.clamp(e.clientY,rect.top+r*.75,rect.bottom-r*.75);
+   if(Math.hypot(e.clientX-(base.left+r),e.clientY-(base.top+r))<r*1.14){x=base.left+r;y=base.top+r}
+   $('base').style.left=x-rect.left+'px';$('base').style.top=y-rect.top+'px';
+   stick={id:e.pointerId,x,y,rad:r*.69};zone.setPointerCapture(e.pointerId);track(e)
+ },opts);
+ zone.addEventListener('pointermove',track);
+ function push(e,key,node){
+   if(!active||e.button!==0)return;e.preventDefault();Sound.start();
+   if(key==='attack')tap=true;if(key==='dash')dash=true;if(key==='wave')wave=true;
+   pointers.set(e.pointerId,key);$(ids[key]).classList.add('pressed');node.setPointerCapture(e.pointerId)
+ }
+ for(let [key,id] of Object.entries(ids))$(id).addEventListener('pointerdown',e=>push(e,key,$(id)),opts);
+ $('board').addEventListener('pointerdown',e=>push(e,'attack',$('board')),opts);
+ for(let type of ['pointerup','pointercancel','lostpointercapture'])document.addEventListener(type,e=>{
+   let cmd=pointers.get(e.pointerId);if(cmd){pointers.delete(e.pointerId);if(![...pointers.values()].includes(cmd))$(ids[cmd]).classList.remove('pressed')}
+   if(stick?.id===e.pointerId)clearStick()
+ });
+ function read(){
+   let down=(...ks)=>+ks.some(k=>keys.has(k));
+   const a={x:jx+down('KeyD','ArrowRight')-down('KeyA','KeyQ','ArrowLeft'),y:jy+down('KeyS','ArrowDown')-down('KeyW','KeyZ','ArrowUp'),
+    attack:tap||keys.has('KeyJ')||[...pointers.values()].includes('attack'),dash,wave,aim:sets.aim};
+   if(View.nav){
+     if(!run.travel||a.attack||a.wave||Math.hypot(a.x,a.y)>.12)View.nav=null;
+     else{
+       let p=World.aim(View.nav,run),d=Voyage.dist(run,p);
+       if(d<5)View.nav=null;
+       else{a.x=(p.x-run.x)/d;a.y=(p.y-run.y)/d}
+     }
+   }
+   tap=dash=wave=false;return a
+ }
+ const sfx={nova:'nova',hurt:'hurt',wave:'wave',impact:'hit',dash:'dash',perfect:'perfect',echo:'echo',death:'kill',zap:'zap',clear:'loot',heal:'heal',stun:'perfect',phase:'crack',slam:'crack'};
+ function event(tag,x,y,n,b){
+   View.cue(tag,x,y,n,b);
+   if(tag==='swing')Sound.sfx('swing'+n);else if(tag==='wind')Sound.sfx(n);
+   else if(sfx[tag])Sound.sfx(sfx[tag]);
+   if(tag==='arrive'){
+     View.nav=null;View.flash(Voyage.name(run));music();Profile.save()
+   }
+   if(tag==='chest'){
+     if(View.nav?.chest===n)View.nav=null;
+     Sound.sfx('chest');Profile.save()
+   }
+   if(tag==='clear'){if(n===2){View.flash('Butin garanti · +20 fragments',1);Sound.sfx('chest')}if(n===1){if(!Profile.unlockBoat())View.flash('Lieu libéré  ·  +20 fragments',1)}Profile.save()}
+   if(tag==='phase')Sound.scene('rage');
+   if(tag==='stage'){
+     if(n==='won'||n==='lost')finish();
+     else {
+       if(n==='power'){stop();if(run.room===2)data.lastTrio=[...run.cards];UI.reward()}
+       if(n==='combat'&&run.travel)View.flash(run.room===4&&run.relic?'Griffe du spectre  ·  Écho +15 %':'En route · '+Voyage.name(run));
+       Profile.save()
+     }
+   }
+ }
+ function updateSkill(id,t,max){
+   let el=$(id);el.classList.toggle('cool',t>0);let v=t>0?Math.ceil(t):'';
+   if(el.querySelector('span').textContent!==String(v))el.querySelector('span').textContent=v;
+   if(t>0)el.style.setProperty('--cd',(t/max*360)+'deg')
+ }
+ function sync(){
+   const r=run;
+   if(seenRoom!==r.room||wasTravel!==r.travel){
+     seenRoom=r.room;wasTravel=r.travel;
+     $('boss').hidden=r.room!==5||r.travel;$('progress').hidden=r.room===5&&!r.travel;
+     setText('bossName',RPG.sectors[r.loadout.area].boss);setText('where',Voyage.name(r));$('steps').innerHTML=[1,2,3,4,5].map(i=>'<i class="'+(i===r.room?'now':i<r.room?'passed':'')+'"></i>').join('');
+   }
+   setText('hpText',r.hp+' / '+r.maxHP+' PV');$('hp').style.width=r.hp/r.maxHP*100+'%';setText('cash',r.earned+World.bonus(r));
+   if(r.room===5)$('boss').querySelector('.bar div').style.width=(r.enemies.length?r.enemies[0].hp/r.enemies[0].max*100:r.wave?0:100)+'%';
+   updateSkill('roll',r.cd,r.travel?.56:r.stats.dash);updateSkill('cast',r.wd,Voyage.cooldown(r));
+   let tip='';
+   if(r.travel)tip=View.nav?(View.nav.chest!=null?'Marche vers le coffre':'Marche vers le prochain lieu'):'Suis la flèche ou touche la mini-carte';
+   else if(r.sigil.length)tip='Sors du sceau rouge !';
+   else if(r.room===1&&r.age<9&&!r.kills)tip=matchMedia('(pointer:coarse)').matches?'Approche-toi et maintiens le bouton rouge':'Déplace-toi avec les flèches et maintiens J';
+   else if(r.room===1&&!r.usedEcho)tip=matchMedia('(pointer:coarse)').matches?'Frappe puis esquive avec le bouton violet':'Frappe puis appuie sur Espace pour ton Écho';
+   else if(r.room===2&&!r.usedWave)tip=matchMedia('(pointer:coarse)').matches?'Bouton orange · Lance ton sort':'Appuie sur K pour lancer ton sort';
+   else if(r.room===5&&r.age<6)tip='Esquive au dernier instant pour renforcer ton Écho';
+   else if(r.enemies.some(e=>e.state==='wind'&&e.timer<.25&&Voyage.dist(r,e)<94)&&!r.cd)tip='Esquive !';
+   else if(innerHeight>=innerWidth)tip='Horde '+Math.max(1,r.wave)+' / '+r.queue.length+'   ·   Lieu '+r.room+' / 5';
+   setText('tip',tip)
+ }
+ function frame(now){
+   let elapsed=Math.min(.09,(now-t0)/1000);t0=now;
+   if(active){
+     acc+=Math.max(0,elapsed);
+     while(acc>=Voyage.DT&&active){
+       acc-=Voyage.DT;Voyage.step(run,read(),event)
+     }
+     if(!sets.low||now-drawAt>=31||!active){
+       sync();View.draw(run,Math.min(.08,(now-drawAt)/1000));drawAt=now
+     }
+   }else if(UI.mode==='creatures'){if(!sets.reduced&&now-drawAt>70){UI.animateBook(now/1000);drawAt=now}}
+   else if(!$('title').hidden&&now-drawAt>42){View.embers(now/1000,data.wins>0);drawAt=now}
+   requestAnimationFrame(frame)
+ }
+ function resize(){release();View.layout();if(run)View.draw(run,.1)}
+ function background(){pause();release();Profile.background();Sound.suspend()}
+ function foreground(){Profile.foreground();Sound.resume();if(UI.mode==='port')UI.port();if(!run&&!UI.mode)UI.home();resize()}
+ window.addEventListener('pagehide',background);
+ window.addEventListener('pageshow',foreground);
+ window.addEventListener('resize',resize);
+ window.addEventListener('blur',()=>{release();pause()});
+ document.addEventListener('visibilitychange',()=>document.hidden?background():foreground());
+ $('full').hidden=!document.fullscreenEnabled;
+ if(data.run&&!Voyage.valid(data.run)){data.run=null;UI.toast('La progression du sanctuaire a été conservée.')}
+ UI.sound();UI.home();View.layout();
+ if(!Profile.available)UI.toast('Stockage local indisponible. Pense à exporter ta partie.');
+ setInterval(()=>{Profile.heartbeat()},5000);
+ requestAnimationFrame(frame)
+})();

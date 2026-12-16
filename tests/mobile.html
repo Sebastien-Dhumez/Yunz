@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Yunz · Contrôle des formats</title>
+<style>body{display:flex;align-items:flex-start;gap:12px;background:#282c30;color:white;font:16px sans-serif}iframe{border:none}button{padding:10px;font:inherit;margin:5px}</style>
+</head><body>
+<iframe id="version" title="Yunz mobile" src="play.html" width="360" height="800" allow="fullscreen"></iframe>
+<div><button onclick="size(360,800)">360 × 800</button>
+<button onclick="size(844,390)">844 × 390</button>
+<button onclick="size(568,320)">568 × 320</button><button onclick="size(1120,680)">1120 × 680</button></div>
+<script>function size(x,y){const frame=document.getElementById('version');frame.width=x;frame.height=y}</script>
+</body></html>

@@ -1,0 +1,53 @@
+{
+  "version": "0.3",
+  "sortie": "dist/index.html",
+  "ressources": [
+    {
+      "sources": [
+        "assets/vesper.png",
+        "assets/vesper-mobile.png",
+        "assets/vesper.webp",
+        "assets/vesper-mobile.webp"
+      ],
+      "usage": "Accueil de Vesper en paysage et portrait",
+      "origine": "Illustrations originales générées avec OpenAI pour Yunz. Les versions WebP sont intégrées au jeu."
+    },
+    {
+      "sources": [
+        "src/logo.svg",
+        "src/ui.js"
+      ],
+      "usage": "Titre, panneaux, icônes",
+      "origine": "Dessin vectoriel original du projet"
+    },
+    {
+      "sources": [
+        "src/scenery.js",
+        "src/sprites.js",
+        "src/effects.js",
+        "src/world.js",
+        "src/terrain.js",
+        "src/monuments.js",
+        "src/atlas.js"
+      ],
+      "usage": "Cartographie, décors, personnages, animations et particules",
+      "origine": "Dessins programmés pour Yunz, calculés en mémoire par Canvas 2D"
+    },
+    {
+      "sources": [
+        "src/audio.js"
+      ],
+      "usage": "Musiques, ambiances et bruitages",
+      "origine": "Partitions et synthèse Web Audio originales, sans échantillon tiers"
+    },
+    {
+      "sources": [
+        "assets/nunito.ttf"
+      ],
+      "usage": "Interface",
+      "origine": "Nunito Bold, police locale",
+      "licence": "SIL Open Font License 1.1",
+      "texte": "assets/Nunito-OFL.txt"
+    }
+  ]
+}

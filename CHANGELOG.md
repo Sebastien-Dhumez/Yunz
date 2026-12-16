@@ -1,0 +1,31 @@
+# Yunz 0.3 · Les routes de Vesper
+
+- Trois cartes continues de 3 840 × 2 160 unités. Les trajets relient cinq places par secteur, sans téléportation entre les affrontements.
+- Défilement horizontal, vertical et diagonal. Personnage suivi en portrait et paysage, commandes fixes, mini-carte et carte détaillée.
+- Marche guidée facultative, sprint entre les combats et 18 coffres répartis sur les trois cartes. Les coffres rendent des PV et rapportent des fragments.
+- Reprise des sauvegardes précédentes avec conversion des positions des personnages, projectiles, Échos et effets.
+- Construction Vercel via Node.js, sans dépendance à installer. Le HTML autonome reste utilisable localement.
+
+Les contrôles couvrent les 100 graines de la première carte, les 15 paires de pouvoirs, les 84 itinéraires guidés et les trois secteurs. Les essais visuels utilisent Chrome en 360 × 800 et 844 × 390. Les performances et le multitactile restent à mesurer sur téléphone réel. Les arbres et monuments sont décoratifs et traversables.
+
+# Yunz 0.2 · Les Cendres de Vesper
+
+## Nouveautés
+
+- Nouveau royaume gothique, deux illustrations d’accueil, emblème de Vesper, brume, vitraux et décors animés. Nouvelle partition originale et bruitages de combat.
+- Trois expéditions de cinq salles dans les faubourgs, la nécropole et la cathédrale. Chaque gardien a deux phases. Les derniers secteurs ajoutent des salves en éventail puis des sceaux au sol.
+- Bestiaire animé de sept adversaires avec les points de vie et les conseils d’esquive. Accessible par le grimoire et la pause.
+- Néri progresse sur vingt niveaux. Douze pièces en trois emplacements, forge, protection, recyclage et conversion des doublons en fragments.
+- Brasier et Nova funèbre au choix dès le quatrième rang de l’autel. Six pouvoirs temporaires et une relique pour la route risquée.
+- Import des sauvegardes 0.1 et reprise des expéditions engagées. L’expérience des nouveaux niveaux commence à zéro, les anciennes victoires comptent pour les faubourgs.
+- Simulateur économique distinct dans le dossier des tests.
+
+## Contrôles et limites
+
+Les tests de simulation couvrent 100 graines du premier secteur, les 15 paires de pouvoirs et un parcours des trois secteurs. La simulation ne mesure pas le niveau d’un joueur humain. Les menus et le jeu ont été examinés dans Chrome en portrait et paysage simulés. L’écoute, le multitactile, l’autonomie et les performances sur appareils Android et iOS restent à vérifier.
+
+Le sanctuaire est un menu. En portrait, la caméra suit Néri et des indicateurs signalent les adversaires hors champ. Les réserves d’absence se calculent avec l’horloge locale. L’accès au site privé et la progression sauvegardée dans le navigateur sont indépendants.
+
+## Historique 0.1
+
+Premier prototype de combat, enchaînement à trois coups, Écho, choix de route, sauvegarde locale et récolte d’absence.

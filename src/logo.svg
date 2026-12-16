@@ -1,0 +1,30 @@
+<svg viewBox="0 0 640 230" role="img" aria-label="Yunz" class="logo" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <linearGradient id="metal" x1="0" x2="0.13" y1="0" y2="1">
+ <stop stop-color="#f8dfa3"/><stop offset=".2" stop-color="#fff5ce"/><stop offset=".42" stop-color="#f3cf86"/><stop offset=".54" stop-color="#b07c45"/><stop offset=".69" stop-color="#ffe8b6"/><stop offset="1" stop-color="#ac6936"/></linearGradient>
+ <linearGradient id="core" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#fbf8dc"/><stop offset=".32" stop-color="#ffeebe"/><stop offset=".69" stop-color="#efe0b3"/><stop offset="1" stop-color="#a88257"/></linearGradient>
+ <linearGradient id="garnet"><stop stop-color="#5a0728"/><stop offset=".43" stop-color="#ff7562"/><stop offset=".51" stop-color="#ef182c"/><stop offset=".97" stop-color="#68041b"/></linearGradient>
+ <g id="tracery" fill="none" stroke="#f6c978" stroke-width="2">
+ <path d="M320 7L304 52Q249 2 186 44 230 22 266 65M302 42C240 -2 212 54 246 49Q265 42 247 32M304 61L273 37M308 51L300 19"/>
+ <path d="M318 185C240 147 187 224 145 185 178 203 201 165 195 183M294 180C244 170 206 217 183 206M318 191L273 185Q295 192 320 214"/>
+ </g>
+ <path id="word" d="M24 39L93 55 86 64 134 125 174 62 159 50 217 47 197 61 147 137 147 177 165 188 130 198 116 218 110 194 82 184 112 176 112 139 45 63Z
+ M189 72L254 72 240 84 240 137Q240 164 268 164Q296 164 296 133V84L281 72H329L314 84V136Q314 174 263 181Q208 173 208 138V87Z
+ M326 72H368L435 137V83L417 72H474L454 84V184L441 176 361 103V163L381 175H324L343 162V89Z
+ M485 52L614 38 603 56 510 165 564 165 596 129 587 194 562 184 454 179 560 64 504 69 468 100Z"/>
+ <path id="glint" d="M0 -15 2 -3 13 0 2 3 0 16 -2 3 -13 0 -2 -3Z"/>
+</defs>
+<g opacity=".95"><use href="#tracery"/><use href="#tracery" transform="translate(640 0)scale(-1 1)"/></g>
+<path d="M320 3L340 45 320 70 300 45Z" fill="#260d1f" stroke="#c69c61" stroke-width="3"/>
+<path d="M320 14L333 45 320 61 307 45Z" fill="url(#garnet)" stroke="#ffce95" stroke-width="2"/>
+<path d="M320 14V61M307 45H333" stroke="#fff0b0" stroke-width="1" opacity=".62"/>
+<g stroke-linejoin="miter" stroke-miterlimit="2.2">
+<use href="#word" stroke="#120815" stroke-width="13" transform="translate(0 6)"/>
+<use href="#word" stroke="#712435" stroke-width="8" transform="translate(0 4)"/>
+<use href="#word" stroke="#230f20" stroke-width="9"/>
+<use href="#word" stroke="url(#metal)" stroke-width="6" fill="url(#metal)"/>
+<use href="#word" stroke="#5b3926" stroke-width="2.5" fill="url(#core)"/>
+</g>
+<path fill="#99622f" opacity=".72" d="M43 50L131 135 120 135ZM120 139L139 136 120 194ZM218 83L234 84 231 148ZM348 82L367 83 433 151ZM476 170L576 59 592 51 501 164Z"/>
+<g fill="#fff7c0"><use class="star" href="#glint" x="85" y="53"/><use class="star" href="#glint" x="321" y="17"/><use href="#glint" x="568" y="166"/></g>
+</svg>

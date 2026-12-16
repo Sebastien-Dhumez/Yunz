@@ -1,0 +1,346 @@
+/*
+ * Yunz 0.2 — Les cendres du roi
+ * Partition et synthèse originales, sans échantillons externes.
+ * Les temps de la partition sont en croches, les hauteurs en notes MIDI.
+ */
+const Sound = (() => {
+  'use strict';
+  let ac, music, effects, wind, phraseBus, breeze, embers, timer;
+  let sceneName='port', lit=false, asleep=false, unavailable=false;
+  let levels=[.68,.78,.62], tick=0, next=0, ending=false;
+  let timbre={}, clips={}, active=new Set(), last=Object.create(null);
+  const hz=n=>440*Math.pow(2,(n-69)/12);
+  const atLevel=(node,v,time=.025)=>node.gain.setTargetAtTime(v,ac.currentTime,time);
+  function amp(dest,v=1){
+    const g=ac.createGain();g.gain.value=v;g.connect(dest);return g;
+  }
+  function volume(m,e,a) {
+    levels=[m,e,a].map((x,i)=>Number.isFinite(x)?Math.max(0,Math.min(1,x)):levels[i]);
+    if (music) [music,effects,wind].forEach((bus,i)=>atLevel(bus,levels[i]));
+  }
+  // Crépitements courts, vent entre les pierres et appels au lointain.
+  // Les trois textures ont des durées différentes pour éviter une reprise audible.
+  function texture(seconds,kind){
+    const sr=22050,n=Math.round(sr*seconds),buf=ac.createBuffer(1,n,sr);
+    const out=buf.getChannelData(0);
+    let seed=38127,lo=0,mid=0,hi=0,spark=0,thump=0;
+    for(let i=0;i<n;i++){
+      seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+      const x=seed/2147483648-1;
+      if(kind==='hiss'){out[i]=x;continue;}
+      lo+=.009*(x-lo);mid+=.043*(x-mid);hi+=.23*(x-hi);
+      const t=i/sr;
+      if(kind==='fire'){
+        if(x>.99945){spark=.23+Math.abs(lo)*4;thump=spark*.64;}
+        spark*=.986;thump*=.994;
+        out[i]=(x-hi)*spark+(hi-mid)*thump+mid*(.15+.03*Math.sin(t*7.9));
+      }else if(kind==='crow'){
+        const f=430-124*t+48*Math.sin(13*t)+13*Math.sin(111*t)+mid*132;
+        spark+=2*Math.PI*f/sr;
+        const rasp=Math.sin(spark)+.67*Math.sin(2*spark)+.41*Math.sin(3*spark)+.9*(hi-mid);
+        out[i]=.34*rasp*Math.pow(Math.sin(Math.PI*i/n),.7)*(.7+.24*Math.cos(172*t));
+      }else{
+        const gust=.65+.22*Math.sin(1.7*t+.6*Math.sin(3*t))+.11*Math.cos(3.21*t);
+        out[i]=((hi-mid)*.116+(mid-lo)*.62+lo*.75)*gust;
+      }
+      out[i]*=Math.min(1,i/880,(n-i-1)/880);
+    }
+    return buf;
+  }
+  function bed(bus,kind,duration,pan){
+    const g=amp(bus,0),src=ac.createBufferSource();
+    src.buffer=texture(duration,kind);src.loop=true;
+    if(ac.createStereoPanner){
+      const p=ac.createStereoPanner();p.pan.value=pan;src.connect(p);p.connect(g);
+    }else src.connect(g);
+    src.start();return g;
+  }
+  function raven(t,rate){
+    const a=ac.createBufferSource(),g=amp(breeze,.07);
+    a.buffer=clips.crow;a.playbackRate.value=rate;a.connect(g);
+    a.onended=()=>{a.disconnect();g.disconnect();};
+    a.start(t);
+  }
+  function setup(){
+    const A=window.AudioContext||window.webkitAudioContext;
+    if(!A){unavailable=true;return;}
+    ac=new A({latencyHint:'interactive'});
+    const limiter=ac.createDynamicsCompressor();
+    limiter.threshold.value=-12;limiter.knee.value=9;limiter.ratio.value=5;
+    limiter.attack.value=.004;limiter.release.value=.16;limiter.connect(ac.destination);
+    music=amp(limiter,levels[0]);effects=amp(limiter,levels[1]);wind=amp(limiter,levels[2]);
+    // Réflexions du transept. Les indices d'attaque restent nets au premier plan.
+    for(const [delay,gain,feedback] of [[.053,.145,.238],[.113,.134,.37],[.184,.114,.405]]){
+      const hall=ac.createDelay(.3),wall=ac.createBiquadFilter();
+      wall.frequency.value=2610;hall.delayTime.value=delay;hall.connect(wall);
+      wall.connect(amp(limiter,gain));wall.connect(amp(hall,feedback));
+      music.connect(hall);effects.connect(amp(hall,.53));wind.connect(amp(hall,.36));
+    }
+    function shape(name,values){
+      timbre[name]=ac.createPeriodicWave(new Float32Array(values.length+1),new Float32Array([0,...values]));
+    }
+    shape('organ',[1,.57,.29,.26,.04,.16,.03,.095,.03,.05,.01,.028]);
+    shape('choir',[.85,.22,.52,.34,.06,.02,.055,.064,.016,.009]);
+    shape('cello',[1,.59,.31,.39,.204,.128,.09,.04,.012,.02]);
+    shape('viol',[1,.46,.39,.26,.21,.156,.125,.061,.071,.044,.024,.027]);
+    shape('quill',[1,.63,.36,.25,.2,.17,.04,.08,.14,.12,.034,.017,.041,.013]);
+    shape('shiver',[1,.035,.23,0,.18,0,.065,0,.046]);
+    clips.hiss=texture(1.2,'hiss');clips.crow=texture(.395,'crow');
+    breeze=bed(wind,'wind',11.9,-.22);embers=bed(wind,'fire',5.38,.26);
+    changeMusic();
+  }
+  function start(){
+    if(unavailable)return;
+    if(!ac)try{setup();}catch(err){unavailable=true;return;}
+    if(ac&&!asleep&&ac.state!=='running')resume();
+  }
+  function suspend(){
+    asleep=true;clearInterval(timer);timer=null;
+    if(ac&&ac.state==='running')ac.suspend().catch(()=>{});
+  }
+  function resume(){
+    asleep=false;
+    if(!ac||unavailable)return;
+    if(ac.state!=='running')ac.resume().catch(()=>{});
+    if(!ending&&!timer){schedule();timer=setInterval(schedule,55);}
+  }
+  // Une voix possède sa propre enveloppe et détruit ses nœuds à la fin.
+  function play(bus,kind,t,startHz,endHz,life,level,attack=.005,hold=0,pan=0){
+    if(!level||active.size>=78||(bus===effects&&active.size>59&&level<.08))return;
+    const g=ac.createGain(),p=g.gain,stop=t+life;
+    let src,filter,stereo;
+    if(kind==='hiss'){
+      src=ac.createBufferSource();src.buffer=clips.hiss;
+      filter=ac.createBiquadFilter();filter.type='bandpass';filter.Q.value=.85;
+      filter.frequency.setValueAtTime(startHz,t);filter.frequency.exponentialRampToValueAtTime(endHz,stop);
+      src.connect(filter);filter.connect(g);
+    }else{
+      src=ac.createOscillator();
+      if(timbre[kind])src.setPeriodicWave(timbre[kind]);else src.type=kind;
+      src.frequency.setValueAtTime(startHz,t);
+      if(startHz!==endHz)src.frequency.exponentialRampToValueAtTime(endHz,stop);
+      src.connect(g);
+    }
+    p.setValueAtTime(.00001,t);p.linearRampToValueAtTime(level,t+attack);
+    if(hold>0)p.linearRampToValueAtTime(level*.76,t+hold+attack);
+    p.exponentialRampToValueAtTime(.00005,stop);
+    if(pan&&ac.createStereoPanner){
+      stereo=ac.createStereoPanner();stereo.pan.value=pan;g.connect(stereo);stereo.connect(bus);
+    }else g.connect(bus);
+    active.add(src);
+    src.onended=()=>{active.delete(src);src.disconnect();if(filter)filter.disconnect();if(stereo)stereo.disconnect();g.disconnect();};
+    src.start(t);src.stop(stop+.006);
+  }
+  function note(bus,kind,n,time,d,v,pan=0){
+    const f=hz(n);
+    const attack={organ:.033,choir:.145,viol:.047,cello:.024,quill:.003}[kind]||.007;
+    const start=kind==='choir'?.991:kind==='viol'?.996:1;
+    const hold=kind==='quill'?0:Math.max(.01,d*(kind==='cello'?.51:.68)-attack);
+    play(bus,kind,time,f*start,f,d,v,attack,hold,pan);
+    if(kind==='quill')play(bus,'sine',time,f*4.008,f*3.989,.102,v*.18,.002,0,pan);
+  }
+  function bell(bus,n,time,v,d=1.6){
+    const f=hz(n);
+    for(const [ratio,amp,decay,pos] of [[.5,.51,1,-.28],[1,1,.89,0],[1.189,.23,.54,.24],[2.013,.39,.36,.13],[2.72,.21,.22,-.13]]){
+      play(bus,'sine',time,f*ratio,f*ratio*.997,d*decay,v*amp,.005,0,pos);
+    }
+  }
+  // Mi mineur harmonique, mesure à 6/8. Les clés des scènes sont
+  // conservées pour les sauvegardes. Dans chaque mesure, la fondamentale
+  // précède les quatre notes de clavecin et le chant avec ses durées.
+  const chords={
+    e:[40,52,59,64,67,71], c:[36,48,55,60,64,67], a:[33,52,57,60,64,69],
+    b:[35,51,59,63,66,71], g:[31,50,55,59,62,67], d:[38,50,57,62,66,69],
+    f:[41,53,57,60,65,69], h:[42,54,57,60,66,69], m:[35,50,54,59,62,66]
+  };
+  // Mélodies originales. Une valeur négative prolonge la note précédente,
+  // zéro ménage un silence. La seconde reprise enrichit le contrechant.
+  const maps={
+    port:[
+      ['e',76,-1,71,72,-1,-1],['c',67,-1,-1,64,-1,67],
+      ['a',69,-1,72,76,-1,74],['b',75,-1,-1,71,-1,0],
+      ['e',67,-1,66,64,-1,-1],['g',62,-1,-1,59,62,67],
+      ['a',69,-1,67,64,-1,60],['b',63,-1,-1,0,0,0],
+      ['c',76,-1,79,84,-1,-1],['d',81,-1,78,74,-1,-1],
+      ['g',79,-1,-1,74,71,-1],['e',76,-1,-1,0,0,71],
+      ['a',72,-1,69,64,-1,69],['h',72,-1,69,66,-1,-1],
+      ['b',71,-1,69,66,63,-1],['e',64,-1,-1,-1,0,0]
+    ],
+    sea:[
+      ['e',76,-1,71,72,71,67],['d',66,-1,69,74,-1,78],
+      ['c',79,-1,76,72,71,67],['b',66,-1,69,75,-1,71],
+      ['e',64,67,71,76,-1,79],['m',78,-1,74,71,-1,-1],
+      ['a',76,72,69,72,69,64],['b',63,-1,-1,66,69,71],
+      ['g',79,-1,-1,74,-1,71],['d',81,-1,-1,78,74,69],
+      ['c',79,-1,76,72,-1,67],['b',71,-1,75,78,-1,81],
+      ['e',83,-1,79,76,-1,71],['a',72,-1,69,76,-1,72],
+      ['h',69,72,69,66,-1,64],['b',63,-1,-1,71,-1,75]
+    ],
+    boss:[
+      ['e',59,-1,64,67,-1,66],['f',65,-1,-1,60,-1,57],
+      ['e',59,-1,64,71,-1,67],['b',66,-1,-1,63,66,69],
+      ['c',72,-1,67,64,-1,60],['a',69,-1,-1,72,-1,76],
+      ['h',78,-1,72,69,-1,-1],['b',71,-1,-1,75,-1,-1],
+      ['e',76,-1,71,72,-1,67],['f',77,-1,72,69,-1,65],
+      ['e',76,-1,71,79,-1,76],['d',78,-1,74,69,74,78],
+      ['c',79,-1,76,72,-1,67],['a',69,-1,64,60,-1,57],
+      ['b',59,63,66,69,71,75],['b',71,-1,-1,0,0,0]
+    ],
+    rage:[
+      ['e',76,71,76,79,76,71],['c',72,-1,67,76,-1,79],
+      ['f',81,-1,77,72,69,65],['b',66,-1,71,75,78,81],
+      ['e',83,-1,-1,79,76,71],['d',81,-1,-1,78,74,69],
+      ['c',79,-1,-1,76,72,67],['b',78,75,71,69,66,63],
+      ['a',76,72,69,64,69,72],['e',71,-1,67,64,-1,59],
+      ['f',65,69,72,77,-1,81],['b',78,-1,75,71,-1,66],
+      ['c',67,-1,72,76,-1,79],['h',78,72,69,66,69,72],
+      ['b',75,-1,78,81,-1,83],['b',78,-1,75,71,-1,-1]
+    ]
+  };
+  function beat(t,idx,d){
+    const b=phraseBus,m=sceneName,abbey=m==='port',fury=m==='rage',danger=fury||m==='boss';
+    const bar=Math.floor(idx/6)%16,s=idx%6,alt=Math.floor(idx/96)%2;
+    const line=maps[m][bar],c=chords[line[0]],pitch=line[s+1];
+    const n=(kind,key,len,level,pan=0,delay=0)=>note(b,kind,key,t+delay,len*d,level,pan);
+    if(!s){
+      n('cello',c[0],abbey?5.8:2.8,.115);
+      n('choir',c[2]-.044,6.53,abbey?.051:.040,-.38);
+      n('choir',c[3]+.042,6.42,abbey?.042:.036,.38,.034);
+      if(danger||lit)n('organ',c[4]-12,5.75,.046,-.1);
+      if(!(bar%8))bell(b,danger?52:c[1],t,.083,3.8);
+    }
+    if(!abbey&&(s===3||s===5||danger&&s===2)){
+      n('cello',c[0]+(s===3?7:s===5?12:0),s===3?1.7:.9,s===3?.103:.077,.1);
+    }
+    const key=(danger?[1,2,1,3,2,4]:[1,2,3,alt?5:4,3,2])[s];
+    if(!abbey||bar%4!==3||s===0)n('quill',c[key],abbey?3.5:2.3,s%3?.055:.078,s%2?.28:-.24);
+    if(fury&&s%3===2)n('quill',c[4],1.2,.051,.23,d/2);
+    if(pitch>0){
+      let len=1;while(line[s+1+len]===-1)len++;
+      n(abbey?'organ':danger?'organ':'viol',pitch,len+.33,abbey?.062:danger?.098:.091,.14);
+      if((alt||lit||danger)&&s===0)n('viol',pitch-12,len+.8,.048,-.18,.023);
+    }
+    if(abbey)return;
+    if(s===0||s===3||(fury&&s===5)||(danger&&s===2&&bar%2)){
+      play(b,'cello',t,danger?143:168,52,.37,danger?.154:.102);
+      play(b,'hiss',t,880,176,.17,.106);
+    }
+    if(s===3||s===5&&bar%4===3){
+      play(b,'hiss',t,3060,830,.214,danger?.125:.073);
+      play(b,'triangle',t,233,128,.175,.094);
+    }
+    if(danger||s%3===2)play(b,'hiss',t,5700,3110,.123,.041,.004,0,.26);
+    if(fury&&bar%4===3&&s===5)play(b,'cello',t+d/2,112,68,.21,.13);
+  }
+  function schedule(){
+    if(asleep||!ac||!phraseBus||ending)return;
+    const time=ac.currentTime;
+    const d=20/(sceneName==='port'?59:96);
+    if(next<time-.03)next=time+.015;
+    while(next<time+.145){
+      if(levels[0]>.001)beat(next,tick,d);
+      if(levels[2]>.01&&tick%96===19&&['port','sea'].includes(sceneName)){
+        raven(next,.93);raven(next+.68,.83);
+      }
+      tick++;next+=d;
+    }
+  }
+  function changeMusic(){
+    const t=ac.currentTime;
+    if(phraseBus){
+      const old=phraseBus;atLevel(old,0,.047);setTimeout(()=>old.disconnect(),350);
+    }
+    ending=!maps[sceneName];
+    phraseBus=amp(music,1);
+    atLevel(breeze,sceneName==='quiet'?0:sceneName==='port'?.46:.25,.4);
+    atLevel(embers,sceneName==='quiet'?0:sceneName==='port'?.48:.31,.3);
+    if(ending){
+      clearInterval(timer);timer=null;
+      if(sceneName==='win'||sceneName==='lose'){
+        const win=sceneName==='win';
+        (win?[52,59,64,68,71,76]:[64,60,59,54,52]).forEach((n,i)=>{
+          const when=t+.08+i*(win?.158:.29);
+          if(i%2===0)bell(phraseBus,n,when,.088,2.7);
+          note(phraseBus,'organ',n,when,win?2.16:1.75,.069);
+        });
+      }
+    }else{next=t+.028;tick=0;schedule();}
+    if(!asleep&&!ending&&!timer)timer=setInterval(schedule,55);
+  }
+  function scene(key,restored=lit){
+    if(!Object.prototype.hasOwnProperty.call(maps,key)&&!['quiet','win','lose'].includes(key))return;
+    lit=!!restored;
+    if(key===sceneName)return;
+    const keep=(key==='boss'||key==='rage')&&(sceneName==='boss'||sceneName==='sea'||sceneName==='rage');
+    sceneName=key;
+    if(ac&&!unavailable&&!keep)changeMusic();
+  }
+  function sfx(key){
+    if(!ac||unavailable||asleep||levels[1]<.001)return;
+    const t=ac.currentTime+.006;
+    if(t-(last[key]??-1)<(key==='hit'?.048:.075))return;
+    last[key]=t;
+    const bend=.956+Math.random()*.082;
+    const fx=(type,x,y,d,v,delay=0,attack=.003)=>play(effects,type,t+delay,x*bend,y*bend,d,v,attack);
+    const chime=(n,v=.115,delay=0,d=.72)=>bell(effects,n,t+delay,v,d);
+    const metal=(f,v,d,delay=0)=>{
+      fx('hiss',4580,1300,.072,v*1.6,delay);
+      fx('sine',f,f*.992,d,v,delay);
+      fx('sine',f*1.694,f*1.686,d*.64,v*.53,delay);
+      fx('sine',f*2.589,f*2.57,d*.34,v*.31,delay);
+    };
+    const flame=(power)=>{
+      fx('hiss',460,4940,.23,.26,0,.061);
+      fx('cello',169,39,.63,power,.054);
+      fx('hiss',1760,165,.82,power*1.68,.068,.024);
+      fx('hiss',3120,580,.52,power*.71,.15);
+      for(const dt of [.105,.186,.253,.34,.47])fx('hiss',4750,1760,.054,power*.63,dt);
+    };
+    switch(key){
+      case 'click':fx('quill',497,324,.092,.094);fx('hiss',3800,1370,.056,.084);break;
+      case 'select':metal(660,.071,.43);fx('quill',988,988,.42,.089,.073);break;
+      case 'swing1':fx('hiss',630,5480,.189,.249,0,.024);fx('sine',820,303,.085,.064,.03);break;
+      case 'swing2':fx('hiss',4810,660,.22,.295,0,.017);fx('shiver',259,85,.133,.093);break;
+      case 'swing3':fx('hiss',360,4620,.215,.37,0,.037);fx('cello',241,57,.29,.183,.034);
+        fx('sine',1142,790,.22,.056,.048);break;
+      case 'hit':fx('hiss',3510,591,.092,.33);fx('cello',199,72,.172,.177);fx('sine',771,743,.143,.073);break;
+      case 'hurt':fx('viol',262,83,.28,.181);fx('hiss',1580,305,.27,.25);fx('cello',98,49,.46,.115);break;
+      case 'kill':fx('choir',335,62,.42,.114);fx('hiss',2610,182,.42,.188);fx('quill',748,251,.167,.085,.076);break;
+      case 'dash':fx('hiss',4230,426,.31,.308,0,.028);fx('shiver',274,84,.18,.067);break;
+      case 'perfect':metal(1244,.111,.85);fx('choir',659,988,.42,.085,.046,.06);break;
+      case 'echo':fx('hiss',1350,3360,.257,.197,0,.029);fx('choir',632,330,.382,.087,.006,.02);break;
+      case 'wave':flame(.243);break;
+      case 'nova':flame(.256);fx('organ',91,329,.82,.127,.072,.089);
+        fx('choir',196,494,.89,.105,.23,.16);metal(932,.088,.88,.13);break;
+      case 'crab': // Cliquetis d'ossements
+        for(const [f,dt] of [[612,0],[431,.05],[758,.131]])fx('quill',f,f*.62,.094,.133,dt);
+        fx('hiss',3160,720,.201,.154);break;
+      case 'ray': // Cri et battement d'ailes
+        fx('shiver',1320,2670,.103,.071);fx('sine',2503,963,.146,.058,.081);
+        fx('hiss',790,2390,.16,.17,.029);fx('hiss',1520,470,.159,.143,.186);break;
+      case 'toad': // Incantation du cultiste
+        fx('choir',157,245,.56,.119,0,.096);fx('choir',182,292,.56,.088,.014,.096);
+        fx('hiss',551,2604,.45,.133,.014,.142);break;
+      case 'king':metal(428,.125,.59);fx('cello',139,75,.38,.158,.046);
+        fx('hiss',2640,542,.306,.16,.115);break;
+      case 'boss':chime(47,.148,0,1.55);fx('cello',129,54,.78,.205);fx('choir',103,81,.57,.135,0,.062);
+        fx('hiss',530,1980,.54,.205,.06,.22);break;
+      case 'crack':fx('hiss',3620,415,.61,.41);fx('hiss',1670,340,.34,.281,.135);metal(621,.14,.72);break;
+      case 'loot':fx('quill',988,988,.283,.11);metal(1320,.063,.48,.082);break;
+      case 'heal':[64,67,71,76].forEach((n,i)=>note(effects,'choir',n,t+i*.084,.74,.069));break;
+      case 'victory':fx('hiss',334,5460,.92,.16,0,.38);metal(659,.065,.91,.32);break;
+      case 'defeat':fx('cello',103,42,.86,.206);fx('hiss',740,168,.825,.175);break;
+      case 'zap':fx('hiss',6250,1460,.189,.32);fx('shiver',1445,242,.128,.081);
+        fx('hiss',3720,934,.113,.159,.08);break;
+      case 'forge':metal(782,.132,.79);fx('cello',192,61,.19,.175);metal(1113,.094,.62,.175);
+        fx('hiss',5100,2570,.66,.146,.192,.032);break;
+      case 'chest':fx('quill',147,77,.259,.196);fx('viol',148,307,.281,.074,.12,.02);
+        metal(582,.091,.53,.213);
+        [64,71,76,79,83].forEach((n,i)=>note(effects,'quill',n,t+.275+i*.059,.726,.089));break;
+      case 'level':chime(64,.089,0,1.84);
+        [52,59,64,67,71,76].forEach((n,i)=>note(effects,'organ',n,t+.082*i,.91,.078));
+        fx('hiss',2700,4400,.682,.121,.121,.241);break;
+    }
+  }
+  return {start,scene,sfx,volume,suspend,resume};
+})();

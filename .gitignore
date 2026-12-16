@@ -6,3 +6,4 @@ tests/play.html
 Yunz_sauvegarde*.json
 .env
 .env.*
+.vercel/
