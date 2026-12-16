@@ -29,7 +29,7 @@ const View=(()=>{
    let k=ready&&!S.reduced?1-Math.exp(-max(.001,dt)*13):1;
    cx+=(tx-cx)*k;cy+=(ty-cy)*k;ready=true;
    cam.x=clip(round(cx),0,World.W-cam.w);cam.y=clip(round(cy),0,World.H-cam.h);
-   if(!r.practice&&(performance.now()-atlasAt>94||atlasAt<0)){
+   if(!r.practice&&!r.tower&&(performance.now()-atlasAt>94||atlasAt<0)){
      Atlas.draw($('mini'),r,true,cam);atlasAt=performance.now();
      const ux=(r.x-cam.x)*w/cam.w,uy=(r.y-cam.y-25)*h/cam.h;
      $('minimap').classList.toggle('obscures',uy<152&&(w>h?ux<194:ux>w-154))
@@ -391,7 +391,7 @@ const View=(()=>{
  }
  // Garde d’Orin. Le haut du petit écu indique la recharge, l’enceinte
  // turquoise persiste tant que le prochain impact peut être bloqué.
- function guard(r,x,y,t){
+ function guard(r,x,y,t,marker){
    const active=r.guard>0,ready=!(r.guardCd>0);
    if(active){
      const u=r.guard/Voyage.GUARD;
@@ -405,6 +405,7 @@ const View=(()=>{
      }
      c.restore()
    }
+   y=marker;
    c.fillStyle='#111934';c.fillRect(x-5,y-46,11,7);c.fillRect(x-3,y-39,7,2);c.fillRect(x-1,y-37,3,1);
    c.fillStyle=active?'#ceffff':ready?'#ffde63':'#596481';
    c.fillRect(x-4,y-45,9,5);c.fillRect(x-2,y-40,5,2);c.fillRect(x,y-38,1,1);
@@ -608,6 +609,148 @@ const View=(()=>{
    }
    c.restore()
  }
+ // La Tour réemploie le dallage de chaque place. La couronne est circulaire
+ // dans le repère du combat, seule la rose du dallage est en perspective.
+ // Graver l'ensemble une seule fois, quelle que soit la taille de l'écran.
+ const rim=Voyage.RADIUS,veil='#0c0b27a1',half=254;
+ let engraving;
+ function towerSeal(){
+   const tile=document.createElement('canvas');
+   tile.width=tile.height=half*2;
+   const p=tile.getContext('2d');
+   p.translate(half,half);
+   const ink='#0b102b',bronze='#a27141',gold='#ffd792',aqua='#60fce5';
+   function line(points,col,width=1,fill=''){
+     p.beginPath();for(const [x,y] of points)p.lineTo(x,y);
+     if(fill){p.closePath();p.fillStyle=fill;p.fill()}
+     p.strokeStyle=col;p.lineWidth=width;p.stroke()
+   }
+   function halo(d,col,width=1){
+     p.beginPath();p.arc(0,0,d,0,TAU);p.strokeStyle=col;p.lineWidth=width;p.stroke()
+   }
+   function facet(x,w,h,body,edge){
+     line([[x-w,0],[x,-h],[x+w,0],[x,h]],edge,1,body)
+   }
+   const g=p.createRadialGradient(0,0,183,0,0,half);
+   ['#10375300','#00647238','#24fff2a1','#087f94a0','#241846be',veil]
+     .forEach((col,i)=>g.addColorStop([0,.23,.31,.39,.61,1][i],col));
+   p.fillStyle=g;p.fillRect(-half,-half,2*half,2*half);
+   halo(213,'#101233dd',13);halo(220,ink,3);halo(220,bronze);
+   halo(207,ink,3);halo(209,bronze);halo(218,'#486580');
+   halo(205,aqua,2.4);halo(205,'#e3fffc');
+   // Huit pinacles sertis de verre et quatre runes entre deux clefs.
+   const runes=[
+     [[-3,-2],[0,2],[3,-2],[0,-2],[0,2]],
+     [[-3,2],[3,2],[0,-2],[-3,2]],
+     [[-3,0],[0,-2],[3,0],[0,2],[-3,0]],
+     [[-3,2],[0,0],[3,2],[3,-2],[0,0],[-3,-2]]
+   ];
+   for(let i=0;i<80;i++){
+     if(i%10===0){
+       line([[206,-14],[218,-12],[222,-7],[244,0],[222,7],[218,12],[206,14]],ink,3,'#151430');
+       line([[208,-13],[217,-11],[222,-6],[240,0],[222,6],[217,11],[208,13]],gold);
+       for(const y of [-1,1]){
+         line([[218,y*14],[228,y*11],[224,y*8]],bronze,1,ink);
+         line([[214,y*7],[219,y*6],[230,0]],bronze)
+       }
+       facet(215,11,8,ink,gold);facet(215,7,5,'#106184',aqua);
+       facet(215,4,2,aqua,'#ceffea')
+     }else if(i%5===0){
+       facet(214,9,7,'#1c1730',gold);facet(214,4,3,bronze,gold)
+     }else{
+       p.save();p.translate(213.5,0);p.rotate(PI/2);
+       line(runes[i%5-1],i%2?'#b9fff0':'#eec78f',1.25);
+       p.fillStyle='#be9b6b';p.fillRect(7,0,1.5,1.5);p.restore()
+     }
+     p.rotate(TAU/80)
+   }
+   p.scale(1,.72);
+   const pool=p.createRadialGradient(0,0,0,0,0,67);
+   pool.addColorStop(0,'#1a6368');pool.addColorStop(.64,'#152c49');pool.addColorStop(1,'#0e102b');
+   p.fillStyle=pool;p.beginPath();p.arc(0,0,67,0,TAU);p.fill();
+   halo(67,bronze,2);halo(62,'#41bab2');halo(39,'#356186');
+   for(let i=0;i<8;i++){
+     line([[19,-9],[34,-10],[58,0],[34,10],[19,9]],i%2?'#70b8b2':'#cdac76',1.1,'#101934');
+     line([[22,0],[33,-6],[52,0],[33,6]],'#3c826f',1,'#18445a');
+     line([[35,0],[49,0]],aqua);
+     facet(62,5,4,ink,gold);
+     p.rotate(PI/8);
+     line([[28,0],[50,-8],[43,0],[50,8],[28,0]],'#63879b');
+     facet(53,4,2,'#439e98',aqua);
+     p.rotate(PI/8)
+   }
+   halo(21,gold);halo(18,'#3ab5c2');
+   facet(0,9,16,'#154863',gold);facet(0,5,10,'#4fc4bc',aqua);
+   return tile
+ }
+ function towerField(r,t){
+   const {x,y}=World.goal(r);
+   c.save();c.translate(x,y);
+   // Au-delà du cercle on devine encore le secteur du palier.
+   const span=round(half*rim/205);
+   c.fillStyle=veil;c.beginPath();c.rect(cam.x-x-4,cam.y-y-4,cam.w+8,cam.h+8);
+   c.rect(-span,-span,span*2,span*2);c.fill('evenodd');
+   c.drawImage(engraving??=towerSeal(),-span,-span,span*2,span*2);
+   if(!S.reduced){
+     const count=S.low?16:56;
+     for(let i=0;i<count;i++){
+       const a=TAU*(i/count+.005*sin(t+i)),u=(i*.382+t*.52)%1;
+       const d=rim+3+13*sin(i*7)+17*u;
+       const px=round(cos(a)*d),py=round(sin(a)*d-14*u);
+       if(abs(px+x-cam.x-cam.w/2)>cam.w/2+6||abs(py+y-cam.y-cam.h/2)>cam.h/2+6)continue;
+       c.globalAlpha=sin(u*PI);
+       if(i%5===0)glint(px,py,2,'#6dfbe7');
+       else{c.fillStyle=i%3?'#98fff2':'#fee2a4';c.fillRect(px,py,1,2)}
+     }
+     // Un faisceau se résorbe à l'arrivée, les sceaux d'attaque restent devant.
+     const start=max(0,1-r.age/1.35);
+     if(start>0){
+       c.globalAlpha=.16*start;c.fillStyle='#51eedc';
+       c.beginPath();c.ellipse(0,0,64,46,0,0,TAU);c.fill();
+       for(let i=0;i<(S.low?8:24);i++){
+         const a=i*2.4+t*.6,px=round(cos(a)*52),py=round(sin(a)*37),len=round((44+30*sin(i*7))*start);
+         c.globalAlpha=.36*start;c.fillRect(px,py-len,1,len);
+         if(i%2){c.globalAlpha=start;glint(px,py-len,2,'#befff7')}
+       }
+     }
+     for(let i=0;i<8;i++){
+       const a=i*PI/4;
+       c.globalAlpha=.38+.25*cos(t*2+a*3);
+       glint(cos(a)*62,sin(a)*45,2,'#9bfff1')
+     }
+   }
+   c.restore()
+ }
+ // Le centre reste libre pour la garde d'Orin et les charges de Lyra.
+ let haloArt;
+ function makeHalo(){
+   const tile=document.createElement('canvas');
+   tile.width=28;tile.height=15;
+   const p=tile.getContext('2d');p.translate(14,8);
+   p.fillStyle='#111232b8';p.fillRect(-10,-4,21,8);
+   for(const side of [-1,1]){
+     p.save();p.scale(side,1);
+     const bar=(i,j,w,h,tone)=>{p.fillStyle=tone;p.fillRect(i,j,w,h)};
+     bar(0,-6,9,3,'#3a1c30');bar(7,-5,5,3,'#3a1c30');bar(10,-4,4,6,'#3a1c30');
+     bar(8,1,5,3,'#3a1c30');bar(5,3,6,2,'#3a1c30');bar(0,4,7,2,'#3a1c30');
+     bar(0,-5,8,1,'#ffc056');bar(8,-4,3,1,'#ffeeb1');bar(11,-3,2,4,'#faaa46');
+     bar(11,-3,1,4,'#fff6be');bar(9,1,3,2,'#ffd23f');bar(6,3,4,1,'#ffb83d');
+     bar(0,4,6,1,'#ffe990');bar(8,2,3,1,'#ffffbd');bar(7,-6,1,2,'#ffdd72');
+     p.restore()
+   }
+   p.fillStyle='#ffd451';p.fillRect(-2,-6,5,2);p.fillRect(-1,-7,3,4);
+   p.fillStyle='#fff9c9';p.fillRect(0,-8,1,6);p.fillRect(-1,-6,3,2);
+   p.fillStyle='#86ffef';p.fillRect(-1,4,3,2);p.fillRect(0,3,1,4);
+   return tile
+ }
+ function nimbus(p,x,y,t=0){
+   x=round(x);y=round(y);
+   p.drawImage(haloArt??=makeHalo(),x-14,y-7);
+   if(!S.reduced&&!S.low){
+     const k=round(11*sin(t*2.8));
+     p.save();p.fillStyle='#fffefa';p.fillRect(x+k,y+5-round(k*k/39),2,1);p.restore()
+   }
+ }
  function destination(r,t){
    const p=World.goal(r);
    if(!r.travel||abs(p.x-cam.x-cam.w/2)>cam.w/2+96||abs(p.y-cam.y-cam.h/2)>cam.h/2+96)return;
@@ -703,9 +846,9 @@ const View=(()=>{
    c.save();c.translate(-cam.x,-cam.y);
    if(!S.reduced&&shake>0)c.translate(round(sin(r.time*148)*1.5),round(cos(r.time*123)*1.4));shake=max(0,shake-dt);
    Terrain.draw(c,r,cam);Monuments.draw(c,r,cam,t);
-   destination(r,t);
-   const heading=r.travel?pathlight(r,t):0;
-   const bird=Contracts.bird(r);
+   if(r.tower)towerField(r,t);else destination(r,t);
+   const heading=!r.tower&&r.travel?pathlight(r,t):0;
+   const bird=!r.tower&&Contracts.bird(r);
    if(bird){
      const {x,y,dir}=bird;
      shadow(x,y,14);
@@ -714,7 +857,7 @@ const View=(()=>{
      c.restore();
      Raven.draw(c,x,y-20,t,{dir,low:S.low,reduced:S.reduced})
    }
-   const loot=r.practice?[]:World.chests(r);
+   const loot=r.practice||r.tower?[]:World.chests(r);
    for(let i=0;i<loot.length;i++)chest(loot[i].x,loot[i].y,r.found&(1<<i),t);
    if(w>h){
      const u=(r.x-cam.x)*w/cam.w,v=(r.y-cam.y)*h/cam.h;
@@ -761,17 +904,20 @@ const View=(()=>{
        shadow(x,y,12);armor(r,x,y,t);edge(r,x,y);c.save();
        if(r.ifr>0&&r.hit===0&&!r.dash&&r.time>.82&&r.time*16%2>1)c.globalAlpha=.67;
        Sprites.hero(c,x,y,r.time,{dir:r.dir,hero:r.loadout.hero,guard:r.guard,attack:r.atk>0?1-r.atk/r.atkDur:-1,range:r.last?.range||40,combo:r.combo||1,move:r.moving,dash:r.dash>0,hit:r.hit>.1,blue:Profile.data.blue,blade:r.stats.blade});c.restore();
+       // L'anneau est séparé du chapeau, y compris au sommet d'un pas.
+       const crowned=Profile.data.nimbus===true,marker=crowned?y-4:y;
+       if(crowned)nimbus(c,x,marker-(r.stars?46:r.loadout.hero===1?42:40)-1,t);
        if(r.stars){
          const charged=r.last&&r.time-r.last.time<.72?r.combo:0;
          for(let j=0;j<3;j++){
-           const px=x+(j-1)*7,py=y-46;
+           const px=x+(j-1)*7,py=marker-46;
            circle(px,py,2.6,j<charged?'#73ffed':'#392949','#191426');
            if(j<charged)glint(px,py,1,charged===3?'#ffeb89':'#75ffef')
          }
-       }else if(r.loadout.hero===1)guard(r,x,y,t);
+       }else if(r.loadout.hero===1)guard(r,x,y,t,marker);
        else{
-         c.fillStyle='#17213e';c.fillRect(x-4,y-42,9,3);c.fillRect(x-2,y-39,5,2);
-         c.fillStyle='#ffdf62';c.fillRect(x-3,y-42,7,2);c.fillRect(x-1,y-40,3,2)
+         c.fillStyle='#17213e';c.fillRect(x-4,marker-42,9,3);c.fillRect(x-2,marker-39,5,2);
+         c.fillStyle='#ffdf62';c.fillRect(x-3,marker-42,7,2);c.fillRect(x-1,marker-40,3,2)
        }
      }else{
        c.save();c.globalAlpha=1-a.born*2.8;shadow(x,y,a.rad*1.1);
@@ -836,5 +982,5 @@ const View=(()=>{
    let a=$('avatar').getContext('2d');a.clearRect(0,0,32,32);a.save();a.scale(1.31,1.31);
    Sprites.hero(a,12,r.stars?37:34,0,{dir:PI/2,hero:r.loadout.hero,blue:Profile.data.blue,blade:r.stats.blade,attack:-1});a.restore()
  }
- return {draw,drawChest,layout,comet,embers,flash,cue,avatar,stone,cam,get nav(){return nav},set nav(p){nav=p},clear(){petX=null;ready=false;nav=null;chain=pulse=null;fx.length=0;shake=0;$('notice').textContent='';lastText=''}}
+ return {draw,drawChest,layout,comet,embers,flash,cue,avatar,stone,nimbus,cam,get nav(){return nav},set nav(p){nav=p},clear(){petX=null;ready=false;nav=null;chain=pulse=null;fx.length=0;shake=0;$('notice').textContent='';lastText=''}}
 })();

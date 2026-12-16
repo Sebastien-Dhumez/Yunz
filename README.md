@@ -1,4 +1,28 @@
-# Yunz 0.8.0 · Les Cendres de Vesper
+# Yunz 0.9.0 · Les Cendres de Vesper
+
+## La Tour des Échos
+
+Depuis l’accueil, ouvrir **Tour des Échos** ou ajouter `#tour` à l’adresse du jeu. Choisir Néri, Orin ou Lyra. Les trois héros commencent au niveau 10 avec le même équipement de prêt et affrontent les mêmes vagues. Chaque héros a ses propres records locaux de score et d’étage franchi.
+
+L’ascension traverse les cinq secteurs de Vesper et continue aussi longtemps que le héros survit. Tous les cinq étages, un gardien seul remplace les trois vagues de monstres. Sur les autres étages, adapter sa stratégie à la règle annoncée.
+
+| Règle | Effet |
+| --- | --- |
+| Miroirs | Les Échos infligent le double de dégâts. |
+| Étincelle | Le sort se recharge en 3 s. |
+| Malédiction | Sortir des sceaux rouges avant leur explosion. |
+| Moisson | Chaque ennemi vaincu rend 2 PV. |
+| Vent vif | Le temps de recharge de l’esquive est divisé par deux. |
+
+**Après une victoire**, les derniers cristaux volent vers le héros. Le profil reçoit les fragments et l’expérience de l’étage, avec une prime de 6 fragments ou de 25 pour un gardien. Le héros récupère jusqu’à 12 PV, ou 30 après un gardien.
+
+Pour continuer, choisir un des deux pouvoirs proposés ou récupérer jusqu’à 40 PV supplémentaires. Un troisième pouvoir remplace le plus ancien. Le soin conserve les pouvoirs en place.
+
+**Pour améliorer son score**, finir vite et réussir des esquives parfaites. Un étage franchi vaut 1 000 points, un gardien 2 000. Chaque monstre vaincu ajoute 20 points et chacune des cinq premières esquives parfaites de l’étage en ajoute 40. Le bonus de vitesse baisse de 10 points par seconde et tombe à zéro après 45 s, ou 70 s face à un gardien.
+
+La première victoire à l’étage 5 débloque et active le **Nimbe des Échos**. Cette auréole est purement décorative. On peut la masquer depuis la Tour.
+
+Depuis l’accueil, toucher **Tour** avec le numéro de l’étage pour retrouver une ascension en cours, ou **Reprendre** pour revenir à la campagne. En cas de défaite ou d’abandon dans la Tour, le joueur conserve les gains des étages terminés. Pour trouver de l’équipement, remplir les contrats et ouvrir de nouveaux secteurs, jouer en campagne.
 
 ## L’Observatoire de minuit
 
@@ -140,7 +164,7 @@ Le reliquaire s’ouvre après la première salle. Il recueille un fragment par 
 
 La progression est locale à chaque navigateur et adresse. Pour changer d’appareil ou passer du fichier HTML au site, choisir **Réglages → Exporter** dans la version de départ, puis **Réglages → Importer** dans la nouvelle. Vérifier le fichier avant de confirmer le remplacement.
 
-La version 0.8.0 reprend les sauvegardes des versions 0.1 à 0.7.0. Elle les convertit au schéma 5 en ajoutant l’Observatoire aux secteurs suivis. Elle préserve les victoires, les contrats, Corvin et les identifiants des pièces déjà obtenues. Les profils antérieurs aux contrats restent utilisables.
+La version 0.9.0 reprend les sauvegardes des versions 0.1 à 0.8.0. Le schéma 6 ajoute une place pour l’ascension en cours, les records de chaque héros et le choix d’afficher le Nimbe. Il préserve les victoires de campagne, les contrats, Corvin et les identifiants du butin.
 
 Les étoiles de Lyra en vol poursuivent leur trajectoire à la reprise sans toucher une seconde fois les mêmes adversaires. Les équipements déjà ramassés dans une partie en cours restent dans le sac. Un combat suspendu conserve ses vagues. Les nouvelles hordes arrivent au lieu suivant. La reprise conserve aussi les cristaux et les équipements au sol ou en vol et les cartes déjà tirées, même depuis un ancien écran de choix. Les versions antérieures à la 0.6.3 ne reconnaissent pas Lyra. Certains navigateurs refusent le stockage des fichiers locaux. Utiliser alors l’export manuel avant de fermer.
 
@@ -166,10 +190,11 @@ Utiliser Node.js 20 ou plus récent. Aucun paquet à télécharger. Depuis la ra
 sh tools/check.sh
 ```
 
-Sous Windows, exécuter les commandes Node du script une par une, dont `node tests/observatory.cjs`, `node tests/contracts.cjs`, `node tests/lyra.cjs`, `node tests/compare.cjs`, `node tests/armory.cjs`, `node tests/loot.cjs`, `node tests/drops.cjs`, `node tests/forge.cjs`, `node tests/shards.cjs`, `node tests/transitions.cjs` et `node tests/guide.cjs`. Pour une simple reconstruction, `node tools/build.mjs` suffit. Le script historique `python3 tools/build.py` reproduit également le document. Le résultat est `dist/index.html`. Pour examiner les tailles d’écran, copier ce fichier sous le nom `tests/play.html` puis ouvrir `tests/mobile.html`. Le simulateur facultatif `tests/economie.html` est indépendant. Il ne modifie aucun profil et ne déclenche aucun achat.
+Sous Windows, exécuter les commandes Node de `tools/check.sh` une par une. Pour tester uniquement la Tour, lancer `node tests/towerbattle.cjs` puis `node tests/tower.cjs`. Pour une simple reconstruction, `node tools/build.mjs` suffit. Le script historique `python3 tools/build.py` reproduit également le document. Le résultat est `dist/index.html`. Pour examiner les tailles d’écran, copier ce fichier sous le nom `tests/play.html` puis ouvrir `tests/mobile.html`. Le simulateur facultatif `tests/economie.html` est indépendant. Il ne modifie aucun profil et ne déclenche aucun achat.
 
 - `src/world.js` décrit les lieux et les trajets. `src/terrain.js`, `src/monuments.js` et `src/atlas.js` dessinent le paysage et les cartes.
 - `src/voyage.js` gère les combats, les tirages par graine et les choix de salle à 60 pas par seconde.
+- `src/tower.js` définit les étages, les récompenses et les records. `src/towerart.js`, `src/towerui.js` et `src/tower.css` présentent la Tour.
 - `src/shards.js` gère les cristaux et la trajectoire d’attraction commune aux cristaux et aux équipements.
 - `src/loot.js` tire les équipements, leurs raretés et leurs bonus, puis gère leur présence au sol et leur ramassage. `src/itemart.js` dessine leurs icônes.
 - `src/compare.js` calcule les écarts et les effets. `src/armory.js` et `src/armory.css` présentent le sac et les comparaisons.
@@ -178,7 +203,7 @@ Sous Windows, exécuter les commandes Node du script une par une, dont `node tes
 - `src/raven.js` dessine les corbeaux dorés et Corvin.
 - `src/audio.js` synthétise musique, ambiances et bruitages via Web Audio.
 - `src/main.js` traite les commandes, les écrans et le rendu. `src/ui.js` contient les menus et le bestiaire.
-- `src/profile.js` gère le reliquaire et la sauvegarde locale de schéma 5 sous la clé historique `yunz.profile.v1`, avec copie de secours.
+- `src/profile.js` gère le reliquaire et la sauvegarde locale de schéma 6 sous la clé historique `yunz.profile.v1`, avec copie de secours.
 - `assets/manifest.json` décrit les ressources. La licence de la police Nunito est incluse dans le dossier.
 
 Cette version est un prototype solo. Il n’y a ni compte de jeu, ni synchronisation en ligne, ni paiement, ni publicité intégrée.

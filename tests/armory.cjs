@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const source=name=>fs.readFileSync(path.join(__dirname,'../src',name+'.js'),'utf8');
 const script=new vm.Script("'use strict';\n"+
-  ['loot','profile','world','shards','contracts','rpg','voyage','compare','itemart','armory','ui'].map(source).join('\n')+
+  ['loot','tower','profile','world','shards','contracts','rpg','voyage','compare','itemart','armory','towerui','ui'].map(source).join('\n')+
   '\n;({UI,d:Profile.data,G:RPG,L:Loot,V:Voyage,C:Compare})');
 
 const clean=s=>s.replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim();

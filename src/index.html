@@ -7,7 +7,8 @@
 @@style.css@@
 @@armory.css@@
 @@contracts.css@@
-@@observatory.css@@</style></head>
+@@observatory.css@@
+@@tower.css@@</style></head>
 <body>
 <main id="game">
 <section id="title" aria-label="Yunz">
@@ -22,6 +23,7 @@
 <button id="play" class="play" data-do="play"><span>Jouer</span></button>
 <button class="navy" id="port" data-do="port"><i data-icon="castle"></i>Sanctuaire<b id="dot" hidden></b></button>
 </div>
+<button id="towerHome" class="guide" data-do="tower"><i data-icon="spire"></i><span>Tour des Échos</span></button>
 <button id="contractsHome" class="guide" data-do="contracts"><i data-icon="scroll"></i>Contrats</button>
 <button class="guide map" data-do="map"><i data-icon="map"></i>Campagne</button>
 <button class="guide" data-do="help"><i data-icon="book"></i>Grimoire</button>
@@ -34,6 +36,7 @@
 <button id="progress" data-do="contracts" aria-label="Contrats de Vesper"><span id="where"></span><span class="stepsLine"><span class="steps" id="steps"></span><span id="contractsHud"><i data-icon="scroll"></i><b id="met">0/3</b></span></span></button>
 <div id="endhud"><button id="satchel" data-do="finds" aria-label="Butin" hidden><i data-icon="bag"></i><b id="findCount"></b></button><div class="total" id="wallet"><i data-icon="gem"></i><span id="cash">0</span></div><span id="duelClock" hidden></span><button class="round" data-icon="pause" data-do="pause" id="pause" aria-label="Pause"></button></div>
 </div>
+<button id="towerHud" data-do="pause" aria-label="Détails de l’étage" hidden><span id="floorName"></span><span id="floorInfo"></span></button>
 <div id="boss" hidden><span id="bossName">Le Veilleur</span><div class="bar"><div></div></div></div>
 <div id="lootBanner" role="status" hidden></div><div id="tip"></div><div id="notice"></div>
 <div id="pad"><div id="stickzone"><div id="base"><i data-icon="axes"></i><div id="knob"></div></div></div>
@@ -57,6 +60,7 @@
 @@scenery.js@@
 @@audio.js@@
 @@loot.js@@
+@@tower.js@@
 @@profile.js@@
 @@world.js@@
 @@shards.js@@
@@ -71,6 +75,8 @@
 @@raven.js@@
 @@effects.js@@
 @@armory.js@@
+@@towerart.js@@
+@@towerui.js@@
 @@ui.js@@
 @@main.js@@
 </script></body></html>

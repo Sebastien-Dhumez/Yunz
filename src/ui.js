@@ -2,6 +2,7 @@
 const UI=(()=>{
  const $=s=>document.getElementById(s),data=Profile.data,prefs=data.settings;
  const paths={
+ spire:'<path d="M4 22h16M6 22l1-8-2-2v-2h14v2l-2 2 1 8M8 10l4-8 4 8M7 14h10m-7 8v-3a2 2 0 0 1 4 0v3" fill="currentColor" fill-opacity=".12"/><path stroke="#ffe0a2" d="M3 5v3M1.5 6.5h3M21 2v3m-1.5-1.5h3"/>',
  spokes:'<path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7"/><circle cx="12" cy="12" r="3" fill="#ffe696"/>',
  annulus:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="7.5" stroke-width="4" opacity=".32"/>',
  scroll:'<path fill="currentColor" fill-opacity=".12" d="M5 3h14c3 0 3 5 1 5h-3v10q0 3-3 3H5q-3 0-3-5h11q0 5 3 4M5 16V6q0-3 3-3m9 5V6q0-3 2-3M8 8h6m-6 4h4"/>',
@@ -77,6 +78,10 @@ const UI=(()=>{
    $('battle').hidden=true;$('title').hidden=false;hide();
    $('play').firstChild.textContent=data.run?'Reprendre':'Jouer';$('play').classList.toggle('continue',!!data.run);
    $('dot').hidden=!(Profile.boat().shards||data.shards>=[20,30,50,100][data.rank]||data.shards>=Shards.costs[data.magnet]);
+   const tower=$('towerHome'),t=data.tower;
+   tower.querySelector('span').textContent=t?'Tour · Étage '+(t.cleared+1):'Tour des Échos';
+   tower.setAttribute('aria-label',t?'Reprendre la Tour des Échos · Étage '+(t.cleared+1):'Tour des Échos');
+   tower.classList.toggle('saved',!!t);
    champion();Sound.scene('port',data.wins>0)
  }
  function hide(){mode='';back='';$('veil').hidden=true;$('dialog').innerHTML='';$('title').inert=false;$('battle').inert=false}
@@ -186,7 +191,7 @@ const UI=(()=>{
    }).join('')+'</div>'
  }
  function drawHeroes(duel){
-   const blade=duel?RPG.items[duelArea===4?12:9][2]:RPG.stats(RPG.snapshot(data)).blade;
+   const blade=duel==='tower'?RPG.items[12][2]:duel?RPG.items[duelArea===4?12:9][2]:RPG.stats(RPG.snapshot(data)).blade;
    for(let i=0;i<RPG.heroes.length;i++){
      const c=$('figure'+i).getContext('2d'),glow=c.createRadialGradient(98,66,2,98,59,105);
      glow.addColorStop(0,['#e16249','#36a7a5','#c188f5'][i]);glow.addColorStop(.55,['#5f233b','#184158','#483185'][i]);glow.addColorStop(1,'#140c1d');
@@ -477,6 +482,7 @@ const UI=(()=>{
      row(btn('resume','Retour au butin',true),btn('conclude','Terminer sans ramasser')),'resume')
  }
  function pause(r=data.run){
+   if(r.tower){tower.pause(r);return}
    if(r.practice){
      panel('pause',RPG.sectors[r.loadout.area].name+' · '+clock(r.time),'Duel en pause',
        p(nameOf(r)+' · '+r.hp+' / '+r.maxHP+' PV')+hint(r.loadout.area===4?'Évite les rayons et la bande rouge de l’anneau.':'Place-toi entre les chaînes avant l’impact.')+
@@ -548,11 +554,12 @@ const UI=(()=>{
  function settings(returnTo){
    const check=(k,s)=>'<label class="setting">'+s+'<input type="checkbox" data-pref="'+k+'" '+(prefs[k]?'checked':'')+'></label>';
    const range=(k,s)=>'<label class="setting">'+s+'<input type="range" min="0" max="1" step=".05" data-pref="'+k+'" value="'+prefs[k]+'"></label>';
-   panel('settings','Yunz  ·  0.8.0','Réglages',check('muted','Couper le son')+range('music','Musique')+range('effects','Effets sonores')+range('ambient','Ambiance')+check('aim','Visée assistée')+check('left','Commandes gaucher')+check('reduced','Réduire les mouvements')+check('large','Texte agrandi')+check('low','Limiter à 30 images/s')+('vibrate' in navigator?check('vibe','Vibrations'):'')+
+   panel('settings','Yunz  ·  0.9.0','Réglages',check('muted','Couper le son')+range('music','Musique')+range('effects','Effets sonores')+range('ambient','Ambiance')+check('aim','Visée assistée')+check('left','Commandes gaucher')+check('reduced','Réduire les mouvements')+check('large','Texte agrandi')+check('low','Limiter à 30 images/s')+('vibrate' in navigator?check('vibe','Vibrations'):'')+
    hint(Profile.available?'Sauvegarde automatique dans ce navigateur.':'Stockage indisponible ou autre onglet actif. Exporte ta sauvegarde.')+
    row(btn('export','Exporter'),btn('import','Importer'))+row(btn('back','Terminé',true)),returnTo)
  }
  function leave(){panel('leave','Expédition','Quitter la partie ?',p('Tu garderas les '+(Shards.total(data.run)+Contracts.reward(data.run))+' fragments et les pièces déjà ramassées. Les pouvoirs temporaires seront perdus.')+row(btn('resume','Continuer',true),btn('abandon','Abandonner')),'pause-panel')}
  function confirmImport(){prev=back;panel('confirm','Sauvegarde','Restaurer la partie ?',p('Le fichier remplacera ta progression actuelle sur cet appareil.')+row(btn('accept','Restaurer',true),btn('cancel','Annuler')),'cancel')}
- return {...armory,animateDuel,get duelArea(){return duelArea},contracts,animateContracts,lyra,animateLyra,depart,showDrop,bulk,odds,home,port,heroes,duel,duelResult,clock,magnet,recycle,map,atlas,spells,icon,help,bestiary,animateBook,settings,toast,hide,reward,result,pause,leave,sound,confirmImport,get mode(){return mode},get back(){return back},get prev(){return prev}}
+ const tower=TowerUI({panel,icon,clock,btn,row,p,hint,drawHeroes});
+ return {tower,...armory,animateDuel,get duelArea(){return duelArea},contracts,animateContracts,lyra,animateLyra,depart,showDrop,bulk,odds,home,port,heroes,duel,duelResult,clock,magnet,recycle,map,atlas,spells,icon,help,bestiary,animateBook,settings,toast,hide,reward,result,pause,leave,sound,confirmImport,get mode(){return mode},get back(){return back},get prev(){return prev}}
 })();

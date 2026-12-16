@@ -1,5 +1,5 @@
 /*
- * Yunz 0.8 — Les Cendres de Vesper
+ * Yunz 0.9 — Les Cendres de Vesper
  * Partition et synthèse originales, sans échantillons externes.
  * Les temps de la partition sont en croches, les hauteurs en notes MIDI.
  */
@@ -7,7 +7,7 @@ const Sound = (() => {
   'use strict';
   let ac, music, effects, wind, phraseBus, breeze, embers, timer;
   let sceneName='port', lit=false, asleep=false, unavailable=false;
-  let levels=[.68,.78,.62], tick=0, next=0, ending=false;
+  let levels=[.68,.78,.62], tick=0, next=0, ending=false, towerTick=0;
   let timbre={}, clips={}, active=new Set(), last=Object.create(null);
   const hz=n=>440*Math.pow(2,(n-69)/12);
   const atLevel=(node,v,time=.025)=>node.gain.setTargetAtTime(v,ac.currentTime,time);
@@ -200,6 +200,26 @@ const Sound = (() => {
       ['a',69,-1,72,76,-1,-1],['e',71,-1,67,64,-1,-1],
       ['f',65,-1,69,72,-1,69],['b',66,-1,63,59,-1,0]
     ],
+    // « L’escalier des voix ». L’appel si–mi de l’orgue passe au
+    // carillon, puis revient une octave plus bas sur les marches de pierre.
+    tower:[
+      ['e',71,76,-1,79,-1,78],['c',76,-1,-1,72,71,67],
+      ['a',69,72,-1,76,-1,74],['b',75,-1,-1,71,0,66],
+      ['e',67,71,76,79,-1,83],['g',81,79,-1,74,-1,71],
+      ['h',72,-1,69,66,-1,64],['b',63,-1,66,71,-1,0],
+      ['g',0,67,71,74,-1,-1],['d',0,69,74,78,-1,-1],
+      ['e',0,71,76,79,-1,78],['c',76,-1,72,67,-1,-1],
+      ['a',69,-1,-1,76,-1,-1],['e',71,-1,67,64,-1,0],
+      ['f',65,-1,69,72,-1,77],['b',75,-1,-1,0,0,0],
+      ['e',59,64,-1,67,-1,66],['f',65,-1,-1,60,57,60],
+      ['e',59,64,-1,71,-1,67],['c',64,-1,67,72,-1,-1],
+      ['d',66,69,74,78,-1,81],['g',79,-1,74,71,-1,67],
+      ['a',69,72,76,81,-1,79],['b',78,-1,-1,75,71,75],
+      ['e',76,79,-1,83,-1,81],['c',79,-1,76,72,76,79],
+      ['a',81,76,72,69,-1,72],['g',74,-1,-1,71,69,67],
+      ['h',66,-1,69,72,-1,76],['b',75,71,66,63,-1,66],
+      ['e',64,-1,-1,0,0,0],['b',0,0,63,66,69,75]
+    ],
     boss:[
       ['e',59,-1,64,67,-1,66],['f',65,-1,-1,60,-1,57],
       ['e',59,-1,64,71,-1,67],['b',66,-1,-1,63,66,69],
@@ -223,9 +243,41 @@ const Sound = (() => {
   };
   function beat(t,idx,d){
     const b=phraseBus,m=sceneName,abbey=m==='port',forge=m==='forge',fury=m==='rage',danger=fury||m==='boss';
-    const bar=Math.floor(idx/6)%16,s=idx%6,alt=Math.floor(idx/96)%2;
-    const line=maps[m][bar],c=chords[line[0]],pitch=line[s+1];
+    const score=maps[m],bar=Math.floor(idx/6)%score.length,s=idx%6,alt=Math.floor(idx/(score.length*6))%2;
+    const line=score[bar],c=chords[line[0]],pitch=line[s+1];
     const n=(kind,key,len,level,pan=0,delay=0)=>note(b,kind,key,t+delay,len*d,level,pan);
+    if(m==='tower'){
+      const bells=bar>=8&&bar<16,climb=bar>=20&&bar<30;
+      const side=alt?-.26:.26;
+      if(!s){
+        n('cello',c[0],bells?5.8:3.1,.118);
+        n('choir',c[2]-.042,6.4,.046,-side);
+        n('organ',c[3],5.85,.044,side,.024);
+        if(!(bar%8))bell(b,c[1],t,.061,2.72);
+      }
+      // Pendant la montée, trois pulsations de basse répondent aux deux
+      // frappes du tambour. Le clavecin change de côté à chaque reprise.
+      if(climb&&(s===2||s===4))n('cello',c[0]+(s===4?12:line[0]==='h'?6:7),1.85,.096);
+      if(!bells&&(s===0||s===3)){
+        play(b,'cello',t,s?148:166,52,.34,s?.096:.137);
+        play(b,'hiss',t,s?2410:840,s?790:182,.145,.096);
+      }
+      if(s%3&&(!bells||s%2===0)&&!(bar%8===7&&s>3)){
+        const key=(alt?[0,4,2,0,3,1]:[0,2,3,0,4,2])[s];
+        n('quill',c[key],2.14,.067,s<3?-side:side);
+      }
+      if(pitch>0){
+        let len=1;while(line[s+1+len]===-1)len++;
+        if(bells){
+          const f=hz(pitch);
+          play(b,'sine',t,f,f*.998,d*(len+3),.103,.004,.066,side);
+          play(b,'sine',t,f*2.013,f*2.008,.38,.04,.003,0,-side);
+          play(b,'sine',t,f*2.72,f*2.71,.19,.021,.002,0,side);
+        }else n(alt?'viol':'organ',pitch,len+.31,.094,.1);
+        if(len>=2&&s<3)n('quill',pitch-12,2.95,.054,-side,d*3);
+      }
+      return;
+    }
     if(m==='observatory'){
       // Balancier à deux temps et trois cordes pincées par mesure. Le
       // deuxième tour inverse les arpèges et fait entrer l'orgue grave.
@@ -290,7 +342,7 @@ const Sound = (() => {
     if(danger||s%3===2)play(b,'hiss',t,5700,3110,.123,.041,.004,0,.26);
     if(fury&&bar%4===3&&s===5)play(b,'cello',t+d/2,112,68,.21,.13);
   }
-  const eighth=()=>20/(sceneName==='port'?59:sceneName==='forge'?84:sceneName==='observatory'?78:96);
+  const eighth=()=>20/(sceneName==='port'?59:sceneName==='forge'?84:sceneName==='observatory'?78:sceneName==='tower'?92:96);
   function schedule(){
     if(asleep||!ac||!phraseBus||ending)return;
     const time=ac.currentTime;
@@ -312,7 +364,7 @@ const Sound = (() => {
     ending=!maps[sceneName];
     phraseBus=amp(music,1);
     atLevel(breeze,sceneName==='quiet'?0:sceneName==='port'?.46:sceneName==='observatory'?.38:.25,.4);
-    atLevel(embers,sceneName==='quiet'||sceneName==='observatory'?0:sceneName==='port'?.48:sceneName==='forge'?.71:.31,.3);
+    atLevel(embers,sceneName==='quiet'||sceneName==='observatory'||sceneName==='tower'?0:sceneName==='port'?.48:sceneName==='forge'?.71:.31,.3);
     if(ending){
       clearInterval(timer);timer=null;
       if(sceneName==='win'||sceneName==='lose'){
@@ -323,13 +375,15 @@ const Sound = (() => {
           note(phraseBus,'organ',n,when,win?2.16:1.75,.069);
         });
       }
-    }else{next=t+.028;tick=0;schedule();}
+    }else{next=t+.028;tick=sceneName==='tower'?towerTick:0;schedule();}
     if(!asleep&&!ending&&!timer)timer=setInterval(schedule,55);
   }
   function scene(key,restored=lit){
     if(!Object.prototype.hasOwnProperty.call(maps,key)&&!['quiet','win','lose'].includes(key))return;
     lit=!!restored;
     if(key===sceneName)return;
+    // Au palier suivant, reprendre sur le prochain temps fort du morceau.
+    if(sceneName==='tower'&&ac)towerTick=Math.ceil(tick/6)*6%(maps.tower.length*12);
     const keep=(key==='boss'||key==='rage')&&(sceneName==='boss'||sceneName==='sea'||sceneName==='rage');
     sceneName=key;
     if(ac&&!unavailable&&!keep)changeMusic();
@@ -341,7 +395,7 @@ const Sound = (() => {
   let step=0;
   function harmony(t){
     const current=Math.max(0,tick+Math.floor((t-next)/eighth()));
-    const row=maps[sceneName]?.[Math.floor(current/6)%16];
+    const score=maps[sceneName],row=score&&score[Math.floor(current/6)%score.length];
     return chords[row?.[0]||'e'];
   }
   // Une note par effet de la pièce. Les arpèges s’accordent avec la
@@ -422,6 +476,21 @@ const Sound = (() => {
     last[key]=t;
     if(key==='raven'||key==='familiar')return flight(t,key==='familiar');
     if(key==='contract')return contract(t);
+    if(key==='ascent'){
+      const c=harmony(t);
+      play(effects,'hiss',t,385,2760,.29,.145,.15);
+      note(effects,'quill',c[2],t+.038,.32,.106,-.24);
+      note(effects,'quill',c[3],t+.129,.33,.109,.24);
+      note(effects,'shiver',c[4],t+.218,.28,.073);
+      return;
+    }
+    if(key==='summit'){
+      note(effects,'organ',52,t,.89,.086);
+      note(effects,'choir',59,t+.048,.91,.068,-.21);
+      note(effects,'quill',71,t+.114,.45,.098,.21);
+      bell(effects,76,t+.216,.092,1.14);
+      return;
+    }
     if(key==='star'||key==='starEcho')return star(t,combo,key==='starEcho');
     if(key==='drop'||key==='pickup'||key==='magnet')return crystal(key,t,gap);
     if(/^gear[0-4]$/.test(key))return findGear(+key[4],t);

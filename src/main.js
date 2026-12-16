@@ -33,30 +33,38 @@
  function rememberCards(){
    if(run.room===3&&run.cards.length)data.lastTrio=run.cards.slice()
  }
- function music(){Sound.scene(run.completed?'quiet':run.room===5&&!run.travel?(run.phase===2?'rage':'boss'):run.loadout.area===4?'observatory':run.loadout.area===3?'forge':'sea')}
- function play(trialHero=null,trialArea=3){
+ function music(){Sound.scene(run.completed?'quiet':run.tower?'tower':run.room===5&&!run.travel?(run.phase===2?'rage':'boss'):run.loadout.area===4?'observatory':run.loadout.area===3?'forge':'sea')}
+ function play(trialHero=null,trialArea=3,ascent=null){
    stop();UI.hide();
    // Le duel ne devient jamais data.run. Les sauvegardes périodiques et la
    // reprise après mise en veille restent celles de la campagne.
    const duel=trialHero!==null;
-   if(!duel&&!data.run){
+   if(!duel&&!ascent&&!data.run){
      let a=new Uint32Array(1);if(globalThis.crypto?.getRandomValues)crypto.getRandomValues(a);else a[0]=Date.now()>>>0;
      data.run=Voyage.start(a[0],data.rank,data.lastTrio,RPG.snapshot(data));data.attempts++;
    }
-   run=duel?Voyage.practice(trialHero,trialArea):data.run;
+   run=ascent||(duel?Voyage.practice(trialHero,trialArea):data.run);
+   $('battle').classList.toggle('ascending',!!ascent);
+   $('towerHud').hidden=!ascent||run.room===5;
+   lastBonus=-1;
    $('battle').classList.toggle('practice',duel);
    const mage=run.loadout.hero===2;
    $('battle').classList.toggle('mage',mage);
    $('swing').querySelector('i').innerHTML=UI.icon(mage?'astral':'sword');
    $('swing').setAttribute('aria-label',mage?'Tirer une étoile':'Frapper');
-   $('minimap').hidden=$('wallet').hidden=duel;$('duelClock').hidden=!duel;
+   $('minimap').hidden=duel||!!ascent;$('wallet').hidden=duel;$('duelClock').hidden=!duel;
    ending=false;bannerUntil=0;$('lootBanner').hidden=true;
    $('satchel').style.removeProperty('--tone');
    seenRoom=0;$('title').hidden=true;$('battle').hidden=false;
-   View.clear();restoreGuide();if(!duel)rememberCards();View.avatar(run);
+   View.clear();restoreGuide();if(!duel&&!ascent)rememberCards();View.avatar(run);
    $('cast').querySelector('i').innerHTML=UI.icon(run.loadout.skill==='nova'?'nova':'fire');
    $('cast').setAttribute('aria-label',run.loadout.skill==='nova'?'Nova funèbre':'Brasier');
-   if(!run.age&&run.room===1)View.flash(RPG.sectors[run.loadout.area].name);sync();View.layout(run);View.draw(run,.1);if(!duel)Profile.save();music();
+   if(!run.age){
+     if(ascent)View.flash(Voyage.name(run),1.25);
+     else if(run.room===1)View.flash(RPG.sectors[run.loadout.area].name)
+   }
+   sync();View.layout(run);View.draw(run,.1);if(!duel)Profile.save();music();
+   if(ascent&&!run.age)Sound.sfx('ascent');
    active=true;t0=performance.now()
  }
  function pause(){if(!active)return;stop();Sound.scene('quiet');Profile.save();UI.pause(run)}
@@ -64,6 +72,15 @@
  function home(){stop();Profile.save();run=null;UI.home();View.layout()}
  function finish(giveUp=false){
    if(!run)return;
+   if(run.tower){
+     stop();
+     const t=Tower.finish(data,run);
+     if(!t){home();return}
+     Profile.save();
+     if(t.lost){Sound.scene('lose');UI.tower.result(t)}
+     else{Sound.scene('quiet');Sound.sfx('summit');UI.tower.rest()}
+     return
+   }
    if(run.practice){
      stop();Sound.scene(run.stage==='won'?'win':'lose');UI.duelResult(run);return
    }
@@ -89,6 +106,14 @@
  function command(key){
    if(key==='back'){if(UI.back)command(UI.back);return}
    if(UI.gearCommand(key))return;
+   const climb=key.match(/^(climb|retryClimb|bless)([0-2])$/);
+   if(climb){
+     const [,act,i]=climb;
+     if(({climb:'spire',retryClimb:'spireEnd',bless:'spireCamp'})[act]!==UI.mode)return;
+     const r=act==='bless'?Tower.next(data,Tower.choices(data.tower)[+i]):Tower.start(data,+i);
+     if(r)play(null,3,r);
+     return
+   }
    if(/^seek[0-9]+$/.test(key)&&UI.mode==='atlas'&&run){
      const id=Number(key.slice(4));
      if(Loot.target(run,id)){guide(id);resume()}
@@ -144,6 +169,26 @@
      return
    }
    switch(key){
+     case 'tower':if(!active)UI.tower.lobby();break;
+     case 'towerGuide':if(UI.mode==='spire')UI.tower.guide();break;
+     case 'towerResume':
+       if(UI.mode==='spire'&&data.tower?.run)play(null,3,data.tower.run);
+       break;
+     case 'nimbus':
+       if(UI.mode==='spire'&&data.records.some(v=>v.floor>=5)){
+         data.nimbus=!data.nimbus;Profile.save();UI.tower.lobby();
+         if(data.nimbus)Sound.sfx('summit')
+       }
+       break;
+     case 'towerStop':
+       if(data.tower?.run&&['pause','spire'].includes(UI.mode))UI.tower.confirm(UI.mode==='pause'?'pause-panel':'tower');
+       break;
+     case 'towerEnd':
+       if(['spireStop','spireCamp'].includes(UI.mode)&&data.tower){
+         const summary=Tower.leave(data);
+         stop();Profile.save();Sound.scene('win');UI.tower.result(summary)
+       }
+       break;
      case 'discoverLyra':
        if(UI.mode==='heroes'){heroReturn=UI.back;UI.lyra('lyraRoster')}
        break;
@@ -166,7 +211,7 @@
      case 'guide':UI.help();break;
      case 'map':UI.map();break;
      case 'contracts':{
-       if(run?.practice)break;
+       if(run?.practice||run?.tower)break;
        const back=active?'resume':UI.mode==='pause'?'pause-panel':'home';
        if(active){stop();Sound.scene('quiet');Profile.save()}
        UI.contracts(back);break}
@@ -185,7 +230,7 @@
        if(!run)play();
        guide(id);resume();View.flash((id===6?'Corbeau':'Coffre')+' · Stick pour annuler');break}
      case 'atlas':{
-       if(!run||run.practice||run.stage!=='combat')return;
+       if(!run||run.practice||run.tower||run.stage!=='combat')return;
        const fromPause=UI.mode==='pause';if(active){stop();Sound.scene('quiet');Profile.save()}
        UI.atlas(fromPause,run);break}
      case 'walk':if(UI.mode==='atlas'&&run?.travel){guide(-1);resume()}break;
@@ -350,6 +395,7 @@
    else if(tag==='swing')Sound.sfx('swing'+n);else if(tag==='wind')Sound.sfx(n==='starfall'||n==='orbit'?'astralWind':n);
    else if(sfx[tag])Sound.sfx(sfx[tag]);
    if(tag==='gearDrop')saveFind=true;
+   if(run.tower&&(tag==='spawn'||tag==='pickup'))saveFind=true;
    if(tag==='gear'){
      Sound.sfx('gear'+n.tier);
      UI.showDrop(n);bannerUntil=run.time+2.7;
@@ -383,7 +429,7 @@
      if(n===3&&run.route==='storm')View.flash('Griffe du spectre · Écho +15 %');
      if(n===5){music();Profile.save()}
    }
-   if(tag==='phase')Sound.scene('rage');
+   if(tag==='phase'&&!run.tower)Sound.scene('rage');
    if(tag==='stage'){
      if(n==='won'||n==='lost')finish();
      else{rememberCards();Profile.save()}
@@ -427,10 +473,20 @@
      $('boss').hidden=r.room!==5||r.travel;$('progress').hidden=r.room===5&&!r.travel;
      setText('bossName',RPG.sectors[r.loadout.area].boss);setText('where',Voyage.name(r));$('steps').innerHTML=[1,2,3,4,5].map(i=>'<i class="'+(i===r.room?'now':i<r.room?'passed':'')+'"></i>').join('');
    }
-   if(r.completed&&!r.practice){
+   if(r.tower){
+     $('progress').hidden=true;
+     if(r.room===5)setText('bossName',r.tower+' · '+RPG.sectors[r.loadout.area].boss);
+     else{
+       setText('floorName','Étage '+r.tower+' · '+Tower.rules[r.rule][0]);
+       setText('floorInfo',r.completed?'Étage franchi':'Vague '+Math.max(1,r.wave)+'/3 · '+((data.tower?.score||0)+Tower.aliveScore(r))+' pts')
+     }
+   }
+   if(r.completed&&!r.practice&&!r.tower){
      $('boss').hidden=true;$('progress').hidden=false;setText('where','Gardien vaincu')
    }
-   setText('hpText',r.hp+' / '+r.maxHP+' PV');$('hp').style.width=r.hp/r.maxHP*100+'%';if(r.practice)setText('duelClock',UI.clock(r.time));else{
+   setText('hpText',r.hp+' / '+r.maxHP+' PV');$('hp').style.width=r.hp/r.maxHP*100+'%';if(r.practice)setText('duelClock',UI.clock(r.time));
+   else if(r.tower)setText('cash',r.collected);
+   else{
      const bonus=Contracts.reward(r);
      setText('cash',Shards.total(r)+bonus);
      if(lastBonus!==bonus){
@@ -453,6 +509,7 @@
    else if(r.guard>0)tip='Écho protecteur · Garde active';
    else if(r.sigil.length)tip='Sors du sceau rouge !';
    else if(r.magnetTime>0)tip='Aimant ×2  ·  '+Shards.radius(r)/10+' m';
+   else if(r.tower&&r.room!==5&&r.age<7)tip=Tower.rules[r.rule][1];
    else if(!amount&&r.ground?.some(q=>Loot.waiting(q)&&q.age>.5&&Voyage.dist(r,q)<155))tip='Approche-toi de la lueur pour récupérer l’équipement';
    else if(!r.collected&&r.crystals.some(g=>g.flight<0&&g.age>.6&&Voyage.dist(r,g)<140))tip='Approche-toi des cristaux pour les attirer';
    else if(r.loadout.hero===2&&(r.room===1||r.practice)&&!r.usedEcho&&r.age<11){
@@ -464,6 +521,7 @@
    else if(r.room===1&&r.age<9&&!r.kills&&r.loadout.hero!==2)tip=matchMedia('(pointer:coarse)').matches?'Approche-toi et maintiens le bouton rouge':'Déplace-toi avec les flèches et maintiens J';
    else if((r.room===1||r.practice)&&!r.usedEcho&&guard)tip=matchMedia('(pointer:coarse)').matches?'Frappe puis esquive pour lever le bouclier':'Frappe puis appuie sur Espace pour te protéger';
    else if((r.room===1||r.practice)&&!r.usedEcho)tip=matchMedia('(pointer:coarse)').matches?'Frappe puis esquive avec le bouton violet':'Frappe puis appuie sur Espace pour ton Écho';
+   else if(r.tower)tip='';
    else if(r.room===2&&!r.usedWave)tip=matchMedia('(pointer:coarse)').matches?'Bouton orange · Lance ton sort':'Appuie sur K pour lancer ton sort';
    else if(r.room===5&&r.age<6)tip='Esquive au dernier instant pour renforcer ton Écho';
    else if(r.enemies.some(e=>e.state==='wind'&&e.timer<.25&&Voyage.dist(r,e)<94)&&!r.cd)tip='Esquive !';
@@ -477,10 +535,14 @@
      acc+=Math.max(0,elapsed);
      while(acc>=Voyage.DT&&active){
        acc-=Voyage.DT;Voyage.step(run,read(),event);
-       if(saveFind){saveFind=false;if(run===data.run)Profile.save()}
+       if(saveFind){saveFind=false;if(run===data.run||run===data.tower?.run)Profile.save()}
      }
      if(!sets.low||now-drawAt>=31||!active){
        sync();View.draw(run,Math.min(.08,(now-drawAt)/1000));drawAt=now
+     }
+   }else if(UI.mode==='spire'||UI.mode==='spireEnd'){
+     if(!sets.reduced&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&now-drawAt>(sets.low?100:55)){
+       UI.tower.animate(now/1000);drawAt=now
      }
    }else if(UI.mode==='duel'){
      if(!sets.reduced&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&now-drawAt>(sets.low?85:55)){
@@ -508,7 +570,11 @@
  document.addEventListener('visibilitychange',()=>document.hidden?background():foreground());
  $('full').hidden=!document.fullscreenEnabled;
  if(data.run&&!Voyage.valid(data.run)){data.run=null;UI.toast('La progression du sanctuaire a été conservée.')}
+ if(data.tower&&!Tower.valid(data.tower,data.records,Voyage.valid)){
+   data.tower=null;Profile.save();UI.toast('Ascension invalide. Tes gains et tes records sont conservés.')
+ }
  UI.sound();UI.home();View.layout();
+ if(location.hash==='#tour')UI.tower.lobby();
  if(location.hash==='#contrats')UI.contracts();
  if(location.hash==='#lyra')UI.lyra();
  if(location.hash==='#duel')UI.duel();

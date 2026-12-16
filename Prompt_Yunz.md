@@ -1,6 +1,6 @@
 # Yunz · Les Cendres de Vesper
 
-**Brief de développement à partir de la version 0.8.0**
+**Brief de développement à partir de la version 0.9.0**
 
 Tu poursuis un hack’n’slash roguelite jouable sur navigateur mobile. Lis le README, lance les tests, puis repars des sources existantes. Prends en charge la conception, la programmation, les graphismes, les animations, les effets visuels, les bruitages, la composition musicale, l’interface et l’équilibrage. Travaille en français. Préserve les profils et les expéditions en cours. L’objectif à terme est une sortie sur Google Play et l’App Store. Attends une demande explicite pour engager une publication sur les stores ou activer des transactions.
 
@@ -39,6 +39,14 @@ Néri et Orin partagent équipement et expérience. L’Écho d’Orin inflige 1
 Déverrouille l’Observatoire de minuit après la victoire sur le Colosse de fer. Relie la Cour des comètes, le Jardin des lunes, la Galerie du zodiaque, la Flèche sidérale et le Dôme de minuit. Conserve les six coffres, les contrats, les deux voies et les trajets guidés. Le secteur apporte trois pièces de collection, la Lame du zénith, le Manteau de nébuleuse et la Boussole céleste.
 
 Permets d’essayer la Tisseuse d’astres dès le premier lancement avec `#observatoire`. Dans le duel d’entraînement, propose le choix entre les deux gardiens et les trois héros. Préserve l’accès `#duel` au Colosse. Le duel ne modifie ni les gains ni la partie de campagne suspendue.
+
+### La Tour des Échos depuis la 0.9.0
+
+Propose une ascension sans fin dès l’accueil et via `#tour`. Pour comparer les stratégies, garde le même défi pour les trois héros, au niveau 10 avec un équipement de prêt. Alterne les arènes des cinq secteurs et les règles de combat. Prévois trois vagues par étage et un gardien seul tous les cinq étages.
+
+À chaque victoire, crédite une seule fois les cristaux ramassés, la prime en fragments et l’expérience. Permets de rentrer, de choisir un des deux pouvoirs proposés ou de se soigner. Un troisième pouvoir remplace le plus ancien. Laisse les gains des étages terminés au joueur même en cas de défaite. Réserve les contrats, les trouvailles d’équipement et les déblocages de secteurs à la campagne.
+
+Conserve des records locaux pour chaque héros. La victoire à l’étage 5 débloque et active le Nimbe des Échos. Permets de le masquer et garde ses effets strictement visuels.
 
 ## 3. Commandes et sensations
 
@@ -167,7 +175,7 @@ Enregistre séparément le profil permanent, la partie en cours et les préfére
 
 Permets d’exporter et d’importer une sauvegarde de test au format JSON pour changer d’environnement. Valide les données avant import et préserve la sauvegarde précédente si le fichier est invalide. Si le navigateur refuse le stockage, préviens le joueur, garde la partie en mémoire et propose l’export. Ne promets pas une sauvegarde entre deux aperçus hébergés à des adresses différentes.
 
-Le schéma 5 ajoute le cinquième secteur au suivi des victoires. Préserve la migration des schémas 1 à 4, les contrats et le choix d’afficher Corvin. Réserve les identifiants 0 à 17 aux pièces de collection. Garde les identifiants du butin généré à partir de 18, y compris dans les sauvegardes antérieures.
+Le schéma 6 sépare la campagne et l’ascension en cours. Préserve la migration des schémas 1 à 5, les cinq secteurs, les contrats et le choix d’afficher Corvin. Réserve les identifiants 0 à 17 aux pièces de collection. Garde les identifiants du butin généré à partir de 18, y compris dans les sauvegardes antérieures.
 
 ### Dossier de reprise pour Codex
 
@@ -198,6 +206,7 @@ Lors du passage dans Codex, commence par reproduire le lancement, exécuter les 
 | 0.6.3 · Lyra, mage des astres | Troisième héros, visée indépendante du déplacement et salve à trois étoiles | Les tirs déjà lancés reprennent leur vol sans doubler les impacts |
 | 0.7.0 · Les Contrats de Vesper | Trois contrats par expédition, guidage et familier cosmétique | La reprise conserve les objectifs sans doubler les primes. Un duel ne rapporte rien. |
 | 0.8.0 · L’Observatoire de minuit | Cinquième secteur, Tisseuse d’astres, trois pièces et choix du duel | Les trois héros peuvent vaincre la Tisseuse. La reprise préserve les attaques annoncées et les anciennes trouvailles. |
+| 0.9.0 · La Tour des Échos | Ascension sans fin, règles par étage, records et Nimbe | Chaque héros peut jouer le même défi. La reprise conserve les deux parties sans doubler les gains. |
 | Alpha mobile | Commandes peaufinées, synchronisation, progression étendue, premiers paquets Android et iOS | Tests de reprise, de stabilité, de consommation et d’accessibilité sur appareils réels |
 | Bêta | Campagne complète, équilibrage, localisation, économie et intégrations en environnement de test | Les achats, les refus, les interruptions et les restaurations ont été éprouvés |
 | 1.0 | Versions candidates, pages de présentation, assistance et suivi des incidents | Validation humaine des versions et des informations de publication avant envoi |
@@ -221,6 +230,7 @@ Exécute les tests disponibles et indique le résultat réel. En l’absence d�
 | Victoire et défaite | La victoire rapporte 100 fragments de base, la défaite après deux salles en rapporte 40, hors coffres, cristaux et contrats. Une relance efface les bonus temporaires. |
 | Contrats | Vérifie les trois héros, la reprise, les primes et Corvin avec `node tests/contracts.cjs`. Contrôle aussi le guidage et son annulation au stick sur les cinq cartes. |
 | Observatoire | Vérifie les deux phases, la géométrie des impacts et la reprise avec `node tests/observatory.cjs`. Contrôle les deux duels sans modifier la campagne. |
+| Tour des Échos | Lance `node tests/towerbattle.cjs` et `node tests/tower.cjs`. Vérifie la reprise en pleine vague et au choix de pouvoir. Contrôle les records et le déblocage du Nimbe. |
 | Cristaux | Vérifie avec `node tests/shards.cjs` les portées, les deux sorts et la reprise en plein vol sans double gain. |
 | Comparaison | Vérifie les écarts avec `node tests/compare.cjs` et les parcours du sac au sanctuaire et en expédition avec `node tests/armory.cjs`. |
 | Sanctuaire | Les rangs 1 à 3 coûtent ensemble 100 fragments. L’achat est enregistré une seule fois, même après un double appui. |

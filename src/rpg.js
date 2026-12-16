@@ -137,7 +137,7 @@ const RPG=(()=>{
    reward.extra+=reward.scrap
  }
  function finish(d,r){
-   if(!r||r.practice||d.run!==r||!['won','lost'].includes(r.stage))return null;
+   if(!r||r.practice||r.tower||d.run!==r||!['won','lost'].includes(r.stage))return null;
    const win=r.stage==='won',area=r.loadout.area,clears=r.earned/20;
    const xp=2*r.kills+10*clears+(win?30+area*10:0);
    let reward={xp,area,collected:r.collected,treasure:World.bonus(r),prev:progression(d.xp).level,loot:[],finds:[],scrap:0,extra:0,fresh:false};

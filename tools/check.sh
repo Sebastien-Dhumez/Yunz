@@ -10,6 +10,8 @@ node tests/armory.cjs
 node tests/shards.cjs
 node tests/forge.cjs
 node tests/observatory.cjs
+node tests/towerbattle.cjs
+node tests/tower.cjs
 node tests/lyra.cjs
 node tests/contracts.cjs
 node tests/transitions.cjs

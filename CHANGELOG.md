@@ -1,3 +1,10 @@
+# Yunz 0.9.0 · La Tour des Échos
+
+- L’accueil et `#tour` ouvrent une ascension sans fin dans les cinq secteurs. Une nouvelle illustration animée et un thème musical accompagnent ce mode.
+- Les trois héros affrontent les mêmes vagues avec un équipement de prêt. Les règles changent selon l’étage. Un gardien attend le héros tous les cinq étages.
+- Chaque victoire crédite les gains de l’étage. Le joueur peut repartir avec un pouvoir, se soigner ou rentrer. Vaincre le premier gardien débloque le Nimbe des Échos.
+- Le schéma 6 conserve séparément la campagne, l’ascension et les records locaux par héros. Il reprend les sauvegardes des schémas 1 à 5.
+
 # Yunz 0.8.0 · L’Observatoire de minuit
 
 - La victoire aux Forges ouvre un cinquième secteur. Cinq nouveaux lieux, six coffres, trois contrats et un thème musical accompagnent l’ascension du Dôme de minuit.

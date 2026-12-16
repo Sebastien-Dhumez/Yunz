@@ -164,7 +164,7 @@ mem.set('yunz.profile.v1',textV1);
 advance(30);
 p=load();
 const migrated=JSON.parse(p.exportJSON());
-assert.equal(migrated.version,5);
+assert.equal(migrated.version,6);
 assert.deepEqual(migrated.data.stash,[]);
 for(const [key,value] of Object.entries(legacy.data)) assert.deepEqual(migrated.data[key],value);
 assert.deepEqual(migrated.data.stars,[7,0,0,0,0]);
@@ -243,7 +243,7 @@ p=load();
 assert.deepEqual(JSON.parse(p.exportJSON()).data,forgeData);
 assert(p.importJSON(exportV3,()=>true));
 assert.deepEqual(JSON.parse(p.exportJSON()).data,forgeData);
-const exportV5=p.exportJSON();
+const exportV6=p.exportJSON();
 for(const edit of [
   d=>d.run.practice=true, d=>delete d.stash, d=>d.stash=null,
   d=>d.stash.push(d.bag[0]), d=>d.run.finds=null, d=>d.run.finds=d.bag,
@@ -259,17 +259,17 @@ for(const edit of [
   d=>d.bag[0].level=4, d=>d.bag[1].id=18, d=>d.bag[2].locked=0,
   d=>d.worn=[0,1], d=>d.worn=[0,1,8], d=>d.worn=[0,2,1], d=>d.worn=[0,-2,11]
 ]) {
-  const file=JSON.parse(exportV5);
+  const file=JSON.parse(exportV6);
   edit(file.data);
   assert(!p.importJSON(JSON.stringify(file),()=>true),String(edit));
-  assert.equal(p.exportJSON(),exportV5);
+  assert.equal(p.exportJSON(),exportV6);
 }
 assert(!p.importJSON(textV1.replace('"rank":3','"rank":4'),()=>true));
-assert(!p.importJSON(exportV5.replace('"version": 5','"version": 6'),()=>true));
-assert.equal(p.exportJSON(),exportV5);
+assert(!p.importJSON(exportV6.replace('"version": 6','"version": 7'),()=>true));
+assert.equal(p.exportJSON(),exportV6);
 assert(p.importJSON(exportV2,()=>true));
 assert.deepEqual(JSON.parse(p.exportJSON()).data,newData);
-assert(p.importJSON(exportV5,()=>true));
+assert(p.importJSON(exportV6,()=>true));
 assert.deepEqual(JSON.parse(p.exportJSON()).data,forgeData);
 // Un inventaire rempli et une prise en attente peuvent coexister sans
 // attribution en double. Les identifiants réservent les trois emplacements.

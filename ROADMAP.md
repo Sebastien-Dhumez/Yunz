@@ -1,10 +1,10 @@
 # Prochains jalons envisagés
 
-## Défis rejouables après l’Observatoire
+## Piste de jeu · La forge du sanctuaire
 
-Prototyper un mode sans fin par paliers courts. Alterner les combinaisons de monstres et les règles de combat. Permettre au joueur de rentrer au sanctuaire après chaque palier et de conserver ses gains. Rejouer un même défi avec les trois héros pour comparer les stratégies.
+Prototyper la possibilité de retravailler un seul effet d’une pièce trouvée en campagne. Présenter le coût en fragments et les écarts sur le héros avant validation. Laisser le joueur conserver sa pièce intacte en annulant.
 
-Vérifier qu’une reprise restaure la vague, les bonus et le score sans doubler les récompenses. Conserver la campagne gratuite et la reprise des profils des versions 0.1 à 0.8.0.
+Vérifier qu’un double appui ne débite qu’une fois le prix. Conserver la rareté, les autres effets, la protection de la pièce et le matériel de prêt de la Tour. Tester la reprise des profils de 0.1 à 0.9.0, y compris avec une campagne et une ascension suspendues en même temps.
 
 ## Validation mobile
 

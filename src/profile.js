@@ -4,7 +4,7 @@
 const Profile = (() => {
   'use strict';
   // La clé de stockage reste stable, seul le schéma interne évolue.
-  const KEY = 'yunz.profile.v1', BACKUP = KEY + '.backup', VERSION = 5;
+  const KEY = 'yunz.profile.v1', BACKUP = KEY + '.backup', VERSION = 6;
   const SECTORS = 5, SLOTS = 3;
   // Comme RPG.valid, réserver les identifiants de la prochaine expédition.
   const MAX_BASE = (Number.MAX_SAFE_INTEGER - 1000) / SLOTS;
@@ -20,7 +20,11 @@ const Profile = (() => {
       bag: worn.map(id => ({id, level: 0, locked: false})), worn, stash: []
     };
   }
+  const ascent = () => ({
+    tower: null, records: [0,1,2].map(() => ({floor:0, score:0})), nimbus: false
+  });
   const data = {
+    ...ascent(),
     rank: 0, shards: 0, shells: 0, blue: false, unlockedBlue: false,
     wins: 0, attempts: 0, companion: 'locked', run: null, lastTrio: [], settings: {...defaults},
     ...initialEquipment(0)
@@ -98,7 +102,7 @@ const Profile = (() => {
           throw new Error('Clé non prise en charge');
         return value;
       });
-      if (!obj(file) || ![1,2,3,4,VERSION].includes(file.version) || !uint(file.savedAt) ||
+      if (!obj(file) || ![1,2,3,4,5,VERSION].includes(file.version) || !uint(file.savedAt) ||
           !uint(file.revision) || !obj(file.data) || !obj(file.cargo)) return null;
       const d = file.data, c = file.cargo;
       if (!own(d,'companion')) d.companion='locked';
@@ -132,6 +136,15 @@ const Profile = (() => {
       const sectors = file.version === 2 ? 3 : [3,4].includes(file.version) ? 4 : SECTORS;
       if (!validProgress(d, sectors)) return null;
       while (d.stars.length < SECTORS) d.stars.push(0);
+      // La campagne et la Tour ont chacune leur emplacement. Le moteur
+      // contrôle les combats à l'import et une fois chargé au démarrage.
+      if (file.version < 6) Object.assign(d,ascent());
+      if (!Array.isArray(d.records) || d.records.length !== 3 ||
+          !d.records.every(v => obj(v) && uint(v.floor) && uint(v.score) &&
+            v.score >= v.floor*1000 && v.score <= v.floor*3000) ||
+          typeof d.nimbus !== 'boolean' || (d.nimbus && !d.records.some(v => v.floor >= 5)) ||
+          (d.tower !== null && !Tower.valid(d.tower,d.records,validateRun)) ||
+          d.run?.tower !== undefined) return null;
       file.version = VERSION;
       if (d.run !== null && (!validRun(d.run) || (validateRun && !validateRun(d.run)))) return null;
       return file;
@@ -274,7 +287,7 @@ const Profile = (() => {
 
   function importJSON(text, validateRun) {
     const file = decode(text, validateRun);
-    if (!file || (file.data.run !== null && typeof validateRun !== 'function')) return false;
+    if (!file || ((file.data.run !== null || file.data.tower?.run) && typeof validateRun !== 'function')) return false;
     // Un fichier est un instantané, sa date ne doit pas générer de butin.
     apply(file);
     prevUpgrade = prevDye = -Infinity;

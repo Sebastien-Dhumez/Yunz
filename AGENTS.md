@@ -25,3 +25,7 @@ Depuis la version 0.7.0, accepter les profils de schéma 4 avec ou sans données
 Depuis la version 0.8.0, vérifier les deux phases de la Tisseuse d’astres et la reprise de ses attaques avec `node tests/observatory.cjs`. Utiliser la même géométrie pour les marques au sol et les impacts. Garder les duels `#observatoire` et `#duel` accessibles sans déverrouillage de campagne.
 
 Le schéma 5 ajoute le cinquième secteur. Tester la migration des schémas 1 à 4 sans renuméroter le butin. Les 18 pièces fixes occupent les identifiants 0 à 17. Le premier ennemi porte le numéro 1. Conserver les identifiants du butin généré à partir de 18. Le calcul avec `Loot.FIRST` et `Loot.ordinal` doit rester compatible avec la formule historique `15 + 3 * ((lootBase ?? 0) + e.id) + slot`.
+
+Depuis la version 0.9.0, garder la Tour des Échos accessible dès l’accueil et via `#tour`. Vérifier les règles des étages et les gardiens avec `node tests/towerbattle.cjs`. Contrôler les pouvoirs, les gains, les records par héros et le Nimbe avec `node tests/tower.cjs`. Une victoire crédite une seule fois les fragments et l’expérience de l’étage, sans faire progresser les contrats ni les secteurs.
+
+Le schéma 6 reprend les schémas 1 à 5. Conserver séparément la campagne (`data.run`), la Tour (`data.tower`) et les records (`data.records`). Tester l’export puis l’import avec les deux parties suspendues, en plein combat et après une victoire dans la Tour. Reprendre chaque mode sans modifier l’autre.
