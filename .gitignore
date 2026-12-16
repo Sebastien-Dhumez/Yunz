@@ -1,0 +1,8 @@
+.openai/
+.DS_Store
+*.log
+node_modules/
+tests/play.html
+Yunz_sauvegarde*.json
+.env
+.env.*
