@@ -1,4 +1,4 @@
-# Yunz 0.6.0 · Les Cendres de Vesper
+# Yunz 0.6.1 · Les Cendres de Vesper
 
 ## Première partie
 
@@ -11,9 +11,15 @@ Ouvrir `dist/index.html` dans un navigateur moderne, ou jouer depuis le site sur
 
 ## Butin de Vesper
 
-Chaque monstre vaincu en campagne peut laisser une arme, une armure ou un talisman. Un faisceau indique sa rareté. La pièce rejoint automatiquement le sac. Ouvrir **Butin** avec le bouton du sac ou la touche **B** pour mettre le combat en pause, comparer les effets et équiper une trouvaille. Il est possible de remettre la pièce de départ. Le changement de pièce ne remplit ni les PV ni les jauges de recharge.
+Chaque monstre vaincu en campagne peut laisser une arme, une armure ou un talisman. La pièce reste sur place avec une lueur et un faisceau dont la couleur dépend de sa rareté. Les losanges sous la pièce indiquent son nombre d’effets. S’approcher pour l’attirer en spirale. Elle rejoint le sac au contact du héros.
 
-La première trouvaille arrive au plus tard au sixième ennemi vaincu de chaque expédition. En dehors de cette garantie, un monstre ordinaire a 5 % de chances de donner une pièce, un chevalier noir 15 % et un gardien 100 %. Une fois la pièce obtenue, sa rareté suit cette répartition.
+Entre deux lieux, toucher la mini-carte puis sélectionner une pièce dans la liste **Équipement au sol** pour marcher jusqu’à elle. Le stick interrompt la marche. Les étoiles indiquent les pièces qui attendent sur le terrain. Elles restent disponibles pendant l’expédition, même en changeant de lieu ou en reprenant une sauvegarde.
+
+Après le gardien, avancer vers sa pièce ou toucher **Rejoindre le butin**. Dès qu’elle atteint le héros, le bilan clôt l’expédition après les vols en cours. **Terminer sans le butin** permet de confirmer le départ avec la victoire et le contenu du sac. Tous les équipements laissés au sol disparaissent à la fin de la partie.
+
+Ouvrir **Butin** avec le bouton du sac ou la touche **B** pour mettre le combat en pause, comparer les effets et équiper une trouvaille. Il est possible de remettre la pièce de départ. Le changement de pièce ne remplit ni les PV ni les jauges de recharge.
+
+La première pièce tombe au plus tard au sixième ennemi vaincu de chaque expédition. En dehors de cette garantie, un monstre ordinaire a 5 % de chances de donner une pièce, un chevalier noir 15 % et un gardien 100 %. Une fois la pièce obtenue, sa rareté suit cette répartition.
 
 | Rareté | Effets distincts | Dégâts de lame si présents | Monstre | Chevalier noir | Gardien |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -25,7 +31,7 @@ La première trouvaille arrive au plus tard au sixième ennemi vaincu de chaque 
 
 Pour chaque effet, la plus petite valeur d’un palier dépasse la plus grande du précédent. Selon la pièce, le tirage peut modifier les dégâts de lame, du sort ou des Échos, la durée de frappe, les PV maximum, le soin tous les cinq ennemis ou la recharge du sort ou de l’esquive. Les réductions de durée se multiplient entre elles. Ouvrir **Grimoire → Rareté du butin** ou ajouter `#butin` à l’adresse pour consulter cinq exemples.
 
-Au bilan, les trouvailles rejoignent **Sanctuaire → Équipement**, même après une défaite ou un abandon. Elles restent distinctes des 15 pièces de collection. La réserve accueille 180 pièces générées. S’il manque de la place, les nouvelles pièces portées passent en premier, puis les plus rares. Le surplus est transformé en fragments. Les anciennes pièces restent intactes. **Trier le sac** permet de vérifier et recycler ensemble les pièces normales et magiques, en préservant les pièces portées, protégées ou déjà renforcées.
+Au bilan, les pièces ramassées rejoignent **Sanctuaire → Équipement**, même après une défaite ou un abandon. Elles restent distinctes des 15 pièces de collection. La réserve accueille 180 pièces générées. S’il manque de la place, les nouvelles pièces portées passent en premier, puis les plus rares. Le surplus est transformé en fragments. Les anciennes pièces restent intactes. **Trier le sac** permet de vérifier et recycler ensemble les pièces normales et magiques, en préservant les pièces portées, protégées ou déjà renforcées.
 
 ## Les Forges de l’Éclipse
 
@@ -62,7 +68,7 @@ Dans les Faubourgs, le premier combat oppose le héros à dix monstres en trois 
 
 Les monstres vaincus peuvent laisser des cristaux. Passer à proximité pour les attirer en spirale. Un cristal violet vaut **1 fragment**, un cristal cyan en vaut **3**. Seuls les cristaux qui atteignent le héros comptent au bilan, même en cas de défaite.
 
-Dans **Sanctuaire → Aimant d’âme**, la portée initiale de 4 m passe à 8, 13 puis 20 m. Ces améliorations permanentes coûtent respectivement 15, 45 et 90 fragments. Lancer Brasier ou Nova funèbre double la portée pendant 1,5 s.
+L’Aimant d’âme agit sur les cristaux et les équipements. Dans **Sanctuaire → Aimant d’âme**, la portée initiale de 4 m passe à 8, 13 puis 20 m. Ces améliorations permanentes coûtent respectivement 15, 45 et 90 fragments. Lancer Brasier ou Nova funèbre double la portée pendant 1,5 s.
 
 ## Campagne et sanctuaire
 
@@ -76,7 +82,7 @@ Le reliquaire s’ouvre après la première salle. Il recueille un fragment par 
 
 ## Sauvegarde
 
-La progression est locale à chaque navigateur et adresse. Pour changer d’appareil ou passer du fichier HTML au site, choisir **Réglages → Exporter** dans la version de départ, puis **Réglages → Importer** dans la nouvelle. Vérifier le fichier avant de confirmer le remplacement. Les sauvegardes des versions 0.1 à 0.5.0 sont converties au chargement. Un combat suspendu conserve ses vagues. Les nouvelles hordes arrivent au lieu suivant. La reprise conserve aussi les cristaux au sol ou en vol et les cartes déjà tirées, même depuis un ancien écran de choix. L’ancien jeu ne sait pas lire la nouvelle sauvegarde. Certains navigateurs refusent le stockage des fichiers locaux. Utiliser alors l’export manuel avant de fermer.
+La progression est locale à chaque navigateur et adresse. Pour changer d’appareil ou passer du fichier HTML au site, choisir **Réglages → Exporter** dans la version de départ, puis **Réglages → Importer** dans la nouvelle. Vérifier le fichier avant de confirmer le remplacement. Les sauvegardes des versions 0.1 à 0.6.0 restent utilisables. Les équipements déjà ramassés dans une partie en cours restent dans le sac. Un combat suspendu conserve ses vagues. Les nouvelles hordes arrivent au lieu suivant. La reprise conserve aussi les cristaux et les équipements au sol ou en vol et les cartes déjà tirées, même depuis un ancien écran de choix. L’ancien jeu ne sait pas lire la nouvelle sauvegarde. Certains navigateurs refusent le stockage des fichiers locaux. Utiliser alors l’export manuel avant de fermer.
 
 ## Déploiement automatique sur Vercel
 
@@ -104,8 +110,8 @@ Sous Windows, exécuter les commandes Node du script une par une, dont `node tes
 
 - `src/world.js` décrit les lieux et les trajets. `src/terrain.js`, `src/monuments.js` et `src/atlas.js` dessinent le paysage et les cartes.
 - `src/voyage.js` gère les combats, les tirages par graine et les choix de salle à 60 pas par seconde.
-- `src/shards.js` gère les chutes de cristaux, leur trajectoire, la collecte et l’Aimant d’âme.
-- `src/loot.js` tire les équipements, leurs raretés et leurs bonus. `src/itemart.js` dessine leurs icônes.
+- `src/shards.js` gère les cristaux et la trajectoire d’attraction commune aux cristaux et aux équipements.
+- `src/loot.js` tire les équipements, leurs raretés et leurs bonus, puis gère leur présence au sol et leur ramassage. `src/itemart.js` dessine leurs icônes.
 - `src/rpg.js` définit campagne, caractéristiques, butin, progression et forge.
 - `src/scenery.js`, `src/sprites.js` et `src/effects.js` dessinent en mémoire les arènes, les personnages et les effets.
 - `src/audio.js` synthétise musique, ambiances et bruitages via Web Audio.

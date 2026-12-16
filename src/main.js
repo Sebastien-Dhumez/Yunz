@@ -1,7 +1,7 @@
 /* Adaptateurs du navigateur. Les entrées sont lues une fois par pas du jeu. */
 (()=>{
  const $=s=>document.getElementById(s),data=Profile.data,sets=data.settings;
- let saveFind=false,bannerUntil=0;
+ let saveFind=false,bannerUntil=0,ending=false;
  let lastAttune=-Infinity,run=null,pendingImport='',pointers=new Map(),keys=new Set(),stick=null,jx=0,jy=0,
    tap=false,dash=false,wave=false,active=false,t0=0,acc=0,drawAt=0,seenRoom=0,wasTravel=false;
  const setText=(id,text)=>{if($(id).textContent!==String(text))$(id).textContent=text};
@@ -18,12 +18,14 @@
  }
  function stop(){active=false;release();acc=0}
  function restoreGuide(){
-   if(!run.travel||run.guide===undefined){View.nav=null;return}
+   if(run.guide===undefined){View.nav=null;return}
+   if(run.guide>=15){View.nav=World.guide(run,run.guide);return}
+   if(!run.travel){View.nav=null;return}
    const chest=run.guide===-1?null:run.guide;
    if(!View.nav||View.nav.chest!==chest)View.nav=World.guide(run,chest)
  }
  function guide(target){
-   if(!run?.travel)return;
+   if(!run||(!run.travel&&!run.completed))return;
    if(target===undefined){delete run.guide;View.nav=null}
    else{run.guide=target;restoreGuide()}
    Profile.save()
@@ -31,7 +33,7 @@
  function rememberCards(){
    if(run.room===3&&run.cards.length)data.lastTrio=run.cards.slice()
  }
- function music(){Sound.scene(run.room===5&&!run.travel?(run.phase===2?'rage':'boss'):run.loadout.area===3?'forge':'sea')}
+ function music(){Sound.scene(run.completed?'quiet':run.room===5&&!run.travel?(run.phase===2?'rage':'boss'):run.loadout.area===3?'forge':'sea')}
  function play(trialHero=null){
    stop();UI.hide();
    // Le duel ne devient jamais data.run. Les sauvegardes périodiques et la
@@ -44,7 +46,7 @@
    run=duel?Voyage.practice(trialHero):data.run;
    $('battle').classList.toggle('practice',duel);
    $('minimap').hidden=$('wallet').hidden=duel;$('duelClock').hidden=!duel;
-   bannerUntil=0;$('lootBanner').hidden=true;
+   ending=false;bannerUntil=0;$('lootBanner').hidden=true;
    $('satchel').style.removeProperty('--tone');
    seenRoom=0;$('title').hidden=true;$('battle').hidden=false;
    View.clear();restoreGuide();if(!duel)rememberCards();View.avatar(run);
@@ -78,6 +80,11 @@
  }
  function command(key){
    if(key==='back'){command(UI.back);return}
+   if(/^seek[0-9]+$/.test(key)&&UI.mode==='atlas'&&run){
+     const id=Number(key.slice(4));
+     if(Loot.target(run,id)){guide(id);resume()}
+     return
+   }
    if(/^treasure[0-5]$/.test(key)&&UI.mode==='atlas'&&run?.travel){
      const n=+key.at(-1);if(run.found&(1<<n))return;
      guide(n);resume();View.flash('Vers le coffre · Stick pour annuler');return
@@ -137,10 +144,21 @@
        UI.atlas(fromPause,run);break}
      case 'walk':if(UI.mode==='atlas'&&run?.travel){guide(-1);resume()}break;
      case 'advance':
-       if(active&&run.travel){
+       if(active&&(run.travel||Loot.waiting(Loot.guardian(run)))){
          if(View.nav)guide();
-         else {clearStick();guide(-1)}
+         else {clearStick();guide(run.travel?-1:Loot.guardian(run).item.id)}
          sync()
+       }
+       break;
+     case 'depart':{
+       if(!run||run!==data.run||!run.completed||run.room!==5)break;
+       const q=Loot.guardian(run);
+       if(!Loot.waiting(q))break;
+       stop();Profile.save();UI.depart(q.item);break
+     }
+     case 'conclude':
+       if(UI.mode==='depart'&&run?.completed&&run.room===5){
+         guide();ending=true;resume()
        }
        break;
      case 'power':case 'route':
@@ -221,7 +239,7 @@
    if(e.code==='KeyM'&&(active||UI.mode==='atlas')&&!e.repeat){
      e.preventDefault();command(active?'atlas':'back');return
    }
-   if(active&&run.travel&&!e.repeat){
+   if(active&&(run.travel||run.completed)&&!e.repeat){
      const key=({KeyG:'advance',KeyP:'power',KeyR:'route'})[e.code];
      if(key){e.preventDefault();command(key);return}
    }
@@ -261,11 +279,13 @@
    if(stick?.id===e.pointerId)clearStick()
  });
  function read(){
+   if(ending)return {x:0,y:0,finish:true};
    let down=(...ks)=>+ks.some(k=>keys.has(k));
    const a={x:jx+down('KeyD','ArrowRight')-down('KeyA','KeyQ','ArrowLeft'),y:jy+down('KeyS','ArrowDown')-down('KeyW','KeyZ','ArrowUp'),
     attack:tap||keys.has('KeyJ')||[...pointers.values()].includes('attack'),dash,wave,aim:sets.aim};
    if(View.nav){
-     if(!run.travel||Math.hypot(a.x,a.y)>.12)guide();
+     if(View.nav.gear&&run.guide!==View.nav.gear)View.nav=null;
+     else if((!run.travel&&!run.completed)||Math.hypot(a.x,a.y)>.12)guide();
      else{
        let p=World.aim(View.nav,run),d=Voyage.dist(run,p);
        if(d<5)guide();
@@ -279,6 +299,7 @@
    View.cue(tag,x,y,n,b);
    if(tag==='swing')Sound.sfx('swing'+n);else if(tag==='wind')Sound.sfx(n);
    else if(sfx[tag])Sound.sfx(sfx[tag]);
+   if(tag==='gearDrop')saveFind=true;
    if(tag==='gear'){
      Sound.sfx('gear'+n.tier);
      UI.showDrop(n);bannerUntil=run.time+2.7;
@@ -300,7 +321,7 @@
      if(n===1&&!Profile.unlockBoat())View.flash('Lieu libéré · +20 fragments',1);
      if(n===2){View.flash('Butin garanti · +20 fragments',1.25);Sound.sfx('chest')}
      if(n===3&&run.route==='storm')View.flash('Griffe du spectre · Écho +15 %');
-     if(n===5)Profile.save()
+     if(n===5){music();Profile.save()}
    }
    if(tag==='phase')Sound.scene('rage');
    if(tag==='stage'){
@@ -315,9 +336,11 @@
  }
  function travelHud(r){
    const showPower=r.travel&&r.cards.length>0,showWay=r.travel&&r.room===3&&!r.route;
-   $('advance').hidden=!r.travel;
-   $('crossroads').hidden=!(showPower||showWay);
-   if(!r.travel)return;
+   const prize=Loot.guardian(r),atEnd=!!Loot.waiting(prize)&&!ending;
+   $('advance').hidden=!r.travel&&!atEnd;
+   $('depart').hidden=!atEnd||r.clearing>0;
+   $('crossroads').hidden=!(showPower||showWay||!$('depart').hidden);
+   if(!r.travel&&!atEnd)return;
    $('pickWay').hidden=!showWay;$('pickPower').hidden=!showPower;
    if(showPower){
      const [label,,symbol]=Voyage.powers[r.cards[0]];
@@ -327,32 +350,37 @@
    }
    const guided=!!View.nav;
    $('advance').classList.toggle('guided',guided);
-   const target=View.nav||World.goal(r);
+   const target=View.nav||(atEnd?prize:World.goal(r));
    setText('walkDistance',Math.ceil(Voyage.dist(r,target)/10)+' m');
-   setText('walkLabel',guided?(View.nav.chest!=null?'Coffre · Arrêter':'Arrêter'):'Rejoindre')
+   setText('walkLabel',guided?(View.nav.gear?'Butin · Arrêter':View.nav.chest!=null?'Coffre · Arrêter':'Arrêter'):atEnd?'Rejoindre le butin':'Rejoindre')
  }
  function sync(){
    const r=run;
    const amount=r.finds?.length||0;
    $('satchel').hidden=!amount||!!r.practice;
    setText('findCount',amount);
-   if(r.time>bannerUntil||r.travel&&r.cards.length)$('lootBanner').hidden=true;
+   if(r.time>bannerUntil||Voyage.pending(r)||r.completed&&Loot.waiting(Loot.guardian(r)))$('lootBanner').hidden=true;
+   if(View.nav?.gear&&r.guide!==View.nav.gear)View.nav=null;
    if(seenRoom!==r.room||wasTravel!==r.travel){
      seenRoom=r.room;wasTravel=r.travel;
      $('boss').hidden=r.room!==5||r.travel;$('progress').hidden=r.room===5&&!r.travel;
      setText('bossName',RPG.sectors[r.loadout.area].boss);setText('where',Voyage.name(r));$('steps').innerHTML=[1,2,3,4,5].map(i=>'<i class="'+(i===r.room?'now':i<r.room?'passed':'')+'"></i>').join('');
+   }
+   if(r.completed&&!r.practice){
+     $('boss').hidden=true;$('progress').hidden=false;setText('where','Gardien vaincu')
    }
    setText('hpText',r.hp+' / '+r.maxHP+' PV');$('hp').style.width=r.hp/r.maxHP*100+'%';if(r.practice)setText('duelClock',UI.clock(r.time));else setText('cash',Shards.total(r));
    if(r.room===5)$('boss').querySelector('.bar div').style.width=(r.enemies.length?r.enemies[0].hp/r.enemies[0].max*100:r.wave?0:100)+'%';
    updateSkill('roll',r.cd,r.travel?.56:r.stats.dash);updateSkill('cast',r.wd,Voyage.cooldown(r));
    travelHud(r);
    let tip='';
-   if(r.travel){setText('tip','');return}
+   if(r.travel||r.completed){setText('tip','');return}
    const guard=r.loadout.hero===1,chains=r.enemies[0];
    if(chains?.kind==='chains'&&chains.state==='wind')tip='Place-toi entre les chaînes !';
    else if(r.guard>0)tip='Écho protecteur · Garde active';
    else if(r.sigil.length)tip='Sors du sceau rouge !';
    else if(r.magnetTime>0)tip='Aimant ×2  ·  '+Shards.radius(r)/10+' m';
+   else if(!amount&&r.ground?.some(q=>Loot.waiting(q)&&q.age>.5&&Voyage.dist(r,q)<155))tip='Approche-toi de la lueur pour récupérer l’équipement';
    else if(!r.collected&&r.crystals.some(g=>g.flight<0&&g.age>.6&&Voyage.dist(r,g)<140))tip='Approche-toi des cristaux pour les attirer';
    else if(r.room===1&&r.age<9&&!r.kills)tip=matchMedia('(pointer:coarse)').matches?'Approche-toi et maintiens le bouton rouge':'Déplace-toi avec les flèches et maintiens J';
    else if((r.room===1||r.practice)&&!r.usedEcho&&guard)tip=matchMedia('(pointer:coarse)').matches?'Frappe puis esquive pour lever le bouclier':'Frappe puis appuie sur Espace pour te protéger';

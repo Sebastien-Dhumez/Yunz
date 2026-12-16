@@ -74,6 +74,14 @@ const World=(()=>{
  // Les itinéraires guidés privilégient le réseau de chemins. On peut le
  // rejoindre depuis n’importe quelle position, y compris après une reprise.
  function guide(r,index=null){
+   // Les coffres sont numérotés de 0 à 5. Les pièces ont un identifiant
+   // supérieur ou égal à 15 et un point de chute fixé dès leur apparition.
+   if(index>=15){
+     const q=Loot.target(r,index);
+     if(!q)return null;
+     const end={x:q.ox+q.dx,y:q.oy+q.dy};
+     return {...end,gear:index,via:r.travel?bypass(r,[],end):[]}
+   }
    const destination=index===null?goal(r):chests(r)[index];
    const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
    const edges=paths(r),open=new Set(edges.flat()),cost=new Map(),prev=new Map();

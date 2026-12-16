@@ -1,6 +1,6 @@
 # Yunz · Les Cendres de Vesper
 
-**Brief de développement à partir de la version 0.6.0**
+**Brief de développement à partir de la version 0.6.1**
 
 Tu poursuis un hack’n’slash roguelite jouable sur navigateur mobile. Lis le README, lance les tests, puis repars des sources existantes. Prends en charge la conception, la programmation, les graphismes, les animations, les effets visuels, les bruitages, la composition musicale, l’interface et l’équilibrage. Travaille en français. Préserve les profils et les expéditions en cours. L’objectif à terme est une sortie sur Google Play et l’App Store. Attends une demande explicite pour engager une publication sur les stores ou activer des transactions.
 
@@ -62,6 +62,10 @@ Une arme, une armure et un talisman composent l’équipement. Trois pièces com
 Préserver les 15 pièces de collection. Générer séparément le butin des monstres de campagne. Les cinq raretés normal, magique, rare, légendaire et mythique correspondent à un, deux, trois, quatre et cinq effets distincts. Pour un effet donné, maintenir des plages de valeurs strictement croissantes et sans chevauchement. Appliquer les bonus dans les combats. Garantir une première trouvaille au plus tard à la sixième élimination et une pièce au moins rare à chaque gardien. Conserver les probabilités du README et les exemples du grimoire en accord avec le moteur.
 
 Afficher le butin sans interrompre le joueur. Permettre de comparer les pièces, de les porter en cours de partie et de restaurer la pièce initiale. Conserver les tirages après reprise et ne créditer qu’une fois le bilan. Protéger la collection, les pièces du sac et les sauvegardes antérieures. Vérifier le traitement des 180 emplacements, les bonus, la forge et le recyclage groupé.
+
+### Équipements au sol depuis la 0.6.1
+
+À la chute, conserver la pièce dans le monde et dessiner sa lumière blanche, bleue, dorée, orange ou rose selon la rareté. Montrer un à cinq losanges. Attendre la proximité du héros pour déclencher la même attraction que celle des cristaux avec les quatre portées et les sorts. Ajouter la pièce une seule fois au sac, à son arrivée. Permettre de revenir vers les objets grâce à la carte. Conserver les positions et les vols lors des transitions et des reprises. Après le gardien, laisser le joueur s’approcher ou confirmer son départ sans le butin. Exclure les pièces laissées sur la carte des gains et du recyclage.
 
 ## 6. Progression
 
@@ -160,6 +164,7 @@ Lors du passage dans Codex, commence par reproduire le lancement, exécuter les 
 | 0.4.1 · Sur les chemins de Vesper | Pouvoirs et voies en mouvement, guidage direct | Une fin de manche laisse les commandes actives |
 | 0.5.0 · Les Forges de l’Éclipse | Quatrième carte, Orin, Colosse, duel libre, trois pièces mythiques | Une partie 0.4.1 reprend après un duel sans perte ni gain indu |
 | 0.6.0 · Butin de Vesper | Cinq raretés, équipement en combat, comparaison et tri du sac | Les tirages et les effets sont conservés à la reprise et crédités une seule fois |
+| 0.6.1 · Les lueurs de Vesper | Lueurs, ramassage à proximité, repères et retour au butin | Une pièce reste au sol à distance, rejoint le héros à portée et reste unique après reprise |
 | Alpha mobile | Commandes peaufinées, synchronisation, progression étendue, premiers paquets Android et iOS | Tests de reprise, de stabilité, de consommation et d’accessibilité sur appareils réels |
 | Bêta | Campagne complète, équilibrage, localisation, économie et intégrations en environnement de test | Les achats, les refus, les interruptions et les restaurations ont été éprouvés |
 | 1.0 | Versions candidates, pages de présentation, assistance et suivi des incidents | Validation humaine des versions et des informations de publication avant envoi |

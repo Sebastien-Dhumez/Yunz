@@ -1,3 +1,11 @@
+# Yunz 0.6.1 · Les lueurs de Vesper
+
+- Les objets de campagne restent au sol. Une colonne lumineuse, une aura et un à cinq losanges signalent la rareté. Les mouvements réduits conservent les repères visuels.
+- Les pièces suivent la trajectoire des cristaux. L’Aimant d’âme et les sorts agissent sur les deux types de butin. Le son et le sac confirment l’arrivée de la pièce.
+- La carte indique les pièces au sol, leur rareté et leur distance. Entre deux lieux, toucher une ligne pour rejoindre la pièce à pied.
+- Après un gardien, le héros peut rejoindre la pièce finale ou confirmer son départ sans la prendre. La victoire reste acquise dans les deux cas.
+- Le schéma 4 accepte les sauvegardes 0.6.0 sans objets au sol. Les nouvelles parties conservent les objets posés et en vol ainsi que le trajet choisi à la reprise.
+
 # Yunz 0.6.0 · Butin de Vesper
 
 - Les monstres de campagne laissent des armes, armures et talismans. Les 24 modèles combinent huit effets possibles sur cinq paliers. Chaque gardien donne une pièce au moins rare.

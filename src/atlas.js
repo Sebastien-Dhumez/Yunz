@@ -270,6 +270,31 @@ const Atlas=(()=>{
     for(const e of r.enemies){
       const q=project(e);circle(c,q.x,q.y,mini?9:5,'#ff4245','#4f0e24',mini?3:2)
     }
+    // Une étoile de la couleur du faisceau. Légèrement décalée lorsqu’elle
+    // serait masquée par le losange du héros sur la miniature.
+    const markers=[];
+    for(const q of (r.ground||[]).filter(Loot.waiting).sort((a,b)=>a.item.tier-b.item.tier)){
+      const pos=project(q),d=hypot(pos.x-p.x,pos.y-p.y)||1;
+      const gap=mini?32:17,s=mini?17:9,tone=Loot.colors[q.item.tier];
+      let x=pos.x,y=pos.y;
+      if(d<gap){
+        x=max(s,min(640-s,p.x+(x-p.x)*gap/d));
+        y=max(s,min(360-s,p.y+(y-p.y)*gap/d))
+      }
+      // Sur la grande carte, séparer les étoiles proches d'un même lieu.
+      // La liste affiche toujours les distances réelles.
+      if(!mini&&markers.some(m=>hypot(m.x-x,m.y-y)<14)){
+        for(let i=0;i<8;i++){
+          const a=i*PI/4,u=x+17*cos(a),v=y+17*sin(a);
+          if(u<s||u>640-s||v<s||v>360-s||hypot(u-p.x,v-p.y)<gap||markers.some(m=>hypot(m.x-u,m.y-v)<14))continue;
+          x=u;y=v;break
+        }
+      }
+      markers.push({x,y});
+      const a=s*.34;
+      poly(c,[x,y-s,x+a,y-a,x+s,y,x+a,y+a,x,y+s,x-a,y+a,x-s,y,x-a,y-a],tone,dark,mini?4:2);
+      if(!mini)circle(c,x,y,1.8,'#fff')
+    }
     const s=mini?20:11;
     const x=max(s,min(640-s,p.x)),y=max(s,min(360-s,p.y));
     diamond(c,x,y,s+1,dark,dark,mini?6:3);

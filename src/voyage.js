@@ -172,16 +172,19 @@ const Voyage = (()=>{
    if(r.completed&&r.room<5)next();
    if(r.hitStop>0){r.hitStop-=dt;if(input.attack)r.buffer=.12;if(!input.dash&&!input.wave)return}
    r.time+=dt;r.age+=dt;
+   Loot.step(r,dt,say);
    const picked=Shards.step(r,dt);
    if(picked)say('pickup',r,picked);
    for(let k of ['lock','atk','dash','ifr','hit','cd','wd','cdHeal','siphon','buffer','wait'])r[k]=max(0,r[k]-dt);
    if(r.loadout.hero===1){r.guard=max(0,r.guard-dt);r.guardCd=max(0,r.guardCd-dt)}
-   if(r.clearing>0&&r.room===5){
-     // Le gardien est le seul à terminer l’expédition. Ses six cristaux
-     // doivent atteindre Néri avant le calcul du bilan.
-     r.clearing-=dt;
-     if(r.clearing<=0){r.stage='won';say('stage',r,'won')}
-     return
+   if(r.completed&&r.room===5){
+     // Après le gardien, rester libre de marcher jusqu'à sa pièce. Le délai
+     // de bilan laisse les cristaux et les équipements déjà attirés arriver.
+     r.clearing=max(0,r.clearing-dt);
+     if(!r.clearing&&(input.finish||!Loot.guardian(r))&&!r.ground?.some(q=>q.flight>=0||q.burst)){
+       r.stage='won';say('stage',r,'won');return
+     }
+     if(r.practice)return
    }
    if(r.travel&&dist(r,World.goal(r))<=92){
      let granted='';
@@ -192,7 +195,7 @@ const Voyage = (()=>{
      r.echoes=[];r.combo=0;r.atk=0;r.lock=0;r.last=null;
      say('arrive',r,r.room,granted)
    }
-   if(!r.travel&&!r.enemies.length){
+   if(!r.travel&&!r.completed&&!r.enemies.length){
      r.delay-=dt;
      if(r.delay<=0){
        if(r.wave<r.queue.length){spawn(r);say('spawn',r,r.wave)}
@@ -240,8 +243,8 @@ const Voyage = (()=>{
        const drops=!r.practice&&Shards.drop(r,e);if(drops)say('drop',e,drops);
        const piece=!r.practice&&Loot.roll(r,e);
        if(piece){
-         (r.finds??=[]).push(piece);
-         say('gear',e,piece)
+         Loot.drop(r,e,piece);
+         say('gearDrop',e,piece)
        }
        if(r.kills%5===0&&!boss&&r.hp<r.maxHP){let gain=min(r.stats.heal,r.maxHP-r.hp);r.hp+=gain;say('heal',r,gain)}
      }
@@ -436,14 +439,18 @@ const Voyage = (()=>{
    const fromRun=g=>Math.floor((g[0]-15)/3)>(r.loadout.lootBase??0);
    if(r.initialGear!==undefined&&(!RPG.valid({...r.loadout,gear:r.initialGear})||r.initialGear.some(fromRun)))return false;
    if(r.loadout.gear.some(fromRun)&&!Array.isArray(r.finds))return false;
-   if(r.finds!==undefined){
-     if(!Array.isArray(r.finds)||r.finds.length>128||r.finds.length>r.kills)return false;
-     if(r.loadout.gear.some(g=>fromRun(g)&&!r.finds.some(o=>o?.id===g[0])))return false;
+   if(r.finds!==undefined||r.ground!==undefined){
+     const finds=r.finds===undefined?[]:r.finds,ground=r.ground===undefined?[]:r.ground;
+     if(!Array.isArray(finds)||!Array.isArray(ground)||finds.length+ground.length>128||
+        finds.length+ground.length>r.kills||r.loadout.gear.some(g=>fromRun(g)&&!finds.some(o=>o?.id===g[0])))return false;
      const seen=new Set(),base=r.loadout.lootBase??0;
-     for(const o of r.finds){
+     for(const q of ground){
+       if(!Shards.validMotion(q)||(q.flight===-1&&q.burst&&q.age>=.34))return false
+     }
+     for(const o of [...finds,...ground.map(q=>q.item)]){
        if(!Loot.valid(o)||o.level!==0||o.locked)return false;
        const n=Math.floor((o.id-15)/3)-base;
-       if(n<1||n>r.uid||seen.has(n))return false;
+       if(n<1||n>r.uid||seen.has(n)||!Array.isArray(r.enemies)||r.enemies.some(e=>e?.id===n))return false;
        seen.add(n);
        const g=r.loadout.gear[o.id%3];
        if(g[0]===o.id&&(!r.initialGear||g[2].name!==o.name||g[2].tier!==o.tier||g[1]!==0||
@@ -457,8 +464,11 @@ const Voyage = (()=>{
    const hit=o=>fields(o,'dir time dmg range combo')&&[1,2,3].includes(o.combo);
    if(!['queue','cards','previous','powers','enemies','rings','bullets','echoes'].every(k=>Array.isArray(r[k])&&r[k].length<40))return false;
    if(!Object.keys(ref).every(k=>typeof r[k]===typeof ref[k]&&(typeof ref[k]!=='number'||Number.isFinite(r[k]))))return false;
-   if(r.guide!==undefined&&(!r.travel||!Number.isInteger(r.guide)||r.guide< -1||r.guide>5||
-     (r.guide>=0&&r.found&(1<<r.guide))))return false;
+   if(r.guide!==undefined){
+     if(!Number.isSafeInteger(r.guide))return false;
+     if(r.guide>=15){if(!Loot.target(r,r.guide))return false}
+     else if(!r.travel||r.guide< -1||r.guide>5||(r.guide>=0&&r.found&(1<<r.guide)))return false
+   }
    if(r.stage!=='combat'&&!r.completed)return false;
    if(r.stage==='power'&&(![2,4].includes(r.room)||new Set(r.cards).size!==3||r.cards.length!==3))return false;
    if(r.stage==='route'&&(r.room!==2||r.powers.length!==1))return false;

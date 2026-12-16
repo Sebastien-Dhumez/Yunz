@@ -6,7 +6,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const src = f => fs.readFileSync(path.resolve(__dirname,'../src',f+'.js'),'utf8');
-const {V,G,World} = vm.runInThisContext('(()=>{'+['loot','world','shards','rpg','voyage'].map(src).join('\n')+'\nreturn {V:Voyage,G:RPG,World}})()');
+const {V,G,World,Loot} = vm.runInThisContext('(()=>{'+['loot','world','shards','rpg','voyage'].map(src).join('\n')+'\nreturn {V:Voyage,G:RPG,World,Loot}})()');
 const idle={x:0,y:0,attack:false,dash:false,wave:false,aim:true};
 const clone = o=>JSON.parse(JSON.stringify(o));
 assert.equal(World.W,3840);
@@ -20,6 +20,8 @@ function walking(r,p){
 /* Le pilote utilise les seules commandes du jeu. Il vise le monstre le plus
    proche, ferme la distance, frappe et cherche à esquiver les signaux visibles. */
 function pilot(r,style='dodge'){
+  const prize=Loot.guardian(r);
+  if(prize)return prize.flight<0&&!prize.burst?walking(r,prize):idle;
   if(r.travel)return walking(r,World.places(r)[r.room-1]);
   const e=r.enemies.slice().sort((a,b)=>V.dist(a,r)-V.dist(b,r))[0];
   if(!e)return idle;
@@ -137,7 +139,8 @@ function play(seed,route='calm',rank=0,style='dodge',stopAt=6){
   }
   assert.ok(['won','lost'].includes(r.stage),'Partie bloquée, graine '+seed);
   if(r.stage==='won'){
-    assert.ok(Math.abs(r.time-expectedEnd)<=V.DT+1e-8,'Délai du bilan après le gardien');
+    assert.ok(r.time>=expectedEnd-1e-8&&r.time<expectedEnd+2,'Temps de marche et de ramassage après le gardien');
+    assert.ok(!Loot.guardian(r)&&r.finds.some(o=>Math.floor((o.id-15)/3)===r.uid),'Équipement du gardien ramassé');
     assert.equal(finalDrop.length,6);
     assert.ok(!r.crystals.some(q=>finalDrop.includes(q.id)),'Le bilan doit inclure tous les cristaux du gardien');
   }

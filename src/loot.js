@@ -56,9 +56,9 @@ const Loot=(()=>{
  // Les seuils cumulés de rareté sont en pourcentage, après le jet de chute.
  const ordinary={chance:5,limits:[50,80,95,99,100]};
  const knight={chance:15,limits:[30,65,90,98,100]};
- const guardian={chance:100,limits:[0,0,70,95,100]};
+ const guardianTable={chance:100,limits:[0,0,70,95,100]};
  function odds(tier){
-   return [ordinary,knight,guardian].map(({limits})=>limits[tier]-(limits[tier-1]??0))
+   return [ordinary,knight,guardianTable].map(({limits})=>limits[tier]-(limits[tier-1]??0))
  }
  function roll(r,e){
    if(r.practice)return null;
@@ -69,8 +69,8 @@ const Loot=(()=>{
      t^=t+Math.imul(t^(t>>>7),61|t);
      return Math.floor(((t^(t>>>14))>>>0)/4294967296*count)
    }
-   const table=e.type==='boss'?guardian:e.type==='king'?knight:ordinary;
-   const first=r.kills===6&&!r.finds?.length;
+   const table=e.type==='boss'?guardianTable:e.type==='king'?knight:ordinary;
+   const first=r.kills===6&&!r.finds?.length&&!r.ground?.length;
    if(draw(100)>=table.chance&&!first)return null;
    const chance=draw(100),tier=table.limits.findIndex(limit=>chance<limit);
    const slot=draw(3),name=draw(names[slot].length),pool=pools[slot].slice(),mods=[];
@@ -80,6 +80,48 @@ const Loot=(()=>{
    }
    const id=15+3*((r.loadout.lootBase??0)+e.id)+slot;
    return {id,tier,name,mods,level:0,locked:false}
+ }
+ // Une pièce reste sur la carte jusqu'à l'arrivée de son vol. Espacer
+ // les pièces tombées au même endroit sans avancer le générateur du combat.
+ function drop(r,e,item){
+   const ground=r.ground??=[],{x,y}=e;
+   let dx=0,dy=0;
+   for(let i=0;i<8;i++){
+     if(!ground.some(q=>q.flight<0&&Math.hypot(x+dx-q.ox-q.dx,y+dy-q.oy-q.dy)<26))break;
+     const a=(i+e.id)*Math.PI/4;
+     dx=32*Math.cos(a);dy=32*Math.sin(a)
+   }
+   const q={item,x,y,ox:x,oy:y,dx,dy,z:13,age:0,spin:e.id%2?1:-1,flight:-1,duration:0,
+     burst:Math.hypot(x-r.x,y-r.y)<=Shards.radius(r)};
+   ground.push(q);
+   return q
+ }
+ function step(r,dt,say){
+   if(!r.ground?.length)return;
+   const reach=Shards.radius(r);
+   let keep=0;
+   for(const q of r.ground){
+     // Une esquive peut traverser le rayon avant la fin du rebond.
+     if(q.flight<0&&q.age<.34&&Math.hypot(r.x-q.x,r.y-q.y)<=reach)q.burst=true;
+     const arrived=Shards.move(r,q,dt,reach);
+     if(r.guide===q.item.id&&(q.flight>=0||q.burst))delete r.guide;
+     if(arrived){
+       (r.finds??=[]).push(q.item);
+       say('gear',r,q.item)
+     }else r.ground[keep++]=q
+   }
+   r.ground.length=keep
+ }
+ function guardian(r){
+   if(!r.completed||r.room!==5)return;
+   const n=r.uid+(r.loadout.lootBase??0);
+   return r.ground?.find(q=>Math.floor((q.item.id-15)/3)===n)
+ }
+ const waiting=q=>q&&q.flight<0&&!q.burst;
+ function target(r,id){
+   if(r.travel)return r.ground?.find(q=>q.item.id===id&&waiting(q));
+   const q=guardian(r);
+   if(waiting(q)&&q.item.id===id)return q
  }
  // Exemples du grimoire avec un même effet à chaque palier.
  function sample(tier){
@@ -99,5 +141,5 @@ const Loot=(()=>{
    }
    return stats
  }
- return {CAP,tiers,colors,title,describe,valid,roll,sample,apply,salvage,odds}
+ return {CAP,tiers,colors,title,describe,valid,roll,drop,step,guardian,waiting,target,sample,apply,salvage,odds}
 })();

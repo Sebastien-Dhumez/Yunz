@@ -101,7 +101,8 @@ const UI=(()=>{
     '<div class="figures"><i>'+icon('gem')+' +'+(Shards.total(r)+extra)+' fragments</i><i>'+icon('sword')+r.kills+' vaincus</i><i>+'+xp+' XP</i></div>'+
     (prize.collected?hint('Dont '+prize.collected+(prize.collected===1?' fragment issu des cristaux':' fragments issus des cristaux')):'')+
     (level>prev?'<h3>'+nameOf(r)+' atteint le niveau '+level+'</h3>':'')+
-    (win?p('<em>'+s.end+'</em>'):hint('Tu conserves ton expérience et ton butin. Après la troisième frappe, esquive pour faire apparaître ton double.'))+
+    (win?p('<em>'+s.end+'</em>'):hint('Tu conserves ton expérience et le butin ramassé. Après la troisième frappe, esquive pour faire apparaître ton double.'))+
+    (r.ground?.length?hint(r.ground.length+(r.ground.length===1?' pièce laissée sur la carte':' pièces laissées sur la carte')):'')+
     (gained.length?'<div class="received">'+pieceList(gained,'item',data.worn)+'</div>'+hint('Butin conservé · Touche un objet pour l’équiper.'):'')+
     (prize.treasure?hint('Coffres ouverts · '+World.count(r)+' / 6 · +'+prize.treasure+' fragments inclus'):'')+
     (extra>prize.scrap?hint('Dont '+(extra-prize.scrap)+' fragments en remplacement des pièces de collection déjà obtenues.'):'')+
@@ -209,7 +210,7 @@ const UI=(()=>{
    panel('magnet','Sanctuaire de Vesper','Aimant d’âme',
      '<canvas id="orbit" width="262" height="70" aria-hidden="true"></canvas>'+
      '<div class="ranges">'+levels+'</div>'+
-     p(RPG.heroes[data.hero]+' attire les cristaux à <b>'+m+' m</b>. Brasier et Nova doublent la portée à <b>'+2*m+' m</b> pendant 1,5 s.')+
+     p(RPG.heroes[data.hero]+' attire les cristaux et les équipements à <b>'+m+' m</b>. Brasier et Nova doublent la portée à <b>'+2*m+' m</b> pendant 1,5 s.')+
      '<div class="values"><span>Violet · 1 fragment</span><span>Cyan · 3 fragments</span></div>'+
      (cost?row(btn('attune'+rank,'Passer à '+Shards.radii[rank+1]/10+' m · '+cost+' fragments',true,data.shards<cost)):p('Portée maximale atteinte'))+
      hint('Réserve · '+data.shards+' fragment'+(data.shards===1?'':'s')+(cost&&cost>data.shards?' · Il en manque '+(cost-data.shards):''))+
@@ -307,7 +308,8 @@ const UI=(()=>{
    if(from)fieldBack=from;
    const r=data.run,items=r.finds?.slice().reverse()||[];
    panel('finds','Expédition · '+nameOf(r),'Butin',
-     (items.length?pieceList(items,'found',r.loadout.gear.map(g=>g[0])):p('Les monstres peuvent laisser des pièces. La première tombe au plus tard au sixième ennemi vaincu.'))+
+     (items.length?pieceList(items,'found',r.loadout.gear.map(g=>g[0])):p('Approche-toi des faisceaux de lumière pour récupérer les équipements. Le premier tombe au plus tard au sixième ennemi vaincu.'))+
+     (r.ground?.some(Loot.waiting)?hint('Des pièces sont encore au sol. Repère les étoiles de couleur sur la carte.'):'')+
      (items.length?hint('Touche une pièce pour la comparer et la porter dès maintenant.'):'')+
      (items.length+data.stash.length>Loot.CAP?hint('Sac plein · Les nouvelles pièces équipées puis les plus rares sont prioritaires. Le surplus sera recyclé.'):'')+
      row(btn('odds','Raretés'),btn('resume','Reprendre',true)),fieldBack,true)
@@ -331,7 +333,8 @@ const UI=(()=>{
    panel('odds','Grimoire de Vesper','Rareté du butin',
      '<div class="grades">'+tabs+'</div><div class="oddsBody">'+properties(demo,'Exemple de tirage')+
      '<div class="probability"><h3>Chance par pièce</h3>'+['Monstre','Chevalier noir','Gardien'].map((s,i)=>'<div>'+s+'<b>'+odds[i]+' %</b></div>').join('')+'</div></div>'+
-     hint('Un monstre lâche une pièce dans 5 % des cas, un chevalier noir dans 15 % des cas. Le premier butin est garanti au plus tard à la sixième élimination. Chaque gardien donne une pièce rare ou supérieure.')+
+     hint('Approche-toi du faisceau coloré pour attirer la pièce. Elle rejoint ton sac quand elle te touche.')+
+     hint('Un monstre lâche une pièce dans 5 % des cas, un chevalier noir dans 15 % des cas. La première tombe au plus tard à la sixième élimination. Chaque gardien laisse une pièce rare ou supérieure.')+
      row(btn('back',oddsBack==='home'?'Accueil':'Retour'),...(oddsBack==='home'?[btn('play',data.run?'Reprendre':'Jouer',true)]:[])),oddsBack,true)
  }
  function spells(){
@@ -344,11 +347,20 @@ const UI=(()=>{
  function atlas(fromPause=false,r=data.run){
    const where=Voyage.name(r),s=RPG.sectors[r.loadout.area];
    const chestHint=r.travel?'Touche un coffre pour y aller. Déplace le stick pour reprendre la main.':'Élimine les hordes pour ouvrir la route du prochain lieu.';
+   const ground=(r.ground||[]).filter(Loot.waiting).sort((a,b)=>Voyage.dist(r,a)-Voyage.dist(r,b));
+   const trail=ground.map(q=>{
+     const o=q.item,walk=Loot.target(r,o.id);
+     const label='<span>✦ '+Loot.tiers[o.tier]+' · '+RPG.label(o)+'</span><b>'+Math.ceil(Voyage.dist(q,r)/10)+' m</b>';
+     return walk?'<button data-do="seek'+o.id+'" style="--tone:'+tone(o)+'">'+label+icon('compass')+'</button>':
+       '<div style="--tone:'+tone(o)+'">'+label+'</div>'
+   }).join('');
    panel('atlas','Étape '+r.room+' / 5',s.name,
       '<div class="atlasview"><canvas id="bigAtlas" width="960" height="540" aria-label="Carte du secteur et position du héros"></canvas></div>'+
       '<div class="legend"><span>◆ '+nameOf(r)+'</span><span>◆ '+where+'</span><span>Coffres '+World.count(r)+' / 6</span></div>'+
-      hint(!r.travel&&r.room===5?'Vaincs le gardien pour achever ton expédition.':chestHint)+
-      row(btn('resume','Reprendre',!r.travel),...(r.travel?[btn('walk','Rejoindre le lieu',true)]:[])),fromPause?'pause-panel':'resume',true);
+      hint(r.completed?'Rejoins le butin du gardien pour achever ton expédition.':!r.travel&&r.room===5?'Vaincs le gardien pour achever ton expédition.':chestHint)+
+      row(btn('resume','Reprendre',!r.travel),...(r.travel?[btn('walk','Rejoindre le lieu',true)]:[]))+
+      (trail?'<h3>Équipement au sol</h3>'+hint(r.travel?'Touche une pièce pour marcher jusqu’à elle.':'Approche-toi des étoiles de couleur pour récupérer les pièces.')+'<div class="trailLoot">'+trail+'</div>':''),
+      fromPause?'pause-panel':'resume',true);
    Atlas.draw($('bigAtlas'),r,false,View.cam);
    if(r.travel)World.chests(r).forEach(({x,y},i)=>{
      if(r.found&(1<<i))return;
@@ -356,6 +368,11 @@ const UI=(()=>{
      b.style.left=(x/World.W*100)+'%';b.style.top=(y/World.H*100)+'%';b.setAttribute('aria-label','Rejoindre le coffre '+(i+1));
      $('bigAtlas').parentNode.appendChild(b)
    })
+ }
+ function depart(item){
+   panel('depart','Gardien vaincu','Laisser cette pièce ?',
+     properties(item,'Au sol')+hint('Ta victoire et les objets de ton sac seront conservés. Les pièces encore au sol seront perdues.')+
+     row(btn('resume','Retour au butin',true),btn('conclude','Terminer sans ramasser')),'resume')
  }
  function pause(r=data.run){
    if(r.practice){
@@ -368,7 +385,7 @@ const UI=(()=>{
    panel('pause',Voyage.name(r)+' · '+r.room+' / 5','Pause',
      (r.powers.length?p(listPowers(r)):'')+hint(nameOf(r)+' · '+r.hp+' / '+r.maxHP+' PV · '+Shards.total(r)+' fragments gagnés')+
      row(btn('resume','Reprendre',true),btn('finds','Butin · '+(r.finds?.length||0)),btn('atlas','Carte'),btn('help','Guide'),btn('settings','Réglages'))+
-     row(btn('home','Sauver et quitter'),btn('leave','Abandonner'))+(Profile.available?'':hint('Stockage local indisponible. Exporte ta partie avant de fermer.')),'resume')
+     row(btn('home','Sauver et quitter'),r.completed?(Loot.waiting(Loot.guardian(r))?btn('depart','Terminer sans le butin'):''):btn('leave','Abandonner'))+(Profile.available?'':hint('Stockage local indisponible. Exporte ta partie avant de fermer.')),'resume')
  }
  let origin='home',folio=0,scene=null;
  const entries=[
@@ -418,17 +435,18 @@ const UI=(()=>{
      '<div class="block"><h3>5. Attire les cristaux</h3>Certains monstres laissent des cristaux. Approche-toi pour les ramasser. Un violet vaut 1 fragment, un cyan en vaut 3. Améliore l’Aimant d’âme au sanctuaire ou lance un sort pour doubler sa portée pendant 1,5 s. Seuls les cristaux ramassés sont conservés à la fin de l’expédition.</div>'+
      '<div class="block"><h3>6. Choisis en chemin</h3>Après les lieux 2 et 4, touche le pouvoir affiché pour en choisir un autre. Avant le lieu 3, tu peux aussi remplacer le soin par le défi de l’Autel du sang. Sans intervention, les choix affichés s’appliquent à l’arrivée.</div>'+
      '<div class="block"><h3>7. Change de héros</h3>Touche le portrait en haut à gauche de l’accueil. L’Écho de Néri frappe plus fort. Celui d’Orin bloque aussi un coup pendant 1,2 s, toutes les 3,6 s. Dans Campagne, lance un duel pour essayer les deux héros contre le Colosse.</div>'+
+     '<div class="block"><h3>8. Suis les lueurs</h3>La couleur et les losanges indiquent la rareté des pièces. Entre dans le rayon de ton Aimant d’âme pour les attirer. Entre deux lieux, ouvre la carte et touche une pièce pour la rejoindre. Le bilan ne conserve que le butin ramassé.</div>'+
      hint('Clavier · ZQSD, WASD ou flèches pour marcher. J pour frapper, Espace pour esquiver, K pour le sort, B pour le butin, M pour la carte, G pour le guidage, P pour le pouvoir, R pour la voie, Échap pour la pause.')+
      row(btn('book','Bestiaire'),btn('odds','Rareté du butin'),btn('back','Compris',true)),returnTo)
  }
  function settings(returnTo){
    const check=(k,s)=>'<label class="setting">'+s+'<input type="checkbox" data-pref="'+k+'" '+(prefs[k]?'checked':'')+'></label>';
    const range=(k,s)=>'<label class="setting">'+s+'<input type="range" min="0" max="1" step=".05" data-pref="'+k+'" value="'+prefs[k]+'"></label>';
-   panel('settings','Yunz  ·  0.6.0','Réglages',check('muted','Couper le son')+range('music','Musique')+range('effects','Effets sonores')+range('ambient','Ambiance')+check('aim','Visée assistée')+check('left','Commandes gaucher')+check('reduced','Réduire les mouvements')+check('large','Texte agrandi')+check('low','Limiter à 30 images/s')+('vibrate' in navigator?check('vibe','Vibrations'):'')+
+   panel('settings','Yunz  ·  0.6.1','Réglages',check('muted','Couper le son')+range('music','Musique')+range('effects','Effets sonores')+range('ambient','Ambiance')+check('aim','Visée assistée')+check('left','Commandes gaucher')+check('reduced','Réduire les mouvements')+check('large','Texte agrandi')+check('low','Limiter à 30 images/s')+('vibrate' in navigator?check('vibe','Vibrations'):'')+
    hint(Profile.available?'Sauvegarde automatique dans ce navigateur.':'Stockage indisponible ou autre onglet actif. Exporte ta sauvegarde.')+
    row(btn('export','Exporter'),btn('import','Importer'))+row(btn('back','Terminé',true)),returnTo)
  }
- function leave(){panel('leave','Expédition','Quitter la partie ?',p('Tu garderas les '+Shards.total(data.run)+' fragments et le butin de cette partie. Les pouvoirs temporaires seront perdus.')+row(btn('resume','Continuer',true),btn('abandon','Abandonner')),'pause-panel')}
+ function leave(){panel('leave','Expédition','Quitter la partie ?',p('Tu garderas les '+Shards.total(data.run)+' fragments et les pièces déjà ramassées. Les pouvoirs temporaires seront perdus.')+row(btn('resume','Continuer',true),btn('abandon','Abandonner')),'pause-panel')}
  function confirmImport(){prev=back;panel('confirm','Sauvegarde','Restaurer la partie ?',p('Le fichier remplacera ta progression actuelle sur cet appareil.')+row(btn('accept','Restaurer',true),btn('cancel','Annuler')),'cancel')}
- return {showDrop,finds,found,shiftPage,bulk,odds,home,port,heroes,duel,duelResult,clock,magnet,bag,detail,recycle,map,atlas,spells,icon,help,bestiary,animateBook,settings,toast,hide,reward,result,pause,leave,sound,confirmImport,get mode(){return mode},get back(){return back},get prev(){return prev}}
+ return {depart,showDrop,finds,found,shiftPage,bulk,odds,home,port,heroes,duel,duelResult,clock,magnet,bag,detail,recycle,map,atlas,spells,icon,help,bestiary,animateBook,settings,toast,hide,reward,result,pause,leave,sound,confirmImport,get mode(){return mode},get back(){return back},get prev(){return prev}}
 })();

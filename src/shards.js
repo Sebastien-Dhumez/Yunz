@@ -57,7 +57,7 @@ const Shards=(()=>{
      q.z=5+8*(1-u)+18*sin(PI*u);
      if(u<1)return false;
      const t=q.age-.34;
-     q.z=5+(t<.14?4*sin(t*PI/.14):sin((t-.14)*4.7+q.id)*1.6);
+     q.z=5+(t<.14?4*sin(t*PI/.14):sin((t-.14)*4.7+(q.id??q.item.id))*1.6);
      const d=hypot(q.x-r.x,q.y-r.y);
      if(!q.burst&&d>reach)return false;
      attract(r,q,d)
@@ -83,21 +83,25 @@ const Shards=(()=>{
    r.collected+=amount;
    return amount
  }
+ // Cristaux et équipements partagent la trajectoire, mais leurs récompenses
+ // et leurs listes de sauvegarde restent indépendantes.
+ function validMotion(q){
+   return !!q&&[-1,1].includes(q.spin)&&typeof q.burst==='boolean'&&World.contains(q)&&
+      [q.x,q.y,q.z,q.age,q.flight,q.ox,q.oy,q.dx,q.dy,q.duration].every(Number.isFinite)&&
+      q.z>=0&&q.z<=64&&q.age>=0&&q.age<=1e8&&Math.abs(q.dx)<=42&&Math.abs(q.dy)<=42&&
+      q.ox>=0&&q.ox<=World.W&&q.oy>=0&&q.oy<=World.H&&
+      (q.flight===-1?q.duration===0:q.flight>=0&&q.flight<q.duration&&q.duration>=.39&&q.duration<=.64)
+ }
  function valid(r){
    if(!Array.isArray(r.crystals)||r.crystals.length>256||!Number.isInteger(r.collected)||
        r.collected<0||r.collected>2048||!Number.isFinite(r.magnetTime)||r.magnetTime<0||
        r.magnetTime>duration||![0,1,2,3].includes(r.loadout?.magnet))return false;
    const ids=new Set();
    for(const q of r.crystals){
-     if(!q||!Number.isSafeInteger(q.id)||q.id<0||ids.has(q.id)||![1,3].includes(q.value)||
-        ![-1,1].includes(q.spin)||typeof q.burst!=='boolean'||!World.contains(q)||
-        ![q.x,q.y,q.z,q.age,q.flight,q.ox,q.oy,q.dx,q.dy,q.duration].every(Number.isFinite)||
-        q.z<0||q.z>64||q.age<0||q.age>1e8||Math.abs(q.dx)>42||Math.abs(q.dy)>42||
-        q.ox<0||q.ox>World.W||q.oy<0||q.oy>World.H||
-        !(q.flight===-1?q.duration===0:q.flight>=0&&q.flight<q.duration&&q.duration>=.39&&q.duration<=.64))return false;
+     if(!validMotion(q)||!Number.isSafeInteger(q.id)||q.id<0||ids.has(q.id)||![1,3].includes(q.value))return false;
      ids.add(q.id)
    }
    return true
  }
- return {radii,costs,duration,radius,total,init,drop,step,valid,upgrade}
+ return {radii,costs,duration,radius,total,init,drop,move,step,valid,validMotion,upgrade}
 })();

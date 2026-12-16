@@ -73,14 +73,17 @@ const Profile = (() => {
     if (d.run !== null) {
       const base = d.run?.loadout?.lootBase;
       if (base === undefined ? last > 0 : !uint(base,MAX_BASE) || base < last) return false;
-      const finds = d.run?.finds;
-      if (finds !== undefined) {
-        if (!Array.isArray(finds) || finds.length > Loot.CAP) return false;
-        for (const item of finds) {
+      // Les parties 0.6.0 ont déjà crédité leurs pièces dans finds.
+      // Une nouvelle pièce ne peut figurer à la fois sur la carte et dans un sac.
+      const {finds = [], ground = []} = d.run;
+      if (!Array.isArray(finds) || !Array.isArray(ground) || finds.length + ground.length > Loot.CAP) return false;
+      if (finds.length || ground.length) {
+        const ids = new Set();
+        for (const item of [...finds, ...ground.map(q => q?.item)]) {
           if (!Loot.valid(item) || owned.has(item.id)) return false;
           const n = ordinal(item.id);
-          if (n <= (base ?? 0) || n > MAX_BASE) return false;
-          owned.add(item.id);
+          if (n <= (base ?? 0) || n > MAX_BASE || ids.has(n)) return false;
+          ids.add(n);
         }
       }
     }

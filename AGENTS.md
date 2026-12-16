@@ -13,3 +13,5 @@ Depuis la version 0.4.1, chaque fin de manche doit conserver les commandes et le
 Depuis la version 0.5.0, vérifier les deux héros sur les Forges, les attaques de chaînes, la reprise de la garde d’Orin et le duel libre via `node tests/forge.cjs` et `node tests/campaign.cjs`. Un duel ne doit jamais entrer dans `Profile.data.run`. Le héros d’une partie est celui de `run.loadout`. Conserver les imports des profils de schémas 1 et 2.
 
 Depuis la version 0.6.0, garder les tirages des équipements séparés du combat et des cristaux. Contrôler les cinq plages de valeurs, la comparaison, les bonus en expédition, le recyclage et la reprise avec `node tests/loot.cjs` et `node tests/drops.cjs`. Préserver les profils de schéma 3 et les objets de collection.
+
+Depuis la version 0.6.1, distinguer les pièces au sol ou en vol (`ground`) des pièces ramassées (`finds`). Préserver les portées des cristaux, le guidage jusqu’au butin et la liberté de mouvement après le gardien. Vérifier la reprise en vol et le départ avec et sans la pièce du gardien dans `tests/drops.cjs` ainsi que les retours guidés dans `tests/guide.cjs`.

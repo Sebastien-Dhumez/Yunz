@@ -589,3 +589,11 @@ i{display:inline-flex;align-items:center;justify-content:center;flex:none;font-s
  .sheet:is(.bag,.bulk,.finds) .relics{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
  .sheet:is(.bag,.bulk,.finds) .relic{gap:7px}
 }
+/* Pièces visibles sur la carte et retour à pied après un combat. */
+.trailLoot{display:grid;gap:7px;max-width:510px;margin:auto}
+.trailLoot>*{display:flex;align-items:center;text-align:left;gap:7px;min-height:44px;padding:8px 11px;font-size:.94rem;border-radius:6px;color:var(--tone);border:1px solid #6c4a4b;background:#130b19}
+.trailLoot>button{border-color:var(--tone);background:linear-gradient(165deg,#402337,#1a1021)}
+.trailLoot b{margin-left:auto;color:#f4dfbb;font-size:.9em;white-space:nowrap}
+.trailLoot .art{flex:none;width:1.2em;height:1.2em}
+#crossroads #depart{font-size:.87rem;background:#23172beb;border-color:#956454;color:#f8dfc9}
+.sheet.depart .traits{max-width:370px;margin:0 auto}

@@ -42,6 +42,8 @@ function walk(r,destination){
   return {...idle,x:Math.cos(a),y:Math.sin(a)};
 }
 function pilot(r){
+  const prize=Loot.guardian(r);
+  if(prize)return prize.flight<0&&!prize.burst?walk(r,prize):idle;
   if(r.travel)return walk(r,World.places(r)[r.room-1]);
   const e=r.enemies.slice().sort((a,b)=>V.dist(a,r)-V.dist(b,r))[0];
   if(!e)return idle;
@@ -122,7 +124,8 @@ function play(user,seed,route='storm',stop=6){
   const before=clone(d),win=r.stage==='won';
   if(win){
     assert.ok(boss&&phase);
-    assert.ok(drops.at(-1)?.tier>=2,'Le gardien garantit une pièce au moins rare');
+    const guardian=drops.find(o=>Math.floor((o.id-15)/3)===(r.loadout.lootBase??0)+r.uid);
+    assert.ok(guardian?.tier>=2,'Le pilote a ramassé la pièce du gardien, au moins rare');
     assert.equal(r.earned,100);
     assert.equal(r.relic,route==='storm');
     assert.equal(sigils,area===2);
@@ -511,8 +514,9 @@ assert.equal(restored.P.data.sector,3);
   const r=user.P.data.run;
   assert.equal(r.guard,1.2);
   assert.equal(r.guardCd,3.6);
-  for(let i=0;i<60*90&&!r.finds?.length;i++)V.step(r,pilot(r));
-  assert.ok(r.finds?.length&&r.kills<=6);
+  for(let i=0;i<60*90&&!r.ground?.length;i++)V.step(r,pilot(r));
+  assert.ok(r.ground?.length&&r.kills<=6);
+  assert.equal(r.finds?.length||0,0,'La première chute n’est pas encore dans le sac');
   assert.equal(user.P.data.stash.length,0);
   user.reload();
   const imported=account();

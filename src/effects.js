@@ -159,104 +159,92 @@ const View=(()=>{
    }
    c.globalAlpha=min(1,(.75-u)*4);
    const top=y-49-(S.reduced?0:round((1-Math.exp(-7*u))*10));
-   const near=prizes.find(f=>abs(f.px-x)<35&&abs(f.py-top)<25);
-   const shift=near?(near.px<x?38:-38):0,left=x+shift-(chain.value>9?16:12);
+   const near=r.ground?.find(q=>abs(q.x-x)<35&&abs(q.y-q.z-11-top)<25);
+   const shift=near?(near.x<x?38:-38):0,left=x+shift-(chain.value>9?16:12);
    c.drawImage(stone(false),left-13,top-16,26,26);
    txt('+'+chain.value,x+shift+6,top,'#f1cbff',12);c.restore()
  }
- // L’objet est déjà acquis à l’émission du signal. Le trait de lumière,
- // le vol et les étincelles sont locaux au rendu, sans collision ni délai.
- const prizes=[],beams=[];
+ // Le moteur possède la position, la hauteur, le vol et le ramassage.
+ // Les cinq textures de lumière sont indépendantes de la durée du séjour au sol.
+ const beams=[];
  function beam(tier){
    if(beams[tier])return beams[tier];
    const image=document.createElement('canvas'),col=Loot.colors[tier];
-   image.width=65;image.height=99;
-   const p=image.getContext('2d'),height=57+tier*10;
-   // Les dégradés occupent une petite texture unique par rareté.
-   const glow=p.createRadialGradient(32,77,0,32,77,32);
-   glow.addColorStop(0,col+'d8');glow.addColorStop(1,col+'00');
-   p.fillStyle=glow;p.fillRect(0,43,65,56);
-   for(const [w,color] of [[11,col+'37'],[5,col+'66'],[2,col+'bc'],[0,'#ffffffea']]){
-     const g=p.createLinearGradient(0,94-height,0,94);
-     g.addColorStop(0,col+'00');g.addColorStop(1,color);
-     p.fillStyle=g;p.fillRect(32-w,94-height,w*2+1,height)
+   image.width=109;image.height=142;
+   const p=image.getContext('2d'),height=54+tier*15,base=16+tier*2;
+   p.translate(54,116);
+   // Une nappe elliptique sur les dalles, puis la colonne derrière l’objet.
+   function glow(y,rx,ry,alpha){
+     p.save();p.translate(0,y);p.scale(rx,ry);
+     const g=p.createRadialGradient(0,0,0,0,0,1);
+     g.addColorStop(0,'#ffffff');g.addColorStop(.24,col+alpha);g.addColorStop(1,col+'00');
+     p.fillStyle=g;p.fillRect(-1,-1,2,2);p.restore()
    }
-   for(let i=0;i<5;i++){
-     const w=17-i*3;p.fillStyle=i<3?col:'#fff';
-     p.fillRect(32-w,94-i,2*w+1,1);p.fillRect(32-w,94+i,2*w+1,1)
+   glow(0,33+5*tier,14+2*tier,'e6');
+   glow(-height*.36,19+3*tier,height*.64,'96');
+   function ray(x,width,h,color){
+     const g=p.createLinearGradient(0,-h,0,0);
+     g.addColorStop(0,col+'00');g.addColorStop(.68,color);g.addColorStop(1,col+'d6');
+     p.fillStyle=g;p.fillRect(x-width,-h,width*2+1,h)
+   }
+   ray(0,9+tier,height,col+'40');
+   ray(0,3+(tier>>1),height,col+'96');
+   ray(0,1,height,col+'df');ray(0,0,height-3,'#ffffff');
+   for(const sign of [-1,1]){
+     if(tier>=2)ray(sign*6,0,height*.78,col+'aa');
+     if(tier>=3)ray(sign*13,1,height*.53,col+'91')
+   }
+   p.lineWidth=1.5;p.strokeStyle=col;
+   p.beginPath();p.ellipse(0,0,base,base*.35,0,0,TAU);p.stroke();
+   p.fillStyle='#fffcde';p.fillRect(-base+2,0,base*2-3,1);
+   // Même sans couleur, le nombre de losanges indique la rareté.
+   for(let i=0;i<=tier;i++){
+     const x=(2*i-tier)*3;
+     p.fillStyle='#180b26';p.fillRect(x-2,4,5,5);p.fillRect(x-3,5,7,3);p.fillRect(x-1,3,3,7);
+     p.fillStyle=col;p.fillRect(x-1,5,3,3);p.fillRect(x,4,1,5);p.fillRect(x-2,6,5,1);
+     p.fillStyle='#fff';p.fillRect(x,6,1,1)
    }
    return beams[tier]=image
  }
- // Les faisceaux et la traînée restent sous les indices d’attaque.
- function beacons(r,dt){
-   for(let i=prizes.length-1;i>=0;i--){
-     const f=prizes[i],{item}=f;
-     f.t+=dt;const t=f.t;
-     if(t>=1){prizes.splice(i,1);continue}
-     const tier=item.tier,col=Loot.colors[tier];
-     if(!f.side)f.side=f.x<r.x?-1:1;
-     const u=S.reduced?0:clip((t-.53)/.39,0,1),v=u*u*(3-2*u);
-     const lift=S.reduced?1:1-(1-min(1,t/.22))**3;
-     const curve=sin(PI*u);
-     f.px=round(f.x+(r.x-f.x)*v+f.side*curve*17);
-     f.py=round(f.y+(r.y-f.y)*v-15-(1-v)*lift*(S.reduced?47:47+4*sin(11*t))-curve*12);
-     f.fade=S.reduced?min(1,(1-t)*5):1-u**3;
-     c.save();c.globalAlpha=S.reduced?f.fade*.49:(1-v)*.9;
-     c.drawImage(beam(tier),f.x-32,f.y-94);
-     if(!S.reduced){
-       for(let j=0;j<5+tier;j++){
-         const a=(t*1.7+j*.37)%1,x=f.x+round(sin(j*2.39)*(8+13*a));
-         const y=f.y-round(a*(37+tier*10));
-         c.globalAlpha=sin(a*PI)*f.fade;
-         if(j%3===0)glint(x,y,2,col);
-         else{c.fillStyle=j%2?col:'#fff';c.fillRect(x,y,1,j%3===1?4:2)}
-       }
-       if(u>0&&u<1){f.flight=t;trail(f,f.px,f.py,col)}
-       if(t>.82){
-         const q=(t-.82)/.18;
-         c.globalAlpha=sin(PI*q);
-         for(let j=0;j<6;j++){
-           const a=j*TAU/6,d=9+q*19;
-           glint(r.x+cos(a)*d,r.y-14+sin(a)*d,2,col)
+ // Les faisceaux ne sont visibles qu’au sol. Les pièces passent derrière
+ // les personnages et les zones d’attaque pour garder les combats lisibles.
+ function groundGear(r){
+   if(!r.ground?.length)return;
+   for(const q of r.ground){
+     const x=round(q.x),y=round(q.y),{item}=q,tier=item.tier,col=Loot.colors[tier];
+     if(x<cam.x-55||x>cam.x+cam.w+55||y<cam.y-26||y>cam.y+cam.h+116)continue;
+     const flying=q.flight>=0,t=q.age,phase=t*3+item.id*.71;
+     const z=S.reduced&&!flying?6:q.z,top=round(q.y-z-11);
+     c.save();
+     if(!flying){
+       c.globalAlpha=S.reduced?1:.9+.1*sin(phase);
+       c.drawImage(beam(tier),x-54,y-116);
+       if(!S.reduced&&!S.low){
+         for(let j=0;j<4+2*tier;j++){
+           const a=(t*.72+j*.382+item.id*.13)%1;
+           const px=x+round(sin(j*2.39+item.id)*(10+11*a)),py=y-round(a*(39+tier*12));
+           c.globalAlpha=sin(a*PI);
+           if(j%4===0)glint(px,py,1+(tier>>1),col);
+           else{c.fillStyle=j%2?col:'#fff';c.fillRect(px,py,1,j%3===1?4:2)}
          }
        }
+       c.globalAlpha=1
+     }else if(!S.reduced){
+       trail(q,x,top,col);
+       const fade=clip((q.duration-q.flight)/.13,0,1);
+       c.globalAlpha=fade;c.translate(x,top);c.scale(.48+.52*fade,.48+.52*fade);
+       c.translate(-x,-top)
      }
-     c.restore()
-   }
- }
- // Un losange par effet. Le même dessin 28 × 28 sert aussi à l’inventaire.
- function floatingGear(r){
-   for(const f of prizes){
-     if(!f.fade)continue;
-     const {px:x,py:y,item,fade}=f,tier=item.tier,col=Loot.colors[tier];
-     c.save();c.translate(x,y);
-     c.globalAlpha=fade*(abs(x-r.x)<26&&abs(y-r.y+16)<30 ? .4 : 1);
-     if(!S.reduced&&f.t>.53)c.scale(.4+.6*fade,.4+.6*fade);
-     circle(0,0,17,'#130d20ec','#170a20',3);
-     circle(0,0,17,'',col,1.5);
-     if(tier>=3){
-       for(const side of [-1,1]){
-         c.fillStyle=col;
-         for(let i=0;i<tier-1;i++)c.fillRect(side*(19+i*2)-1,-5-i*2,2,10-i*2)
-       }
-     }
-     ItemArt.draw(c,item,-14,-14);
-     for(let i=0;i<=tier;i++){
-       const dx=(2*i-tier)*3;
-       c.fillStyle='#160b1c';c.fillRect(dx-3,13,7,7);
-       c.fillStyle=col;c.fillRect(dx-1,15,3,3);c.fillRect(dx,14,1,5);c.fillRect(dx-2,16,5,1);
-       c.fillStyle='#fff';c.fillRect(dx,16,1,1)
-     }
-     if(!S.reduced&&f.t>.1&&f.t<.54)glint(11,-12,round(1+sin((f.t-.1)*7)*3),col);
+     ItemArt.draw(c,item,x-14,top-14);
+     if(!S.reduced&&!flying&&sin(phase)>.68)glint(x+10,top-10,round(2*sin(phase)),col);
      c.restore()
    }
  }
  function cue(k,x,y,v,b){
    let pop=(text,col,lift=26)=>fx.push({kind:'txt',x:x+Math.random()*13-7,y:y-lift,text,col,t:0,dur:.62});
    let aoe=(dur)=>fx.push({kind:k,x,y,t:0,v,b,dur});
-   if(k==='gear'){
-     prizes.push({item:v,x:round(x),y:round(y),t:0,spin:v.id%2?1:-1});
-     if(!S.reduced)burst(x,y,Loot.colors[v.tier],5+v.tier*2)
+   if(k==='gearDrop'||k==='gear'){
+     if(!S.reduced)burst(x,y,Loot.colors[v.tier],k==='gearDrop'?5+v.tier*2:8)
    }else if(k==='pickup')chain={t:0,value:v+(chain&&chain.t<.38?chain.value:0)};
    else if(k==='magnet')pulse={t:0,radius:v};
    else if(k==='chest'){burst(x,y,'#ffdc62',26);pop('+10','#fff295');flash('Coffre · +10 fragments'+(b?' · +'+b+' PV':''),1.75)}
@@ -590,7 +578,7 @@ const View=(()=>{
    }
    magnet(r,t,dt);
    crystals(r);
-   beacons(r,dt);
+   groundGear(r);
    for(let g of r.sigil){
      const x=g.x,y=g.y;
      circle(x,y,29,'#7f032675','#ff604b',1.8);
@@ -668,7 +656,6 @@ const View=(()=>{
      if(f.kind==='zap'){c.strokeStyle='#ffef79';c.lineWidth=3;c.beginPath();c.moveTo(f.x,f.y);c.lineTo((f.x+f.v)/2+sin(t*12)*8,(f.y+f.b)/2);c.lineTo(f.v,f.b);c.stroke()}
      c.restore()
    }
-   floatingGear(r);
    pickup(r,dt);
    c.restore();
    guides(r,t,heading);
@@ -679,5 +666,5 @@ const View=(()=>{
    let a=$('avatar').getContext('2d');a.clearRect(0,0,32,32);a.save();a.scale(1.31,1.31);
    Sprites.hero(a,12,34,0,{dir:PI/2,hero:r.loadout.hero,blue:Profile.data.blue,blade:r.stats.blade,attack:-1});a.restore()
  }
- return {draw,layout,embers,flash,cue,avatar,stone,cam,get nav(){return nav},set nav(p){nav=p},clear(){ready=false;nav=null;chain=pulse=null;fx.length=0;prizes.length=0;shake=0;$('notice').textContent='';lastText=''}}
+ return {draw,layout,embers,flash,cue,avatar,stone,cam,get nav(){return nav},set nav(p){nav=p},clear(){ready=false;nav=null;chain=pulse=null;fx.length=0;shake=0;$('notice').textContent='';lastText=''}}
 })();
