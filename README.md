@@ -1,4 +1,4 @@
-# Yunz 0.12.0 · Les Cendres de Vesper
+# Yunz 0.12.1 · Les Cendres de Vesper
 
 ## Les sept emplacements
 
@@ -131,6 +131,8 @@ Toucher le portrait en haut à gauche de l’accueil ou ouvrir **Sanctuaire → 
 
 Ajouter `#lyra` à l’adresse au lancement pour ouvrir sa fiche. On peut l’essayer en duel d’entraînement sans modifier la campagne ou la choisir pour le prochain départ.
 
+La caméra suit les déplacements de Lyra. Changer de cible ou lancer une salve laisse le cadre stable. Au bord de la carte, les panneaux et les boutons qui recouvrent Lyra s’estompent et restent utilisables. Pour désactiver aussi les secousses des dégâts reçus et des attaques du gardien, activer **Réglages → Réduire les mouvements**.
+
 Maintenir **l’étoile turquoise** ou **J**. Au troisième tir, Lyra lance trois étoiles à la fois. Avec l’assistance, les deux étoiles latérales cherchent d’autres cibles. À défaut, elles partent en éventail. Chaque ennemi ne peut subir qu’un impact par salve. Esquiver juste après ce tir pour que l’Écho répète la salve.
 
 Les bonus de dégâts de lame et de vitesse de frappe renforcent les tirs. **Lame sépulcrale** porte le troisième tir et son Écho à 23,8 m. Brasier et Nova funèbre restent des sorts distincts.
@@ -231,7 +233,7 @@ Le reliquaire s’ouvre après la première salle. Il recueille un fragment par 
 
 La progression est locale à chaque navigateur et adresse. Pour changer d’appareil ou passer du fichier HTML au site, choisir **Réglages → Exporter** dans la version de départ, puis **Réglages → Importer** dans la nouvelle. Vérifier le fichier avant de confirmer le remplacement.
 
-La version 0.12.0 reprend les sauvegardes de la 0.1 à la 0.11.0. Le schéma 7 ajoute quatre emplacements vides au sanctuaire et dans la campagne en cours. Les anciens talismans deviennent des amulettes. Chaque objet conserve son identifiant, ses effets et ses retouches. Les contrats, Corvin, l’ascension en cours, les records et le Nimbe sont conservés. La Tour garde son équipement de prêt.
+La version 0.12.1 reprend les sauvegardes de la 0.1 à la 0.12.0. Le schéma 7 ajoute quatre emplacements vides au sanctuaire et dans la campagne en cours. Les anciens talismans deviennent des amulettes. Chaque objet conserve son identifiant, ses effets et ses retouches. Les contrats, Corvin, l’ascension en cours, les records et le Nimbe sont conservés. La Tour garde son équipement de prêt.
 
 Les étoiles de Lyra en vol poursuivent leur trajectoire à la reprise sans toucher une seconde fois les mêmes adversaires. Les équipements déjà ramassés dans une partie en cours restent dans le sac. Un combat suspendu conserve ses vagues. Les nouvelles hordes arrivent au lieu suivant. La reprise conserve aussi les cristaux et les équipements au sol ou en vol et les cartes déjà tirées, même depuis un ancien écran de choix. Les versions antérieures à la 0.6.3 ne reconnaissent pas Lyra. Certains navigateurs refusent le stockage des fichiers locaux. Utiliser alors l’export manuel avant de fermer.
 
@@ -257,7 +259,7 @@ Utiliser Node.js 20 ou plus récent. Aucun paquet à télécharger. Depuis la ra
 sh tools/check.sh
 ```
 
-Pour vérifier l’équipement, lancer `node tests/gear.cjs` pour les sept emplacements, `node tests/armory.cjs` pour les parcours du sac et `node tests/elements.cjs` pour les cinq éléments. Sous Windows, exécuter les commandes Node de `tools/check.sh` une par une. Pour tester la Forge des braises, lancer `node tests/reforge.cjs`. Pour la Tour, lancer `node tests/towerbattle.cjs` puis `node tests/tower.cjs`. Pour une simple reconstruction, `node tools/build.mjs` suffit. Le script historique `python3 tools/build.py` reproduit également le document. Le résultat est `dist/index.html`. Pour examiner les tailles d’écran, copier ce fichier sous le nom `tests/play.html` puis ouvrir `tests/mobile.html`. Le simulateur facultatif `tests/economie.html` est indépendant. Il ne modifie aucun profil et ne déclenche aucun achat.
+Pour vérifier le suivi de Lyra, les bords de carte et la rotation de l’écran, lancer `node tests/camera.cjs`. Pour vérifier l’équipement, lancer `node tests/gear.cjs` pour les sept emplacements, `node tests/armory.cjs` pour les parcours du sac et `node tests/elements.cjs` pour les cinq éléments. Sous Windows, exécuter les commandes Node de `tools/check.sh` une par une. Pour tester la Forge des braises, lancer `node tests/reforge.cjs`. Pour la Tour, lancer `node tests/towerbattle.cjs` puis `node tests/tower.cjs`. Pour une simple reconstruction, `node tools/build.mjs` suffit. Le script historique `python3 tools/build.py` reproduit également le document. Le résultat est `dist/index.html`. Pour examiner les tailles d’écran, copier ce fichier sous le nom `tests/play.html` puis ouvrir `tests/mobile.html`. Le simulateur facultatif `tests/economie.html` est indépendant. Il ne modifie aucun profil et ne déclenche aucun achat.
 
 - `src/world.js` décrit les lieux et les trajets. `src/terrain.js`, `src/monuments.js` et `src/atlas.js` dessinent le paysage et les cartes.
 - `src/voyage.js` gère les combats, les tirages par graine et les choix de salle à 60 pas par seconde.

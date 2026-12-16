@@ -1,3 +1,10 @@
+# Yunz 0.12.1 · Caméra de Lyra
+
+- Le cadre reste centré sur Lyra pendant les changements de cible, les salves et l’arrivée du gardien. Les impacts des étoiles conservent leurs effets lumineux sans secouer l’écran.
+- Le champ élargi montre la portée de base de 17 m autour de Lyra en portrait et en paysage. Les écrans allongés conservent les proportions du décor.
+- Aux limites du secteur, les commandes qui recouvrent Lyra deviennent translucides et restent actives.
+- Le cadrage de Néri et d’Orin, les règles de combat et le schéma 7 des sauvegardes sont conservés.
+
 # Yunz 0.12.0 · Les sept emplacements
 
 - Le héros peut porter un casque, une armure, des bottes, deux anneaux distincts, une amulette et une arme. Les anciens talismans gardent leurs effets dans l’emplacement d’amulette.

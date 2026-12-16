@@ -613,7 +613,11 @@
    else if(!$('title').hidden&&now-drawAt>42){View.embers(now/1000,data.wins>0);drawAt=now}
    requestAnimationFrame(frame)
  }
- function resize(){release();View.layout(run);if(run)View.draw(run,.1)}
+ function resize(){
+   if(!View.layout(run))return;
+   release();
+   if(run)View.draw(run,0)
+ }
  function background(){pause();release();Profile.background();Sound.suspend()}
  function foreground(){Profile.foreground();Sound.resume();if(UI.mode==='port')UI.port();if(!run&&!UI.mode)UI.home();resize()}
  window.addEventListener('pagehide',background);

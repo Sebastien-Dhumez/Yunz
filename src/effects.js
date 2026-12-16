@@ -5,34 +5,47 @@ const View=(()=>{
  const clip=Voyage.clamp;
  let shake=0,w=0,h=0,lastText='',lastTime=0;
  const spark=$('sparkles').getContext('2d'),dots=Array.from({length:94},()=>[Math.random(),Math.random(),Math.random()*6.28]);
- // Conserver les sous-pixels dans le suivi, puis aligner le dessin sur la grille.
- let cx=0,cy=0,ready=false,atlasAt=-1,nav=null;
- const cam={x:0,y:0,w:480,h:270};
+ let atlasAt=-1,hudAt=-1,nav=null;
+ const camera=createCamera(),cam=camera.frame;
+ const panels=['player','progress','endhud','towerHud','boss','minimap','crossroads',
+   'lootBanner','tip','notice','advance','base','swing','roll','cast'].map($);
  function layout(run){
-   w=$('game').clientWidth;h=$('game').clientHeight;
-   const portrait=h>=w,mage=run?.loadout?.hero===2;
-   const scale=portrait?min(w/(mage?304:254),h/385):min(w/483,h/(mage?338:304));
-   cam.w=min(920,round(w/scale));cam.h=min(780,round(h/scale));
+   const game=$('game');
+   if(!camera.layout(game.clientWidth,game.clientHeight,run))return false;
+   w=game.clientWidth;h=game.clientHeight;
    const cv=$('arena');cv.width=cam.w;cv.height=cam.h;
    c.imageSmoothingEnabled=false;
    spark.canvas.width=round(w/2);spark.canvas.height=round(h/2);
-   ready=false;atlasAt=-1;
+   atlasAt=-1;resetPanels();
+   return true
+ }
+ function resetPanels(){
+   if(hudAt>=0)panels.forEach(el=>el.classList.remove('overHero'));
+   hudAt=-1
+ }
+ // Au bord de la carte, le décor s'arrête mais Lyra continue à se déplacer.
+ // Mesurer les commandes à leur position réelle (encoches et mode gaucher).
+ function uncover(r){
+   if(cam.x>0&&cam.y>0&&cam.x+cam.w<World.W&&cam.y+cam.h<World.H)return resetPanels();
+   const now=performance.now();
+   if(hudAt>=0&&now-hudAt<50)return;
+   hudAt=now;
+   const sx=w/cam.w,sy=h/cam.h,x=(round(r.x)-cam.x)*sx,y=(round(r.y)-cam.y)*sy;
+   const covered=panels.map(el=>{
+     if(el.hidden)return false;
+     const box=el.getBoundingClientRect();
+     return box.width>0&&x+20*sx>box.left&&x-20*sx<box.right&&
+       y+6*sy>box.top&&y-50*sy<box.bottom
+   });
+   panels.forEach((el,i)=>el.classList.toggle('overHero',covered[i]))
  }
  function follow(r,dt){
-   // En portrait, cadrer aussi le gardien dès son apparition. Le héros
-   // reste dans la moitié centrale, même si le joueur fuit le combat.
-   const boss=w<h&&r.room===5&&!r.travel?r.enemies[0]:null;
-   const target=w<h&&r.stars&&r.last&&r.time-r.last.time<.72?r.enemies.find(e=>e.id===r.target):null;
-   const offset=boss?clip((boss.x-r.x)*.5,-cam.w*.25,cam.w*.25):
-     target&&!S.reduced?clip((target.x-r.x)*.23,-cam.w*.13,cam.w*.13):0;
-   const tx=r.x-cam.w*.50+offset,ty=r.y-cam.h*(h>w?.49:.54);
-   let k=ready&&!S.reduced?1-Math.exp(-max(.001,dt)*13):1;
-   cx+=(tx-cx)*k;cy+=(ty-cy)*k;ready=true;
-   cam.x=clip(round(cx),0,World.W-cam.w);cam.y=clip(round(cy),0,World.H-cam.h);
+   camera.follow(r,dt,S.reduced);
+   if(r.stars)uncover(r);
    if(!r.practice&&!r.tower&&(performance.now()-atlasAt>94||atlasAt<0)){
      Atlas.draw($('mini'),r,true,cam);atlasAt=performance.now();
      const ux=(r.x-cam.x)*w/cam.w,uy=(r.y-cam.y-25)*h/cam.h;
-     $('minimap').classList.toggle('obscures',uy<152&&(w>h?ux<194:ux>w-154))
+     $('minimap').classList.toggle('obscures',!r.stars&&uy<152&&(w>h?ux<194:ux>w-154))
    }
  }
  function embers(t,lit){
@@ -297,7 +310,7 @@ const View=(()=>{
    else if(k==='heal')pop('+'+v,'#a9ffab');
    else if(k==='stardust'){
      if(!S.reduced){aoe(.24);burst(x,y,b==='echo'?'#d9b4ff':'#76fff5',v===3?10:4)}
-   }else if(k==='impact'&&v===3)shake=.09;
+   }else if(k==='impact'&&v===3&&!r.stars)shake=.09;
    else if(k==='death')burst(x,y,'#ffe276',22);
    else if(k==='perfect'){burst(x,y,'#73ffe9');pop('Parfait !','#73fff3')}
    else if(k==='guard')burst(x,y,'#6dfff2',6);
@@ -898,8 +911,8 @@ const View=(()=>{
    for(let i=0;i<loot.length;i++)chest(loot[i].x,loot[i].y,r.found&(1<<i),t);
    if(w>h){
      const u=(r.x-cam.x)*w/cam.w,v=(r.y-cam.y)*h/cam.h;
-     $('battle').classList.toggle('dimL',v>h*.7&&u<min(h*.38,249));
-     $('battle').classList.toggle('dimR',v>h*.64&&u>w-min(h*.45,290))
+     $('battle').classList.toggle('dimL',!r.stars&&v>h*.7&&u<min(h*.38,249));
+     $('battle').classList.toggle('dimR',!r.stars&&v>h*.64&&u>w-min(h*.45,290))
    }
    magnet(r,t,dt);
    crystals(r);
@@ -1020,5 +1033,9 @@ const View=(()=>{
    let a=$('avatar').getContext('2d');a.clearRect(0,0,32,32);a.save();a.scale(1.31,1.31);
    Sprites.hero(a,12,r.stars?37:34,0,{dir:PI/2,hero:r.loadout.hero,gear:r.loadout.gear,reduced:S.reduced,blue:Profile.data.blue,blade:r.stats.blade,attack:-1});a.restore()
  }
- return {draw,drawChest,layout,comet,embers,flash,cue,avatar,stone,nimbus,cam,get nav(){return nav},set nav(p){nav=p},clear(){petX=null;ready=false;nav=null;chain=pulse=null;fx.length=0;shake=0;$('notice').textContent='';lastText=''}}
+ function clear(){
+   petX=null;camera.reset();atlasAt=-1;resetPanels();nav=null;chain=pulse=null;
+   fx.length=0;shake=0;$('notice').textContent='';lastText=''
+ }
+ return {draw,drawChest,layout,comet,embers,flash,cue,avatar,stone,nimbus,cam,get nav(){return nav},set nav(p){nav=p},clear}
 })();

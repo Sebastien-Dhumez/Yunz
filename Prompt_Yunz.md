@@ -1,6 +1,6 @@
 # Yunz · Les Cendres de Vesper
 
-**Brief de développement à partir de la version 0.12.0**
+**Brief de développement à partir de la version 0.12.1**
 
 Tu poursuis un hack’n’slash roguelite jouable sur navigateur mobile. Lis le README, lance les tests, puis repars des sources existantes. Prends en charge la conception, la programmation, les graphismes, les animations, les effets visuels, les bruitages, la composition musicale, l’interface et l’équilibrage. Travaille en français. Préserve les profils et les expéditions en cours. L’objectif à terme est une sortie sur Google Play et l’App Store. Attends une demande explicite pour engager une publication sur les stores ou activer des transactions.
 
@@ -228,6 +228,7 @@ Lors du passage dans Codex, commence par reproduire le lancement, exécuter les 
 | 0.10.0 · La Forge des braises | Gravure, polissage et essai contre le Veilleur | Le duel laisse les deux parties intactes. Seule la confirmation applique la retouche. |
 | 0.11.0 · Les cinq éléments | Dégâts et résistances, affinités par secteur, filtres et forge | Les valeurs affichées correspondent au combat. Les anciennes pièces conservent leurs effets. |
 | 0.12.0 · Les sept emplacements | Nouveaux objets, deux anneaux, équipement animé et essayage | Les sept pièces restent distinctes après reprise et suivent les mouvements de chaque héros. |
+| 0.12.1 · Caméra de Lyra | Cadrage indépendant des cibles et commandes translucides en bord de carte | Une salve ou l’arrivée du gardien laisse Lyra immobile au même endroit à l’écran. |
 | Alpha mobile | Commandes peaufinées, synchronisation, progression étendue, premiers paquets Android et iOS | Tests de reprise, de stabilité, de consommation et d’accessibilité sur appareils réels |
 | Bêta | Campagne complète, équilibrage, localisation, économie et intégrations en environnement de test | Les achats, les refus, les interruptions et les restaurations ont été éprouvés |
 | 1.0 | Versions candidates, pages de présentation, assistance et suivi des incidents | Validation humaine des versions et des informations de publication avant envoi |
@@ -245,6 +246,7 @@ Exécute les tests disponibles et indique le résultat réel. En l’absence d�
 | Premier lancement | Le premier ennemi est accessible en moins de 15 secondes après avoir touché Jouer. Aucun tutoriel plein écran ne bloque l’action. |
 | Multitactile | Chaque héros peut courir, attaquer et esquiver. Une interruption tactile ne laisse pas de direction active. |
 | Lyra | Vérifie la visée assistée et manuelle, les salves, les Échos et la reprise en plein vol avec `node tests/lyra.cjs`. |
+| Caméra de Lyra | Lance `node tests/camera.cjs`. Vérifie en portrait et en paysage que la visée ne déplace pas le cadre et que les commandes laissent Lyra visible aux bords de la carte. |
 | Écho | Une frappe de Néri à 26 rejouée à 70 % donne 18 dégâts après arrondi, une esquive parfaite donne 26. Aucun Écho ne s’engendre lui-même. |
 | Pouvoirs | Les 15 paires possibles des six pouvoirs s’exécutent sans boucle infinie. Une relance ne propose pas de carte déjà acquise. |
 | Génération | Sur 100 graines de test, sortie et boss sont accessibles. Les deux routes peuvent être prises. |

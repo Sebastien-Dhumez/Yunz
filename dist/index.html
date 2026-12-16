@@ -285,6 +285,7 @@ i{display:inline-flex;align-items:center;justify-content:center;flex:none;font-s
  #tip{font-size:.77rem;max-width:42%;padding:5px 7px}
 }
 #minimap.obscures{opacity:.33}
+#battle.mage .overHero{filter:opacity(.23)}
 @media (orientation:portrait){.atlas h2{font-size:clamp(1.20rem,5.7vw,1.66rem);margin-inline:0}.atlas .over{margin-inline:36px}}
 /* Aimant d’âme */
 .armory{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -11101,6 +11102,49 @@ const Raven=(()=>{
  return {draw}
 })();
 
+/* Un même cadre en unités du monde pour le décor, les acteurs et la carte. */
+function createCamera(){
+ const {min,max,round,floor}=Math;
+ const frame={x:0,y:0,w:480,h:270};
+ let w=0,h=0,ranged=false,ready=false,cx=0,cy=0;
+ function layout(width,height,run){
+   const mage=run?.loadout?.hero===2;
+   if(!(width>0&&height>0)||(width===w&&height===h&&mage===ranged))return false;
+   w=width;h=height;ranged=mage;
+   if(ranged){
+     // Portée de base de part et d'autre, avec 34 unités pour les silhouettes.
+     // Plafonner le grand côté avec une échelle unique, même en écran partagé.
+     const span=2*(Voyage.starRange(1,false)+34);
+     const scale=max(min(w,h)/span,max(w,h)/1280);
+     frame.w=max(1,round(w/scale));frame.h=max(1,round(h/scale))
+   }else{
+     const scale=h>=w?min(w/254,h/385):min(w/483,h/304);
+     frame.w=min(920,round(w/scale));frame.h=min(780,round(h/scale))
+   }
+   ready=false;
+   return true
+ }
+ function follow(r,dt,reduced){
+   if(ranged){
+     // Même arrondi que le sprite. Le point d'ancrage est à hauteur de tir,
+     // indépendant de la direction, de la cible et de l'apparition du gardien.
+     cx=round(r.x)-floor(frame.w/2);
+     cy=round(r.y)-12-floor(frame.h/2)
+   }else{
+     // Pour Néri et Orin, conserver le cadrage partagé du duel en portrait.
+     const boss=w<h&&r.room===5&&!r.travel?r.enemies[0]:null;
+     const offset=boss?Voyage.clamp((boss.x-r.x)*.5,-frame.w*.25,frame.w*.25):0;
+     const tx=r.x-frame.w*.5+offset,ty=r.y-frame.h*(h>w?.49:.54);
+     const k=ready&&!reduced?1-Math.exp(-max(.001,dt)*13):1;
+     cx+=(tx-cx)*k;cy+=(ty-cy)*k
+   }
+   ready=true;
+   frame.x=Voyage.clamp(round(cx),0,World.W-frame.w);
+   frame.y=Voyage.clamp(round(cy),0,World.H-frame.h)
+ }
+ return {frame,layout,follow,reset(){ready=false}}
+}
+
 /* Tout le rendu se fait dans le repère du monde, sans changer l'état des combats. */
 const View=(()=>{
  const $=s=>document.getElementById(s),c=$('arena').getContext('2d',{alpha:false}),fx=[],S=Profile.data.settings;
@@ -11108,34 +11152,47 @@ const View=(()=>{
  const clip=Voyage.clamp;
  let shake=0,w=0,h=0,lastText='',lastTime=0;
  const spark=$('sparkles').getContext('2d'),dots=Array.from({length:94},()=>[Math.random(),Math.random(),Math.random()*6.28]);
- // Conserver les sous-pixels dans le suivi, puis aligner le dessin sur la grille.
- let cx=0,cy=0,ready=false,atlasAt=-1,nav=null;
- const cam={x:0,y:0,w:480,h:270};
+ let atlasAt=-1,hudAt=-1,nav=null;
+ const camera=createCamera(),cam=camera.frame;
+ const panels=['player','progress','endhud','towerHud','boss','minimap','crossroads',
+   'lootBanner','tip','notice','advance','base','swing','roll','cast'].map($);
  function layout(run){
-   w=$('game').clientWidth;h=$('game').clientHeight;
-   const portrait=h>=w,mage=run?.loadout?.hero===2;
-   const scale=portrait?min(w/(mage?304:254),h/385):min(w/483,h/(mage?338:304));
-   cam.w=min(920,round(w/scale));cam.h=min(780,round(h/scale));
+   const game=$('game');
+   if(!camera.layout(game.clientWidth,game.clientHeight,run))return false;
+   w=game.clientWidth;h=game.clientHeight;
    const cv=$('arena');cv.width=cam.w;cv.height=cam.h;
    c.imageSmoothingEnabled=false;
    spark.canvas.width=round(w/2);spark.canvas.height=round(h/2);
-   ready=false;atlasAt=-1;
+   atlasAt=-1;resetPanels();
+   return true
+ }
+ function resetPanels(){
+   if(hudAt>=0)panels.forEach(el=>el.classList.remove('overHero'));
+   hudAt=-1
+ }
+ // Au bord de la carte, le décor s'arrête mais Lyra continue à se déplacer.
+ // Mesurer les commandes à leur position réelle (encoches et mode gaucher).
+ function uncover(r){
+   if(cam.x>0&&cam.y>0&&cam.x+cam.w<World.W&&cam.y+cam.h<World.H)return resetPanels();
+   const now=performance.now();
+   if(hudAt>=0&&now-hudAt<50)return;
+   hudAt=now;
+   const sx=w/cam.w,sy=h/cam.h,x=(round(r.x)-cam.x)*sx,y=(round(r.y)-cam.y)*sy;
+   const covered=panels.map(el=>{
+     if(el.hidden)return false;
+     const box=el.getBoundingClientRect();
+     return box.width>0&&x+20*sx>box.left&&x-20*sx<box.right&&
+       y+6*sy>box.top&&y-50*sy<box.bottom
+   });
+   panels.forEach((el,i)=>el.classList.toggle('overHero',covered[i]))
  }
  function follow(r,dt){
-   // En portrait, cadrer aussi le gardien dès son apparition. Le héros
-   // reste dans la moitié centrale, même si le joueur fuit le combat.
-   const boss=w<h&&r.room===5&&!r.travel?r.enemies[0]:null;
-   const target=w<h&&r.stars&&r.last&&r.time-r.last.time<.72?r.enemies.find(e=>e.id===r.target):null;
-   const offset=boss?clip((boss.x-r.x)*.5,-cam.w*.25,cam.w*.25):
-     target&&!S.reduced?clip((target.x-r.x)*.23,-cam.w*.13,cam.w*.13):0;
-   const tx=r.x-cam.w*.50+offset,ty=r.y-cam.h*(h>w?.49:.54);
-   let k=ready&&!S.reduced?1-Math.exp(-max(.001,dt)*13):1;
-   cx+=(tx-cx)*k;cy+=(ty-cy)*k;ready=true;
-   cam.x=clip(round(cx),0,World.W-cam.w);cam.y=clip(round(cy),0,World.H-cam.h);
+   camera.follow(r,dt,S.reduced);
+   if(r.stars)uncover(r);
    if(!r.practice&&!r.tower&&(performance.now()-atlasAt>94||atlasAt<0)){
      Atlas.draw($('mini'),r,true,cam);atlasAt=performance.now();
      const ux=(r.x-cam.x)*w/cam.w,uy=(r.y-cam.y-25)*h/cam.h;
-     $('minimap').classList.toggle('obscures',uy<152&&(w>h?ux<194:ux>w-154))
+     $('minimap').classList.toggle('obscures',!r.stars&&uy<152&&(w>h?ux<194:ux>w-154))
    }
  }
  function embers(t,lit){
@@ -11400,7 +11457,7 @@ const View=(()=>{
    else if(k==='heal')pop('+'+v,'#a9ffab');
    else if(k==='stardust'){
      if(!S.reduced){aoe(.24);burst(x,y,b==='echo'?'#d9b4ff':'#76fff5',v===3?10:4)}
-   }else if(k==='impact'&&v===3)shake=.09;
+   }else if(k==='impact'&&v===3&&!r.stars)shake=.09;
    else if(k==='death')burst(x,y,'#ffe276',22);
    else if(k==='perfect'){burst(x,y,'#73ffe9');pop('Parfait !','#73fff3')}
    else if(k==='guard')burst(x,y,'#6dfff2',6);
@@ -12001,8 +12058,8 @@ const View=(()=>{
    for(let i=0;i<loot.length;i++)chest(loot[i].x,loot[i].y,r.found&(1<<i),t);
    if(w>h){
      const u=(r.x-cam.x)*w/cam.w,v=(r.y-cam.y)*h/cam.h;
-     $('battle').classList.toggle('dimL',v>h*.7&&u<min(h*.38,249));
-     $('battle').classList.toggle('dimR',v>h*.64&&u>w-min(h*.45,290))
+     $('battle').classList.toggle('dimL',!r.stars&&v>h*.7&&u<min(h*.38,249));
+     $('battle').classList.toggle('dimR',!r.stars&&v>h*.64&&u>w-min(h*.45,290))
    }
    magnet(r,t,dt);
    crystals(r);
@@ -12123,7 +12180,11 @@ const View=(()=>{
    let a=$('avatar').getContext('2d');a.clearRect(0,0,32,32);a.save();a.scale(1.31,1.31);
    Sprites.hero(a,12,r.stars?37:34,0,{dir:PI/2,hero:r.loadout.hero,gear:r.loadout.gear,reduced:S.reduced,blue:Profile.data.blue,blade:r.stats.blade,attack:-1});a.restore()
  }
- return {draw,drawChest,layout,comet,embers,flash,cue,avatar,stone,nimbus,cam,get nav(){return nav},set nav(p){nav=p},clear(){petX=null;ready=false;nav=null;chain=pulse=null;fx.length=0;shake=0;$('notice').textContent='';lastText=''}}
+ function clear(){
+   petX=null;camera.reset();atlasAt=-1;resetPanels();nav=null;chain=pulse=null;
+   fx.length=0;shake=0;$('notice').textContent='';lastText=''
+ }
+ return {draw,drawChest,layout,comet,embers,flash,cue,avatar,stone,nimbus,cam,get nav(){return nav},set nav(p){nav=p},clear}
 })();
 
 /* Même lecture des pièces au sanctuaire et en expédition. Les commandes de
@@ -13868,7 +13929,7 @@ const UI=(()=>{
  function settings(returnTo){
    const check=(k,s)=>'<label class="setting">'+s+'<input type="checkbox" data-pref="'+k+'" '+(prefs[k]?'checked':'')+'></label>';
    const range=(k,s)=>'<label class="setting">'+s+'<input type="range" min="0" max="1" step=".05" data-pref="'+k+'" value="'+prefs[k]+'"></label>';
-   panel('settings','Yunz  ·  0.12.0','Réglages',check('muted','Couper le son')+range('music','Musique')+range('effects','Effets sonores')+range('ambient','Ambiance')+check('aim','Visée assistée')+check('left','Commandes gaucher')+check('reduced','Réduire les mouvements')+check('large','Texte agrandi')+check('low','Limiter à 30 images/s')+('vibrate' in navigator?check('vibe','Vibrations'):'')+
+   panel('settings','Yunz  ·  0.12.1','Réglages',check('muted','Couper le son')+range('music','Musique')+range('effects','Effets sonores')+range('ambient','Ambiance')+check('aim','Visée assistée')+check('left','Commandes gaucher')+check('reduced','Réduire les mouvements')+check('large','Texte agrandi')+check('low','Limiter à 30 images/s')+('vibrate' in navigator?check('vibe','Vibrations'):'')+
    hint(Profile.available?'Sauvegarde automatique dans ce navigateur.':'Stockage indisponible ou autre onglet actif. Exporte ta sauvegarde.')+
    row(btn('export','Exporter'),btn('import','Importer'))+row(btn('back','Terminé',true)),returnTo)
  }
@@ -14494,7 +14555,11 @@ const UI=(()=>{
    else if(!$('title').hidden&&now-drawAt>42){View.embers(now/1000,data.wins>0);drawAt=now}
    requestAnimationFrame(frame)
  }
- function resize(){release();View.layout(run);if(run)View.draw(run,.1)}
+ function resize(){
+   if(!View.layout(run))return;
+   release();
+   if(run)View.draw(run,0)
+ }
  function background(){pause();release();Profile.background();Sound.suspend()}
  function foreground(){Profile.foreground();Sound.resume();if(UI.mode==='port')UI.port();if(!run&&!UI.mode)UI.home();resize()}
  window.addEventListener('pagehide',background);
