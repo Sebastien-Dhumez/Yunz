@@ -6,6 +6,7 @@ node tests/loot.cjs
 node tests/profile.cjs
 node tests/drops.cjs
 node tests/compare.cjs
+node tests/gear.cjs
 node tests/armory.cjs
 node tests/reforge.cjs
 node tests/elements.cjs

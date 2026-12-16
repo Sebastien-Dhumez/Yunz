@@ -212,3 +212,55 @@ for(const field of [false,true]){
   }
 }
 console.log('OK · Armurerie, aperçu, forge, réserve pleine, protection et comparaison en expédition.');
+
+// L’essayage et les portraits comparés ne modifient jamais la tenue réelle.
+{
+  const {UI,G,V,d,render,gear}=load();
+  const worn=G.outfit(0,3).gear,extra=G.outfit(0,4).gear;
+  d.stash=worn.map(g=>g[2]).concat(extra.map(g=>({...g[2],id:g[0]+21})));
+  d.worn=worn.map(g=>g[0]);
+  const a=render(()=>UI.bag(6));
+  assert.equal(a.actions.filter(k=>/^slot\d$/.test(k)).length,7);
+  for(const id of d.worn)assert(!a.actions.includes('item'+id));
+  const other=d.stash.at(-2);
+  assert(a.actions.includes('item'+other.id));
+  const compare=render(()=>UI.detail(other.id));
+  assert(compare.actions.includes('viewLook'));
+  assert(compare.text.includes(G.label(worn[6][2])));
+  assert.equal(UI.selectedSlot(),6);
+  assert(gear('hand5').text.includes(G.label(worn[5][2])));
+  assert.equal(UI.selectedSlot(),5);
+  assert(gear('viewLook').text.includes('Avant Après'));
+  assert(gear('hand6').text.includes(G.label(worn[6][2])));
+  assert.equal(UI.selectedSlot(),6);
+  render(()=>UI.bag());
+  assert(gear('wornInfo').actions.includes('unequip'+d.worn[6]));
+  render(()=>UI.bag());
+  assert(gear('fitDemo').text.includes('Zénith'));
+  assert(gear('fitHeroPick2').text.includes('Lyra'));
+  assert(gear('fitSlot3').text.includes('retiré'));
+  const r=UI.gearTrial();
+  assert(r.practice&&r.fitting&&r.testForge);
+  assert.equal(r.loadout.hero,2);
+  assert.equal(r.loadout.gear[3][0],-1);
+  assert(G.valid(r.loadout)&&!V.valid(r));
+  assert(gear('fitPrev').text.includes('Braise'));
+  assert(gear('fitOriginal').text.includes('Mon équipement'));
+  assert.deepEqual(UI.gearTrial().loadout.gear,G.snapshot(d).gear);
+  for(let i=0;i<5;i++)gear('fitPose'+i);
+  const run=d.run=V.start(267,0,[],G.snapshot(d));
+  run.finds=[{...other,id:other.id+60}];run.uid=run.kills=30;
+  render(()=>UI.finds('resume'));
+  const field=gear('fitOpen');
+  assert(!field.actions.includes('fitTry')&&!UI.gearTrial());
+  render(()=>UI.finds());
+  render(()=>UI.found(run.finds[0].id));
+  gear('hand6');
+  assert.equal(UI.selectedSlot(),6);
+  assert(G.equipFind(d,run,run.finds[0].id,UI.selectedSlot()));
+  render(()=>UI.finds());
+  assert(!gear('slot5').actions.includes('found'+run.finds[0].id));
+  assert(gear('slot6').actions.includes('initialGear'));
+  assert(gear('initialGear').actions.includes('restore'+run.finds[0].id));
+}
+console.log('OK · Tenues, retrait, sélection des deux anneaux, retour à la tenue de départ et duel libre.');

@@ -9,7 +9,7 @@ const Reforge=(()=>{
    const {mods,tier}=item,[old,v]=mods[index],result=[];
    const max=Loot.range(old,tier)[1];
    if(v<max)result.push({key:old,value:max,cost:polish[tier],polish:true});
-   for(const key of Loot.pool(item.id%3)){
+   for(const key of Loot.pool(Loot.kind(item))){
      if(mods.some(([k])=>k===key))continue;
      const [lo,hi]=Loot.range(key,tier);
      result.push({key,value:Math.floor((lo+hi)/2),cost:engrave[tier],polish:false})

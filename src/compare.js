@@ -20,13 +20,13 @@ const Compare=(()=>{
  ];
  const mageLabels={attack:'Dégâts de tir',speed:'Durée du tir'};
  const shorter=key=>key==='speed'||key==='cd'||key==='dash';
- const bare={level:1,gear:[[-1,0],[-1,0],[-1,0]]};
+ const bare={level:1,gear:RPG.slots.map(()=>[-1,0])};
  const base=RPG.stats(bare);
 
  // Pour comparer un retour à un emplacement initialement vide, fournir
  // {id:-1,slot:0}, {id:-1,slot:1} ou {id:-1,slot:2}.
- function replace(loadout,item){
-   const slot=item.id<0?item.slot:item.id%3;
+ function replace(loadout,item,slot){
+   slot??=RPG.slotFor(item,loadout.gear.map(g=>g[0]));
    const next=[item.id,item.level??0];
    if(RPG.generated(item))next.push(item);
    return {...loadout,gear:loadout.gear.map((g,i)=>i===slot?next:g)}
@@ -38,9 +38,9 @@ const Compare=(()=>{
    return {...stats,hp:stats.hp+(rank?110:100),speed:stats.speed*100,echo:stats.echo*100,
      cd:Voyage.cooldown({loadout,stats,powers})}
  }
- function rows(loadout,item,rank=0,powers=[]){
-   if(!item||item.id<0&&![0,1,2].includes(item.slot))return [];
-   const current=totals(loadout,rank,powers),next=totals(replace(loadout,item),rank,powers);
+ function rows(loadout,item,rank=0,powers=[],slot){
+   if(!item||item.id<0&&!RPG.slots[item.slot])return [];
+   const current=totals(loadout,rank,powers),next=totals(replace(loadout,item,slot),rank,powers);
    const result=[];
    for(const [key,label,unit] of fields){
      // Un héros sans affixe de cet élément part de zéro.

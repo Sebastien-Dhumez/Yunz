@@ -3,7 +3,7 @@
 const ElementUI=({$,data,panel,icon,btn,row})=>{
  const glyph=k=>'<span class="elGlyph" style="--el:'+Loot.elementColors[k]+'">'+icon(k)+Loot.elementNames[k]+'</span>';
  const percent=v=>String(v).replace('.',',')+' %';
- let back,kit,area,demo;
+ let back,kit,area,demo,visible;
  function affinities(i,link=false){
    const {attack,weak}=Loot.affinity(i);
    const html='<span>Attaque '+glyph(attack)+'</span><span>Faiblesse '+glyph(weak)+'</span>';
@@ -22,10 +22,10 @@ const ElementUI=({$,data,panel,icon,btn,row})=>{
  }
  function example(){
    // Trois tirages normaux du jeu réunissant les dix propriétés.
-   return RPG.stats({...kit,gear:[342,160,83650].map(seed=>{
+   return {...kit,gear:[342,160,83650].map(seed=>{
      const o=Loot.roll({seed,kills:6,loadout:{area:0}},{id:6,type:'crab'});
      return [o.id,o.level,o]
-   })})
+   })}
  }
  function scene(){
    const select=RPG.sectors.map((a,i)=>'<option value="'+i+'"'+(i===area?' selected':'')+'>'+a.name+'</option>').join('');
@@ -44,13 +44,14 @@ const ElementUI=({$,data,panel,icon,btn,row})=>{
    const control=(key,label,on)=>'<button data-do="'+key+'" aria-pressed="'+on+'">'+label+'</button>';
    const damage=Loot.bonus(stats,area),res=stats[Loot.resistKey(attack)]||0;
    return '<div class="elStats"><div class="elTabs">'+control('myElements','Mon équipement',!demo)+control('demoElements','Exemple',demo)+'</div>'+
-     '<table aria-label="Bonus cumulés des trois pièces"><thead><tr><th>Élément</th><th>Dégâts</th><th>Résistance</th></tr></thead><tbody>'+lines+'</tbody></table>'+
+     '<table aria-label="Bonus cumulés des pièces équipées"><thead><tr><th>Élément</th><th>Dégâts</th><th>Résistance</th></tr></thead><tbody>'+lines+'</tbody></table>'+
      '<div class="elTotals" aria-live="polite"><div>Dégâts ajoutés<strong>+'+percent(damage)+'</strong></div>'+
      '<div>Dégâts reçus<strong>'+(res?'−':'')+percent(res)+'</strong></div></div></div>'
  }
  function show(){
    const field=back==='pause-panel',hero=RPG.heroes[kit.hero??0];
-   const stats=demo?example():RPG.stats(kit);
+   visible=demo?example():kit;
+   const stats=RPG.stats(visible);
    const {weak,attack}=Loot.affinity(area),name=Loot.elementNames;
    const boosted=stats[weak]?name[weak]+' · +'+percent(stats[weak])+' × 1,5 = +'+percent(Loot.contribution(stats,weak,weak)):
      'Bonus de dégâts × 1,5 pour l’élément '+name[weak];
@@ -74,7 +75,7 @@ const ElementUI=({$,data,panel,icon,btn,row})=>{
  }
  function animate(t){
    const reduced=data.settings.reduced||matchMedia('(prefers-reduced-motion: reduce)').matches;
-   ElementArt.draw($('elScene'),area,kit.hero??0,t,reduced)
+   ElementArt.draw($('elScene'),area,kit.hero??0,t,reduced,visible.gear,data.blue)
  }
  return {open,animate,toggle,mod,affinities,get area(){return area}}
 };

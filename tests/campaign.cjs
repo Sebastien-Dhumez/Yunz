@@ -7,6 +7,10 @@ const src = f => fs.readFileSync(path.resolve(__dirname, '../src',f+'.js'),'utf8
 const {G,V,World,Shards,Loot} = vm.runInThisContext('(()=>{'+['world','shards','loot','contracts','rpg','voyage'].map(src).join('\n')+'\nreturn {G:RPG,V:Voyage,World,Shards,Loot}})()');
 const loadProfile=vm.runInThisContext('((localStorage,Date,globalThis)=>{'+src('loot')+'\n'+src('profile')+'\nreturn Profile})');
 const clone = o=>JSON.parse(JSON.stringify(o));
+// Depuis le schéma 7, les pièces existantes restent à leur place. Le casque,
+// les bottes et les deux anneaux n'ajoutent aucun bonus à une ancienne partie.
+const worn7=worn=>[...worn,-1,-1,-1,-1];
+const kit7=kit=>({...kit,gear:[...kit.gear,[-1,0],[-1,0],[-1,0],[-1,0]]});
 
 // Instantané de test issu du moteur v0.1 (72f19dc). Un Écho en cours, une
 // salle déjà récompensée et un profil existant. Aucun fichier externe requis.
@@ -215,7 +219,7 @@ assert.equal(accountA.P.data.sector,4);
 assert.ok(G.unlocked(accountA.P.data,4));
 assert.ok(G.sector(accountA.P.data,3));
 assert.equal(accountA.P.data.bag.length,15);
-assert.deepEqual(accountA.P.data.worn,[12,13,14]);
+assert.deepEqual(accountA.P.data.worn,worn7([12,13,14]));
 assert.equal(accountA.P.data.hero,1);
 assert.ok(G.hero(accountA.P.data,0));
 assert.ok(accountA.P.boat().unlocked);
@@ -415,7 +419,7 @@ function checkReposition(old,r){
 // Ancienne partie réellement jouable, lue localement et par import manuel.
 const migrated=account(legacy);
 const d=migrated.P.data;
-assert.equal(JSON.parse(migrated.P.exportJSON()).version,6);
+assert.equal(JSON.parse(migrated.P.exportJSON()).version,7);
 assert.deepEqual(d.run,legacy.data.run);
 assert.ok(V.valid(d.run));
 checkReposition(legacy.data.run,d.run);
@@ -424,7 +428,7 @@ assert.deepEqual(d.run.loadout,G.snapshot(d));
 assert.equal(d.run.echoes.length,1);
 assert.deepEqual(d.stars,[2,0,0,0,0]);
 assert.deepEqual(d.lastTrio,[0,1,2]);
-assert.deepEqual(d.worn,[0,1,2]);
+assert.deepEqual(d.worn,worn7([0,1,2]));
 assert.equal(d.xp,0);
 assert.equal(d.shards,48);
 assert.equal(d.rank,2);
@@ -446,7 +450,7 @@ assert.equal(migrated.P.data.run,null);
 const restored=account(legacyV2);
 assert.ok(V.valid(restored.P.data.run));
 checkReposition(legacyV2.data.run,restored.P.data.run);
-assert.deepEqual(restored.P.data.worn,legacyV2.data.worn);
+assert.deepEqual(restored.P.data.worn,worn7(legacyV2.data.worn));
 assert.deepEqual(restored.P.data.bag,legacyV2.data.bag);
 assert.deepEqual(restored.P.data.stars,[1,1,0,0,0]);
 assert.equal(restored.P.data.skill,'nova');
@@ -465,7 +469,7 @@ assert.equal(restored.P.data.sector,3);
   const old=legacyV3.data.run,user=account(legacyV3),run=user.P.data.run;
   assert.equal(user.P.data.magnet,0);
   assert.ok(V.valid(run));
-  assert.deepEqual(run,{...old,loadout:{...old.loadout,magnet:0},contracts:{mastery:0,ravens:0},crystals:[],collected:0,magnetTime:0});
+  assert.deepEqual(run,{...old,loadout:kit7({...old.loadout,magnet:0}),contracts:{mastery:0,ravens:0},crystals:[],collected:0,magnetTime:0});
   const manual=account();
   assert.ok(manual.P.importJSON(JSON.stringify(legacyV3),V.valid));
   assert.deepEqual(manual.P.data,user.P.data);
@@ -484,8 +488,8 @@ assert.equal(restored.P.data.sector,3);
 {
   const user=account(legacyV41),d=user.P.data,manual=account();
   assert.ok(V.valid(d.run));
-  const migratedRun={...legacyV41.data.run,contracts:{mastery:0,ravens:0}};
-  assert.deepEqual(d,{...legacyV41.data,tower:null,nimbus:false,records:[0,1,2].map(()=>({floor:0,score:0})),hero:0,stars:[1,1,1,0,0],stash:[],companion:'locked',run:migratedRun});
+  const migratedRun={...legacyV41.data.run,loadout:kit7(legacyV41.data.run.loadout),contracts:{mastery:0,ravens:0}};
+  assert.deepEqual(d,{...legacyV41.data,worn:worn7(legacyV41.data.worn),tower:null,nimbus:false,records:[0,1,2].map(()=>({floor:0,score:0})),hero:0,stars:[1,1,1,0,0],stash:[],companion:'locked',run:migratedRun});
   assert.ok(manual.P.importJSON(JSON.stringify(legacyV41),V.valid));
   assert.deepEqual(manual.P.data,d);
   assert.ok(G.unlocked(d,3));
@@ -508,7 +512,7 @@ assert.equal(restored.P.data.sector,3);
 // en cours. Les premières trouvailles proviennent des prochains adversaires.
 {
   const user=account(legacyV50),manual=account();
-  const expected={...legacyV50.data,tower:null,nimbus:false,records:[0,1,2].map(()=>({floor:0,score:0})),stars:[...legacyV50.data.stars,0],stash:[],companion:'locked',run:{...legacyV50.data.run,contracts:{mastery:0,ravens:0}}};
+  const expected={...legacyV50.data,worn:worn7(legacyV50.data.worn),tower:null,nimbus:false,records:[0,1,2].map(()=>({floor:0,score:0})),stars:[...legacyV50.data.stars,0],stash:[],companion:'locked',run:{...legacyV50.data.run,loadout:kit7(legacyV50.data.run.loadout),contracts:{mastery:0,ravens:0}}};
   assert.ok(V.valid(user.P.data.run));
   assert.deepEqual(user.P.data,expected);
   assert.ok(manual.P.importJSON(JSON.stringify(legacyV50),V.valid));
@@ -529,7 +533,7 @@ assert.equal(restored.P.data.sector,3);
   const d=imported.P.data;
   assert.equal(completed.r.stage,'won');
   assert.deepEqual(d.bag,legacyV50.data.bag);
-  const o=d.stash[0],slot=o.id%3;
+  const o=d.stash[0],slot=Loot.kind(o);
   assert.ok(G.change(d,'equip',o.id));
   assert.equal(d.worn[slot],o.id);
   assert.ok(G.change(d,'forge',o.id));

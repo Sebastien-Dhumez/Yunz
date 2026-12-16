@@ -77,7 +77,7 @@ const UI=(()=>{
    b.setAttribute('aria-label','Choisir un héros · '+name);
    b.classList.toggle('orin',i===1);b.classList.toggle('lyra',i===2);
    const c=$('championIcon').getContext('2d');c.clearRect(0,0,48,48);
-   Sprites.hero(c,22,44,.3,{hero:i,blue:data.blue,blade:RPG.stats(RPG.snapshot(data)).blade,dir:1.55,attack:-1})
+   Sprites.hero(c,22,44,.3,{hero:i,gear:RPG.snapshot(data).gear,blue:data.blue,blade:RPG.stats(RPG.snapshot(data)).blade,dir:1.55,attack:-1})
  }
  function home(){
    $('battle').hidden=true;$('title').hidden=false;hide();
@@ -177,7 +177,7 @@ const UI=(()=>{
      row(btn('collect','Récupérer',false,!b.shards&&!b.shells)):hint('Libère le premier lieu pour débloquer la récolte hors ligne.'))+
      row(btn('dye',data.unlockedBlue?'Écharpe '+(data.blue?'rouge':'bleue'):'Écharpe bleue · 2 runes',false,!data.unlockedBlue&&data.shells<2))+'</div></div>'+
      nextRun()+row(btn('map','Campagne'),btn('play',data.run?'Reprendre':'Jouer',true),btn('settings','Réglages')),'home',true);
-   Sprites.hero($('model').getContext('2d'),27,48,.25,{hero:data.hero,dir:1.37,blue:data.blue,blade:stats.blade,attack:-1})
+   Sprites.hero($('model').getContext('2d'),27,48,.25,{hero:data.hero,gear:s.gear,dir:1.37,blue:data.blue,blade:stats.blade,attack:-1})
  }
  // L’entraînement conserve sa propre simulation, distincte du profil.
  const heroTitle=['Duelliste','Sentinelle','Mage des astres'];
@@ -198,6 +198,7 @@ const UI=(()=>{
    }).join('')+'</div>'
  }
  function drawHeroes(duel){
+   const gear=duel==='tower'?Tower.kit(1,0).gear:duel?[0,1,2].map(n=>[3*duelArea+n,1]):RPG.snapshot(data).gear;
    const blade=duel==='tower'?RPG.items[12][2]:duel?RPG.items[duelArea===4?12:9][2]:RPG.stats(RPG.snapshot(data)).blade;
    for(let i=0;i<RPG.heroes.length;i++){
      const c=$('figure'+i).getContext('2d'),glow=c.createRadialGradient(98,66,2,98,59,105);
@@ -214,7 +215,7 @@ const UI=(()=>{
      }
      c.fillStyle='#16091799';c.beginPath();c.ellipse(98,90,35,6,0,0,2*Math.PI);c.fill();
      c.imageSmoothingEnabled=false;c.save();c.scale(2,2);
-     Sprites.hero(c,49,45,.21,{hero:i,dir:1.55,blade,blue:data.blue,guard:i===1?1:0,attack:-1});
+     Sprites.hero(c,49,45,.21,{hero:i,gear,dir:1.55,blade,blue:data.blue,guard:i===1?1:0,attack:-1});
      c.restore()
    }
  }
@@ -263,7 +264,7 @@ const UI=(()=>{
    const shadow=(x,y,n)=>{c.fillStyle='#100c24a1';c.beginPath();c.ellipse(x,y,n,n*.26,0,0,2*Math.PI);c.fill()};
    shadow(65,111,30);
    c.save();c.translate(65,111);c.scale(2,2);
-   Sprites.hero(c,0,0,t,{hero:2,dir:attack<0?1.47:0,combo,attack,blue:data.blue,blade:'#fada9e'});c.restore();
+   Sprites.hero(c,0,0,t,{hero:2,gear:RPG.snapshot(data).gear,dir:attack<0?1.47:0,combo,attack,blue:data.blue,blade:RPG.stats(RPG.snapshot(data)).blade});c.restore();
    for(const [j,[x,y]] of party.entries()){
      const dir=Math.atan2(y-93,x-94),travel=Math.hypot(y-93,x-94)-10;
      const d=(elapsed-.14)*340,active=!j||combo===3;
@@ -367,7 +368,7 @@ const UI=(()=>{
    for(const [x,y,rare] of [[27,29,0],[61,49,1],[91,20,0],[171,37,0],[201,15,1],[234,48,0]]){
      c.drawImage(View.stone(rare),x-17,y-17)
    }
-   Sprites.hero(c,131,45,.28,{hero:data.hero,dir:1.55,blue:data.blue,blade:RPG.stats(RPG.snapshot(data)).blade,attack:-1})
+   Sprites.hero(c,131,45,.28,{hero:data.hero,gear:RPG.snapshot(data).gear,dir:1.55,blue:data.blue,blade:RPG.stats(RPG.snapshot(data)).blade,attack:-1})
  }
  // Les pièces de collection gardent leurs propriétés historiques. Une même
  // apparence de butin peut en revanche correspondre à plusieurs tirages.
@@ -447,7 +448,7 @@ const UI=(()=>{
      (locked?'':'<button class="minor" data-do="companion">'+(on?'Masquer':'Afficher')+'</button>')+'</div>'+
      hint(info)+row(btn(from==='home'?'play':'resume',data.run?'Reprendre':'Jouer',true)),from,true);
    const hero=$('quest0').getContext('2d'),chest=$('quest1').getContext('2d');
-   Sprites.hero(hero,26,47,.3,{hero:r.loadout.hero??0,blue:data.blue,blade:r.stats?.blade||RPG.stats(RPG.snapshot(data)).blade,dir:1.55,attack:-1});
+   Sprites.hero(hero,26,47,.3,{hero:r.loadout.hero??0,gear:r.loadout.gear,blue:data.blue,blade:r.stats?.blade||RPG.stats(RPG.snapshot(data)).blade,dir:1.55,attack:-1});
    chest.scale(1.5,1.5);View.drawChest(chest,19,29,false,0);
    animateContracts(0)
  }
@@ -492,8 +493,8 @@ const UI=(()=>{
  function pause(r=data.run){
    if(r.tower){tower.pause(r);return}
    if(r.testForge){
-     panel('pause','Forge des braises · '+clock(r.time),'Essai en pause',p(nameOf(r)+' · '+r.hp+' / '+r.maxHP+' PV')+
-       elements.affinities(r.loadout.area,true)+row(btn('resume','Reprendre',true),btn('smithReturn','Retour à la forge')),'resume');
+     panel('pause',(r.fitting?'Essayage · ':'Forge des braises · ')+clock(r.time),'Essai en pause',p(nameOf(r)+' · '+r.hp+' / '+r.maxHP+' PV')+
+       elements.affinities(r.loadout.area,true)+row(btn('resume','Reprendre',true),btn('smithReturn',r.fitting?'Retour aux tenues':'Retour à la forge')),'resume');
      return
    }
    if(r.practice){
@@ -567,7 +568,7 @@ const UI=(()=>{
  function settings(returnTo){
    const check=(k,s)=>'<label class="setting">'+s+'<input type="checkbox" data-pref="'+k+'" '+(prefs[k]?'checked':'')+'></label>';
    const range=(k,s)=>'<label class="setting">'+s+'<input type="range" min="0" max="1" step=".05" data-pref="'+k+'" value="'+prefs[k]+'"></label>';
-   panel('settings','Yunz  ·  0.11.0','Réglages',check('muted','Couper le son')+range('music','Musique')+range('effects','Effets sonores')+range('ambient','Ambiance')+check('aim','Visée assistée')+check('left','Commandes gaucher')+check('reduced','Réduire les mouvements')+check('large','Texte agrandi')+check('low','Limiter à 30 images/s')+('vibrate' in navigator?check('vibe','Vibrations'):'')+
+   panel('settings','Yunz  ·  0.12.0','Réglages',check('muted','Couper le son')+range('music','Musique')+range('effects','Effets sonores')+range('ambient','Ambiance')+check('aim','Visée assistée')+check('left','Commandes gaucher')+check('reduced','Réduire les mouvements')+check('large','Texte agrandi')+check('low','Limiter à 30 images/s')+('vibrate' in navigator?check('vibe','Vibrations'):'')+
    hint(Profile.available?'Sauvegarde automatique dans ce navigateur.':'Stockage indisponible ou autre onglet actif. Exporte ta sauvegarde.')+
    row(btn('export','Exporter'),btn('import','Importer'))+row(btn('back','Terminé',true)),returnTo)
  }

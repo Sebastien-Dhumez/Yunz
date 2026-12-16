@@ -4,6 +4,10 @@ const Loot=(()=>{
  // Le premier monstre porte le numéro 1. Ne pas déplacer les identifiants
  // de la réserve quand la collection du sanctuaire s’agrandit.
  const CAP=180,FIRST=18;
+ // Trois numéros par monstre comme auparavant. Le type additionnel,
+ // quand il existe, est porté par la pièce, jamais déduit du rang du héros.
+ const kind=o=>o.kind??o.id%3;
+ const fits=(o,slot)=>kind(o)===(slot===6?5:slot);
  const ordinal=id=>Math.floor((id-FIRST)/3)+1;
  const tiers=['Normal','Magique','Rare','Légendaire','Mythique'];
  const colors=['#d7dfea','#6bbdff','#ffe16c','#ff954b','#ff78e6'];
@@ -11,15 +15,21 @@ const Loot=(()=>{
  const names=[
    ['Lame de brume','Rapière du deuil','Sabre des ombres','Épée de minuit','Flamberge solaire','Dague du guet','Glaive de givre','Croc du couchant'],
    ['Cotte de veillée','Cuirasse de fer','Cape des voiles','Plastron d’ivoire','Robe du chœur','Harnois du roi','Manteau de suie','Égide de l’aube'],
-   ['Sceau des âmes','Œil de jais','Lune captive','Larme des saints','Clé du tombeau','Croix de nacre','Rose des cendres','Étoile de Vesper']
+   ['Sceau des âmes','Œil de jais','Lune captive','Larme des saints','Clé du tombeau','Croix de nacre','Rose des cendres','Étoile de Vesper'],
+   ['Heaume de veille','Couronne des cendres','Bassinet du guet','Diadème lunaire','Casque du corbeau','Visière d’ivoire','Cimier solaire','Heaume du crépuscule'],
+   ['Bottes de veille','Grèves du roi','Bottines des ombres','Solerets d’ivoire','Pas du corbeau','Bottes de braise','Grèves de givre','Bottes du zénith'],
+   ['Jonc de veille','Anneau du deuil','Chevalière du roi','Alliance de lune','Œil des cendres','Griffe de corbeau','Bague de givre','Anneau du zénith']
  ];
- const title=o=>names[o.id%3][o.name];
+ const title=o=>names[kind(o)][o.name];
  const salvage=o=>[4,8,14,24,40][o.tier]+5*o.level;
  // Les anciennes clés restent valables sur leurs emplacements respectifs.
  const classics=[
    ['attack','speed','echo','spell','dash','cd','hp'],
    ['hp','heal','dash','echo','cd','spell','speed'],
-   ['spell','echo','cd','hp','heal','dash','attack']
+   ['spell','echo','cd','hp','heal','dash','attack'],
+   ['hp','heal','cd','attack','spell','echo','dash'],
+   ['dash','speed','hp','heal','echo','cd','attack'],
+   ['echo','spell','attack','speed','hp','dash','cd']
  ];
  const elements=['fire','water','earth','wind','lightning'];
  const elementNames={fire:'Feu',water:'Eau',earth:'Terre',wind:'Vent',lightning:'Foudre'};
@@ -87,12 +97,15 @@ const Loot=(()=>{
    return effects[key](value)
  }
  function valid(o){
-   if(!o||typeof o!=='object'||Array.isArray(o)||Object.keys(o).length!==6||
+   if(!o||typeof o!=='object'||Array.isArray(o))return false;
+   const extra=Object.hasOwn(o,'kind');
+   if(Object.keys(o).length!==(extra?7:6)||
+     extra&&(![3,4,5].includes(o.kind)||o.kind%3!==o.id%3)||
      !Number.isSafeInteger(o.id)||o.id<FIRST||!Number.isInteger(o.tier)||o.tier<0||o.tier>=tiers.length||
-     !Number.isInteger(o.name)||o.name<0||o.name>=names[o.id%3].length||
+     !Number.isInteger(o.name)||o.name<0||o.name>=names[kind(o)].length||
      !Number.isInteger(o.level)||o.level<0||o.level>3||typeof o.locked!=='boolean'||
      !Array.isArray(o.mods)||o.mods.length!==o.tier+1)return false;
-   const pool=pools[o.id%3],seen=new Set();
+   const pool=pools[kind(o)],seen=new Set();
    for(const mod of o.mods){
      if(!Array.isArray(mod)||mod.length!==2)return false;
      const [key,v]=mod;
@@ -122,7 +135,8 @@ const Loot=(()=>{
    const first=r.kills===6&&!r.finds?.length&&!r.ground?.length;
    if(draw(100)>=table.chance&&!first)return null;
    const chance=draw(100),tier=table.limits.findIndex(limit=>chance<limit);
-   const slot=draw(3),name=draw(names[slot].length),pool=classics[slot].slice(),mods=[];
+   // Les vieux kits des démonstrations reproduisent leurs tirages à l’identique.
+   const slot=draw(r.loadout.gear?.length===7?names.length:3),name=draw(names[slot].length),pool=classics[slot].slice(),mods=[];
    for(let i=0;i<=tier;i++){
      const [key]=pool.splice(draw(i?pool.length:3),1),b=bands[key];
      mods.push([key,b[tier]+draw(b[tier+1]-b[tier])])
@@ -134,12 +148,12 @@ const Loot=(()=>{
    const offense=elements.slice(),defense=defences.slice();
    for(let i=0;i<mods.length;i++){
      if(draw(100)>=35)continue;
-     const choices=draw(100)<[70,30,50][slot]?offense:defense;
+     const choices=draw(100)<[70,30,50,30,50,70][slot]?offense:defense;
      const [key]=choices.splice(draw(choices.length),1),b=bands[key];
      mods[i]=[key,b[tier]+draw(b[tier+1]-b[tier])]
    }
-   const id=FIRST+3*((r.loadout.lootBase??0)+e.id-1)+slot;
-   return {id,tier,name,mods,level:0,locked:false}
+   const id=FIRST+3*((r.loadout.lootBase??0)+e.id-1)+slot%3;
+   return {id,tier,name,mods,level:0,locked:false,...(slot>=3?{kind:slot}:{})}
  }
  // Une pièce reste sur la carte jusqu'à l'arrivée de son vol. Espacer
  // les pièces tombées au même endroit sans avancer le générateur du combat.
@@ -192,17 +206,18 @@ const Loot=(()=>{
  function apply(stats,gear){
    for(const [id,,piece] of gear){
      if(!piece)continue;
-     if(id%3===0)stats.blade=colors[piece.tier];
+     if(kind(piece)===0)stats.blade=colors[piece.tier];
      for(const [key,v] of piece.mods){
        if(key==='speed'||key==='cd'||key==='dash')stats[key]*=1-v/100;
        else if(key==='echo')stats.echo+=v/100;
        else stats[key]=(stats[key]??0)+v
      }
    }
+   for(const k of defences)if(stats[k]>75)stats[k]=75;
    return stats
  }
  const pool=slot=>pools[slot].slice();
  const range=(key,tier)=>[bands[key][tier],bands[key][tier+1]-1];
- return {elements,resistKey,elementKey,elementNames,elementColors,affinity,bonus,protect,dominant,contribution,
+ return {kind,fits,elements,resistKey,elementKey,elementNames,elementColors,affinity,bonus,protect,dominant,contribution,
    CAP,FIRST,ordinal,tiers,colors,title,describe,valid,roll,drop,step,guardian,waiting,target,sample,apply,salvage,odds,pool,range}
 })();

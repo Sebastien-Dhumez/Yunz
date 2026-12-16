@@ -18,15 +18,15 @@ function rejected(d,q){
 
 // Construire les attentes à partir des valeurs acceptées à l'import,
 // sans dépendre de l'ordre des choix ni des tables internes de la forge.
-const pieces=new Map();
-for(let seed=1;seed<=5000&&pieces.size<15;seed++){
- const item=L.roll({seed,kills:6,loadout:{area:0}},{id:6,type:'crab'});
- pieces.set(3*item.tier+item.id%3,item)
+const pieces=new Map(),loadout=G.snapshot(P.data);
+for(let seed=1;seed<=10000&&pieces.size<30;seed++){
+ const item=L.roll({seed,kills:6,loadout},{id:6,type:'crab'});
+ pieces.set(6*item.tier+L.kind(item),item)
 }
-assert.equal(pieces.size,15);
+assert.equal(pieces.size,30);
 let checked=0;
 for(const item of pieces.values()){
- const {tier,id}=item,slot=id%3;
+ const {tier,id}=item,slot=L.kind(item);
  for(const [index,[current,value]] of item.mods.entries()){
    const choices=F.options(item,index);
    assert.equal(new Set(choices.map(o=>o.key)).size,choices.length);
@@ -37,7 +37,7 @@ for(const item of pieces.values()){
        if(L.valid(candidate))allowed.push(v)
      }
      const d=copy(P.data),piece=copy(item),same=key===current;
-     d.stash.push(piece);d.hero=slot;d.shards=same?polish[tier]:engrave[tier];
+     d.stash.push(piece);d.hero=slot%3;d.shards=same?polish[tier]:engrave[tier];
      const choice=choices.find(o=>o.key===key),max=allowed.at(-1);
      if(!allowed.length||same&&value===max){
        assert.equal(choice,undefined);
@@ -73,7 +73,7 @@ function prepare(d){
    mods:[['heal',9],['dash',15],['hp',32],['cd',15],['speed',10]]};
  assert(L.valid(armor));
  Object.assign(d,{shards:120,rank:4,skill:'nova',xp:1980,stars:[1,1,1,1,0],wins:4,sector:4,
-   hero:2,stash:[piece,armor],worn:[piece.id,armor.id,2]});
+   hero:2,stash:[piece,armor],worn:[piece.id,armor.id,2,-1,-1,-1,-1]});
  return d
 }
 const quote=d=>F.preview(d,d.stash[0],0,'cd');
@@ -168,7 +168,7 @@ assert.equal(G.change(d,'salvage',piece.id),false);
 assert.deepEqual(G.snapshot(d).gear[0][2],q.after);
 rejected(d,q);
 const fresh=load({}).P,file=JSON.parse(P.exportJSON());
-assert.equal(file.version,6);
+assert.equal(file.version,7);
 assert(fresh.importJSON(P.exportJSON(),V.valid));assert.deepEqual(fresh.data,d);
 // L'import remplace les objets de la réserve même si leurs valeurs sont
 // identiques. Un formulaire ouvert avant cet import ne peut plus débiter.
@@ -183,4 +183,4 @@ for(const run of [d.run,d.tower.run]){
  for(let i=0;i<120;i++){const input=pilot(run);V.step(run,input);V.step(restored,input)}
  assert.deepEqual(restored,run)
 }
-console.log('Forge des braises · '+checked+' modifications sur 15 types et raretés, essais des trois héros, devis et reprise simultanée de la campagne et de la Tour validés.');
+console.log('Forge des braises · '+checked+' modifications sur 30 combinaisons de type et de rareté, essais des trois héros, devis et reprise simultanée de la campagne et de la Tour validés.');

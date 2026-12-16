@@ -17,6 +17,7 @@ const ForgeUI=({$,data,panel,icon,art,tone,btn,row,p,hint,clock,mode})=>{
    original=id;struck=-1;duelArea=area;
    // Vent et terre font découvrir les deux affinités du Veilleur aux novices.
    examples=[1436,8010,276].map(seed=>Loot.roll({seed,kills:6,loadout:{area:0}},{id:6,type:'crab'}));
+   examples.push(...RPG.outfit(data.hero,2).gear.slice(3,6).map(g=>g[2]));
    const stash=data.stash.slice().sort((a,b)=>order(b)-order(a)||b.id-a.id);
    pieces=stash.concat(examples);
    item=stash.find(o=>o.id===id)||pieces[0];
@@ -60,7 +61,7 @@ const ForgeUI=({$,data,panel,icon,art,tone,btn,row,p,hint,clock,mode})=>{
  }
  function source(){
    const editable=page==='edit';
-   const tags=[Loot.tiers[item.tier],RPG.slots[item.id%3],worn(item)?'Équipé':'',item.locked?'Protégé':''].filter(Boolean).join(' · ');
+   const tags=[Loot.tiers[item.tier],worn(item)?RPG.slots[data.worn.indexOf(item.id)]:Loot.kind(item)===5?'Anneau':RPG.slots[Loot.kind(item)],worn(item)?'Équipé':'',item.locked?'Protégé':''].filter(Boolean).join(' · ');
    const piece='<div class="smithItem" style="--ore:'+tone(item)+'">'+art(item)+'<div><strong>'+RPG.label(item)+'</strong><small>'+tags+'</small></div>'+
      (editable?'<b>⌄</b>'+piecePicker():'')+'</div>';
    const effect='<div class="smithMod"><div><small>Effet à modifier · '+(index+1)+' / '+item.mods.length+'</small><strong>'+text(item.mods[index])+'</strong></div>'+

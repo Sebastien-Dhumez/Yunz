@@ -202,9 +202,9 @@ function lose(d){
 
 {
   let {P:p}=load(),d=p.data,r=firstRoom(d,144);
-  // Cette graine donne une arme mythique puis un talisman normal.
-  const [weapon,talisman]=byDrop(r.finds);
-  assert.deepEqual(byDrop(r.finds).map(o=>[o.id%3,o.tier]),[[0,4],[2,0]]);
+  // Cette graine donne une arme mythique puis un anneau normal.
+  const [weapon,ring]=byDrop(r.finds);
+  assert.deepEqual(byDrop(r.finds).map(o=>[L.kind(o),o.tier]),[[0,4],[5,0]]);
   assert.equal(d.stash.length,0);
   assert.equal(G.change(d,'equip',weapon.id),false);
   assert.equal(G.equipFind(d,clone(r),weapon.id),false);
@@ -221,7 +221,7 @@ function lose(d){
   assert.equal(L.bonus(r.stats,r.loadout.area),20);
   assert.equal(r.hp,53);
   assert.deepEqual([r.cd,r.wd],timers);
-  assert.deepEqual(d.worn,[0,1,2]);
+  assert.deepEqual(d.worn,[0,1,2,-1,-1,-1,-1]);
   p=reload(p);d=p.data;r=d.run;
   assert.ok(G.restoreGear(d,r,weapon.id));
   assert.equal(r.maxHP,100);
@@ -234,8 +234,8 @@ function lose(d){
   assert.equal(r.hp,100);
   assert.ok(G.equipFind(d,r,weapon.id));
   assert.equal(r.hp,100,'Changer d’arme ne soigne pas');
-  assert.ok(G.equipFind(d,r,talisman.id));
-  assert.equal(r.stats.spell,100+talisman.mods[0][1]);
+  assert.ok(G.equipFind(d,r,ring.id));
+  assert.equal(r.stats.echo,1+ring.mods[0][1]/100);
 
   const saved=p.exportJSON();
   for(const tamper of [
@@ -264,10 +264,10 @@ function lose(d){
   for(let i=0;i<6;i++)V.step(r,idle);
   assert.equal(target.hp,hp-Math.round(12*r.stats.attack/100*1.2));
   const reward=lose(d);
-  assert.deepEqual(reward.finds,[weapon.id,talisman.id]);
+  assert.deepEqual(reward.finds,[weapon.id,ring.id]);
   assert.equal(reward.scrap,0);
-  assert.deepEqual(d.worn,[weapon.id,1,talisman.id]);
-  assert.deepEqual(d.stash,[weapon,talisman]);
+  assert.deepEqual(d.worn,[weapon.id,1,2,-1,-1,ring.id,-1]);
+  assert.deepEqual(d.stash,[weapon,ring]);
 
   p=reload(p);d=p.data;
   const w=G.find(d,weapon.id);

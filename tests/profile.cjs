@@ -164,7 +164,7 @@ mem.set('yunz.profile.v1',textV1);
 advance(30);
 p=load();
 const migrated=JSON.parse(p.exportJSON());
-assert.equal(migrated.version,6);
+assert.equal(migrated.version,7);
 assert.deepEqual(migrated.data.stash,[]);
 for(const [key,value] of Object.entries(legacy.data)) assert.deepEqual(migrated.data[key],value);
 assert.deepEqual(migrated.data.stars,[7,0,0,0,0]);
@@ -174,7 +174,7 @@ assert.equal(migrated.data.magnet,0);
 assert.equal(migrated.data.sector,0);
 assert.equal(migrated.data.skill,'burst');
 assert.deepEqual(migrated.data.bag,[0,1,2].map(id=>({id,level:0,locked:false})));
-assert.deepEqual(migrated.data.worn,[0,1,2]);
+assert.deepEqual(migrated.data.worn,[0,1,2,-1,-1,-1,-1]);
 assert.equal(p.boat().shards,1);
 assert.equal(p.boat().shells,1);
 assert(p.collect());
@@ -196,14 +196,14 @@ p.data.sector=2;
 p.data.stars=[7,2,1,0,0];
 p.data.wins=10;
 p.data.bag.push({id:11,level:3,locked:true});
-p.data.worn=[0,-1,11];
+p.data.worn=[0,-1,11,-1,-1,-1,-1];
 assert(p.save());
 const newData=JSON.parse(p.exportJSON()).data;
 p=load();
 assert.deepEqual(JSON.parse(p.exportJSON()).data,newData);
 // Le schéma 2 couvre à la fois les profils précédant l’Aimant et la 0.4.1.
 const legacy2=JSON.parse(p.exportJSON());
-legacy2.version=2;
+legacy2.version=2;legacy2.data.worn.length=3;
 delete legacy2.data.hero;
 delete legacy2.data.stash;
 legacy2.data.stars.length=3;
@@ -227,7 +227,7 @@ for(const edit of [d=>d.stars.push(0),d=>d.sector=3,d=>d.bag[1].id=12]){
 p.data.hero=1;
 p.data.sector=3;
 for(const id of [12,13,14]) p.data.bag.push({id,level:3,locked:true});
-p.data.worn=[12,13,14];
+p.data.worn=[12,13,14,-1,-1,-1,-1];
 p.data.stars[3]++;
 p.data.wins++;
 assert(p.save());
@@ -235,7 +235,7 @@ const forgeData=JSON.parse(p.exportJSON()).data;
 p=load();
 assert.deepEqual(JSON.parse(p.exportJSON()).data,forgeData);
 const legacy3=JSON.parse(p.exportJSON());
-legacy3.version=3;legacy3.data.stars.pop();
+legacy3.version=3;legacy3.data.worn.length=3;legacy3.data.stars.pop();
 delete legacy3.data.stash;
 const exportV3=JSON.stringify(legacy3);
 mem.set('yunz.profile.v1',exportV3);
@@ -243,7 +243,7 @@ p=load();
 assert.deepEqual(JSON.parse(p.exportJSON()).data,forgeData);
 assert(p.importJSON(exportV3,()=>true));
 assert.deepEqual(JSON.parse(p.exportJSON()).data,forgeData);
-const exportV6=p.exportJSON();
+const exportV7=p.exportJSON();
 for(const edit of [
   d=>d.run.practice=true, d=>delete d.stash, d=>d.stash=null,
   d=>d.stash.push(d.bag[0]), d=>d.run.finds=null, d=>d.run.finds=d.bag,
@@ -257,22 +257,23 @@ for(const edit of [
   d=>d.stars=[7,2,0,0,0], d=>d.stars.push(0),
   d=>d.skill='unknown', d=>d.rank=3, d=>d.bag=null, d=>d.bag.push(d.bag[0]),
   d=>d.bag[0].level=4, d=>d.bag[1].id=18, d=>d.bag[2].locked=0,
-  d=>d.worn=[0,1], d=>d.worn=[0,1,8], d=>d.worn=[0,2,1], d=>d.worn=[0,-2,11]
+  d=>d.worn=[0,1], d=>d.worn=[0,1,2], d=>d.worn.push(-1), d=>d.worn[2]=8,
+  d=>d.worn=[0,2,1,-1,-1,-1,-1], d=>d.worn[1]=-2
 ]) {
-  const file=JSON.parse(exportV6);
+  const file=JSON.parse(exportV7);
   edit(file.data);
   assert(!p.importJSON(JSON.stringify(file),()=>true),String(edit));
-  assert.equal(p.exportJSON(),exportV6);
+  assert.equal(p.exportJSON(),exportV7);
 }
 assert(!p.importJSON(textV1.replace('"rank":3','"rank":4'),()=>true));
-assert(!p.importJSON(exportV6.replace('"version": 6','"version": 7'),()=>true));
-assert.equal(p.exportJSON(),exportV6);
+assert(!p.importJSON(exportV7.replace('"version": 7','"version": 8'),()=>true));
+assert.equal(p.exportJSON(),exportV7);
 assert(p.importJSON(exportV2,()=>true));
 assert.deepEqual(JSON.parse(p.exportJSON()).data,newData);
-assert(p.importJSON(exportV6,()=>true));
+assert(p.importJSON(exportV7,()=>true));
 assert.deepEqual(JSON.parse(p.exportJSON()).data,forgeData);
 // Un inventaire rempli et une prise en attente peuvent coexister sans
-// attribution en double. Les identifiants réservent les trois emplacements.
+// attribution en double. Les identifiants réservent trois valeurs par ennemi.
 const roll=id=>Loot.roll({seed:11,kills:id,loadout:{area:3}},{type:'boss',id});
 const stash=Array.from({length:Loot.CAP},(_,i)=>roll(i+1));
 const item=stash[0],slot=item.id%3;
@@ -287,7 +288,7 @@ const full=p.exportJSON();
 // Le numéro du premier butin de la 0.7 ne doit pas reculer au passage au
 // cinquième secteur, y compris si un second objet est en cours de collecte.
 const old4=JSON.parse(full);
-old4.version=4;old4.data.stars.pop();
+old4.version=4;old4.data.worn.length=3;old4.data.stars.pop();
 assert(p.importJSON(JSON.stringify(old4),()=>true));
 assert.deepEqual(JSON.parse(p.exportJSON()).data,JSON.parse(full).data);
 const invalid4=JSON.parse(JSON.stringify(old4));

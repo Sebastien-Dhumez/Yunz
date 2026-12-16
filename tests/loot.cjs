@@ -34,6 +34,7 @@ assert.equal(L.roll({...example,kills:5},enemy),null);
 
 // Les probabilités sont conditionnelles à la chute d'une pièce. Les
 // tirages du sixième adversaire ne font pas partie de cette distribution.
+const complete=[[0,0],[1,0],[2,0],[-1,0],[-1,0],[-1,0],[-1,0]];
 const draws=100000;
 function checkFrequency(value,total,p){
   if(p===0||p===1)return assert.equal(value,p*total);
@@ -47,7 +48,7 @@ for(const [type,rate,weights] of [
 ]){
   const freq=[0,0,0,0,0];
   for(let seed=0;seed<draws;seed++){
-    const o=L.roll({seed,kills:1,loadout:{area:seed%4}},{id:1,type});
+    const o=L.roll({seed,kills:1,loadout:{area:seed%5,gear:complete}},{id:1,type});
     if(!o)continue;
     assert.ok(L.valid(o));
     freq[o.tier]++;
@@ -61,11 +62,11 @@ for(const [type,rate,weights] of [
 // plus bas du rang supérieur dépasse le meilleur du rang précédent.
 const keys=['attack','hp','speed','spell','echo','heal','dash','cd',...L.elements,...L.elements.map(L.resistKey)];
 const ranges=Object.fromEntries(keys.map(k=>[k,L.tiers.map(()=>new Set())]));
-const chances=Array.from({length:3},()=>({lines:0,elem:0,offense:0}));
-const titles=new Set(),slots=[new Set(),new Set(),new Set()];
+const chances=Array.from({length:6},()=>({lines:0,elem:0,offense:0}));
+const titles=new Set(),slots=chances.map(()=>new Set());
 const prices=[4,8,14,24,40];
 for(let seed=0;seed<50000;seed++){
-  const o=L.roll({...example,seed},enemy);
+  const o=L.roll({seed,kills:6,loadout:{area:0,gear:complete}},enemy);
   assert.ok(o&&L.valid(o));
   assert.equal(o.mods.length,o.tier+1);
   assert.equal(new Set(o.mods.map(m=>m[0])).size,o.mods.length);
@@ -75,18 +76,20 @@ for(let seed=0;seed<50000;seed++){
   for(const [key,v] of o.mods){
     assert.ok(keys.includes(key)&&Number.isInteger(v)&&v>0);
     ranges[key][o.tier].add(v);
-    const count=chances[o.id%3];count.lines++;
+    const count=chances[L.kind(o)];count.lines++;
     if(L.elementKey(key))count.elem++;
     if(L.elements.includes(key))count.offense++;
-    slots[o.id%3].add(key);
+    slots[L.kind(o)].add(key);
   }
 }
 for(const [i,t] of chances.entries()){
   checkFrequency(t.elem,t.lines,.35);
-  checkFrequency(t.offense,t.elem,[.70,.30,.50][i])
+  checkFrequency(t.offense,t.elem,[.70,.30,.50,.30,.50,.70][i])
 }
-assert.equal(titles.size,24);
-for(const pool of slots)assert.equal(pool.size,17);
+assert.equal(titles.size,48);
+for(const [kind,pool] of slots.entries()){
+  assert.equal(pool.size,17);assert.deepEqual(pool,new Set(L.pool(kind)));
+}
 for(const key of keys){
   let max=0;
   for(const values of ranges[key]){
@@ -114,8 +117,8 @@ assert.ok(L.valid({...a,level:3,locked:true}));
 // Les améliorations se combinent avec le profil de départ sans modifier
 // les pièces. Les réductions s'appliquent chacune à la durée restante.
 const armor={id:34,name:0,tier:4,mods:[['heal',9],['dash',15],['hp',32],['cd',12],['speed',10]],locked:true,level:1};
-const talisman={id:35,name:2,tier:3,mods:[['spell',18],['echo',23],['attack',14],['cd',9]],locked:false,level:2};
-const gear=[a,armor,talisman].map(o=>{assert.ok(L.valid(o));return [o.id,o.level,o]});
+const amulet={id:35,name:2,tier:3,mods:[['spell',18],['echo',23],['attack',14],['cd',9]],locked:false,level:2};
+const gear=[a,armor,amulet].map(o=>{assert.ok(L.valid(o));return [o.id,o.level,o]});
 const original=clone(gear);
 const stats={attack:116,hp:20,spell:114,echo:1,speed:1,heal:6,dash:1.25,cd:1,armor:0,blade:''};
 const untouched=clone(stats);
@@ -132,4 +135,4 @@ assert.ok(Math.abs(stats.echo-1.38)<1e-8);
 assert.ok(Math.abs(stats.speed-.95*.90)<1e-8);
 assert.ok(Math.abs(stats.cd-.88*.91)<1e-8);
 assert.ok(Math.abs(stats.dash-1.25*.85)<1e-8);
-console.log('Butin · 300 000 tirages, garantie au 6ᵉ ennemi, 5 raretés, 24 noms, 18 effets, cumuls et validation.');
+console.log('Butin · 300 000 tirages, garantie au 6ᵉ ennemi, 5 raretés, 48 noms, 18 effets, cumuls et validation.');

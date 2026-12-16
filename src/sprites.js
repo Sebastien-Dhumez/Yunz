@@ -34,8 +34,8 @@ const Sprites = (() => {
     let d=Math.max(1,Math.ceil(Math.max(Math.abs(X-x),Math.abs(Y-y))));
     for(let i=0;i<=d;i++)rect(x+(X-x)*i/d-r,y+(Y-y)*i/d-r,r*2+1,r*2+1,c)
   }
-  function tile(x,y,art){
-    art.forEach((s,j)=>{for(let i=0;i<s.length;i++) if(s[i]!=='.'&&s[i]!==' ')dot(x+i,y+j,s[i])})
+  function tile(x,y,art,inks){
+    art.forEach((s,j)=>{for(let i=0;i<s.length;i++) if(s[i]!=='.'&&s[i]!==' ')dot(x+i,y+j,inks?.[s[i]]??s[i])})
   }
   function pair(fn){let f=F;for(let s of [-1,1]){F=s*f;fn(s)} F=f}
   function gem(x,y,c='A'){
@@ -45,11 +45,11 @@ const Sprites = (() => {
   function shine(x,y,c='W'){rect(x-1,y,3,1,c);rect(x,y-2,1,5,c)}
   function draw(ctx,x,y,key,size,flip,hit,echo,paint){
     let id=key+(hit?'!':echo?'*':'');
-    let canvas=cache.get(id);
-    if(!canvas){
+    let pose=cache.get(id);
+    if(!pose){
       F=1; S=size; O=S/2; grid=Array(S*S).fill('');
-      paint();
-      canvas=typeof document==='undefined'?new ctx.canvas.constructor(S,S):document.createElement('canvas');
+      const jewels=paint();
+      const canvas=typeof document==='undefined'?new ctx.canvas.constructor(S,S):document.createElement('canvas');
       canvas.width=canvas.height=S;
       let c=canvas.getContext('2d'),im=c.createImageData(S,S),p=im.data;
       for(let i=0;i<S*S;i++){
@@ -67,11 +67,218 @@ const Sprites = (() => {
         p[4*i]=r;p[4*i+1]=g;p[4*i+2]=b;p[4*i+3]=echo?205:255
       }
       c.putImageData(im,0,0);
-      if(cache.size>520)cache.delete(cache.keys().next().value);
-      cache.set(id,canvas); grid=null
+      if(cache.size>=520)cache.delete(cache.keys().next().value);
+      pose={image:canvas,jewels};cache.set(id,pose);grid=null
     }
-    if(flip){ctx.save();ctx.translate(x,y);ctx.scale(-1,1);ctx.drawImage(canvas,-size/2,-size+8);ctx.restore()}
-    else ctx.drawImage(canvas,x-size/2,y-size+8)
+    if(flip){ctx.save();ctx.translate(x,y);ctx.scale(-1,1);ctx.drawImage(pose.image,-size/2,-size+8);ctx.restore()}
+    else ctx.drawImage(pose.image,x-size/2,y-size+8);
+    return pose.jewels
+  }
+  // Chaque pièce est dessinée dans le repère du membre qui la porte. La
+  // couleur de l’émail est celle du butin ou de la pièce de collection.
+  const enamel=new Map();
+  function lacquer(color){
+    if(enamel.has(color))return enamel.get(color);
+    const rgb=color.slice(1).match(/../g).map(s=>parseInt(s,16)),inks={};
+    const swatches=[[16,12,39,.88],[28,22,61,.64],[36,31,76,.34],[0,0,0,0],[255,253,237,.56]];
+    swatches.forEach(([r,g,b,u],i)=>{
+      const key=color+i;
+      inks[i+1]=key;
+      rgba[key]=[r,g,b].map((v,j)=>round(rgb[j]*(1-u)+v*u));
+      css[key]='rgb('+rgba[key].join(',')+')'
+    });
+    enamel.set(color,inks);
+    return inks
+  }
+  const heirlooms=[[0,1,0],[7,0,1],[1,6,8],[4,7,9],[3,5,7],[6,2,6]];
+  const fallback=['#d7dfea','#6bbdff','#ffe16c','#ff954b','#ff78e6'];
+  function attire(gear){
+    if(!gear)return [];
+    return gear.map(([id,,item],slot)=>{
+      if(id<0)return null;
+      const tier=item?.tier??Math.floor(id/3),form=item?.name??heirlooms[tier]?.[slot]??0;
+      const color=(!item&&typeof RPG!=='undefined'&&RPG.items[id]?.[2])||
+        (typeof Loot!=='undefined'&&Loot.colors[tier])||fallback[tier]||'#fff3cb';
+      return {color,tier,form,inks:lacquer(color)}
+    })
+  }
+  // Motif symétrique centré sur sa dernière colonne.
+  function wings(x,y,rows,p){
+    pair(s=>tile(s*x-rows[0].length+1,y,rows,p))
+  }
+  const shoes=[
+    ['.KNON.','b4MN2.','MlwoM.','M4MGG.','o4wwwM','111111'],
+    ['O3443O','KOrEQN','.N44M.','.O32ON','KQO433','111111'],
+    ['.1223.','4Y21Z.','Y42ZZ.','.ZYZY.','325PP2','111111'],
+    ['Q54O55','.7QON.','.Q43O.','O7O75N','W5QON4','111111'],
+    ['b3B4D.','1mnDb.','qQjDn.','31n2b.','h3nqDn','111111'],
+    ['s4JO4.','.NksR.','.rOrR.','.krsRG','4pksoG','111111'],
+    ['.A.5..','jW4A4.','DhABq.','.B4qD.','AW4hBq','111111'],
+    ['.QO44.','WO4ON.','7y43N.','j4M42.','KQ4NO1','111111']
+  ];
+  function boot(piece,x,y,side,view){
+    if(!piece)return;
+    const {inks:p,form,tier}=piece;
+    tile(x-2,y-5,shoes[form],p);
+    const out=view===1?-1:side;
+    if(form===4||form===7){
+      for(let j=0;j<3;j++){
+        line(x+out*2,y-4+j,x+out*(5-j),y-6+j*2,form===4?['m','b','n'][j]:['7','Q','O'][j]);
+        dot(x+out*2,y-4+j,p[4])
+      }
+    }else if(tier>=2)dot(x+out*2,y-3,tier>2?'W':'K');
+    dot(x+2,y-1,p[4])
+  }
+  // Les tissus s’ouvrent sur le mouvement. Les postures restent propres
+  // à chaque héros, même avec une cuirasse ou un manteau identique.
+  const doublets=[
+    ['.433323334.','35434343443','24323232342','13232323231','.MNNOQNOM.','.234343232.','34324242323','33221O12232','NO321.123OM'],
+    ['.O4433344O.','45545454332','34443434332','23322322321','.MOONOONM.','.243343332.','34532O23332','45321212332','O321...123N'],
+    ['.422333224.','34O23332O43','24O31213O42','24O32123O42','.3NONQON3.','.3O2232O3.','34O21212O43','34O1.1.1O43','3ON1...1NO3'],
+    ['.O5443444O.','Q45543O544O','34O54544O42','23O34Q43O32','.MOOOQOOM.','.354OOO443.','453O444O343','5QO1.3.1O43','O331...133N'],
+    ['.353222353.','245O313O542','234O313O432','2342O4O2432','.3NONQON3.','.342O4O243.','2452O4O2542','3452O4O2543','2452O4O2542','3431O4O1343','231.N4N.132'],
+    ['.Q4455544Q.','4Q5435344Q3','34O43434O42','232QQ4QQ232','.MOONQOOM.','.433434334.','34OONQNNO43','4O32NrN23O4','O421.r.124O'],
+    ['.343444434.','24441314442','34432323443','22O23132O22','.2OOO4OO2.','.332343233.','34331313343','3421.1.1243','43N.....N34'],
+    ['.543OOO345.','4534O4O4353','3453OQO3543','2343O4O3432','.2OONQOO2.','.34O343O43.','3343OOO3433','23421512432','1321.O.1231']
+  ];
+  function cuirass(piece,x,y,view,phase,hero){
+    if(!piece)return;
+    const {form,inks:p,tier}=piece,back=view===2,cloth=form===2||form===4||form===6;
+    if(!back)tile(x-5,y-14,doublets[form],p);
+    else wings(x,y-13,['..O3455','.O43213','432O312','4323O21','43213O2','321123Q','O21.134','1O1.1N3'],p);
+    for(const s of [-1,1]){
+      const tx=x+s*(hero===1?7:6),ty=y-14;
+      if(cloth){
+        for(let j=0;j<=8;j++){
+          const u=j/8,b=round(tx+s*(1+u*2)+u*sin(phase-j*.42)*2);
+          rect(b-1,ty+j,3,1,j===8?'N':p[2]);
+          dot(b+s,ty+j,j===7?'O':p[4]);
+          dot(b,ty+j,form===4&&j%3===0?'Q':p[3])
+        }
+      }
+      const cap=cloth?['..43..','.35432','34321.','O3211.']:
+        ['..5443.','.55W543','4543432','3322211','NNOONM.'];
+      F=-s;tile(-s*tx-3,ty-1,cap,p);F=1;
+      if(form===3||form===5||form===7||tier>=3){
+        line(tx+s,ty+1,tx+s*4,ty-3,'M');
+        line(tx,ty+1,tx+s*4,ty-4,'O');dot(tx+s*4,ty-4,'Q');
+        dot(tx,ty+1,p[5]);dot(tx+s,ty+2,p[4])
+      }
+      if(form===5)line(tx+s,ty+3,tx+s*3,ty+7,'r');
+      if(form===0)for(let k=0;k<3;k++)dot(tx+k-1,ty+(k%2),p[2]);
+      if(form===7)dot(tx,ty,'J')
+    }
+  }
+  // Le bord des heaumes s’arrête au-dessus des yeux. Les éléments ouverts
+  // laissent apparaître les cheveux et le chapeau de la mage.
+  function helm(piece,x,y,view,hero,ph){
+    if(!piece)return;
+    const {form,inks:p,tier}=piece,side=view===1,back=view===2;
+    const centre=x+(side?6:0),right=side?x+8:x+9;
+    if(form===1||form===3){
+      const offset=hero===2?-3:0;
+      y+=offset;
+      if(form===1){
+        wings(x,y-4,[
+          '..........Q','.........QO','Q...Q....Q4','O..QO...Q43','ON.Q4Q..Q43','O44O44OO444',
+          'O4343344323','O4343232321','QOOKOOOOOQO','NNOONNNNNOO','..NNNOOOOOO'
+        ],p);
+        if(!back){
+          tile(centre-2,y-1,['..Q..','.OQO.','QFEcN','.OsN.','..N..']);
+          dot(centre-1,y+1,'W')
+        }
+      }else{
+        wings(x,y-4,[
+          'W...........','75..........','.754........','.7754.......','..7543......','..O7543.....','...O754O....','...3O5O44...',
+          '....O54O444O','.....NO44444','......NNOOO4','.........NNQ'
+        ],p);
+        tile(centre-3,y-2,['.7...7.','7Q...Q7','7O...O7','.QO.OQ.','..OQO..','...N...']);
+        gem(centre,y+4,p[4])
+      }
+      if(tier>=3){dot(x-6,y-2,'W');dot(x+6,y-2,p[5])}
+      return
+    }
+    if(form===2)wings(x,y-6,['.....7','....54','...544','..54O3','.544O3','5443O3'],p);
+    if(form===6){
+      const wave=round(sin(ph)*1.5);
+      tile(x-11,y-7,['.....rskppkkkssrR','...rskksssrRRRRrRr','..rksrrrR...srrRRsR','.rssrR.....kpkssrRR','srrR.......sksrsrR','rR.........OQOOOO']);
+      line(x-11,y-3,x-13,y+1+wave,'r',1);
+      dot(x-10,y-2,'s')
+    }
+    const crown=form===4;
+    wings(x,y-2,crown?[
+      '......hjjhm','....hjmhmmb','...hmmmbbbn','..mmmbbbbnq','.hmbbnbbngg','.mbbnnhmhbg',
+      'hmbnmhjhmnb','mbbhhjhmbbm','bnhjhmbbbnm','nmbbnnhmhbb'
+    ]:[
+      '......45554','....4555443','...55444333','..544443332','.5444333322','.4433323222',
+      '44333322212','33222221111','OOONMNNNNMO','32111.....N'
+    ],p);
+    if(form===7){
+      wings(x,y-7,[
+        '5......','45.....','344....','.344...','.2345..','..2345.','..22344','..12343',
+        '...2332','...O232','...NOO1','....3NO','.....23'
+      ].map(row=>row+'.......'),p)
+    }
+    if(form===4){
+      wings(x,y-5,[
+        'h............','mh...........','nhh..........','nmhh.........','.bmbmh.......','..nmmhh......','..nbmmbm.....',
+        '...nbnmhj....','....nnmbm....','.....bmnb....'
+      ]);
+      for(let j=-8;j<=8;j++)dot(x+j,y+4-round(Math.abs(j)*.42),p[4]);
+      tile(centre-2,y+5,['.4Q4.','jhOmb','bmNnn','.NO1.','.ON..','..N..'],p)
+    }else{
+      const gold=form===6;
+      for(let j=0;j<8;j++){
+        const sx=side?x+3+round(j*.5):x;
+        rect(sx-1,y-2+j,3,1,gold?'N':p[2]);
+        dot(sx-1,y-2+j,gold?'Q':p[5]);dot(sx,y-2+j,gold?'O':p[4])
+      }
+      if(form===5){
+        wings(x,y+3,['.QOQOQOQOQ','Q777QQ7777','7QOONNOOQQ','N211111111','N1........']);
+        tile(centre-2,y+3,['.OQO.','NQ4ON','.ONN.','..N..'],p)
+      }else if(!back){
+        tile(centre-2,y+4,['.454.','OO4ON','.NON.','..N..',form===0?'..O..':'.....'],p);
+        if(form===2)wings(x,y+5,['5555444444','4444333333','OMMMMMMMMO','1.........'],p)
+      }
+    }
+    for(const sign of [-1,1]){
+      if(side&&sign===1)continue;
+      const px=side?x-3:sign===-1?x-9:right;
+      tile(px-1,y+6,form===4?['mbh','hmb','mnb','bn.','n..']:['54O','4O3','432','321','32.','N..'],p);
+      if(tier>=2)dot(px,y+7,tier===4?'W':p[4])
+    }
+    if(back)wings(x,y+7,['5444333322','4433322211','3211121111','.222232221','.NOONNNNNO','..11111111'],p)
+  }
+  const charms=[
+    ['.QO.','Q54N','O43N','.NN.'],['.OO.','54x4','34x3','.NN.'],['.5..','54.W','54..','.454'],
+    ['..5..','.54..','5434.','.43..','..3..'],['.Q4.','Q14N','.4..','.43.','.4..'],['..Q..','Q545O','..4..','..3..','..N..'],
+    ['.4O4.','45O34','OQROO','43434','.434.'],['..5..','.O4O.','54443','.O4O.','..3..'],
+    ['Q55O','.43.','.34.','ONNN'],['.FEF.','FERRE','RErrR','.RrR.','..R..']
+  ];
+  function pendant(piece,x,y,view,ph){
+    if(!piece||view===2)return;
+    const {form,inks:p}=piece,mid=x+(view===1?2:0)+round(sin(ph)*.7);
+    line(x-4,y-15,mid,y-12,'N');line(x+4,y-15,mid,y-12,'Q');
+    const fig=charms[form];
+    const u=mid-2,v=y-13;
+    for(let i=0;i<fig.length;i++)for(let j=0;j<fig[i].length;j++){
+      if(fig[i][j]!=='.'){
+        rect(u+j-1,v+i,3,1,'1');rect(u+j,v+i-1,1,3,'1')
+      }
+    }
+    tile(u,v,fig,p);
+    dot(mid-1,y-12,'W');
+    if(form===0)dot(mid,y-12,'A');
+    return [mid,y-12]
+  }
+  function ring(piece,x,y){
+    if(!piece)return;
+    const {form,inks:p}=piece;
+    const stones=[p[5],'1','E','7','s','b','A','K'];
+    rect(x-2,y,5,1,'N');rect(x-1,y-1,3,3,'M');
+    dot(x-1,y-1,'Q');dot(x+1,y-1,'O');dot(x,y-1,p[5]);
+    dot(x,y,stones[form]);dot(x+1,y,p[4]);dot(x,y+1,p[3]);
+    return [x,y]
   }
   const front=[
     '......vvvuvv......',
@@ -127,7 +334,7 @@ const Sprites = (() => {
     '...v..vuuvvv..v...',
     '.......vv.........'
   ];
-  function neri(view,frame,move,att,step,dash,blue,blink){
+  function neri(view,frame,move,att,step,dash,blue,blink,guard,kit){
     const R=blue?'D':'R',r=blue?'C':'r',s=blue?'B':'s',k=blue?'A':'k';
     const bob=dash?4:att?[1,2,1,0,1,1][step]:move?[0,-1,-2,-1,0,-1,-2,-1][frame]:[0,0,0,0,0,1,1,1][frame];
     const bend=dash?5:att?[0,1,3,4,3,2][step]:0;
@@ -152,6 +359,7 @@ const Sprites = (() => {
       rect(x-1,y-2,3,2,'3');rect(x-2,y-4,5,2,'2');rect(x-1,y-4,3,1,'6');
       rect(x-2+(view===1?1:0),y-1,5,1,'4');rect(x-2+(view===1?1:0),y,5,1,'0');
       dot(x-2,y-1,'7');dot(x+1,y-3,'N');
+      boot(kit[4],x,y,sign,view);
       let ax=dx+sign*6,ay=dy-10+(move?round(stride*2):0);
       line(dx+sign*4,dy-14,ax,ay,'0',2);line(dx+sign*4,dy-14,ax,ay,'3',1);
       rect(ax-1,ay,3,2,'N');rect(ax-1,ay+1,3,2,'1');dot(ax,ay+1,'6');
@@ -172,6 +380,7 @@ const Sprites = (() => {
       '165310R013451',
       '1ON10rsr01NO1'
     ]);
+    cuirass(kit[1],dx,bob,view,ph,0);
     // Lanterne de cuivre et cœur de lumière.
     let lx=dx-6,ly=bob-7+round(sin(ph));
     rect(lx-1,ly-3,3,2,'d');rect(lx-2,ly-2,5,5,'G');
@@ -200,10 +409,13 @@ const Sprites = (() => {
     let pin=dx-(view===1?5:7);
     line(pin-1,hy+6,pin+2,hy+4,'J');line(pin-1,hy+4,pin+2,hy+6,'H');
     dot(pin,hy+5,'L');dot(pin-1,hy+4,'K');dot(pin+1,hy+6,'K');
+    helm(kit[3],dx,hy,view,0,ph);
     rect(dx-5,dy-16,11,3,R);rect(dx-5,dy-17,11,3,r);
     line(dx-5,dy-17,dx,dy-15,s,1);line(dx+1,dy-15,dx+5,dy-17,s,1);
     rect(dx-5,dy-18,5,1,k);rect(dx+1,dy-16,3,1,k);rect(dx-2,dy-14,5,1,R);
     if(view===2){rect(dx-3,dy-16,5,3,r);dot(dx-2,dy-16,k);dot(dx-1,dy-15,s)}
+    return [pendant(kit[2],dx,dy,view,ph),
+      ring(kit[5],lx-1,ly-3),ring(kit[6],dx+6,dy-9+(move?round(sin(ph)*2):0))]
   }
   // Orin, sentinelle des Forges. Les lames du diadème encadrent des mèches
   // argentées. Le fanion noué à l'épaule conserve la teinture du profil.
@@ -279,7 +491,7 @@ const Sprites = (() => {
     '......OON......',
     '.......N.......'
   ];
-  function orin(view,frame,move,att,step,dash,blue,blink,guard){
+  function orin(view,frame,move,att,step,dash,blue,blink,guard,kit){
     const ph=frame*Math.PI/4,pace=move&&!att&&!dash,walking=pace?sin(ph):0;
     const bob=dash?4:att?[0,1,1,0,1,1][step]:pace?-round(1-cos(ph*2)):+(frame>=5);
     const bend=dash?5:att?[0,1,3,4,3,2][step]:0;
@@ -308,6 +520,7 @@ const Sprites = (() => {
       line(dx+side*2,bob-8,x,y-2,'0',2);
       line(dx+side*2,bob-8,x,y-2,'b',1);
       tile(x-2,y-5,['.676.','6hjmb','ONNNM','4mnbb','65m345','111111']);
+      boot(kit[4],x,y,side,view);
       const ax=dx+side*7-round(advance*2),ay=dy-9+round(advance*2);
       line(dx+side*5,dy-13,ax,ay,'1',2);
       line(dx+side*5,dy-13,ax,ay,'m',1);
@@ -330,6 +543,7 @@ const Sprites = (() => {
     pair(side=>{
       tile(dx*side+4,dy-16,['.7776..','67jjh65','6hhmmmb','bNOOONM','.bbmnn.'])
     });
+    cuirass(kit[1],dx,bob,view,ph,1);
     tile(dx-9,dy-32,orinHeads[view]);
     if(blink&&!back){
       for(let x of view===1?[6]:[-6,3]){
@@ -338,6 +552,7 @@ const Sprites = (() => {
     }
     const cx=dx-(view===1?4:0),cy=dy-24;
     tile(cx-2,cy-2,['..Q..','.OQO.','QOaON','.NON.','..N..']);
+    helm(kit[3],dx,dy-32,view,1,ph);
     for(let i=1;i<=13;i++){
       const y=dy-16+round(sin(ph-i*.5)*1.2+i*(flow?-.18:.2));
       rect(dx-3-i,y,1,3,i===11?'O':r);dot(dx-3-i,y,i===11?'Q':s)
@@ -350,6 +565,7 @@ const Sprites = (() => {
     const raised=guard||dash;
     const sx=dx+(raised?(view===1?6:-6):att?-12:-10);
     const sy=dy-19+round(walking)-(raised?2:0);
+    const jewel=pendant(kit[2],dx,dy,view,ph);
     tile(sx-7,sy,buckler);
     if(guard){
       pair(side=>{
@@ -360,6 +576,8 @@ const Sprites = (() => {
       });
       shine(sx,sy+8);dot(sx-4,sy+2,'W');dot(sx+4,sy+13,'W')
     }
+    return [raised?null:jewel,
+      ring(kit[5],sx-4,sy+6),ring(kit[6],dx+7-round(walking*2),dy-9+round(walking*2))]
   }
   // Lyra. Le chapeau découpe une silhouette large, les deux mèches claires
   // restent lisibles même quand seul le visage apparaît dans le médaillon.
@@ -423,7 +641,7 @@ const Sprites = (() => {
     '...PPVZMNOOOQOOONNNMZZ.',
     '...VNOQQOOONMMZZZZZVVV.'
   ];
-  function lyra(view,frame,move,att,step,dash,blue,blink){
+  function lyra(view,frame,move,att,step,dash,blue,blink,kit){
     const ph=frame*Math.PI/4,pace=move&&!att&&!dash,walking=pace?sin(ph):0;
     const profile=view===1,back=view===2,wind=move||att||dash;
     const gesture=dash?5:att?[-2,2,3,2,1,0][step]:0;
@@ -451,13 +669,14 @@ const Sprites = (() => {
       const x=s*(att?5:4)+(profile?round(s*walking*3):0)-(dash?4:0);
       const y=-1-(pace?round(3*Math.max(0,cos(ph)*s)):0);
       line(x,y-2,s*2,bob-8,'1',1);
-      tile(x-2,y-4,['.NON.','.VVZ.','.XZZ.','Q65YZ','11111'])
+      tile(x-2,y-4,['.NON.','.VVZ.','.XZZ.','Q65YZ','11111']);
+      boot(kit[4],x,y,s,view)
     }
     // Jupe de velours à godets, doublure lilas et semis d'étoiles.
     for(let j=0;j<=9;j++){
       const w=4+round(j*j*.085),cx=dx+round(j*((dash?-.62:profile&&wind?-.28:0)+sin(ph-j*.5)*.11));
       for(let i=-w;i<=w;i++){
-        const fold=cos(i/w*10),y=bob-14+j+round((fold*.5-(i/w)**2*2)*j/9);
+        const fold=cos(i/w*10),y=bob-14+j-(kit[4]&&j>6?1:0)+round((fold*.5-(i/w)**2*2)*j/9);
         rect(cx+i,y,1,3,j===9?'1':j===8?(fold>0?'O':'N'):fold>.5?cloth:fold>-.33?shade:dark);
         if(j===7&&fold>.88)dot(cx+i,y,'Q');
         if(j===9)dot(cx+i,y+1,fold>.38?light:shade)
@@ -484,12 +703,14 @@ const Sprites = (() => {
     if(back){
       tile(dx-4,dy-15,['.VPPXPPV.','VVXZOZXVV','VPZOQOZPV','VZOQWQOZV','VZPOQOPZV','VPPZOZPPV','.XPPVPPX.'])
     }
+    cuirass(kit[1],dx,bob,view,ph,2);
     tile(hx,hy,lyraHeads[view]);
     if(blink&&!back){
       for(let x of profile?[14]:[4,12]){
         rect(hx+x,hy+5,3,3,'f');rect(hx+x,hy+7,3,1,'v')
       }
     }
+    const jewels=[];
     // Les manches en cloche se déploient à l'impulsion de la paume.
     for(let s of [-1,1]){
       const cast=s>0,arm=cast&&att;
@@ -508,10 +729,16 @@ const Sprites = (() => {
       }else{
         tile(px-1,py-1,['.ON.','6ZZZ','.1YV','..V.'])
       }
+      jewels[cast?2:1]=ring(kit[cast?6:5],px,py);
     }
-    if(!back){
+    if(!kit[2]&&!back){
       line(dx-5,dy-15,dx,dy-13,'N');line(dx+5,dy-15,dx,dy-13,'O');
       gem(dx+(profile?3:0),dy-13,'A')
+    }
+    jewels[0]=pendant(kit[2],dx,dy+1,view,ph);
+    if(kit[3]&&![1,3].includes(kit[3].form)){
+      helm(kit[3],dx,dy-32,view,2,ph);
+      return jewels
     }
     const hatY=dy-41+(dash?1:0);
     tile(dx-13,hatY,witchHat);
@@ -525,12 +752,14 @@ const Sprites = (() => {
     const pin=dx+(back?7:profile?-5:-8);
     tile(pin-3,hatY+7,['..QO...','.QO....','QO.A.O.','O.AWA.O','OO.A.OO','.OQQOO.','...O...','...A...']);
     const chain=dx-14-round(sin(ph)*1.5)-(wind?2:0);
-    line(dx-14,hatY+12,chain,hatY+16,'N');gem(chain,hatY+18,'A')
+    line(dx-14,hatY+12,chain,hatY+16,'N');gem(chain,hatY+18,'A');
+    helm(kit[3],dx,dy-32,view,2,ph);
+    return jewels
   }
   // Foyer de l'astre. Le cristal flotte au-dessus de la paume, s'illumine
   // au départ du trait puis se reforme. L'orbite suit l'angle exact du tir.
   const crystal=['...A...','..AyA..','.AyWyB.','ByWWyBg','.AyWBg.','..ABg..','...B...'];
-  function star(ctx,x,y,t,ang,attack,combo,echo,dash,move,flip,blade){
+  function star(ctx,x,y,t,ang,attack,combo,echo,dash,move,flip,blade,piece){
     const active=attack>=0,burst=combo===3&&active,s=flip?-1:1;
     const u=active?attack:0,release=echo?.09/.31:.1/(burst?.48:.36);
     const pulse=active?Math.max(0,1-Math.abs(u-release)*4):0;
@@ -540,6 +769,12 @@ const Sprites = (() => {
     const time=t*3+u*5,alpha=ctx.globalAlpha*(echo?.72:1);
     const edge=echo?css.y:typeof blade==='string'&&/^#[a-f0-9]{6}$/i.test(blade)?blade:css.Q;
     ctx.save();
+    if(piece){
+      ctx.save();ctx.translate(round(cx),round(cy));ctx.scale(s,1);
+      const a=-1.05+sin(t*3)*.1+launch*((flip?Math.PI-ang:ang)+1.05);
+      steel(ctx,0,0,a,16,piece,echo,true,t);
+      ctx.restore()
+    }
     const pixel=(i,j,c,size=1)=>{ctx.fillStyle=c;ctx.fillRect(round(cx+i),round(cy+j),size,size)};
     for(let i=3;i>0;i--){
       const r=round(2+i*(1.6+pulse));
@@ -569,7 +804,7 @@ const Sprites = (() => {
     ctx.restore()
   }
   // La pointe, le tranchant et le fil de lumière partagent un angle.
-  function weapon(ctx,x,y,angle,attack,combo,echo,dash,range,blade){
+  function weapon(ctx,x,y,angle,attack,combo,echo,dash,range,blade,piece,t){
     const active=attack>=0, k=combo===2?-1:1, reach=combo===3?29:24;
     let swing=active?Math.min(1,Math.max(0,(attack-.10)/.68)):0;
     let a=active?angle+k*(Math.sin((swing-.5)*Math.PI)*(combo===3?1.72:1.26)):dash?2.95:-.77;
@@ -603,6 +838,11 @@ const Sprites = (() => {
     }
     ctx.globalAlpha=alpha*(echo?.8:1);
     let len=active?reach:dash?24:23;
+    if(piece){
+      steel(ctx,x,y,a,len,piece,echo,false,t);
+      ctx.globalAlpha=alpha;
+      return
+    }
     for(let i=2;i<len;i++)ray(a,i,i<7?3:4,echo?'t':'n');
     for(let i=7;i<=len;i++)ray(a,i,i<len-1?3:1,'edge');
     for(let i=7;i<=len;i+=.8){ray(a,i,1,echo?'y':'7');ray(a,i,1,'W',i>len-1?0:-1)}
@@ -613,31 +853,147 @@ const Sprites = (() => {
     ray(a,7,1,'W');ray(a,10,1,'edge');ray(a,1,2,'O');
     ctx.globalAlpha=alpha
   }
+  // Les huit profils de lames partagent la trajectoire de l’attaque. Lyra
+  // les porte en lévitation dans sa main de lanceuse de sorts.
+  function steel(ctx,x,y,a,len,piece,echo,magic,t){
+    const {tier,form,color}=piece,edge=echo?css.A:color;
+    const c=cos(a),s=sin(a),h=magic?0:6;
+    function pt(u,v,ink,size=1){
+      ctx.fillStyle=ink;
+      ctx.fillRect(round(x+c*u-s*v)-Math.floor(size/2),round(y+s*u+c*v)-Math.floor(size/2),size,size)
+    }
+    const end=len-(form===5?5:form===7?2:0);
+    const curve=u=>form===2||form===7?sin(u*Math.PI)*(form===7?3:2):
+      form===4?sin(u*14):form===3?-1.5*u*u:0;
+    const width=[2,1,2,2,2,3,3,2][form];
+    const glint=(t*.53)%1*2.6-.4;
+    // Un passage par couche pour éviter les trous sur les diagonales.
+    for(let i=-1;i<=h;i++)pt(i,0,css.x,3);
+    for(let i=0;i<h;i++)pt(i,0,i%2?edge:css.O);
+    pt(-1,0,css.O,2);pt(-1,0,css.Q);
+    for(let pass=0;pass<4;pass++)for(let i=h;i<=end;i++){
+      const u=(i-h)/(end-h),v=curve(u);
+      const w=Math.min(width,end-i+1);
+      if(pass===0)pt(i,v,css.x,w*2+1);
+      if(pass===1)pt(i,v,edge,2*w-1);
+      if(pass===2&&w>1){
+        pt(i,v+w-1,echo?css.B:css[piece.inks[3]]);
+        if(w===3)pt(i,v+1,echo?css.y:css[piece.inks[5]])
+      }
+      if(pass===3){
+        if(w>1||i%4===0)pt(i,v-w+1,css.W);
+        if(u>.3&&u<.72&&w===3)pt(i,v,css.Q);
+        if(Math.abs(glint-u)<.06||i===end)pt(i,v,css.W)
+      }
+    }
+    if(tier>=2&&glint>.23&&glint<.91){
+      const u=h+round(glint*(end-h)),v=curve(glint);
+      for(const d of [-1,1])pt(u,v+d*(width+1),edge)
+    }
+    for(let j=-4;j<=4;j++){
+      const v=h+Math.abs(j)*(form===7?-.48:.4);
+      pt(v,j,css.M,2);pt(v,j,j%2===0?css.Q:css.O);
+      if((form===3||form===6||tier>=3)&&Math.abs(j)>2)pt(v+1,j,edge)
+    }
+    if(form===1)for(let i=0;i<10;i++)pt(3+cos(i*.32)*3,sin(i*.32)*4,css.O);
+    pt(h,0,css.M,4);pt(h,0,edge,3);pt(h,0,css.W)
+  }
+  const runes=[
+    ['..4..','.4.4.','4.5.4','.4.4.','..4..'],['.444.','4...4','4.x.4','4...4','.444.'],
+    ['..4..','.4Q4.','44E44','.4O4.','..4..'],['.44..','44...','4...W','44...','.444.'],
+    ['.....','.444.','4.E.4','.444.','.....'],['4.4.4','4.4.4','.444.','..4..','.....'],
+    ['..4..','4.4.4','.4A4.','4.4.4','..4..'],['..4..','.444.','44K44','.444.','..4..']
+  ];
+  // Les deux sceaux s’allument près des mains, même derrière l’écu. Les
+  // points d’ancrage sont mémorisés avec la pose et non avec l’objet.
+  function adornment(ctx,x,y,t,o,kit,jewels,flip,angle){
+    if(!kit.length||o.hit)return;
+    const mirror=flip?-1:1;
+    ctx.save();ctx.translate(x,y);
+    const alpha=ctx.globalAlpha*(o.echo?.64:1),time=o.reduced?0:t;
+    function spot(px,py,c,size=1,a=1){
+      ctx.fillStyle=c;ctx.globalAlpha=alpha*a;
+      ctx.fillRect(round(px)-Math.floor(size/2),round(py)-Math.floor(size/2),size,size)
+    }
+    function glow(u,v,col,a){
+      ctx.fillStyle=col;
+      for(let i=0;i<3;i++){
+        const w=4-i,h=2-i;
+        ctx.globalAlpha=alpha*a*(i+1)*.025;
+        ctx.fillRect(round(u)-w,round(v)-h,w*2+1,h*2+1);
+        ctx.fillRect(round(u)-h,round(v)-w,h*2+1,w*2+1)
+      }
+    }
+    if(kit[4]&&(o.dash||o.move)&&!o.reduced){
+      const color=o.echo?css.A:kit[4].color;
+      for(let j=0;j<4;j++){
+        const f=(t*2+j*.25)%1,d=(o.dash?30:14)*f;
+        const u=(j%2?3:-3)-cos(angle)*d,v=-1-sin(angle)*d*.67-f*5;
+        spot(u,v,color,f>.42?1:2,.77*(1-f));
+        if(f<.25)spot(u,v,css.W)
+      }
+    }
+    if(jewels[0]&&!o.reduced){
+      const [x,y]=jewels[0],pulse=Math.max(0,cos(time*4))**12;
+      if(pulse>.08){
+        const ink=o.echo?css.A:kit[2].color;
+        glow(x*mirror,y,ink,pulse);
+        spot(x*mirror,y,css.W,1,pulse);
+        for(let i of [-1,1]){
+          spot(x*mirror,y+i*2,ink,1,pulse);spot(x*mirror+i,y,css.W,1,pulse)
+        }
+      }
+    }
+    for(let j=0;j<2;j++){
+      const piece=kit[j+5];if(!piece||!jewels[j+1])continue;
+      const [px,py]=jewels[j+1],dir=j?1:-1;
+      const a=time*2.7+j*2,u=mirror*(px+dir*(8+cos(a)*2)),v=py+sin(a)*2+1;
+      const col=o.echo?css.A:piece.color;
+      glow(u,v,col,.85);
+      const rune=runes[piece.form];
+      for(let i=0;i<5;i++)for(let k=0;k<5;k++){
+        const mark=rune[i][k];
+        if(mark!=='.')spot(u+k-2,v+i-2,mark==='4'?col:css[mark],1,.85)
+      }
+      if(piece.form!==1)spot(u,v,css.W,1,.68+sin(a)*.3);
+      if(!o.reduced){
+        for(let i=0;i<3;i++)spot(u-mirror*dir*(3+i),v+cos(a-i)*1.5,col,1,(3-i)*.16)
+      }
+    }
+    ctx.restore()
+  }
   function hero(ctx,x,y,t,o={}){
     x=round(x);y=round(y);
+    if(o.reduced&&!o.move)t=0;
     let ang=o.dir??1.57,flip=cos(ang)<-.08,view=sin(ang)>.72?0:sin(ang)<-.72?2:1;
     let attack=o.attack??-1,active=attack>=0,combo=o.combo||1,dash=!!o.dash,move=!!o.move;
     let frame=Math.floor(t*(move?11:6))%8,step=active?Math.min(5,Math.floor(attack*6)):0;
     if(active||dash)frame=step;
     const blink=!active&&!move&&!dash&&t%3.8>3.67;
+    const kit=attire(o.gear);
+    const costume=kit.map(p=>p?p.color+p.form:'').join('/');
+    const spark=jewels=>adornment(ctx,x,y,t,o,kit,jewels,flip,ang);
     if(o.hero===2){
-      draw(ctx,x,y,'lyra'+[view,frame,+move,+active,step,+dash,+!!o.blue,+blink].join(''),64,flip,o.hit,o.echo,
-        ()=>lyra(view,frame,move,active,step,dash,o.blue,blink));
-      star(ctx,x,y,t,ang,attack,combo,o.echo,dash,move,flip,o.blade);
+      const jewels=draw(ctx,x,y,costume+'lyra'+[view,frame,+move,+active,step,+dash,+!!o.blue,+blink].join(''),64,flip,o.hit,o.echo,
+        ()=>lyra(view,frame,move,active,step,dash,o.blue,blink,kit));
+      spark(jewels);
+      star(ctx,x,y,t,ang,attack,combo,o.echo,dash,move,flip,o.blade,kit[0]);
       return
     }
     const blade=()=>{
+      if(kit[0]===null&&!active)return;
       ctx.save();ctx.translate(x,y-10+(dash?3:active?0:move?-1+round(sin(frame*Math.PI/4)*2):(frame===5||frame===6?1:0)));
       if(flip)ctx.scale(-1,1);
-      weapon(ctx,active?(view===1?2:0):dash?0:5,0,flip?Math.PI-ang:ang,attack,combo,o.echo,dash,o.range??(combo===3?47:40),o.blade);ctx.restore()
+      weapon(ctx,active?(view===1?2:0):dash?0:5,0,flip?Math.PI-ang:ang,attack,combo,o.echo,dash,o.range??(combo===3?47:40),o.blade,kit[0],o.reduced?0:t);ctx.restore()
     };
     const swing=active?Math.min(1,Math.max(0,(attack-.10)/.68)):0;
     const aim=(flip?Math.PI-ang:ang)+(combo===2?-1:1)*Math.sin((swing-.5)*Math.PI)*(combo===3?1.72:1.26);
     const behind=dash||view===2||(active&&sin(aim)<-.84);
     if(behind)blade();
     const knight=o.hero===1,guard=knight&&o.guard>0;
-    draw(ctx,x,y,(knight?'o':'h')+[view,frame,+move,+active,step,+dash,+!!o.blue,+blink,+guard].join(''),64,flip,o.hit,o.echo,
-      ()=>(knight?orin:neri)(view,frame,move,active,step,dash,o.blue,blink,guard));
+    const jewels=draw(ctx,x,y,costume+(knight?'o':'h')+[view,frame,+move,+active,step,+dash,+!!o.blue,+blink,+guard].join(''),64,flip,o.hit,o.echo,
+      ()=>(knight?orin:neri)(view,frame,move,active,step,dash,o.blue,blink,guard,kit));
+    spark(jewels);
     if(!behind)blade()
   }
   // Les identifiants de sauvegarde restent stables. Chaque nouvelle

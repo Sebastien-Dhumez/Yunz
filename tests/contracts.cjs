@@ -10,7 +10,7 @@ const {V,W,C,G,S}=load({}),profile=()=>load({}).Profile;
 const clone=o=>JSON.parse(JSON.stringify(o));
 const idle={x:0,y:0},fire={...idle,attack:true},dash={x:-1,y:0,dash:true};
 function start(hero=0,area=0){
-  return V.start(47,0,[],{area,hero,level:1,gear:[[0,0],[1,0],[2,0]],skill:'burst'});
+  return V.start(47,0,[],{area,hero,level:1,gear:G.snapshot(profile().data).gear,skill:'burst'});
 }
 function resume(r){
   const before=profile(),after=profile();

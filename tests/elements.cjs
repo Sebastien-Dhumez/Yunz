@@ -20,10 +20,10 @@ assert.deepEqual(keys.map(k=>L.elementKey(k)),names.concat(names));
 assert.equal(L.elementKey('speed'),null);
 
 // Ne pas confondre un effet autorisé à l'import et un effet réellement tiré.
-const rolls=new Set();
-for(let seed=1;seed<=20000;seed++){
+const rolls=new Set(),gear=G.snapshot(P.data).gear;
+for(let seed=1;seed<=60000;seed++){
  const monster={id:6,type:seed%2?'crab':'boss'};
- const r={seed,kills:6,loadout:{area:seed%5},rng:91};
+ const r={seed,kills:6,loadout:{area:seed%5,gear},rng:91};
  const o=L.roll(r,monster);
  assert(L.valid(o));
  assert.equal(r.rng,91);
@@ -32,18 +32,20 @@ for(let seed=1;seed<=20000;seed++){
    if(!keys.includes(k))continue;
    const band=limits(k);
    assert(Number.isInteger(v)&&v>=band[o.tier]&&v<band[o.tier+1]);
-   rolls.add([k,o.tier,o.id%3].join('/'))
+   rolls.add([k,o.tier,L.kind(o)].join('/'))
  }
 }
 for(const key of keys){
- for(let tier=0;tier<=4;tier++)for(let slot=0;slot<3;slot++){
+ for(let tier=0;tier<=4;tier++)for(let slot=0;slot<6;slot++){
    const k=[key,tier,slot].join('/');
    assert(rolls.has(k),'Tirage absent · '+k);
    const b=limits(key),lo=b[tier],hi=b[tier+1]-1;
    assert.deepEqual(L.range(key,tier),[lo,hi]);
    const other=keys.filter(v=>v!==key).slice(0,tier).map(v=>[v,limits(v)[tier]]);
    for(const v of [lo,hi,lo-1,hi+1,lo+.5,String(lo)]){
-     assert.equal(L.valid(piece(18+slot,[[key,v],...other])),v===lo||v===hi,k)
+     const item=piece(18+slot%3,[[key,v],...other]);
+     if(slot>=3)item.kind=slot;
+     assert.equal(L.valid(item),v===lo||v===hi,k)
    }
  }
  // Chaque effet peut être gravé puis poli, avec la bonne comparaison.
@@ -163,7 +165,7 @@ for(const [area,[attack,weak]] of areas.entries()){
  assert(G.equipFind(d,r,item.id));
  assert.deepEqual(r.stats,G.stats(C.replace(kit,item)));
  const profile=JSON.parse(P.exportJSON()),storage=new Map();
- assert.equal(profile.version,6);
+ assert.equal(profile.version,7);
  const localStorage={getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)};
  profile.data.run.stats.fire=999;
  assert(load({localStorage}).P.importJSON(JSON.stringify(profile),V.valid));
@@ -174,7 +176,7 @@ for(const [area,[attack,weak]] of areas.entries()){
    file=>file.stash[0].mods[1][0]='mist',
    file=>file.stash[0].mods[2][1]=16.5,
    file=>file.run.finds[0].mods[0][1]=999,
-   file=>file.run.loadout.gear[item.id%3][2].mods[0][1]=999
+   file=>file.run.loadout.gear[L.kind(item)][2].mods[0][1]=999
  ]){
    const broken=copy(profile);change(broken.data);
    assert(!restored.importJSON(JSON.stringify(broken),V.valid));assert.deepEqual(restored.data,d)

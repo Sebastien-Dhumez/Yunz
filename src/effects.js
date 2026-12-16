@@ -451,7 +451,7 @@ const View=(()=>{
    else{c.fillRect(x-2,y-43,5,1);c.fillRect(x,y-44,1,5)}
  }
  // Les effets du butin sont purement visuels. L’armure s’anime aux pieds,
- // la lame sur le tranchant et le talisman au-dessus du double spectral.
+ // la lame sur le tranchant et l’amulette au-dessus du double spectral.
  const signs={
    5:['..+++..','.+...+.','+..+..+','.+...+.','..+++..'],
    8:['+++++','.+.+.','..+..','.+.+.','+++++'],
@@ -931,7 +931,7 @@ const View=(()=>{
        }
      }else if(!e.played){let a=e.combo===3?1.86:1.26;c.beginPath();c.moveTo(e.x,e.y);c.arc(e.x,e.y,e.range,e.dir-a,e.dir+a);c.closePath();c.fillStyle='#44efff58';c.fill();c.strokeStyle='#cbffff';c.stroke()}
      const f=(e.age-(e.played===2?.9:.55)+(r.stars ? .09 : 0))/.31;
-     Sprites.hero(c,round(e.x),round(e.y),r.time,{dir:e.dir,hero:r.loadout.hero,echo:true,move:false,combo:e.combo,range:e.range,attack:f<0||f>1?-1:f});
+     Sprites.hero(c,round(e.x),round(e.y),r.time,{dir:e.dir,hero:r.loadout.hero,gear:r.loadout.gear,reduced:S.reduced,echo:true,move:false,combo:e.combo,range:e.range,attack:f<0||f>1?-1:f});
      c.restore();emblem(r.loadout.gear[2],e,t)
    }
    let sorted=[r,...r.enemies].sort((a,b)=>a.y-b.y);
@@ -940,7 +940,7 @@ const View=(()=>{
      if(a===r){
        shadow(x,y,12);armor(r,x,y,t);edge(r,x,y);c.save();
        if(r.ifr>0&&r.hit===0&&!r.dash&&r.time>.82&&r.time*16%2>1)c.globalAlpha=.67;
-       Sprites.hero(c,x,y,r.time,{dir:r.dir,hero:r.loadout.hero,guard:r.guard,attack:r.atk>0?1-r.atk/r.atkDur:-1,range:r.last?.range||40,combo:r.combo||1,move:r.moving,dash:r.dash>0,hit:r.hit>.1,blue:Profile.data.blue,blade:r.stats.blade});c.restore();
+       Sprites.hero(c,x,y,r.time,{dir:r.dir,hero:r.loadout.hero,gear:r.loadout.gear,reduced:S.reduced,guard:r.guard,attack:r.atk>0?1-r.atk/r.atkDur:-1,range:r.last?.range||40,combo:r.combo||1,move:r.moving,dash:r.dash>0,hit:r.hit>.1,blue:Profile.data.blue,blade:r.stats.blade});c.restore();
        // L'anneau est séparé du chapeau, y compris au sommet d'un pas.
        const crowned=Profile.data.nimbus===true,marker=crowned?y-4:y;
        if(crowned)nimbus(c,x,marker-(r.stars?46:r.loadout.hero===1?42:40)-1,t);
@@ -1018,7 +1018,7 @@ const View=(()=>{
  }
  function avatar(r){
    let a=$('avatar').getContext('2d');a.clearRect(0,0,32,32);a.save();a.scale(1.31,1.31);
-   Sprites.hero(a,12,r.stars?37:34,0,{dir:PI/2,hero:r.loadout.hero,blue:Profile.data.blue,blade:r.stats.blade,attack:-1});a.restore()
+   Sprites.hero(a,12,r.stars?37:34,0,{dir:PI/2,hero:r.loadout.hero,gear:r.loadout.gear,reduced:S.reduced,blue:Profile.data.blue,blade:r.stats.blade,attack:-1});a.restore()
  }
  return {draw,drawChest,layout,comet,embers,flash,cue,avatar,stone,nimbus,cam,get nav(){return nav},set nav(p){nav=p},clear(){petX=null;ready=false;nav=null;chain=pulse=null;fx.length=0;shake=0;$('notice').textContent='';lastText=''}}
 })();

@@ -1,5 +1,5 @@
 {
-  "version": "0.11.0",
+  "version": "0.12.0",
   "sortie": "dist/index.html",
   "ressources": [
     {
@@ -39,6 +39,7 @@
         "src/towerart.js",
         "src/forgeart.js",
         "src/elementart.js",
+        "src/fittingart.js",
         "src/itemart.js",
         "src/effects.js",
         "src/shards.js",

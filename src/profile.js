@@ -4,10 +4,10 @@
 const Profile = (() => {
   'use strict';
   // La clé de stockage reste stable, seul le schéma interne évolue.
-  const KEY = 'yunz.profile.v1', BACKUP = KEY + '.backup', VERSION = 6;
-  const SECTORS = 5, SLOTS = 3;
+  const KEY = 'yunz.profile.v1', BACKUP = KEY + '.backup', VERSION = 7;
+  const SECTORS = 5, SLOTS = 7, LEGACY = 3;
   // Comme RPG.valid, réserver les identifiants de la prochaine expédition.
-  const MAX_BASE = (Number.MAX_SAFE_INTEGER - 1000) / SLOTS;
+  const MAX_BASE = (Number.MAX_SAFE_INTEGER - 1000) / LEGACY;
   const HOUR = 3600000, LIMIT = 12 * HOUR, COSTS = [20, 30, 50, 100];
   const defaults = {
     music: .55, effects: .8, ambient: .4, muted: false, left: false,
@@ -17,7 +17,7 @@ const Profile = (() => {
     const worn = [0,1,2];
     return {
       xp: 0, magnet: 0, hero: 0, sector: 0, stars: [wins,0,0,0,0], skill: 'burst',
-      bag: worn.map(id => ({id, level: 0, locked: false})), worn, stash: []
+      bag: worn.map(id => ({id, level: 0, locked: false})), worn: [...worn,-1,-1,-1,-1], stash: []
     };
   }
   const ascent = () => ({
@@ -47,7 +47,7 @@ const Profile = (() => {
 
   function validProgress(d, sectors) {
     // Un équipement initial et un par secteur, tous de trois pièces.
-    const itemCount = SLOTS * (sectors + 1);
+    const itemCount = LEGACY * (sectors + 1);
     if (!uint(d.hero,2) || !uint(d.magnet,3) || !uint(d.xp) || !uint(d.sector,sectors-1) ||
         !Array.isArray(d.stars) || d.stars.length !== sectors || !d.stars.every(n => uint(n)) ||
         (d.sector > 0 && !d.stars[d.sector-1]) ||
@@ -55,23 +55,23 @@ const Profile = (() => {
         !Array.isArray(d.bag) || d.bag.length > itemCount ||
         !Array.isArray(d.stash) || d.stash.length > Loot.CAP ||
         !Array.isArray(d.worn) || d.worn.length !== SLOTS) return false;
-    const owned = new Set();
+    const owned = new Map();
     for (const item of d.bag) {
-      if (!obj(item) || !uint(item.id,itemCount-1) || owned.has(item.id) ||
+      if (!obj(item) || own(item,'kind') || !uint(item.id,itemCount-1) || owned.has(item.id) ||
           !uint(item.level,3) || typeof item.locked !== 'boolean') return false;
-      owned.add(item.id);
+      owned.set(item.id,item);
     }
     let last = 0;
     const ordinal = Loot.ordinal;
     for (const item of d.stash) {
       if (!Loot.valid(item) || owned.has(item.id)) return false;
-      owned.add(item.id);
+      owned.set(item.id,item);
       last = Math.max(last,ordinal(item.id));
     }
     if (last > MAX_BASE) return false;
     // Le sanctuaire équipe uniquement des objets déjà crédités.
     if (!d.worn.every((id,slot) =>
-      id === -1 || (owned.has(id) && id % SLOTS === slot))) return false;
+      id === -1 || (owned.has(id) && d.worn.indexOf(id) === slot && Loot.fits(owned.get(id),slot)))) return false;
     // Une expédition peut avoir commencé avant le recyclage d’une pièce.
     // Les identifiants des trouvailles restent réservés au-delà de cet indice.
     if (d.run !== null) {
@@ -102,7 +102,7 @@ const Profile = (() => {
           throw new Error('Clé non prise en charge');
         return value;
       });
-      if (!obj(file) || ![1,2,3,4,5,VERSION].includes(file.version) || !uint(file.savedAt) ||
+      if (!obj(file) || ![1,2,3,4,5,6,VERSION].includes(file.version) || !uint(file.savedAt) ||
           !uint(file.revision) || !obj(file.data) || !obj(file.cargo)) return null;
       const d = file.data, c = file.cargo;
       if (!own(d,'companion')) d.companion='locked';
@@ -134,6 +134,19 @@ const Profile = (() => {
       // Valider avant l’extension. Le premier schéma reçoit initialEquipment
       // ci-dessus. La réserve et l’expédition suspendue gardent leurs numéros.
       const sectors = file.version === 2 ? 3 : [3,4].includes(file.version) ? 4 : SECTORS;
+      // Les talismans restent en position 2. Les nouveaux emplacements
+      // sont vides, sans modifier les statistiques d’une partie en cours.
+      if (file.version < 7 && file.version !== 1) {
+        if (!Array.isArray(d.worn) || d.worn.length !== LEGACY) return null;
+        d.worn.push(-1,-1,-1,-1);
+      }
+      for (const list of [d.run?.loadout?.gear,d.run?.initialGear]) {
+        if (list === undefined) continue;
+        if (!Array.isArray(list)) return null;
+        if (file.version < 7 && list.length === LEGACY)
+          while (list.length < SLOTS) list.push([-1,0]);
+        if (list.length !== SLOTS) return null;
+      }
       if (!validProgress(d, sectors)) return null;
       while (d.stars.length < SECTORS) d.stars.push(0);
       // La campagne et la Tour ont chacune leur emplacement. Le moteur

@@ -67,7 +67,7 @@ const Voyage = (()=>{
    Contracts.begin(r);
    if(r.loadout){World.migrate(r);Shards.init(r);return r}
    // Une partie de la version 0.1 garde ses PV, ses tirages et sa salle en cours.
-   r.loadout={area:0,hero:0,level:1,gear:[[0,0],[1,0],[2,0]],skill:'burst'};
+   r.loadout={area:0,hero:0,level:1,gear:[[0,0],[1,0],[2,0],[-1,0],[-1,0],[-1,0],[-1,0]],skill:'burst'};
    r.stats=RPG.stats(r.loadout);r.sigil=[];r.hex=4;r.siphon=0;World.migrate(r);Shards.init(r);
    return r
  }
@@ -86,7 +86,7 @@ const Voyage = (()=>{
    if(r.loadout.hero===2)r.stars=[];
    return r
  }
- function start(seed,rank=0,last=[],loadout={area:0,level:1,gear:[[0,0],[1,0],[2,0]],skill:'burst'}){
+ function start(seed,rank=0,last=[],loadout={area:0,level:1,gear:[[0,0],[1,0],[2,0],[-1,0],[-1,0],[-1,0],[-1,0]],skill:'burst'}){
    const stats=RPG.stats(loadout),cap=(rank?110:100)+stats.hp;
    return prep({loadout:{...loadout},stats,rank,seed,rng:seed>>>0,hp:cap,maxHP:cap,time:0,uid:0,earned:0,kills:0,
    reroll:rank>=3,powers:[],previous:last.slice(),route:'',relic:false,usedEcho:false,usedWave:false,perfects:0},1)
@@ -657,7 +657,7 @@ const Voyage = (()=>{
        r.guard<0||r.guard>GUARD||r.guardCd<r.guard||r.guardCd>GUARD_CD)return false
    }else if(r.guard!==undefined||r.guardCd!==undefined)return false;
    const fromRun=g=>Loot.ordinal(g[0])>(r.loadout.lootBase??0);
-   if(r.initialGear!==undefined&&(!RPG.valid({...r.loadout,gear:r.initialGear})||r.initialGear.some(fromRun)))return false;
+   if(r.initialGear!==undefined&&(r.initialGear?.length!==r.loadout.gear.length||!RPG.valid({...r.loadout,gear:r.initialGear})||r.initialGear.some(fromRun)))return false;
    if(r.loadout.gear.some(fromRun)&&!Array.isArray(r.finds))return false;
    if(r.finds!==undefined||r.ground!==undefined){
      const finds=r.finds===undefined?[]:r.finds,ground=r.ground===undefined?[]:r.ground;
@@ -672,8 +672,8 @@ const Voyage = (()=>{
        const n=Loot.ordinal(o.id)-base;
        if(n<1||n>r.uid||seen.has(n)||!Array.isArray(r.enemies)||r.enemies.some(e=>e?.id===n))return false;
        seen.add(n);
-       const g=r.loadout.gear[o.id%3];
-       if(g[0]===o.id&&(!r.initialGear||g[2].name!==o.name||g[2].tier!==o.tier||g[1]!==0||
+       const g=r.loadout.gear.find(g=>g[0]===o.id);
+       if(g&&(!r.initialGear||g[2].kind!==o.kind||g[2].name!==o.name||g[2].tier!==o.tier||g[1]!==0||
            JSON.stringify(g[2].mods)!==JSON.stringify(o.mods)))return false
      }
    }

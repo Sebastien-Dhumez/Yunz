@@ -176,7 +176,7 @@ const ElementArt=(()=>{
    }
    c.restore()
  }
- function draw(canvas,area,hero,t,reduced=false){
+ function draw(canvas,area,hero,t,reduced=false,gear,blue=false){
    if(canvas.width!==W)canvas.width=W;
    if(canvas.height!==H)canvas.height=H;
    c=canvas.getContext('2d');c.save();c.imageSmoothingEnabled=false;
@@ -192,7 +192,7 @@ const ElementArt=(()=>{
      box((j%2?px:W-px)+sin(t*3+j)*4,py,1,1+j%2,palette[key][j%3+1])
    }
    c.save();c.translate(x,91);c.scale(1.5,1.5);
-   Sprites.hero(c,0,0,t,{hero,dir:-.16,blade:Loot.elementColors[weak],attack:t<.15||t>.84?-1:(t-.15)/.69,
+   Sprites.hero(c,0,0,t,{hero,gear,blue,reduced,dir:-.16,blade:Loot.elementColors[weak],attack:t<.15||t>.84?-1:(t-.15)/.69,
      hit:t>=1.72&&t<1.78,guard:t>1.5&&t<2.1?1:0});
    c.restore();
    Sprites.enemy(c,b,91,t,{type:'boss',sector:area,dir:Math.PI,phase:1,kind:area===4?'starfall':'slam',

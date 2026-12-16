@@ -125,8 +125,8 @@ function rejectCorruption(r){
 function runCampaign(hero,route){
   const p=load({}).P,d=p.data;
   Object.assign(d,{hero,rank:4,xp:980,wins:4,attempts:5,magnet:2,stars:[1,1,1,1,0]});
-  d.worn=[12,13,14];
-  d.bag.push(...d.worn.map(id=>({id,locked:false,level:1})));
+  d.worn.splice(0,3,12,13,14);
+  d.bag.push(...d.worn.slice(0,3).map(id=>({id,locked:false,level:1})));
   assert(G.sector(d,4));
   const r=d.run=V.start(42,d.rank,[],G.snapshot(d));
   const visits=new Set(),saved=new Set();
@@ -180,7 +180,7 @@ function runCampaign(hero,route){
     for(const id of [15,16,17])assert(G.change(d,'equip',id));
     const kit=G.snapshot(d);
     assert(G.valid(kit));
-    assert.deepEqual(kit.gear,[[15,0],[16,0],[17,0]]);
+    assert.deepEqual(kit.gear,[[15,0],[16,0],[17,0],[-1,0],[-1,0],[-1,0],[-1,0]]);
     const {attack,hp,armor,dash,spell,echo}=G.stats(kit);
     assert.deepEqual([attack,hp,armor,dash,spell,echo],[128+2*(kit.level-1),38+3*(kit.level-1),3,1,125,1.2]);
   }

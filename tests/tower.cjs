@@ -44,10 +44,11 @@ d.hero=1;d.companion='on';d.stars=[1,1,1,1,1];d.wins=5;d.sector=4;
 d.run=V.start(112,0,[],G.snapshot(d));d.attempts++;
 for(let i=0;i<60;i++)V.step(d.run,idle);
 const camp=copy(d.run),old=JSON.parse(p.exportJSON());
-old.version=5;for(const k of ['tower','nimbus','records'])delete old.data[k];
+old.version=5;old.data.worn.length=old.data.run.loadout.gear.length=3;
+for(const k of ['tower','nimbus','records'])delete old.data[k];
 assert(p.importJSON(JSON.stringify(old),V.valid));
 assert.equal(d.nimbus,false);assert.equal(d.tower,null);assert.deepEqual(d.run,camp);
-assert.equal(JSON.parse(p.exportJSON()).version,6);
+assert.equal(JSON.parse(p.exportJSON()).version,7);
 assert.equal(T.maxHP(),178);
 let total=0,time=0;
 for(const hero of [0,1,2]){

@@ -54,6 +54,10 @@
    $('swing').querySelector('i').innerHTML=UI.icon(mage?'astral':'sword');
    $('swing').setAttribute('aria-label',mage?'Tirer une étoile':'Frapper');
    $('minimap').hidden=duel||!!ascent;$('wallet').hidden=duel;$('duelClock').hidden=!duel||!!test;$('leaveTest').hidden=!test;
+   if(test){
+     $('leaveTest').textContent=test.fitting?'Tenues':'Forge';
+     $('leaveTest').setAttribute('aria-label',test.fitting?'Retour aux tenues':'Retour à la forge')
+   }
    ending=false;bannerUntil=0;$('lootBanner').hidden=true;
    $('satchel').style.removeProperty('--tone');
    seenRoom=0;$('title').hidden=true;$('battle').hidden=false;
@@ -83,7 +87,8 @@
      return
    }
    if(run.practice){
-     stop();Sound.scene(run.stage==='won'?'win':'lose');if(run.testForge)UI.forge.verdict(run);else UI.duelResult(run);return
+     stop();Sound.scene(run.stage==='won'?'win':'lose');if(run.fitting)return endTrial(run.stage==='won'?'Victoire · Duel terminé':'Défaite · Réessaie avec une autre tenue');
+     if(run.testForge)UI.forge.verdict(run);else UI.duelResult(run);return
    }
    if(run!==data.run)return;stop();if(giveUp)run.stage='lost';
    const prize=RPG.finish(data,run);
@@ -104,6 +109,12 @@
    seenRoom=0;resume();
    View.flash(id==='storm'?'Autel du sang · Défi':id==='calm'?'Voie du soin':Voyage.powers[id][0],1.2)
  }
+ function endTrial(message){
+   const fitting=run.fitting;
+   stop();run=forgeOriginRun;forgeOriginRun=null;
+   UI.home();View.layout();
+   if(fitting)UI.showFit(message);else UI.forge.restore()
+ }
  function command(key){
    if(key==='back'){if(UI.back)command(UI.back);return}
    if(key==='elements'){
@@ -122,15 +133,14 @@
      if(data.stash.some(o=>o.id===id))UI.forge.open(id);
      return
    }
-   if(key==='smithTry'){
-     const test=UI.forge.trial();
+   if(key==='smithTry'||key==='fitTry'){
+     const test=key==='fitTry'?UI.gearTrial():UI.forge.trial();
      if(!test)return;
      if(!run?.testForge)forgeOriginRun=run;
      play(null,3,null,test);return
    }
    if(key==='smithReturn'&&run?.testForge){
-     stop();run=forgeOriginRun;forgeOriginRun=null;
-     UI.home();View.layout();UI.forge.restore();return
+     endTrial();return
    }
    if(UI.mode==='smithy'){
      if(key==='smithExit'){
@@ -171,7 +181,7 @@
      if(!run||run!==data.run||!['found','finds'].includes(UI.mode))return;
      const action=dropAction[1],id=Number(dropAction[2]);
      if(action==='found'){UI.found(id);return}
-     if(UI.mode==='found'&&(action==='wear'?RPG.equipFind:RPG.restoreGear)(data,run,id)){
+     if(UI.mode==='found'&&(action==='wear'?RPG.equipFind:RPG.restoreGear)(data,run,id,UI.selectedSlot())){
        Profile.save();Sound.sfx('select');View.avatar(run);sync();
        UI.finds();UI.toast(action==='wear'?'Pièce équipée':'Équipement de départ rétabli')
      }
@@ -185,20 +195,21 @@
      }
      return
    }
-   const match=key.match(/^(area|item|equip|lock|forge|recycle|salvage)([0-9]+)$/);
+   const match=key.match(/^(area|item|equip|unequip|lock|forge|recycle|salvage)([0-9]+)$/);
    if(match){
      const cmd=match[1],id=Number(match[2]);
      if(cmd==='area'){if(RPG.sector(data,id)){Profile.save();UI.map();Sound.sfx('select')}return}
      if(cmd==='item'){UI.detail(id);return}
      if(cmd==='recycle'){UI.recycle(id);return}
      if(cmd==='salvage'&&UI.mode!=='recycle')return;
-     if(RPG.change(data,cmd,id)){
+     if(cmd==='unequip'&&UI.mode!=='manage')return;
+     if(RPG.change(data,cmd,id,['equip','unequip'].includes(cmd)?UI.selectedSlot():undefined)){
        Profile.save();Sound.sfx(cmd==='forge'?'forge':'select');
        if(cmd==='salvage'){UI.bag();UI.toast('Fragments récupérés')}
-       else{
-         UI.detail(id);
-         if(cmd==='equip')UI.toast(data.run?'Équipé pour le prochain départ':'Pièce équipée')
-       }
+       else if(cmd==='equip'||cmd==='unequip'){
+         UI.bag();
+         UI.toast((cmd==='equip'?'Pièce équipée':'Pièce retirée')+(data.run?' pour le prochain départ':''))
+       }else UI.detail(id)
      }
      return
    }
@@ -574,6 +585,10 @@
      if(!sets.low||now-drawAt>=31||!active){
        sync();View.draw(run,Math.min(.08,(now-drawAt)/1000));drawAt=now
      }
+   }else if(['bag','finds','detail','found','example','fitting'].includes(UI.mode)){
+     if(!sets.reduced&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&now-drawAt>(sets.low?83:40)){
+       UI.animateGear(now/1000);drawAt=now
+     }
    }else if(UI.mode==='smithy'||UI.mode==='elements'){
      if(!sets.reduced&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&now-drawAt>(sets.low?83:33)){
        (UI.mode==='elements'?UI.elements:UI.forge).animate(now/1000);drawAt=now
@@ -622,6 +637,7 @@
  if(location.hash==='#butin')UI.odds(2,'home');
  if(location.hash==='#comparaison')UI.demo();
  if(location.hash==='#equipement')UI.bag(0);
+ if(location.hash==='#tenues')UI.fitting();
  if(!Profile.available)UI.toast('Stockage local indisponible. Pense à exporter ta partie.');
  setInterval(()=>{Profile.heartbeat()},5000);
  requestAnimationFrame(frame)

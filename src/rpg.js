@@ -18,7 +18,7 @@ const RPG=(()=>{
    end:'Lyra dénoue le dernier fil. Pour la première fois, la grande aiguille dépasse midi. Dans les rues de Vesper, chacun découvre le bruit de la minute suivante.'}
  ];
  const heroes=['Néri','Orin','Lyra'];
- const slots=['Arme','Armure','Talisman'], items=[
+ const slots=['Arme','Armure','Amulette','Casque','Bottes','Anneau I','Anneau II'], items=[
    ['Lame de veille','Acier trempé','#ffdfb5'],['Cuirasse de novice','Cuir renforcé','#ffdaab'],['Sceau de Néri','Gravure familiale','#e8d1b3'],
    ['Épine de Vesper','+10 % de dégâts de lame','#ffe6ab'],['Cotte du Veilleur','+18 PV','#ffbd5b'],['Œil de corbeau','+25 % aux Échos','#eeab4a'],
    ['Rapière des ombres','+14 % de dégâts et frappes 10 % plus rapides','#cd99ff'],['Manteau funèbre','+20 PV et +5 PV tous les 5 ennemis','#d0a6ff'],['Sablier du prélat','Sort rechargé 20 % plus vite','#d3acfc'],
@@ -44,8 +44,19 @@ const RPG=(()=>{
  const find=(d,id)=>(id>=items.length?d.stash:d.bag)?.find(o=>o.id===id);
  const gearItem=g=>g[2]||{id:g[0],level:g[1],locked:false};
  const entry=o=>[o.id,o.level,{...o,mods:o.mods.map(pair=>pair.slice())}];
+ // Les anneaux partagent un inventaire. Respecter la main choisie
+ // et employer le premier doigt libre pour une comparaison hors du sac.
+ function slotFor(o,ids,preferred){
+   if(o.id<0)return o.slot;
+   if(Loot.kind(o)!==5)return Loot.kind(o);
+   const worn=ids.indexOf(o.id);
+   if(worn>=5)return worn;
+   if(preferred===5||preferred===6)return preferred;
+   return ids[5]>=0&&!(ids[6]>=0)?6:5
+ }
  function snapshot(d){
-   const gear=d.worn.map(id=>{
+   const gear=slots.map((_,slot)=>{
+     const id=d.worn[slot]??-1;
      const o=find(d,id);
      return o&&generated(o)?entry(o):[id,o?.level||0]
    });
@@ -54,13 +65,30 @@ const RPG=(()=>{
    const lootBase=(d.stash||[]).reduce((n,o)=>Math.max(n,Loot.ordinal(o.id)),0);
    return{area:d.sector,hero:d.hero??0,magnet:d.magnet??0,level:progression(d.xp).level,skill:d.skill,gear,...(lootBase?{lootBase}:{})}
  }
+ // Sept tirages de la même rareté. Les numéros restent locaux à cet
+ // essayage, sans réserver ni modifier une pièce dans la sauvegarde.
+ const swatches=[
+   [587,197,193,20,5,91,57],
+   [101,80,27,101,0,54,217],
+   [340,563,131,722,1035,7,339],
+   [154,1212,380,1336,269,613,3043],
+   [1065,9173,1053,16133,1625,357,671]
+ ];
+ function outfit(hero=0,variant=4){
+   const loadout={area:0,hero,level:1,gear:[],skill:'burst'};
+   loadout.gear=swatches[variant].map((seed,i)=>{
+     const o=Loot.roll({seed,kills:6,loadout:{area:0,gear:slots}},{id:i+1,type:'crab'});
+     return entry(o)
+   });
+   return loadout
+ }
  function valid(s){
    return !!s&&isSector(s.area)&&(s.hero===undefined||isHero(s.hero))&&['burst','nova'].includes(s.skill)&&Number.isInteger(s.level)&&s.level>=1&&s.level<=20&&
     (s.lootBase===undefined||Number.isSafeInteger(s.lootBase)&&s.lootBase>=0&&s.lootBase<=(Number.MAX_SAFE_INTEGER-1000)/3)&&
-    Array.isArray(s.gear)&&s.gear.length===3&&s.gear.every((g,i)=>{
+    Array.isArray(s.gear)&&[3,slots.length].includes(s.gear.length)&&s.gear.every((g,i)=>{
       if(!Array.isArray(g)||!Number.isSafeInteger(g[0])||![0,1,2,3].includes(g[1]))return false;
-      if(g[0]===-1)return g.length===2;
-      if(g[0]<0||g[0]%3!==i)return false;
+      if(g[0]===-1)return g.length===2&&g[1]===0;
+      if(g[0]<0||!Loot.fits(gearItem(g),i)||s.gear.some((other,j)=>j<i&&other[0]===g[0]))return false;
       if(g[0]<items.length)return g.length===2;
       return g.length===3&&Loot.valid(g[2])&&g[2].id===g[0]&&g[2].level===g[1]
     })
@@ -70,6 +98,10 @@ const RPG=(()=>{
    const result={blade:items[w]?.[2]||Loot.colors[s.gear[0][2]?.tier]||'#fff3cb',attack:100+2*l+a*4+({3:10,6:14,9:20,12:25,15:28}[w]||0),
     hp:l*3+b*6+({4:18,7:20,10:30,13:35,16:38}[v]||0),spell:100+c*7+(t===17?25:0),speed:(w===6||w===12) ? .9 : 1,leech:w===9,
     heal:v===7?11:v===13?14:6,armor:v===16?3:v===10?2:0,echo:(t===5?1.25:t===11?1.35:t===14?1.4:1)+(w===15?.2:0),cd:(t===8||t===14) ? .8 : 1,dash:t===11||t===17?1:1.25};
+   const level=i=>s.gear[i]?.[0]>=0?s.gear[i][1]:0;
+   result.hp+=level(3)*4;
+   result.dash*=1-level(4)*.03;
+   result.echo+=(level(5)+level(6))*.04;
    return Loot.apply(result,s.gear)
  }
  const isSector=i=>Number.isInteger(i)&&i>=0&&i<sectors.length;
@@ -78,11 +110,20 @@ const RPG=(()=>{
  const unlocked=(d,i)=>isSector(i)&&(i===0||d.stars[i-1]>0);
  function sector(d,i){if(d.run||!unlocked(d,i))return false;d.sector=i;return true}
  const label=o=>(generated(o)?Loot.title(o):items[o.id][0])+(o.level?' +'+o.level:'');
- const upgradeText=(o,n=o.level,hero)=>['+'+(4*n)+(hero===2?' % tir':' % lame'),'+'+(6*n)+' PV','+'+(7*n)+' % sort'][o.id%3];
+ const upgradeText=(o,n=o.level,hero)=>['+'+(4*n)+(hero===2?' % tir':' % lame'),'+'+(6*n)+' PV','+'+(7*n)+' % sort','+'+(4*n)+' PV','−'+(3*n)+' % recharge esquive','+'+(4*n)+' % Échos'][Loot.kind(o)];
  const salvage=o=>generated(o)?Loot.salvage(o):[4,12,22,32,42,52][Math.floor(o.id/3)]+5*o.level;
- function change(d,action,id){
+ function change(d,action,id,slot){
    const o=find(d,id);if(!o)return false;
-   if(action==='equip')d.worn[id%3]=id;
+   if(action==='equip'){
+     slot??=slotFor(o,d.worn);
+     if(!Loot.fits(o,slot)||d.worn.some((v,i)=>v===id&&i!==slot))return false;
+     while(d.worn.length<slots.length)d.worn.push(-1);
+     d.worn[slot]=id
+   }else if(action==='unequip'){
+     const at=d.worn.indexOf(id);
+     if(at<0||slot!==undefined&&at!==slot)return false;
+     d.worn[at]=-1
+   }
    else if(action==='lock')o.locked=!o.locked;
    else if(action==='forge'){
      if(o.level>=3||d.shards<forgeCosts[o.level])return false;
@@ -95,9 +136,12 @@ const RPG=(()=>{
    return true
  }
  const recycleList=d=>d.stash.filter(o=>o.tier<=1&&!o.locked&&!o.level&&!d.worn.includes(o.id)&&!d.run?.loadout?.gear.some(g=>g[0]===o.id));
- function canWear(d,r,id){
+ function canWear(d,r,id,slot){
    if(!r||d.run!==r||r.practice||r.stage!=='combat'||!r.finds?.some(o=>o.id===id))return false;
-   const reserved=r.loadout.gear.filter(([w],slot)=>slot!==id%3&&r.finds.some(o=>o.id===w)).length;
+   const item=r.finds.find(o=>o.id===id),ids=r.loadout.gear.map(g=>g[0]);
+   slot??=slotFor(item,ids);
+   if(!Loot.fits(item,slot)||slot>=ids.length||ids.some((v,i)=>v===id&&i!==slot))return false;
+   const reserved=ids.filter((w,i)=>i!==slot&&r.finds.some(o=>o.id===w)).length;
    return (d.stash?.length||0)+reserved<Loot.CAP
  }
  function switchGear(r,slot,gear){
@@ -108,22 +152,22 @@ const RPG=(()=>{
    r.hp=Math.min(r.hp,r.maxHP);
    return true
  }
- function equipFind(d,r,id){
-   if(!canWear(d,r,id))return false;
+ function equipFind(d,r,id,slot){
+   if(!canWear(d,r,id,slot))return false;
    const o=r.finds.find(o=>o.id===id);
    if(!Loot.valid(o))return false;
    r.initialGear??=r.loadout.gear;
-   return switchGear(r,id%3,entry(o))
+   return switchGear(r,slot??slotFor(o,r.loadout.gear.map(g=>g[0])),entry(o))
  }
  function restoreGear(d,r,id){
-   const slot=id%3;
-   if(!r||d.run!==r||r.stage!=='combat'||!r.initialGear||r.loadout.gear[slot][0]!==id||!r.finds?.some(o=>o.id===id))return false;
+   const slot=r?.loadout?.gear.findIndex(g=>g[0]===id)??-1;
+   if(slot<0||d.run!==r||r.stage!=='combat'||!r.initialGear||r.loadout.gear[slot][0]!==id||!r.finds?.some(o=>o.id===id))return false;
    return switchGear(r,slot,r.initialGear[slot])
  }
  function storeFinds(d,r,reward){
    if(!r.finds?.length)return;
    d.stash??=[];
-   const equipped=o=>r.loadout.gear[o.id%3][0]===o.id;
+   const equipped=o=>r.loadout.gear.some(g=>g[0]===o.id);
    // Les anciennes pièces ne sont jamais sacrifiées pour faire de la place.
    // Réserver d’abord les objets portés, puis les trouvailles les plus rares.
    const finds=r.finds.slice().sort((a,b)=>Number(equipped(b))-Number(equipped(a))||b.tier-a.tier);
@@ -131,8 +175,8 @@ const RPG=(()=>{
      if(find(d,o.id))continue;
      if(d.stash.length>=Loot.CAP){reward.scrap+=salvage(o);continue}
      d.stash.push(o);reward.finds.push(o.id);
-     const slot=o.id%3;
-     if(equipped(o)&&d.worn[slot]===r.initialGear?.[slot][0])d.worn[slot]=o.id
+     const slot=r.loadout.gear.findIndex(g=>g[0]===o.id);
+     if(slot>=0&&(d.worn[slot]??-1)===r.initialGear?.[slot][0])change(d,'equip',o.id,slot)
    }
    reward.extra+=reward.scrap
  }
@@ -161,5 +205,5 @@ const RPG=(()=>{
    if(reward.familiar)d.companion='on';
    d.run=null;d.shards+=Shards.total(r)+reward.contracts+reward.extra;return reward
  }
- return {recycleList,generated,find,gearItem,canWear,equipFind,restoreGear,sectors,isSector,heroes,isHero,hero,items,lyraTraits,slots,quality,forgeCosts,salvage,progression,stats,snapshot,valid,sector,unlocked,change,label,upgradeText,finish}
+ return {outfit,slotFor,recycleList,generated,find,gearItem,canWear,equipFind,restoreGear,sectors,isSector,heroes,isHero,hero,items,lyraTraits,slots,quality,forgeCosts,salvage,progression,stats,snapshot,valid,sector,unlocked,change,label,upgradeText,finish}
 })();

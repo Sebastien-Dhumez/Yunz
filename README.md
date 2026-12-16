@@ -1,8 +1,31 @@
-# Yunz 0.11.0 · Les Cendres de Vesper
+# Yunz 0.12.0 · Les Cendres de Vesper
+
+## Les sept emplacements
+
+Ouvrir **Sanctuaire → Équipement** ou ajouter `#equipement` à l’adresse du jeu. Néri, Orin et Lyra partagent leur équipement. Les pièces portées suivent les mouvements du héros en combat. Pour essayer des tenues sans modifier la partie, ouvrir `#tenues`.
+
+Au départ, le héros porte une arme, une armure et une amulette. Les monstres de campagne peuvent aussi laisser un casque, des bottes et des anneaux. Il faut deux anneaux distincts pour remplir **Anneau I** et **Anneau II**. Pour garder le premier anneau en place, sélectionner le second emplacement avant de comparer ou d’équiper une nouvelle bague.
+
+| Emplacement | Bonus par rang de renforcement |
+| --- | --- |
+| Arme | +4 % de dégâts de lame ou de tir |
+| Armure | +6 PV maximum |
+| Amulette | +7 % de dégâts de sort |
+| Casque | +4 PV maximum |
+| Bottes | −3 % de recharge de l’esquive |
+| Anneau I et Anneau II | +4 % de dégâts des Échos par anneau |
+
+Les trois rangs coûtent successivement 15, 35 et 70 fragments par pièce. Deux anneaux renforcés à +3 apportent ensemble +24 % aux Échos, en plus de leurs effets propres.
+
+### Essayage et comparaison
+
+Dans le sac, toucher le personnage pour examiner sa propre tenue ou **Tenues** pour essayer les cinq ensembles de démonstration. Changer de héros ou de pose, puis toucher une icône pour masquer ou remettre la pièce correspondante. Depuis le sanctuaire, **Duel gratuit** permet de combattre le gardien du secteur avec cette tenue, sans gain ni dépense. Le bouton **Tenues** ramène à l’essayage. La partie en cours et la Tour ne changent pas.
+
+Pour un nouvel objet de la réserve ou du butin, choisir **Aperçu** dans la comparaison pour voir les deux silhouettes animées côte à côte. Sélectionner **Anneau I** ou **Anneau II** pour comparer avec la bonne pièce. **Équiper maintenant** en expédition change immédiatement le héros sans le soigner. Au sanctuaire, la commande **Retirer** renvoie la pièce dans la réserve ou la collection.
 
 ## Les cinq éléments
 
-Ouvrir **Sanctuaire → Éléments** ou ajouter `#elements` à l’adresse du jeu pour consulter les bonus cumulés des trois pièces et les affinités des secteurs. Pour préparer les Forges de l’Éclipse, privilégier la résistance au feu et les dégâts d’eau.
+Ouvrir **Sanctuaire → Éléments** ou ajouter `#elements` à l’adresse du jeu pour consulter les bonus cumulés de l’équipement et les affinités des secteurs. Pour préparer les Forges de l’Éclipse, privilégier la résistance au feu et les dégâts d’eau.
 
 | Secteur | Attaques ennemies | Faiblesse des ennemis |
 | --- | --- | --- |
@@ -14,9 +37,9 @@ Ouvrir **Sanctuaire → Éléments** ou ajouter `#elements` à l’adresse du je
 
 **Dégâts.** Les bonus des cinq éléments s’additionnent sur les frappes, les tirs, les Échos et les sorts. La faiblesse du secteur multiplie uniquement le bonus correspondant par 1,5. Aux Forges, +10 % d’eau et +8 % de vent donnent donc +23 % de dégâts. Le jeu arrondit le résultat final à l’entier le plus proche.
 
-**Résistances.** Les résistances des trois pièces s’additionnent par élément, jusqu’à 75 %. Après l’armure, seule la résistance à l’attaque du secteur réduit les dégâts. Aux Forges, 25 % de résistance au feu ramènent un coup de 20 à 15 PV. Un coup qui touche inflige au moins 1 PV.
+**Résistances.** Les résistances des sept emplacements s’additionnent par élément, jusqu’à 75 %. Après l’armure, seule la résistance à l’attaque du secteur réduit les dégâts. Aux Forges, 25 % de résistance au feu ramènent un coup de 20 à 15 PV. Un coup qui touche inflige au moins 1 PV.
 
-Chaque effet tiré sur une pièce de butin a **35 % de chances** d’être élémentaire. Parmi ces effets, les armes favorisent les dégâts (70 %) et les armures la résistance (70 %). Les talismans répartissent les deux à parts égales. Les dix effets sont possibles sur chaque type de pièce. Une pièce peut cumuler dégâts et résistance du même élément, sans répéter un effet.
+Chaque effet tiré sur une pièce de butin a **35 % de chances** d’être élémentaire. Parmi les effets élémentaires, 70 % renforcent les dégâts sur les armes et les anneaux. Sur les armures et les casques, 70 % renforcent une résistance. Les amulettes et les bottes répartissent les deux à parts égales. Les dix effets sont possibles sur chaque type de pièce. Une pièce peut cumuler dégâts et résistance du même élément, sans répéter un effet.
 
 | Rareté | Effets par pièce | Dégâts par élément tiré | Résistance par élément tiré |
 | --- | ---: | ---: | ---: |
@@ -134,7 +157,7 @@ Chaque contrat réussi rapporte sa prime une seule fois au bilan, même en cas d
 
 Depuis l’accueil, ouvrir **Grimoire → Comparer deux pièces** ou ajouter `#comparaison` à l’adresse au lancement. Les flèches permettent d’essayer trois exemples sans modifier l’équipement du héros. **Mon équipement** ouvre le sac du sanctuaire, également accessible avec `#equipement`.
 
-1. Choisir **Armes**, **Armures** ou **Talismans**. La pièce portée reste en haut. Les flèches ↑ et ↓ comptent les caractéristiques améliorées et dégradées par chaque remplacement.
+1. Choisir un emplacement. La comparaison prend pour référence la pièce qui y est portée. Les flèches ↑ et ↓ comptent les caractéristiques améliorées et dégradées par chaque remplacement.
 2. Trier par rareté, date d’obtention ou nom. Filtrer par élément pour trouver les pièces qui augmentent les dégâts ou la résistance de cet élément. Le filtre **Sans perte** garde les pièces qui améliorent au moins une caractéristique sans en dégrader une autre. Le sanctuaire propose aussi le filtre **Protégées**.
 3. Toucher une pièce. **Sur le héros** affiche uniquement les changements dans les colonnes **Avant**, **Après** et **Écart**. Passer de 114 % à 121 % représente un gain de 7 points. Une recharge plus courte est aussi un gain. **Effets des pièces** présente les bonus de chaque objet, forge comprise.
 
@@ -142,7 +165,7 @@ Au **Sanctuaire → Équipement**, **Équiper** prépare le prochain départ. **
 
 ## Butin de Vesper
 
-Chaque monstre vaincu en campagne peut laisser une arme, une armure ou un talisman. La pièce reste sur place avec une lueur et un faisceau dont la couleur dépend de sa rareté. Les losanges sous la pièce indiquent son nombre d’effets. S’approcher pour l’attirer en spirale. Elle rejoint le sac au contact du héros.
+Chaque monstre vaincu en campagne peut laisser une pièce. Les six types ont la même probabilité d’apparaître, avec huit modèles par type. Une lueur et un faisceau de couleur indiquent la rareté de la pièce au sol. Les losanges sous la pièce indiquent son nombre d’effets. S’approcher pour l’attirer en spirale. Elle rejoint le sac au contact du héros.
 
 Entre deux lieux, toucher la mini-carte puis sélectionner une pièce dans la liste **Équipement au sol** pour marcher jusqu’à elle. Le stick interrompt la marche. Les étoiles indiquent les pièces qui attendent sur le terrain. Elles restent disponibles pendant l’expédition, même en changeant de lieu ou en reprenant une sauvegarde.
 
@@ -208,7 +231,7 @@ Le reliquaire s’ouvre après la première salle. Il recueille un fragment par 
 
 La progression est locale à chaque navigateur et adresse. Pour changer d’appareil ou passer du fichier HTML au site, choisir **Réglages → Exporter** dans la version de départ, puis **Réglages → Importer** dans la nouvelle. Vérifier le fichier avant de confirmer le remplacement.
 
-La version 0.11.0 reprend les sauvegardes des versions 0.1 à 0.10.0. Les anciennes pièces conservent leurs effets. Les bonus élémentaires et les retouches sont enregistrés sur les pièces dans le schéma 6 existant. Celui-ci conserve la campagne, les contrats, Corvin, les identifiants du butin, l’ascension en cours, les records de chaque héros et le choix d’afficher le Nimbe.
+La version 0.12.0 reprend les sauvegardes de la 0.1 à la 0.11.0. Le schéma 7 ajoute quatre emplacements vides au sanctuaire et dans la campagne en cours. Les anciens talismans deviennent des amulettes. Chaque objet conserve son identifiant, ses effets et ses retouches. Les contrats, Corvin, l’ascension en cours, les records et le Nimbe sont conservés. La Tour garde son équipement de prêt.
 
 Les étoiles de Lyra en vol poursuivent leur trajectoire à la reprise sans toucher une seconde fois les mêmes adversaires. Les équipements déjà ramassés dans une partie en cours restent dans le sac. Un combat suspendu conserve ses vagues. Les nouvelles hordes arrivent au lieu suivant. La reprise conserve aussi les cristaux et les équipements au sol ou en vol et les cartes déjà tirées, même depuis un ancien écran de choix. Les versions antérieures à la 0.6.3 ne reconnaissent pas Lyra. Certains navigateurs refusent le stockage des fichiers locaux. Utiliser alors l’export manuel avant de fermer.
 
@@ -234,7 +257,7 @@ Utiliser Node.js 20 ou plus récent. Aucun paquet à télécharger. Depuis la ra
 sh tools/check.sh
 ```
 
-Les 18 suites de tests comprennent `node tests/elements.cjs` pour les cinq éléments. Sous Windows, exécuter les commandes Node de `tools/check.sh` une par une. Pour tester la Forge des braises, lancer `node tests/reforge.cjs`. Pour la Tour, lancer `node tests/towerbattle.cjs` puis `node tests/tower.cjs`. Pour une simple reconstruction, `node tools/build.mjs` suffit. Le script historique `python3 tools/build.py` reproduit également le document. Le résultat est `dist/index.html`. Pour examiner les tailles d’écran, copier ce fichier sous le nom `tests/play.html` puis ouvrir `tests/mobile.html`. Le simulateur facultatif `tests/economie.html` est indépendant. Il ne modifie aucun profil et ne déclenche aucun achat.
+Pour vérifier l’équipement, lancer `node tests/gear.cjs` pour les sept emplacements, `node tests/armory.cjs` pour les parcours du sac et `node tests/elements.cjs` pour les cinq éléments. Sous Windows, exécuter les commandes Node de `tools/check.sh` une par une. Pour tester la Forge des braises, lancer `node tests/reforge.cjs`. Pour la Tour, lancer `node tests/towerbattle.cjs` puis `node tests/tower.cjs`. Pour une simple reconstruction, `node tools/build.mjs` suffit. Le script historique `python3 tools/build.py` reproduit également le document. Le résultat est `dist/index.html`. Pour examiner les tailles d’écran, copier ce fichier sous le nom `tests/play.html` puis ouvrir `tests/mobile.html`. Le simulateur facultatif `tests/economie.html` est indépendant. Il ne modifie aucun profil et ne déclenche aucun achat.
 
 - `src/world.js` décrit les lieux et les trajets. `src/terrain.js`, `src/monuments.js` et `src/atlas.js` dessinent le paysage et les cartes.
 - `src/voyage.js` gère les combats, les tirages par graine et les choix de salle à 60 pas par seconde.
@@ -248,7 +271,7 @@ Les 18 suites de tests comprennent `node tests/elements.cjs` pour les cinq élé
 - `src/raven.js` dessine les corbeaux dorés et Corvin.
 - `src/audio.js` synthétise musique, ambiances et bruitages via Web Audio.
 - `src/main.js` traite les commandes, les écrans et le rendu. `src/ui.js` contient les menus et le bestiaire.
-- `src/profile.js` gère le reliquaire et la sauvegarde locale de schéma 6 sous la clé historique `yunz.profile.v1`, avec copie de secours.
+- `src/profile.js` gère le reliquaire et la sauvegarde locale de schéma 7 sous la clé historique `yunz.profile.v1`, avec copie de secours.
 - `assets/manifest.json` décrit les ressources. La licence de la police Nunito est incluse dans le dossier.
 
 Cette version est un prototype solo. Il n’y a ni compte de jeu, ni synchronisation en ligne, ni paiement, ni publicité intégrée.

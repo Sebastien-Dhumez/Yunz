@@ -1,3 +1,10 @@
+# Yunz 0.12.0 · Les sept emplacements
+
+- Le héros peut porter un casque, une armure, des bottes, deux anneaux distincts, une amulette et une arme. Les anciens talismans gardent leurs effets dans l’emplacement d’amulette.
+- Les pièces suivent les mouvements de Néri, Orin et Lyra. Le sac s’ouvre via `#equipement`. L’essayage `#tenues` laisse la progression intacte.
+- Le butin passe à 48 modèles répartis entre six types. Chaque anneau se compare et se remplace séparément. Les résistances cumulées restent plafonnées à 75 % par élément.
+- Le schéma 7 reprend les schémas 1 à 6 avec quatre emplacements vides supplémentaires. La Tour conserve son équipement de prêt.
+
 # Yunz 0.11.0 · Les cinq éléments
 
 - Les armes, armures et talismans de butin peuvent offrir des dégâts et des résistances au feu, à l’eau, à la terre, au vent et à la foudre. Le nombre d’effets reste lié à la rareté.

@@ -1,6 +1,6 @@
 # Yunz · Les Cendres de Vesper
 
-**Brief de développement à partir de la version 0.11.0**
+**Brief de développement à partir de la version 0.12.0**
 
 Tu poursuis un hack’n’slash roguelite jouable sur navigateur mobile. Lis le README, lance les tests, puis repars des sources existantes. Prends en charge la conception, la programmation, les graphismes, les animations, les effets visuels, les bruitages, la composition musicale, l’interface et l’équilibrage. Travaille en français. Préserve les profils et les expéditions en cours. L’objectif à terme est une sortie sur Google Play et l’App Store. Attends une demande explicite pour engager une publication sur les stores ou activer des transactions.
 
@@ -78,7 +78,7 @@ Pour la Tisseuse, fige les marques rouges au début de l’attaque. Utilise la m
 
 Le Brasier agit devant le héros. La Nova funèbre touche les ennemis dans toutes les directions. Six pouvoirs modifient ces combats. Double spectral rejoue le coup une seconde fois, Marque impie amplifie les dégâts suivants, Foudre noire relie les ennemis proches, Pacte vermeil soigne une esquive parfaite, Lame sépulcrale allonge la troisième frappe et Poigne du vide rapproche les cibles. Suggère les synergies au deuxième choix. L’Autel du sang donne une horde supplémentaire, un tirage d’équipement et la Griffe du spectre qui renforce les Échos de 15 %.
 
-Une arme, une armure et un talisman composent l’équipement. Trois pièces communes sont fournies au départ. Chaque secteur ajoute trois pièces à trouver. Garantir un tirage dès la fin de la deuxième salle, un autre à la victoire, et convertir les doublons en fragments quand la collection du secteur est complète. Le renforcement coûte successivement 15, 35 et 70 fragments par pièce. Le joueur peut protéger ses pièces. Exclure les objets équipés, protégés ou initiaux du recyclage.
+Fournir au départ une arme, une armure et une amulette. Chaque secteur ajoute trois pièces à trouver. Garantir un tirage dès la fin de la deuxième salle, un autre à la victoire, et convertir les doublons en fragments quand la collection du secteur est complète. Le renforcement coûte successivement 15, 35 et 70 fragments par pièce. Le joueur peut protéger ses pièces. Exclure les objets équipés, protégés ou initiaux du recyclage.
 
 ### Équipements aléatoires depuis la 0.6.0
 
@@ -102,9 +102,15 @@ Afficher le prix du README et comparer le héros portant la même pièce avant e
 
 ### Les cinq éléments depuis la 0.11.0
 
-Sur les armes, armures et talismans de butin, tirer aussi des dégâts et des résistances au feu, à l’eau, à la terre, au vent et à la foudre. Garder les plages du README, le nombre d’effets par rareté et l’absence de doublons. Conserver les pièces existantes. Afficher les cumuls et les affinités dans **Sanctuaire → Éléments** et `#elements`. Permettre le filtrage par élément et la comparaison de chaque bonus dans le sac.
+Sur les six types de butin, tirer aussi des dégâts et des résistances au feu, à l’eau, à la terre, au vent et à la foudre. Garder les plages du README, le nombre d’effets par rareté et l’absence de doublons. Conserver les pièces existantes. Afficher les cumuls et les affinités dans **Sanctuaire → Éléments** et `#elements`. Permettre le filtrage par élément et la comparaison de chaque bonus dans le sac.
 
-Additionner les bonus de dégâts sur les frappes, les tirs, les Échos et les sorts. Multiplier par 1,5 le seul bonus qui exploite la faiblesse du secteur avant l’arrondi final. Cumuler la résistance à l’élément des attaques ennemies sur les trois pièces, jusqu’à 75 %. L’appliquer après l’armure et garder au moins 1 PV de dégâts par coup reçu.
+Additionner les bonus de dégâts sur les frappes, les tirs, les Échos et les sorts. Multiplier par 1,5 le seul bonus qui exploite la faiblesse du secteur avant l’arrondi final. Cumuler la résistance à l’élément des attaques ennemies sur les sept emplacements, jusqu’à 75 %. L’appliquer après l’armure et garder au moins 1 PV de dégâts par coup reçu.
+
+### Les sept emplacements depuis la 0.12.0
+
+Proposer une arme, une armure, une amulette, un casque, des bottes et deux anneaux distincts. Les quatre nouveaux emplacements commencent vides. Tirer les six types de butin à chances égales, avec huit modèles par type. Conserver les plages de rareté, les probabilités élémentaires et les bonus de renforcement du README. Comparer et remplacer chaque anneau indépendamment, au sanctuaire et pendant une expédition.
+
+Montrer les pièces portées sur Néri, Orin et Lyra. Ancrer les objets aux poses de marche, d’attaque et d’esquive. Garder les effets visibles sans masquer les attaques ennemies. Reprendre en combat la tenue de l’expédition en cours. Permettre l’essayage via `#tenues` sans modifier le profil.
 
 ## 6. Progression
 
@@ -187,7 +193,7 @@ Enregistre séparément le profil permanent, la partie en cours et les préfére
 
 Permets d’exporter et d’importer une sauvegarde de test au format JSON pour changer d’environnement. Valide les données avant import et préserve la sauvegarde précédente si le fichier est invalide. Si le navigateur refuse le stockage, préviens le joueur, garde la partie en mémoire et propose l’export. Ne promets pas une sauvegarde entre deux aperçus hébergés à des adresses différentes.
 
-Le schéma 6 sépare la campagne et l’ascension en cours. Préserve la migration des schémas 1 à 5, les cinq secteurs, les contrats et le choix d’afficher Corvin. Réserve les identifiants 0 à 17 aux pièces de collection. Garde les identifiants du butin généré à partir de 18, y compris dans les sauvegardes antérieures.
+Le schéma 7 conserve séparément la campagne et l’ascension en cours. Migre les schémas 1 à 6 en gardant les anciens talismans comme amulettes et en ajoutant quatre emplacements vides aux équipements de campagne. Garde l’équipement de prêt de la Tour, les cinq secteurs, les contrats et le choix d’afficher Corvin. Réserve les identifiants 0 à 17 aux pièces de collection. Garde les identifiants du butin généré à partir de 18, y compris dans les sauvegardes antérieures.
 
 ### Dossier de reprise pour Codex
 
@@ -221,6 +227,7 @@ Lors du passage dans Codex, commence par reproduire le lancement, exécuter les 
 | 0.9.0 · La Tour des Échos | Ascension sans fin, règles par étage, records et Nimbe | Chaque héros peut jouer le même défi. La reprise conserve les deux parties sans doubler les gains. |
 | 0.10.0 · La Forge des braises | Gravure, polissage et essai contre le Veilleur | Le duel laisse les deux parties intactes. Seule la confirmation applique la retouche. |
 | 0.11.0 · Les cinq éléments | Dégâts et résistances, affinités par secteur, filtres et forge | Les valeurs affichées correspondent au combat. Les anciennes pièces conservent leurs effets. |
+| 0.12.0 · Les sept emplacements | Nouveaux objets, deux anneaux, équipement animé et essayage | Les sept pièces restent distinctes après reprise et suivent les mouvements de chaque héros. |
 | Alpha mobile | Commandes peaufinées, synchronisation, progression étendue, premiers paquets Android et iOS | Tests de reprise, de stabilité, de consommation et d’accessibilité sur appareils réels |
 | Bêta | Campagne complète, équilibrage, localisation, économie et intégrations en environnement de test | Les achats, les refus, les interruptions et les restaurations ont été éprouvés |
 | 1.0 | Versions candidates, pages de présentation, assistance et suivi des incidents | Validation humaine des versions et des informations de publication avant envoi |
@@ -248,7 +255,8 @@ Exécute les tests disponibles et indique le résultat réel. En l’absence d�
 | Cristaux | Vérifie avec `node tests/shards.cjs` les portées, les deux sorts et la reprise en plein vol sans double gain. |
 | Comparaison | Vérifie les écarts avec `node tests/compare.cjs` et les parcours du sac au sanctuaire et en expédition avec `node tests/armory.cjs`. |
 | Éléments | Vérifie les dix effets, les cumuls, les affinités et la reprise avec `node tests/elements.cjs`. |
-| Forge des braises | Lancer `node tests/reforge.cjs`. Vérifier les cinq raretés, le double appui et l’import des pièces retouchées au schéma 6. |
+| Forge des braises | Lancer `node tests/reforge.cjs`. Vérifier les cinq raretés, le double appui et l’import des pièces retouchées. |
+| Équipement | Lancer `node tests/gear.cjs`. Contrôler les deux anneaux, la reprise des sept emplacements et l’affichage des tenues sur les trois héros. |
 | Sanctuaire | Les rangs 1 à 3 coûtent ensemble 100 fragments. L’achat est enregistré une seule fois, même après un double appui. |
 | Absence | Vérifie 0 min, 90 min, 8 h et 36 h, l’horloge reculée, deux collectes rapprochées et la reprise après fermeture. |
 | Affichage et son | Teste notamment 360 × 800 et 844 × 390 en pixels CSS. Aucun bouton essentiel masqué, aucun son doublé après trois mises en pause. |
