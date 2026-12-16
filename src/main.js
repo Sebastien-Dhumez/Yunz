@@ -15,7 +15,21 @@
    keys.clear();pointers.clear();tap=dash=wave=false;clearStick();
    Object.values(ids).forEach(id=>$(id).classList.remove('pressed'))
  }
- function stop(){active=false;release();acc=0;View.nav=null}
+ function stop(){active=false;release();acc=0}
+ function restoreGuide(){
+   if(!run.travel||run.guide===undefined){View.nav=null;return}
+   const chest=run.guide===-1?null:run.guide;
+   if(!View.nav||View.nav.chest!==chest)View.nav=World.guide(run,chest)
+ }
+ function guide(target){
+   if(!run?.travel)return;
+   if(target===undefined){delete run.guide;View.nav=null}
+   else{run.guide=target;restoreGuide()}
+   Profile.save()
+ }
+ function rememberCards(){
+   if(run.room===3&&run.cards.length)data.lastTrio=run.cards.slice()
+ }
  function music(){Sound.scene(run.room===5&&!run.travel?(run.phase===2?'rage':'boss'):'sea')}
  function play(){
    stop();UI.hide();
@@ -24,14 +38,14 @@
      data.run=Voyage.start(a[0],data.rank,data.lastTrio,RPG.snapshot(data));data.attempts++;
    }
    run=data.run;seenRoom=0;$('title').hidden=true;$('battle').hidden=false;
-   View.clear();View.avatar(run);
+   View.clear();restoreGuide();rememberCards();View.avatar(run);
    $('cast').querySelector('i').innerHTML=UI.icon(run.loadout.skill==='nova'?'nova':'fire');
    $('cast').setAttribute('aria-label',run.loadout.skill==='nova'?'Nova funèbre':'Brasier');
    if(!run.age&&run.room===1)View.flash(RPG.sectors[run.loadout.area].name);sync();View.layout();View.draw(run,.1);Profile.save();music();
-   if(run.stage==='combat'){active=true;t0=performance.now()}else UI.reward()
+   active=true;t0=performance.now()
  }
  function pause(){if(!active)return;stop();Sound.scene('quiet');Profile.save();UI.pause()}
- function resume(){if(!run)return;UI.hide();release();music();View.layout();active=true;t0=performance.now();acc=0}
+ function resume(){if(!run)return;UI.hide();release();restoreGuide();music();sync();active=true;t0=performance.now();acc=0}
  function home(){stop();Profile.save();run=null;UI.home();View.layout()}
  function finish(giveUp=false){
    if(!run||!data.run)return;stop();if(giveUp)run.stage='lost';
@@ -43,16 +57,17 @@
    }
  }
  function choose(id){
-   if(!run||!Voyage.choose(run,id))return;
-   Sound.sfx('select');
-   if(run.stage==='combat'){play();if(run.room===3)View.flash(Voyage.name(run)+(id==='calm'?' · Soin':' · Défi'));else View.flash(RPG.sectors[run.loadout.area].boss)}
-   else{if(run.room===2)data.lastTrio=[...run.cards];Profile.save();UI.reward()}
+   if(!run||!['power','route'].includes(UI.mode)||!Voyage.choose(run,id))return;
+   Sound.sfx('select');rememberCards();Profile.save();
+   if(id==='again'){UI.reward('power');return}
+   seenRoom=0;resume();
+   View.flash(id==='storm'?'Autel du sang · Défi':id==='calm'?'Voie du soin':Voyage.powers[id][0],1.2)
  }
  function command(key){
    if(key==='back'){command(UI.back);return}
    if(/^treasure[0-5]$/.test(key)&&UI.mode==='atlas'&&run?.travel){
      const n=+key.at(-1);if(run.found&(1<<n))return;
-     resume();View.nav=World.guide(run,n);View.flash('Vers le coffre · Stick pour annuler');return
+     guide(n);resume();View.flash('Vers le coffre · Stick pour annuler');return
    }
    if(/^foe[0-6]$/.test(key)){UI.bestiary(+key[3]);return}
    if(/^attune[0-2]$/.test(key)&&UI.mode==='magnet'){
@@ -83,7 +98,17 @@
        if(!run||run.stage!=='combat')return;
        const fromPause=UI.mode==='pause';if(active){stop();Sound.scene('quiet');Profile.save()}
        UI.atlas(fromPause);break}
-     case 'walk':if(UI.mode==='atlas'&&run?.travel){resume();View.nav=World.guide(run);View.flash('Marche guidée · Stick pour annuler')}break;
+     case 'walk':if(UI.mode==='atlas'&&run?.travel){guide(-1);resume()}break;
+     case 'advance':
+       if(active&&run.travel){
+         if(View.nav)guide();
+         else {clearStick();guide(-1)}
+         sync()
+       }
+       break;
+     case 'power':case 'route':
+       if(!active||!run.travel||(key==='power'?!run.cards.length:run.room!==3||run.route))break;
+       stop();Sound.scene('quiet');Profile.save();UI.reward(key);break;
      case 'magnet':UI.magnet();break;
      case 'bag':UI.bag();break;
      case 'spells':UI.spells();break;
@@ -140,6 +165,10 @@
    if(e.code==='KeyM'&&(active||UI.mode==='atlas')&&!e.repeat){
      e.preventDefault();command(active?'atlas':'back');return
    }
+   if(active&&run.travel&&!e.repeat){
+     const key=({KeyG:'advance',KeyP:'power',KeyR:'route'})[e.code];
+     if(key){e.preventDefault();command(key);return}
+   }
    if(e.code==='Escape'){
      e.preventDefault();if(e.repeat)return;
      if(active)pause();else if(UI.back)command(UI.back);return;
@@ -180,10 +209,10 @@
    const a={x:jx+down('KeyD','ArrowRight')-down('KeyA','KeyQ','ArrowLeft'),y:jy+down('KeyS','ArrowDown')-down('KeyW','KeyZ','ArrowUp'),
     attack:tap||keys.has('KeyJ')||[...pointers.values()].includes('attack'),dash,wave,aim:sets.aim};
    if(View.nav){
-     if(!run.travel||a.attack||a.wave||Math.hypot(a.x,a.y)>.12)View.nav=null;
+     if(!run.travel||Math.hypot(a.x,a.y)>.12)guide();
      else{
        let p=World.aim(View.nav,run),d=Voyage.dist(run,p);
-       if(d<5)View.nav=null;
+       if(d<5)guide();
        else{a.x=(p.x-run.x)/d;a.y=(p.y-run.y)/d}
      }
    }
@@ -198,27 +227,46 @@
      $('cash').parentNode.animate?.([{boxShadow:'0 0 15px #e392ff',color:'#fff'},{boxShadow:'0 0 0 transparent'}],{duration:350})
    }
    if(tag==='arrive'){
-     View.nav=null;View.flash(Voyage.name(run));music();Profile.save()
+     View.nav=null;View.flash(b?'Pouvoir · '+b:Voyage.name(run));music();Profile.save()
    }
    if(tag==='chest'){
      if(View.nav?.chest===n)View.nav=null;
      Sound.sfx('chest');Profile.save()
    }
-   if(tag==='clear'){if(n===2){View.flash('Butin garanti · +20 fragments',1);Sound.sfx('chest')}if(n===1){if(!Profile.unlockBoat())View.flash('Lieu libéré  ·  +20 fragments',1)}Profile.save()}
+   if(tag==='clear'){
+     if(n===1&&!Profile.unlockBoat())View.flash('Lieu libéré · +20 fragments',1);
+     if(n===2){View.flash('Butin garanti · +20 fragments',1.25);Sound.sfx('chest')}
+     if(n===3&&run.route==='storm')View.flash('Griffe du spectre · Écho +15 %');
+     if(n===5)Profile.save()
+   }
    if(tag==='phase')Sound.scene('rage');
    if(tag==='stage'){
      if(n==='won'||n==='lost')finish();
-     else {
-       if(n==='power'){stop();if(run.room===2)data.lastTrio=[...run.cards];UI.reward()}
-       if(n==='combat'&&run.travel)View.flash(run.room===4&&run.relic?'Griffe du spectre  ·  Écho +15 %':'En route · '+Voyage.name(run));
-       Profile.save()
-     }
+     else{rememberCards();Profile.save()}
    }
  }
  function updateSkill(id,t,max){
    let el=$(id);el.classList.toggle('cool',t>0);let v=t>0?Math.ceil(t):'';
    if(el.querySelector('span').textContent!==String(v))el.querySelector('span').textContent=v;
    if(t>0)el.style.setProperty('--cd',(t/max*360)+'deg')
+ }
+ function travelHud(r){
+   const showPower=r.travel&&r.cards.length>0,showWay=r.travel&&r.room===3&&!r.route;
+   $('advance').hidden=!r.travel;
+   $('crossroads').hidden=!(showPower||showWay);
+   if(!r.travel)return;
+   $('pickWay').hidden=!showWay;$('pickPower').hidden=!showPower;
+   if(showPower){
+     const [label,,symbol]=Voyage.powers[r.cards[0]];
+     if($('powerTitle').textContent!==label){
+       setText('powerTitle',label);$('powerIcon').innerHTML=UI.icon(symbol)
+     }
+   }
+   const guided=!!View.nav;
+   $('advance').classList.toggle('guided',guided);
+   const target=View.nav||World.goal(r);
+   setText('walkDistance',Math.ceil(Voyage.dist(r,target)/10)+' m');
+   setText('walkLabel',guided?(View.nav.chest!=null?'Coffre · Arrêter':'Arrêter'):'Rejoindre')
  }
  function sync(){
    const r=run;
@@ -230,11 +278,12 @@
    setText('hpText',r.hp+' / '+r.maxHP+' PV');$('hp').style.width=r.hp/r.maxHP*100+'%';setText('cash',Shards.total(r));
    if(r.room===5)$('boss').querySelector('.bar div').style.width=(r.enemies.length?r.enemies[0].hp/r.enemies[0].max*100:r.wave?0:100)+'%';
    updateSkill('roll',r.cd,r.travel?.56:r.stats.dash);updateSkill('cast',r.wd,Voyage.cooldown(r));
+   travelHud(r);
    let tip='';
+   if(r.travel){setText('tip','');return}
    if(r.sigil.length)tip='Sors du sceau rouge !';
    else if(r.magnetTime>0)tip='Aimant ×2  ·  '+Shards.radius(r)/10+' m';
    else if(!r.collected&&r.crystals.some(g=>g.flight<0&&g.age>.6&&Voyage.dist(r,g)<140))tip='Approche-toi des cristaux pour les attirer';
-   else if(r.travel)tip=View.nav?(View.nav.chest!=null?'Marche vers le coffre':'Marche vers le prochain lieu'):'Suis la flèche ou touche la mini-carte';
    else if(r.room===1&&r.age<9&&!r.kills)tip=matchMedia('(pointer:coarse)').matches?'Approche-toi et maintiens le bouton rouge':'Déplace-toi avec les flèches et maintiens J';
    else if(r.room===1&&!r.usedEcho)tip=matchMedia('(pointer:coarse)').matches?'Frappe puis esquive avec le bouton violet':'Frappe puis appuie sur Espace pour ton Écho';
    else if(r.room===2&&!r.usedWave)tip=matchMedia('(pointer:coarse)').matches?'Bouton orange · Lance ton sort':'Appuie sur K pour lancer ton sort';

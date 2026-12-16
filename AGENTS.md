@@ -7,3 +7,5 @@ Garder le moteur déterministe et les effets indépendants. Préserver la compat
 Garder la caméra libre sur les deux axes et les trois secteurs continus. Contrôler les trajets et les coffres. Préserver les vagues des sauvegardes 0.1 à 0.3 jusqu’au lieu suivant.
 
 Depuis la version 0.4.0, isoler les tirages de cristaux dans `src/shards.js` pour préserver ceux des combats. Vérifier les quatre portées de l’Aimant d’âme, le bonus des deux sorts et la reprise en plein vol avec `node tests/shards.cjs`. Vérifier la construction Vercel depuis la racine avec `node tools/build.mjs` et exécuter `sh tools/check.sh` avant livraison.
+
+Depuis la version 0.4.1, chaque fin de manche doit conserver les commandes et les gains. Vérifier les quatre trajets, les choix automatiques et manuels, les détours vers les coffres et la reprise avec `node tests/transitions.cjs` et `node tests/guide.cjs`.

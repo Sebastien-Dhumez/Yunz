@@ -242,7 +242,53 @@ const View=(()=>{
    c.beginPath();c.moveTo(sz,0);c.lineTo(-sz*.68,sz*.69);c.lineTo(-sz*.33,0);c.lineTo(-sz*.68,-sz*.69);c.closePath();
    c.lineWidth=2.2;c.strokeStyle='#1f101c';c.stroke();c.fillStyle=tone;c.fill();c.restore()
  }
- function guides(r,t){
+ // Balises posées au sol tous les 9 px, comptées depuis la destination pour
+ // rester fixes dans le décor. La clarté se propage dans le sens de la marche.
+ function pathlight(r,t){
+   const path=nav?[r,...(nav.via||[]),nav]:[r,World.goal(r)];
+   let angle=Voyage.angle(r,path[1]);
+   // Adoucir le premier virage avant que le guidage ne passe au tronçon
+   // suivant, sans changer l'itinéraire ni l'état du joueur.
+   if(path.length>2){
+     const p=path[1],s=clip((Voyage.dist(r,p)-14)/64,0,1);
+     if(s<1){
+       const turn=Voyage.angle(r,path[2])-angle;
+       angle+=Math.atan2(sin(turn),cos(turn))*(1-s);
+       path[1]={x:r.x+(p.x-r.x)*s,y:r.y+(p.y-r.y)*s}
+     }
+   }
+   const end=path.length-1,remaining=[];
+   remaining[end]=0;
+   for(let i=end-1;i>=0;i--)remaining[i]=remaining[i+1]+Voyage.dist(path[i],path[i+1]);
+   const ink=nav?'#83f7ff':'#ffdb75',aura=nav?'#29dbff':'#ffad38';
+   c.save();
+   for(let i=0;i<end;i++){
+     const from=remaining[0]-remaining[i],to=remaining[0]-remaining[i+1];
+     if(from>176)break;
+     if(to===from)continue;
+     const p=path[i],vx=(path[i+1].x-p.x)/(to-from),vy=(path[i+1].y-p.y)/(to-from);
+     for(let j=Math.floor(remaining[i]/9);j>0;j--){
+       const s=remaining[0]-9*j;
+       if(s>=to||s>176)break;
+       if(s<=20||j<3)continue;
+       const x=round(p.x+vx*(s-from)),y=round(p.y+vy*(s-from));
+       const wave=S.reduced?.6:(.5+.5*cos(s*.051-t*5))**2;
+       const alpha=min(1,(s-20)/18,(176-s)/43)*(.62+.38*wave);
+       c.globalAlpha=alpha;c.fillStyle=ink;
+       if(j%3){c.fillRect(x-1,y,3,1);c.fillRect(x,y-1,1,3);continue}
+       c.globalAlpha=alpha*.2;c.fillStyle=aura;
+       c.fillRect(x-6,y-2,13,5);c.fillRect(x-4,y-3,9,7);c.fillRect(x-3,y-4,7,9);
+       c.globalAlpha=alpha;c.fillStyle=ink;
+       for(let v=-3;v<=3;v++){
+         const u=3-abs(v);c.fillRect(x-u,y+v,1,1);c.fillRect(x+u,y+v,1,1)
+       }
+       c.fillStyle='#fffee5';c.fillRect(x,y,1,1);
+       if(wave>.5){c.fillRect(x-5,y,2,1);c.fillRect(x+4,y,2,1)}
+     }
+   }
+   c.restore();return angle
+ }
+ function guides(r,t,a){
    const x=r.x-cam.x,y=r.y-cam.y;
    for(let e of r.enemies){
      const u=e.x-cam.x,v=e.y-16-cam.y;
@@ -251,11 +297,12 @@ const View=(()=>{
      pointer(x+cos(a)*len,y+sin(a)*len,a,'#ff8274',7);
    }
    if(!r.travel)return;
-   const p=nav?.via?.[0]||nav||World.goal(r),a=Math.atan2(p.y-r.y,p.x-r.x);
-   const d=Voyage.dist(r,nav||p),rad=min(68,d*.7)+(S.reduced?0:3*sin(t*4));
-   const px=x+rad*cos(a),py=y-9+rad*sin(a);
+   const d=Voyage.dist(r,nav||World.goal(r)),rad=clip(d*.7,56,68)+(S.reduced?0:3*sin(t*4));
+   if(d<54)return;
+   const px=x+rad*cos(a),py=y+rad*sin(a);
    pointer(px,py,a,nav?'#83f7ff':'#ffdb75',11);
-   if(d>75)txt(Math.ceil(d/10)+' m',px,py+(sin(a)<0?-15:23),'#fff4b6',11)
+   // La distance reste du même côté du trajet en passant par l'horizontale.
+   if(d>75)txt(Math.ceil(d/10)+' m',px-25*sin(a),py+20*cos(a)+4,'#fff4b6',11)
  }
  function draw(r,dt){
    follow(r,dt);
@@ -264,6 +311,7 @@ const View=(()=>{
    if(!S.reduced&&shake>0)c.translate(round(sin(r.time*148)*1.5),round(cos(r.time*123)*1.4));shake=max(0,shake-dt);
    Terrain.draw(c,r,cam);Monuments.draw(c,r,cam,t);
    destination(r,t);
+   const heading=r.travel?pathlight(r,t):0;
    const loot=World.chests(r);
    for(let i=0;i<loot.length;i++)chest(loot[i].x,loot[i].y,r.found&(1<<i),t);
    if(w>h){
@@ -339,7 +387,7 @@ const View=(()=>{
    }
    pickup(r,dt);
    c.restore();
-   guides(r,t);
+   guides(r,t,heading);
    if(r.hit>.08&&!S.reduced){c.fillStyle='#ff114d26';c.fillRect(0,0,cam.w,cam.h)}
    if(lastText&&performance.now()>lastTime){$('notice').style.opacity=0;lastText=''}
  }

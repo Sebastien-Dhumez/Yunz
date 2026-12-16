@@ -2,6 +2,7 @@
 const UI=(()=>{
  const $=s=>document.getElementById(s),data=Profile.data,prefs=data.settings;
  const paths={
+ compass:'<circle cx="12" cy="12" r="10"/><path fill="currentColor" fill-opacity=".4" d="m18 6-4 8-8 4 4-8Z"/><path fill="currentColor" d="m18 6-4 8-4-4Z"/>',
  skull:'<path d="M7 16Q2 15 3 10q0-8 9-8t9 8q1 5-4 6v5H7ZM10 18v3m4-3v3"/><circle cx="8" cy="11" r="2"/><circle cx="16" cy="11" r="2"/>',
  castle:'<path d="M3 21V8h4v4h2V5l3-3 3 3v7h2V8h4v13h-7v-4a2 2 0 0 0-4 0v4ZM2 8V5m6 3V5m8 3V5m6 3V5"/>',
  map:'<path d="m2 6 6-3 8 3 6-3v15l-6 3-8-3-6 3ZM8 3v15m8-12v15"/><path d="M4 13Q8 8 12 12t8-2" stroke-dasharray="1 3"/>',
@@ -61,19 +62,19 @@ const UI=(()=>{
    $('dialog').scrollTop=0
  }
  const listPowers=r=>r.powers.map(n=>Voyage.powers[n][0]).concat(r.relic?['Griffe du spectre']:[]).join(' · ');
- function reward(){
+ function reward(which){
    const r=data.run;
-   if(r.stage==='route'){
+   if(which==='route'){
      panel('route',RPG.sectors[r.loadout.area].name+'  ·  3 / 5','Choisis ta route',cards([
        card('calm','heart',RPG.sectors[r.loadout.area].rooms[2],'Repose-toi auprès des cierges avant de combattre.','+25 PV à l’entrée'),
        card('storm','skull','Autel du sang','Affronte une horde de plus pour obtenir un équipement et la Griffe du spectre.','+15 % de dégâts des Échos ensuite')
-     ])+hint('Néri  ·  '+r.hp+' / '+r.maxHP+' PV'),'',true);return
+     ])+hint('Néri  ·  '+r.hp+' / '+r.maxHP+' PV · Par défaut, la voie du soin.'),'resume',true);return
    }
    const synergy=[[0,4,'Deux Échos à longue portée'],[1,2,'La marque alimente les éclairs'],[2,5,'Regroupe les cibles pour les éclairs'],[5,0,'Attire les cibles sur le double'],[0,1,'Ton double applique aussi la marque']];
-   panel('power','Lieu '+r.room+' libéré  ·  +20 fragments','Choisis un pouvoir',cards(r.cards.map(i=>{
+   panel('power','Lieu '+(r.room-1)+' libéré  ·  +20 fragments','Choisis un pouvoir',cards(r.cards.map(i=>{
      let [n,desc,ico]=Voyage.powers[i],pair=synergy.find(([a,b])=>(i===a&&r.powers.includes(b))||(i===b&&r.powers.includes(a)));
-     return card('p'+i,ico,n,desc,pair?'Synergie · '+pair[2]:'')
-   }))+hint(listPowers(r)?'Actif · '+listPowers(r):'Ce pouvoir reste actif jusqu’au retour au sanctuaire.')+(r.reroll?row(btn('again','Relancer les cartes · 1')):''),'',true)
+     return card('p'+i,ico,n,desc,[i===r.cards[0]?'Par défaut':'',pair?'Synergie · '+pair[2]:''].filter(Boolean).join(' · '))
+   }))+hint(listPowers(r)?'Actif · '+listPowers(r):'Ce pouvoir reste actif jusqu’au retour au sanctuaire.')+(r.reroll?row(btn('again','Relancer les cartes · 1')):''),'resume',true)
  }
  function result(r,prize){
    const win=r.stage==='won',dur=Math.floor(r.time),{area,xp,extra,loot,level,prev,fresh}=prize,s=RPG.sectors[area];
@@ -249,15 +250,16 @@ const UI=(()=>{
      '<div class="block"><h3>1. Approche et frappe</h3>Utilise le stick. Maintiens le grand bouton rouge pour enchaîner trois coups. La visée assistée oriente les frappes à proximité.</div>'+
      '<div class="block"><h3>2. Esquive après une frappe</h3>Touche le bouton violet. Une seconde Néri répète ton dernier coup 0,55 s plus tard. Esquive à l’instant où le tracé rouge s’illumine pour un Écho à pleine puissance.</div>'+
      '<div class="block"><h3>3. Invoque ton sort</h3>Le bouton orange déclenche le Brasier. Au rang 4, essaie la Nova funèbre. Contre un gardien, touche deux faces opposées avec ton Écho et ta lame pour l’étourdir.</div>'+
-     '<div class="block"><h3>4. Explore Vesper</h3>Touche la mini-carte pour te repérer. Entre deux combats, suis la flèche dorée ou choisis une destination sur la carte. Chaque coffre rapporte 10 fragments et rend jusqu’à 12 PV.</div>'+
+     '<div class="block"><h3>4. Explore Vesper</h3>Touche la mini-carte pour te repérer. Entre deux combats, suis les lumières dorées ou touche Rejoindre. Le stick interrompt la marche guidée. Chaque coffre rapporte 10 fragments et rend jusqu’à 12 PV.</div>'+
      '<div class="block"><h3>5. Attire les cristaux</h3>Certains monstres laissent des cristaux. Approche-toi pour les ramasser. Un violet vaut 1 fragment, un cyan en vaut 3. Améliore l’Aimant d’âme au sanctuaire ou lance un sort pour doubler sa portée pendant 1,5 s. Seuls les cristaux ramassés sont conservés à la fin de l’expédition.</div>'+
-     hint('Clavier · ZQSD, WASD ou flèches pour marcher. J pour frapper, Espace pour esquiver, K pour le sort, M pour la carte, Échap pour la pause.')+
+     '<div class="block"><h3>6. Choisis en chemin</h3>Après les lieux 2 et 4, touche le pouvoir affiché pour en choisir un autre. Avant le lieu 3, tu peux aussi remplacer le soin par le défi de l’Autel du sang. Sans intervention, les choix affichés s’appliquent à l’arrivée.</div>'+
+     hint('Clavier · ZQSD, WASD ou flèches pour marcher. J pour frapper, Espace pour esquiver, K pour le sort, M pour la carte, G pour le guidage, P pour le pouvoir, R pour la voie, Échap pour la pause.')+
      row(btn('book','Bestiaire'),btn('back','Compris',true)),returnTo)
  }
  function settings(returnTo){
    const check=(k,s)=>'<label class="setting">'+s+'<input type="checkbox" data-pref="'+k+'" '+(prefs[k]?'checked':'')+'></label>';
    const range=(k,s)=>'<label class="setting">'+s+'<input type="range" min="0" max="1" step=".05" data-pref="'+k+'" value="'+prefs[k]+'"></label>';
-   panel('settings','Yunz  ·  0.4','Réglages',check('muted','Couper le son')+range('music','Musique')+range('effects','Effets sonores')+range('ambient','Ambiance')+check('aim','Visée assistée')+check('left','Commandes gaucher')+check('reduced','Réduire les mouvements')+check('large','Texte agrandi')+check('low','Limiter à 30 images/s')+('vibrate' in navigator?check('vibe','Vibrations'):'')+
+   panel('settings','Yunz  ·  0.4.1','Réglages',check('muted','Couper le son')+range('music','Musique')+range('effects','Effets sonores')+range('ambient','Ambiance')+check('aim','Visée assistée')+check('left','Commandes gaucher')+check('reduced','Réduire les mouvements')+check('large','Texte agrandi')+check('low','Limiter à 30 images/s')+('vibrate' in navigator?check('vibe','Vibrations'):'')+
    hint(Profile.available?'Sauvegarde automatique dans ce navigateur.':'Stockage indisponible ou autre onglet actif. Exporte ta sauvegarde.')+
    row(btn('export','Exporter'),btn('import','Importer'))+row(btn('back','Terminé',true)),returnTo)
  }

@@ -313,3 +313,43 @@ i{display:inline-flex;align-items:center;justify-content:center;flex:none;font-s
  .port>.hint{margin:8px 0}
  .port .workshop .block{padding:9px}
 }
+/* Trajets continus. Les boutons sont au-dessus du pad, en dehors des zones de frappe. */
+#advance,#crossroads{position:absolute;left:50%;transform:translateX(-50%);z-index:1}
+#advance,#crossroads button{
+ min-height:48px;line-height:1.15;background:linear-gradient(180deg,#4c2639f5,#201325fa 72%);
+ color:#ffe2a3;border:1px solid #e6b365;box-shadow:0 0 0 2px #1a0c1de0,0 4px 8px #0e051a90,inset 0 1px 0 #ffe8c040;
+ text-shadow:0 1px #130a1a;border-radius:7px;touch-action:manipulation
+}
+#advance{bottom:var(--b);padding:6px 15px;white-space:nowrap;gap:9px;font-size:1rem}
+#advance:active{transform:translate(-50%,2px)}
+#advance.guided{border-color:#72e5f3;color:#b1f5ff;background:linear-gradient(165deg,#195059f7,#151829fa)}
+#walkDistance{border-left:1px solid #ffecd06b;padding-left:9px;font-size:.93em;font-variant-numeric:tabular-nums}
+#crossroads{top:calc(var(--t) + 60px);display:flex;justify-content:center;align-items:stretch;gap:9px;white-space:nowrap}
+#crossroads button{padding:6px 12px;gap:8px;text-align:left}
+#crossroads small,#crossroads strong{display:block}
+#crossroads small{font-size:.77rem;color:#debdaf}
+#crossroads strong{margin-top:3px;font-size:.95rem}
+#crossroads #pickPower{background:linear-gradient(165deg,#502853f7,#23172bfa);border-color:#d6a0dc}
+#powerIcon{color:#edbafe}
+#battle:has(#crossroads:not([hidden])) #notice{top:auto;bottom:calc(var(--b) + 61px);font-size:.94rem}
+@media (orientation:portrait){
+ #advance{bottom:calc(var(--b) + var(--size)*2.1 + 6px);font-size:.94rem}
+ #crossroads{top:calc(var(--t) + 70px + clamp(48px,14.6vw,73px));max-width:calc(100% - var(--l) - var(--r))}
+ #crossroads button{gap:6px;padding:5px 8px}
+ #crossroads strong{font-size:clamp(.8rem,3.8vw,.94rem)}
+ #crossroads small{font-size:clamp(.75rem,3.4vw,.84rem)}
+ #battle:has(#crossroads:not([hidden])) #notice{top:calc(var(--t) + 129px + clamp(48px,14.6vw,73px));bottom:auto;font-size:.88rem}
+}
+@media (orientation:landscape) and (max-height:500px){
+ #crossroads{top:calc(var(--t) + 52px)}
+ #crossroads button{min-height:44px;padding:4px 10px}
+ #advance{font-size:.9rem;min-height:44px;padding:5px 12px}
+ #battle:has(#crossroads:not([hidden])) #notice{font-size:.84rem;bottom:calc(var(--b) + 52px)}
+}
+@media (max-width:355px),(orientation:landscape) and (max-width:645px){
+ #crossroads button{gap:4px;padding:5px}
+ #crossroads i{font-size:.8rem}
+ #crossroads strong{font-size:.83rem}
+ #crossroads small{font-size:.75rem}
+ #advance{font-size:.88rem;gap:6px}
+}

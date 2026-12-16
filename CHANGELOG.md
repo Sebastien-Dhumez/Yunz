@@ -1,3 +1,10 @@
+# Yunz 0.4.1 · Sur les chemins de Vesper
+
+- Le dernier adversaire d’un lieu ouvre la route immédiatement. Néri peut continuer à courir ou esquiver. Les cristaux à portée la suivent dès le départ.
+- Les cartes et la voie se choisissent en chemin, sans ouverture automatique d’un panneau. À défaut de choix, le premier pouvoir proposé et la voie du soin s’appliquent à l’arrivée.
+- Le bouton Rejoindre lance le guidage depuis le jeu. Le tracé doré devient cyan, les itinéraires vers les coffres contournent les combats et la destination est conservée après une pause.
+- Les anciennes sauvegardes prises entre deux lieux retrouvent leur butin et leurs cartes. Le délai de fin d’expédition permet encore la collecte des cristaux du gardien.
+
 # Yunz 0.4.0 · L’Aimant d’âme
 
 - Sur la voie du soin, les Faubourgs passent de 41 à 67 monstres, la Nécropole de 41 à 68 et la Cathédrale de 49 à 81, hors gardiens. L’Autel du sang ajoute six ennemis.

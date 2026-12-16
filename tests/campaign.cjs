@@ -68,14 +68,21 @@ function play(user,seed,route='storm',stop=6){
   while(frame++<360*60){
     const d=user.P.data,r=d.run;
     if(r.stage==='lost'||r.stage==='won')break;
+    assert.equal(r.stage,'combat');
     stages.add(r.room);
-    if(r.stage==='power'){
-      if(r.room===2)d.lastTrio=r.cards.slice();
+    const pending=V.pending(r),earned=r.earned;
+    if(pending==='power'){
+      assert.ok(r.travel&&[3,5].includes(r.room));
+      if(r.room===3)d.lastTrio=r.cards.slice();
       const id=[1,3,4,0,2,5].find(i=>r.cards.includes(i));
       assert.ok(V.choose(r,id));
-    }else if(r.stage==='route'){
+      assert.equal(r.powers.at(-1),id);
+      assert.equal(V.pending(r),r.room===3?'route':'');
+    }else if(pending==='route'){
+      assert.ok(r.travel&&r.room===3);
       assert.ok(V.choose(r,route));
       assert.equal(V.name(r),route==='storm'?'Autel du sang':G.sectors[area].rooms[2]);
+      assert.equal(V.pending(r),'');
     }else{
       V.step(r,!r.travel&&r.room>=stop?idle:pilot(r),(tag,x,y,n)=>{
         if(tag==='pickup'){
@@ -90,7 +97,8 @@ function play(user,seed,route='storm',stop=6){
       if(r.room===5&&r.bullets.length>=3)volley=true;
       if(r.sigil.length)sigils=true;
     }
-    if(!['won','lost'].includes(r.stage)&&(frame%720===0||r.stage!=='combat'||r.clearing>1.04))user.reload();
+    // Reprendre dès le départ et après chaque choix, y compris entre le pouvoir et la voie.
+    if(r.stage==='combat'&&(frame%720===0||pending||r.earned!==earned))user.reload();
   }
   const d=user.P.data,r=d.run;
   assert.ok(['won','lost'].includes(r.stage),'Blocage de la partie');

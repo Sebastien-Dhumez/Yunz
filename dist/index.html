@@ -319,6 +319,46 @@ i{display:inline-flex;align-items:center;justify-content:center;flex:none;font-s
  .port>.hint{margin:8px 0}
  .port .workshop .block{padding:9px}
 }
+/* Trajets continus. Les boutons sont au-dessus du pad, en dehors des zones de frappe. */
+#advance,#crossroads{position:absolute;left:50%;transform:translateX(-50%);z-index:1}
+#advance,#crossroads button{
+ min-height:48px;line-height:1.15;background:linear-gradient(180deg,#4c2639f5,#201325fa 72%);
+ color:#ffe2a3;border:1px solid #e6b365;box-shadow:0 0 0 2px #1a0c1de0,0 4px 8px #0e051a90,inset 0 1px 0 #ffe8c040;
+ text-shadow:0 1px #130a1a;border-radius:7px;touch-action:manipulation
+}
+#advance{bottom:var(--b);padding:6px 15px;white-space:nowrap;gap:9px;font-size:1rem}
+#advance:active{transform:translate(-50%,2px)}
+#advance.guided{border-color:#72e5f3;color:#b1f5ff;background:linear-gradient(165deg,#195059f7,#151829fa)}
+#walkDistance{border-left:1px solid #ffecd06b;padding-left:9px;font-size:.93em;font-variant-numeric:tabular-nums}
+#crossroads{top:calc(var(--t) + 60px);display:flex;justify-content:center;align-items:stretch;gap:9px;white-space:nowrap}
+#crossroads button{padding:6px 12px;gap:8px;text-align:left}
+#crossroads small,#crossroads strong{display:block}
+#crossroads small{font-size:.77rem;color:#debdaf}
+#crossroads strong{margin-top:3px;font-size:.95rem}
+#crossroads #pickPower{background:linear-gradient(165deg,#502853f7,#23172bfa);border-color:#d6a0dc}
+#powerIcon{color:#edbafe}
+#battle:has(#crossroads:not([hidden])) #notice{top:auto;bottom:calc(var(--b) + 61px);font-size:.94rem}
+@media (orientation:portrait){
+ #advance{bottom:calc(var(--b) + var(--size)*2.1 + 6px);font-size:.94rem}
+ #crossroads{top:calc(var(--t) + 70px + clamp(48px,14.6vw,73px));max-width:calc(100% - var(--l) - var(--r))}
+ #crossroads button{gap:6px;padding:5px 8px}
+ #crossroads strong{font-size:clamp(.8rem,3.8vw,.94rem)}
+ #crossroads small{font-size:clamp(.75rem,3.4vw,.84rem)}
+ #battle:has(#crossroads:not([hidden])) #notice{top:calc(var(--t) + 129px + clamp(48px,14.6vw,73px));bottom:auto;font-size:.88rem}
+}
+@media (orientation:landscape) and (max-height:500px){
+ #crossroads{top:calc(var(--t) + 52px)}
+ #crossroads button{min-height:44px;padding:4px 10px}
+ #advance{font-size:.9rem;min-height:44px;padding:5px 12px}
+ #battle:has(#crossroads:not([hidden])) #notice{font-size:.84rem;bottom:calc(var(--b) + 52px)}
+}
+@media (max-width:355px),(orientation:landscape) and (max-width:645px){
+ #crossroads button{gap:4px;padding:5px}
+ #crossroads i{font-size:.8rem}
+ #crossroads strong{font-size:.83rem}
+ #crossroads small{font-size:.75rem}
+ #advance{font-size:.88rem;gap:6px}
+}
 </style></head>
 <body>
 <main id="game">
@@ -381,6 +421,11 @@ i{display:inline-flex;align-items:center;justify-content:center;flex:none;font-s
 <button id="roll" data-key="dash" class="act" aria-label="Esquiver"><i data-icon="dash"></i><span></span><small>Espace</small></button>
 <button id="cast" data-key="wave" class="act" aria-label="Sort"><i data-icon="fire"></i><span></span><small>K</small></button>
 </div></div>
+<div id="crossroads" hidden>
+<button data-do="power" id="pickPower"><i id="powerIcon"></i><span><small>Pouvoir à l’arrivée</small><strong id="powerTitle"></strong></span></button>
+<button data-do="route" id="pickWay"><i data-icon="heart"></i><span><small>Voie à l’arrivée</small><strong>Soin +25 PV</strong></span></button>
+</div>
+<button id="advance" data-do="advance" hidden><i data-icon="compass"></i><span id="walkLabel"></span><span id="walkDistance"></span></button>
 </section>
 <div id="veil" hidden><div id="dialog" class="sheet" role="dialog" aria-modal="true" aria-labelledby="heading"></div></div>
 <div id="toast" role="status" hidden></div>
@@ -2783,6 +2828,33 @@ const World=(()=>{
    }
    return Math.sqrt(d)
  }
+ // Pour aller au coffre, contourner la place active sans en franchir le
+ // seuil (92). La couronne reste sur les pavés. Chaque corde de 45° au
+ // plus laisse de la marge pour couper un virage au changement de repère.
+ function bypass(r,via,destination){
+   const hub=goal(r),radius=160,result=[];
+   const bearing=p=>Math.atan2(p.y-hub.y,p.x-hub.x);
+   let a=r,through=false;
+   for(const b of [...via,destination]){
+     if(b===hub){through=true;continue}
+     // Un départ hors chemin peut aussi couper la place sans passer
+     // par le nœud central. Contrôler le segment, pas seulement ses bouts.
+     const dx=b.x-a.x,dy=b.y-a.y;
+     const t=((hub.x-a.x)*dx+(hub.y-a.y)*dy)/(dx*dx+dy*dy||1);
+     if(through||t>0&&t<1&&Math.hypot(a.x+t*dx-hub.x,a.y+t*dy-hub.y)<110){
+       const start=bearing(a),turn=bearing(b)-start;
+       const arc=Math.atan2(Math.sin(turn),Math.cos(turn));
+       const n=Math.max(1,Math.ceil(Math.abs(arc)/(Math.PI/4)));
+       for(let i=0;i<=n;i++){
+         const angle=start+arc*i/n;
+         result.push({x:hub.x+radius*Math.cos(angle),y:hub.y+radius*Math.sin(angle)})
+       }
+     }
+     through=false;a=b;
+     if(b!==destination)result.push(b)
+   }
+   return result
+ }
  // Les itinéraires guidés privilégient le réseau de chemins. On peut le
  // rejoindre depuis n’importe quelle position, y compris après une reprise.
  function guide(r,index=null){
@@ -2805,7 +2877,7 @@ const World=(()=>{
    const via=[];
    for(let p=prev.get(destination);p;p=prev.get(p))via.unshift(p);
    while(via.length&&dist(r,via[0])<35)via.shift();
-   return {...destination,chest:index,via}
+   return {...destination,chest:index,via:index===null?via:bypass(r,via,destination)}
  }
  function aim(nav,player){
    while(nav.via.length&&Math.hypot(player.x-nav.via[0].x,player.y-nav.via[0].y)<14)nav.via.shift();
@@ -4554,7 +4626,6 @@ const Voyage = (()=>{
      enemies:[],bullets:[],rings:[],echoes:[],wave:0,delay:.35,completed:false,lock:0,combo:0,atk:0,atkDur:0,
      dash:0,ifr:.8,hit:0,cd:0,wd:0,cdHeal:0,last:null,target:0,clearing:0,phase:1,hitStop:0,
      sigil:[],hex:4,siphon:0,queue:lineup(r.loadout.area,n,r.route),cards:[],buffer:0,wait:0});
-   if(n===3 && r.route==='calm')r.hp=min(r.maxHP,r.hp+25);
    if(n===4 && r.route==='storm')r.relic=true;
    if(n===5)r.hp=min(r.maxHP,r.hp+18);
    return r
@@ -4570,12 +4641,37 @@ const Voyage = (()=>{
    if(ids.slice(0,3).every(i=>(r.cards.length?r.cards:r.previous).includes(i)))ids.reverse();
    r.cards=ids.slice(0,3)
  }
+ // Les choix appartiennent au trajet. Ils ne suspendent pas la simulation.
+ function pending(r){
+   if(r.stage!=='combat'||!r.travel)return '';
+   if(r.cards.length)return 'power';
+   return r.room===3&&!r.route?'route':''
+ }
  function choose(r,id){
-   if(r.stage==='route'&&['storm','calm'].includes(id)){r.route=id;prep(r,3);return true}
-   if(r.stage!=='power')return false;
+   if(r.stage!=='combat'||!r.travel)return false;
+   if(r.room===3&&!r.route&&['storm','calm'].includes(id)){
+     r.route=id;r.queue=lineup(r.loadout.area,3,id);
+     if(id==='calm')r.hp=min(r.maxHP,r.hp+25);
+     return true
+   }
+   if(!r.cards.length)return false;
    if(id==='again'&&r.reroll){r.reroll=false;roll(r);return true}
    if(!r.cards.includes(id))return false;
-   r.powers.push(id);if(r.room===2)r.stage='route';else prep(r,5);return true
+   r.powers.push(id);r.cards=[];return true
+ }
+ function depart(r){
+   // Une ancienne sauvegarde peut se trouver entre le crédit de salle et
+   // le départ, y compris devant des cartes déjà tirées ou une voie à choisir.
+   const old=r.stage,from=r.room,draw=old==='power'?r.cards:null;
+   const movement={moving:r.moving,dash:r.dash,dir:r.dir,atk:r.atk,atkDur:r.atkDur,
+     struck:r.struck,last:r.last,combo:r.combo,lock:r.lock};
+   prep(r,from+1);
+   Object.assign(r,movement);
+   if(draw)r.cards=draw;
+   else if(old!=='route'&&(from===2||from===4))roll(r);
+   // Une gemme sous les pieds de Néri doit pouvoir finir son rebond
+   // et la suivre même si le sprint démarre immédiatement.
+   for(const g of r.crystals)if(g.flight<0&&dist(r,g)<=Shards.radius(r))g.burst=true
  }
  function limit(o,k=0){
    o.x=clamp(o.x,86+k,World.W-86-k);o.y=clamp(o.y,118+k,World.H-144-k)
@@ -4619,32 +4715,42 @@ const Voyage = (()=>{
  function step(r,input,emit=()=>{}){
    if(r.stage!=='combat')return;
    const dt=DT, power=n=>r.powers.includes(n),say=(tag,o,val,more)=>emit(tag,o.x,o.y,val,more);
+   function liberated(){
+     r.completed=true;r.earned+=20;r.sigil=[];r.rings=[];r.bullets=[];r.echoes=[];
+     if(r.room===5)r.clearing=1.05;
+     say('clear',r,r.room)
+   }
+   function next(){depart(r);say('stage',r,'combat')}
+   if(r.completed&&r.room<5)next();
    if(r.hitStop>0){r.hitStop-=dt;if(input.attack)r.buffer=.12;if(!input.dash&&!input.wave)return}
    r.time+=dt;r.age+=dt;
    const picked=Shards.step(r,dt);
    if(picked)say('pickup',r,picked);
    for(let k of ['lock','atk','dash','ifr','hit','cd','wd','cdHeal','siphon','buffer','wait'])r[k]=max(0,r[k]-dt);
-   if(r.clearing>0){
+   if(r.clearing>0&&r.room===5){
+     // Le gardien est le seul à terminer l’expédition. Ses six cristaux
+     // doivent atteindre Néri avant le calcul du bilan.
      r.clearing-=dt;
-     if(r.clearing<=0){
-       if(r.room===1||r.room===3)prep(r,r.room+1);
-       else if(r.room===5)r.stage='won';
-       else {roll(r);r.stage='power'}
-       say('stage',r,r.stage)
-     }return
+     if(r.clearing<=0){r.stage='won';say('stage',r,'won')}
+     return
    }
    if(r.travel&&dist(r,World.goal(r))<=92){
+     let granted='';
+     if(r.cards.length){const id=r.cards[0];choose(r,id);granted=powers[id][0]}
+     if(r.room===3&&!r.route)choose(r,'calm');
+     delete r.guide;
      r.travel=false;r.age=0;r.delay=.32;r.ifr=.8;
      r.echoes=[];r.combo=0;r.atk=0;r.lock=0;r.last=null;
-     say('arrive',r,r.room)
+     say('arrive',r,r.room,granted)
    }
    if(!r.travel&&!r.enemies.length){
      r.delay-=dt;
      if(r.delay<=0){
        if(r.wave<r.queue.length){spawn(r);say('spawn',r,r.wave)}
        else {
-         r.clearing=1.05;r.completed=true;r.earned+=20;r.sigil=[];r.rings=[];r.bullets=[];r.echoes=[];
-         say('clear',r,r.room);return
+         liberated();
+         if(r.room===5)return;
+         next()
        }
      }
    }
@@ -4714,6 +4820,7 @@ const Voyage = (()=>{
    const treasure=World.chests(r);
    for(let j=0;j<treasure.length;j++)if(!(r.found&(1<<j))&&dist(r,treasure[j])<=27){
      r.found|=1<<j;
+     if(r.guide===j)delete r.guide;
      const gain=min(12,r.maxHP-r.hp);r.hp+=gain;
      say('chest',treasure[j],j,gain)
    }
@@ -4838,8 +4945,13 @@ const Voyage = (()=>{
    }
    r.rings=r.rings.filter(w=>w.rad<w.limit);
    let count=r.enemies.length;r.enemies=r.enemies.filter(e=>e.hp>0);
-   if(count&&!r.enemies.length){r.delay=r.wave>=r.queue.length?.16:.70;r.bullets=[];r.rings=[]}
-   if(!r.hp){r.stage='lost';say('stage',r,'lost')}
+   if(!r.hp){r.stage='lost';say('stage',r,'lost');return}
+   if(count&&!r.enemies.length){
+     r.bullets=[];r.rings=[];
+     if(r.wave<r.queue.length)r.delay=.70;
+     else if(r.room===5)r.delay=.16;
+     else {liberated();next()}
+   }
  }
  function valid(r){
    if(!r||typeof r!=='object')return false;
@@ -4854,14 +4966,20 @@ const Voyage = (()=>{
    const hit=o=>fields(o,'dir time dmg range combo')&&[1,2,3].includes(o.combo);
    if(!['queue','cards','previous','powers','enemies','rings','bullets','echoes'].every(k=>Array.isArray(r[k])&&r[k].length<40))return false;
    if(!Object.keys(ref).every(k=>typeof r[k]===typeof ref[k]&&(typeof ref[k]!=='number'||Number.isFinite(r[k]))))return false;
+   if(r.guide!==undefined&&(!r.travel||!Number.isInteger(r.guide)||r.guide< -1||r.guide>5||
+     (r.guide>=0&&r.found&(1<<r.guide))))return false;
+   if(r.stage!=='combat'&&!r.completed)return false;
    if(r.stage==='power'&&(![2,4].includes(r.room)||new Set(r.cards).size!==3||r.cards.length!==3))return false;
    if(r.stage==='route'&&(r.room!==2||r.powers.length!==1))return false;
-   if(!['','calm','storm'].includes(r.route)||r.room>=3&&!r.route)return false;
+   if(!['','calm','storm'].includes(r.route)||r.room>=3&&!r.route&&!(r.room===3&&r.travel))return false;
+   if(r.stage==='combat'&&r.cards.length&&(!r.travel||![3,5].includes(r.room)||r.cards.length!==3||
+     new Set(r.cards).size!==3||r.cards.some(id=>r.powers.includes(id))||r.powers.length!==(r.room===3?0:1)))return false;
+   if(r.completed&&(r.enemies.length||r.wave!==r.queue.length))return false;
    const matches=old=>{
      const expected=lineup(r.loadout.area,r.room,r.route,old);
      return r.queue.length===expected.length&&r.queue.every((s,i)=>s===expected[i])
    };
-   return (matches(false)||matches(true))&&
+   const ok=(matches(false)||matches(true))&&
      Number.isInteger(r.wave)&&r.wave>=0&&r.wave<=r.queue.length&&
      [0,1,2,3,4].includes(r.rank)&&[1,2].includes(r.phase)&&r.maxHP===(r.rank?110:100)+r.stats.hp&&
      r.hp>0&&r.hp<=r.maxHP&&r.earned===20*(r.room-(r.completed?0:1))&&r.cards.every(item)&&
@@ -4872,8 +4990,10 @@ const Voyage = (()=>{
        (e.kind!=='slam'||fields(e,'tx ty')))&&
      r.rings.every(e=>fields(e,'x y rad limit speed dmg')&&(e.gap===null||Number.isFinite(e.gap)))&&
      r.bullets.every(e=>fields(e,'x y vx vy life'))&&r.echoes.every(e=>fields(e,'x y age played')&&hit(e))
+   if(ok&&r.stage!=='combat')depart(r);
+   return ok
  }
- return {start,migrate,health,cooldown,choose,step,name,powers,valid,DT,clamp,dist,angle,arc}
+ return {start,migrate,health,cooldown,pending,choose,step,name,powers,valid,DT,clamp,dist,angle,arc}
 })();
 
 /* Tout le rendu se fait dans le repère du monde, sans changer l'état des combats. */
@@ -5120,7 +5240,53 @@ const View=(()=>{
    c.beginPath();c.moveTo(sz,0);c.lineTo(-sz*.68,sz*.69);c.lineTo(-sz*.33,0);c.lineTo(-sz*.68,-sz*.69);c.closePath();
    c.lineWidth=2.2;c.strokeStyle='#1f101c';c.stroke();c.fillStyle=tone;c.fill();c.restore()
  }
- function guides(r,t){
+ // Balises posées au sol tous les 9 px, comptées depuis la destination pour
+ // rester fixes dans le décor. La clarté se propage dans le sens de la marche.
+ function pathlight(r,t){
+   const path=nav?[r,...(nav.via||[]),nav]:[r,World.goal(r)];
+   let angle=Voyage.angle(r,path[1]);
+   // Adoucir le premier virage avant que le guidage ne passe au tronçon
+   // suivant, sans changer l'itinéraire ni l'état du joueur.
+   if(path.length>2){
+     const p=path[1],s=clip((Voyage.dist(r,p)-14)/64,0,1);
+     if(s<1){
+       const turn=Voyage.angle(r,path[2])-angle;
+       angle+=Math.atan2(sin(turn),cos(turn))*(1-s);
+       path[1]={x:r.x+(p.x-r.x)*s,y:r.y+(p.y-r.y)*s}
+     }
+   }
+   const end=path.length-1,remaining=[];
+   remaining[end]=0;
+   for(let i=end-1;i>=0;i--)remaining[i]=remaining[i+1]+Voyage.dist(path[i],path[i+1]);
+   const ink=nav?'#83f7ff':'#ffdb75',aura=nav?'#29dbff':'#ffad38';
+   c.save();
+   for(let i=0;i<end;i++){
+     const from=remaining[0]-remaining[i],to=remaining[0]-remaining[i+1];
+     if(from>176)break;
+     if(to===from)continue;
+     const p=path[i],vx=(path[i+1].x-p.x)/(to-from),vy=(path[i+1].y-p.y)/(to-from);
+     for(let j=Math.floor(remaining[i]/9);j>0;j--){
+       const s=remaining[0]-9*j;
+       if(s>=to||s>176)break;
+       if(s<=20||j<3)continue;
+       const x=round(p.x+vx*(s-from)),y=round(p.y+vy*(s-from));
+       const wave=S.reduced?.6:(.5+.5*cos(s*.051-t*5))**2;
+       const alpha=min(1,(s-20)/18,(176-s)/43)*(.62+.38*wave);
+       c.globalAlpha=alpha;c.fillStyle=ink;
+       if(j%3){c.fillRect(x-1,y,3,1);c.fillRect(x,y-1,1,3);continue}
+       c.globalAlpha=alpha*.2;c.fillStyle=aura;
+       c.fillRect(x-6,y-2,13,5);c.fillRect(x-4,y-3,9,7);c.fillRect(x-3,y-4,7,9);
+       c.globalAlpha=alpha;c.fillStyle=ink;
+       for(let v=-3;v<=3;v++){
+         const u=3-abs(v);c.fillRect(x-u,y+v,1,1);c.fillRect(x+u,y+v,1,1)
+       }
+       c.fillStyle='#fffee5';c.fillRect(x,y,1,1);
+       if(wave>.5){c.fillRect(x-5,y,2,1);c.fillRect(x+4,y,2,1)}
+     }
+   }
+   c.restore();return angle
+ }
+ function guides(r,t,a){
    const x=r.x-cam.x,y=r.y-cam.y;
    for(let e of r.enemies){
      const u=e.x-cam.x,v=e.y-16-cam.y;
@@ -5129,11 +5295,12 @@ const View=(()=>{
      pointer(x+cos(a)*len,y+sin(a)*len,a,'#ff8274',7);
    }
    if(!r.travel)return;
-   const p=nav?.via?.[0]||nav||World.goal(r),a=Math.atan2(p.y-r.y,p.x-r.x);
-   const d=Voyage.dist(r,nav||p),rad=min(68,d*.7)+(S.reduced?0:3*sin(t*4));
-   const px=x+rad*cos(a),py=y-9+rad*sin(a);
+   const d=Voyage.dist(r,nav||World.goal(r)),rad=clip(d*.7,56,68)+(S.reduced?0:3*sin(t*4));
+   if(d<54)return;
+   const px=x+rad*cos(a),py=y+rad*sin(a);
    pointer(px,py,a,nav?'#83f7ff':'#ffdb75',11);
-   if(d>75)txt(Math.ceil(d/10)+' m',px,py+(sin(a)<0?-15:23),'#fff4b6',11)
+   // La distance reste du même côté du trajet en passant par l'horizontale.
+   if(d>75)txt(Math.ceil(d/10)+' m',px-25*sin(a),py+20*cos(a)+4,'#fff4b6',11)
  }
  function draw(r,dt){
    follow(r,dt);
@@ -5142,6 +5309,7 @@ const View=(()=>{
    if(!S.reduced&&shake>0)c.translate(round(sin(r.time*148)*1.5),round(cos(r.time*123)*1.4));shake=max(0,shake-dt);
    Terrain.draw(c,r,cam);Monuments.draw(c,r,cam,t);
    destination(r,t);
+   const heading=r.travel?pathlight(r,t):0;
    const loot=World.chests(r);
    for(let i=0;i<loot.length;i++)chest(loot[i].x,loot[i].y,r.found&(1<<i),t);
    if(w>h){
@@ -5217,7 +5385,7 @@ const View=(()=>{
    }
    pickup(r,dt);
    c.restore();
-   guides(r,t);
+   guides(r,t,heading);
    if(r.hit>.08&&!S.reduced){c.fillStyle='#ff114d26';c.fillRect(0,0,cam.w,cam.h)}
    if(lastText&&performance.now()>lastTime){$('notice').style.opacity=0;lastText=''}
  }
@@ -5232,6 +5400,7 @@ const View=(()=>{
 const UI=(()=>{
  const $=s=>document.getElementById(s),data=Profile.data,prefs=data.settings;
  const paths={
+ compass:'<circle cx="12" cy="12" r="10"/><path fill="currentColor" fill-opacity=".4" d="m18 6-4 8-8 4 4-8Z"/><path fill="currentColor" d="m18 6-4 8-4-4Z"/>',
  skull:'<path d="M7 16Q2 15 3 10q0-8 9-8t9 8q1 5-4 6v5H7ZM10 18v3m4-3v3"/><circle cx="8" cy="11" r="2"/><circle cx="16" cy="11" r="2"/>',
  castle:'<path d="M3 21V8h4v4h2V5l3-3 3 3v7h2V8h4v13h-7v-4a2 2 0 0 0-4 0v4ZM2 8V5m6 3V5m8 3V5m6 3V5"/>',
  map:'<path d="m2 6 6-3 8 3 6-3v15l-6 3-8-3-6 3ZM8 3v15m8-12v15"/><path d="M4 13Q8 8 12 12t8-2" stroke-dasharray="1 3"/>',
@@ -5291,19 +5460,19 @@ const UI=(()=>{
    $('dialog').scrollTop=0
  }
  const listPowers=r=>r.powers.map(n=>Voyage.powers[n][0]).concat(r.relic?['Griffe du spectre']:[]).join(' · ');
- function reward(){
+ function reward(which){
    const r=data.run;
-   if(r.stage==='route'){
+   if(which==='route'){
      panel('route',RPG.sectors[r.loadout.area].name+'  ·  3 / 5','Choisis ta route',cards([
        card('calm','heart',RPG.sectors[r.loadout.area].rooms[2],'Repose-toi auprès des cierges avant de combattre.','+25 PV à l’entrée'),
        card('storm','skull','Autel du sang','Affronte une horde de plus pour obtenir un équipement et la Griffe du spectre.','+15 % de dégâts des Échos ensuite')
-     ])+hint('Néri  ·  '+r.hp+' / '+r.maxHP+' PV'),'',true);return
+     ])+hint('Néri  ·  '+r.hp+' / '+r.maxHP+' PV · Par défaut, la voie du soin.'),'resume',true);return
    }
    const synergy=[[0,4,'Deux Échos à longue portée'],[1,2,'La marque alimente les éclairs'],[2,5,'Regroupe les cibles pour les éclairs'],[5,0,'Attire les cibles sur le double'],[0,1,'Ton double applique aussi la marque']];
-   panel('power','Lieu '+r.room+' libéré  ·  +20 fragments','Choisis un pouvoir',cards(r.cards.map(i=>{
+   panel('power','Lieu '+(r.room-1)+' libéré  ·  +20 fragments','Choisis un pouvoir',cards(r.cards.map(i=>{
      let [n,desc,ico]=Voyage.powers[i],pair=synergy.find(([a,b])=>(i===a&&r.powers.includes(b))||(i===b&&r.powers.includes(a)));
-     return card('p'+i,ico,n,desc,pair?'Synergie · '+pair[2]:'')
-   }))+hint(listPowers(r)?'Actif · '+listPowers(r):'Ce pouvoir reste actif jusqu’au retour au sanctuaire.')+(r.reroll?row(btn('again','Relancer les cartes · 1')):''),'',true)
+     return card('p'+i,ico,n,desc,[i===r.cards[0]?'Par défaut':'',pair?'Synergie · '+pair[2]:''].filter(Boolean).join(' · '))
+   }))+hint(listPowers(r)?'Actif · '+listPowers(r):'Ce pouvoir reste actif jusqu’au retour au sanctuaire.')+(r.reroll?row(btn('again','Relancer les cartes · 1')):''),'resume',true)
  }
  function result(r,prize){
    const win=r.stage==='won',dur=Math.floor(r.time),{area,xp,extra,loot,level,prev,fresh}=prize,s=RPG.sectors[area];
@@ -5479,15 +5648,16 @@ const UI=(()=>{
      '<div class="block"><h3>1. Approche et frappe</h3>Utilise le stick. Maintiens le grand bouton rouge pour enchaîner trois coups. La visée assistée oriente les frappes à proximité.</div>'+
      '<div class="block"><h3>2. Esquive après une frappe</h3>Touche le bouton violet. Une seconde Néri répète ton dernier coup 0,55 s plus tard. Esquive à l’instant où le tracé rouge s’illumine pour un Écho à pleine puissance.</div>'+
      '<div class="block"><h3>3. Invoque ton sort</h3>Le bouton orange déclenche le Brasier. Au rang 4, essaie la Nova funèbre. Contre un gardien, touche deux faces opposées avec ton Écho et ta lame pour l’étourdir.</div>'+
-     '<div class="block"><h3>4. Explore Vesper</h3>Touche la mini-carte pour te repérer. Entre deux combats, suis la flèche dorée ou choisis une destination sur la carte. Chaque coffre rapporte 10 fragments et rend jusqu’à 12 PV.</div>'+
+     '<div class="block"><h3>4. Explore Vesper</h3>Touche la mini-carte pour te repérer. Entre deux combats, suis les lumières dorées ou touche Rejoindre. Le stick interrompt la marche guidée. Chaque coffre rapporte 10 fragments et rend jusqu’à 12 PV.</div>'+
      '<div class="block"><h3>5. Attire les cristaux</h3>Certains monstres laissent des cristaux. Approche-toi pour les ramasser. Un violet vaut 1 fragment, un cyan en vaut 3. Améliore l’Aimant d’âme au sanctuaire ou lance un sort pour doubler sa portée pendant 1,5 s. Seuls les cristaux ramassés sont conservés à la fin de l’expédition.</div>'+
-     hint('Clavier · ZQSD, WASD ou flèches pour marcher. J pour frapper, Espace pour esquiver, K pour le sort, M pour la carte, Échap pour la pause.')+
+     '<div class="block"><h3>6. Choisis en chemin</h3>Après les lieux 2 et 4, touche le pouvoir affiché pour en choisir un autre. Avant le lieu 3, tu peux aussi remplacer le soin par le défi de l’Autel du sang. Sans intervention, les choix affichés s’appliquent à l’arrivée.</div>'+
+     hint('Clavier · ZQSD, WASD ou flèches pour marcher. J pour frapper, Espace pour esquiver, K pour le sort, M pour la carte, G pour le guidage, P pour le pouvoir, R pour la voie, Échap pour la pause.')+
      row(btn('book','Bestiaire'),btn('back','Compris',true)),returnTo)
  }
  function settings(returnTo){
    const check=(k,s)=>'<label class="setting">'+s+'<input type="checkbox" data-pref="'+k+'" '+(prefs[k]?'checked':'')+'></label>';
    const range=(k,s)=>'<label class="setting">'+s+'<input type="range" min="0" max="1" step=".05" data-pref="'+k+'" value="'+prefs[k]+'"></label>';
-   panel('settings','Yunz  ·  0.4','Réglages',check('muted','Couper le son')+range('music','Musique')+range('effects','Effets sonores')+range('ambient','Ambiance')+check('aim','Visée assistée')+check('left','Commandes gaucher')+check('reduced','Réduire les mouvements')+check('large','Texte agrandi')+check('low','Limiter à 30 images/s')+('vibrate' in navigator?check('vibe','Vibrations'):'')+
+   panel('settings','Yunz  ·  0.4.1','Réglages',check('muted','Couper le son')+range('music','Musique')+range('effects','Effets sonores')+range('ambient','Ambiance')+check('aim','Visée assistée')+check('left','Commandes gaucher')+check('reduced','Réduire les mouvements')+check('large','Texte agrandi')+check('low','Limiter à 30 images/s')+('vibrate' in navigator?check('vibe','Vibrations'):'')+
    hint(Profile.available?'Sauvegarde automatique dans ce navigateur.':'Stockage indisponible ou autre onglet actif. Exporte ta sauvegarde.')+
    row(btn('export','Exporter'),btn('import','Importer'))+row(btn('back','Terminé',true)),returnTo)
  }
@@ -5513,7 +5683,21 @@ const UI=(()=>{
    keys.clear();pointers.clear();tap=dash=wave=false;clearStick();
    Object.values(ids).forEach(id=>$(id).classList.remove('pressed'))
  }
- function stop(){active=false;release();acc=0;View.nav=null}
+ function stop(){active=false;release();acc=0}
+ function restoreGuide(){
+   if(!run.travel||run.guide===undefined){View.nav=null;return}
+   const chest=run.guide===-1?null:run.guide;
+   if(!View.nav||View.nav.chest!==chest)View.nav=World.guide(run,chest)
+ }
+ function guide(target){
+   if(!run?.travel)return;
+   if(target===undefined){delete run.guide;View.nav=null}
+   else{run.guide=target;restoreGuide()}
+   Profile.save()
+ }
+ function rememberCards(){
+   if(run.room===3&&run.cards.length)data.lastTrio=run.cards.slice()
+ }
  function music(){Sound.scene(run.room===5&&!run.travel?(run.phase===2?'rage':'boss'):'sea')}
  function play(){
    stop();UI.hide();
@@ -5522,14 +5706,14 @@ const UI=(()=>{
      data.run=Voyage.start(a[0],data.rank,data.lastTrio,RPG.snapshot(data));data.attempts++;
    }
    run=data.run;seenRoom=0;$('title').hidden=true;$('battle').hidden=false;
-   View.clear();View.avatar(run);
+   View.clear();restoreGuide();rememberCards();View.avatar(run);
    $('cast').querySelector('i').innerHTML=UI.icon(run.loadout.skill==='nova'?'nova':'fire');
    $('cast').setAttribute('aria-label',run.loadout.skill==='nova'?'Nova funèbre':'Brasier');
    if(!run.age&&run.room===1)View.flash(RPG.sectors[run.loadout.area].name);sync();View.layout();View.draw(run,.1);Profile.save();music();
-   if(run.stage==='combat'){active=true;t0=performance.now()}else UI.reward()
+   active=true;t0=performance.now()
  }
  function pause(){if(!active)return;stop();Sound.scene('quiet');Profile.save();UI.pause()}
- function resume(){if(!run)return;UI.hide();release();music();View.layout();active=true;t0=performance.now();acc=0}
+ function resume(){if(!run)return;UI.hide();release();restoreGuide();music();sync();active=true;t0=performance.now();acc=0}
  function home(){stop();Profile.save();run=null;UI.home();View.layout()}
  function finish(giveUp=false){
    if(!run||!data.run)return;stop();if(giveUp)run.stage='lost';
@@ -5541,16 +5725,17 @@ const UI=(()=>{
    }
  }
  function choose(id){
-   if(!run||!Voyage.choose(run,id))return;
-   Sound.sfx('select');
-   if(run.stage==='combat'){play();if(run.room===3)View.flash(Voyage.name(run)+(id==='calm'?' · Soin':' · Défi'));else View.flash(RPG.sectors[run.loadout.area].boss)}
-   else{if(run.room===2)data.lastTrio=[...run.cards];Profile.save();UI.reward()}
+   if(!run||!['power','route'].includes(UI.mode)||!Voyage.choose(run,id))return;
+   Sound.sfx('select');rememberCards();Profile.save();
+   if(id==='again'){UI.reward('power');return}
+   seenRoom=0;resume();
+   View.flash(id==='storm'?'Autel du sang · Défi':id==='calm'?'Voie du soin':Voyage.powers[id][0],1.2)
  }
  function command(key){
    if(key==='back'){command(UI.back);return}
    if(/^treasure[0-5]$/.test(key)&&UI.mode==='atlas'&&run?.travel){
      const n=+key.at(-1);if(run.found&(1<<n))return;
-     resume();View.nav=World.guide(run,n);View.flash('Vers le coffre · Stick pour annuler');return
+     guide(n);resume();View.flash('Vers le coffre · Stick pour annuler');return
    }
    if(/^foe[0-6]$/.test(key)){UI.bestiary(+key[3]);return}
    if(/^attune[0-2]$/.test(key)&&UI.mode==='magnet'){
@@ -5581,7 +5766,17 @@ const UI=(()=>{
        if(!run||run.stage!=='combat')return;
        const fromPause=UI.mode==='pause';if(active){stop();Sound.scene('quiet');Profile.save()}
        UI.atlas(fromPause);break}
-     case 'walk':if(UI.mode==='atlas'&&run?.travel){resume();View.nav=World.guide(run);View.flash('Marche guidée · Stick pour annuler')}break;
+     case 'walk':if(UI.mode==='atlas'&&run?.travel){guide(-1);resume()}break;
+     case 'advance':
+       if(active&&run.travel){
+         if(View.nav)guide();
+         else {clearStick();guide(-1)}
+         sync()
+       }
+       break;
+     case 'power':case 'route':
+       if(!active||!run.travel||(key==='power'?!run.cards.length:run.room!==3||run.route))break;
+       stop();Sound.scene('quiet');Profile.save();UI.reward(key);break;
      case 'magnet':UI.magnet();break;
      case 'bag':UI.bag();break;
      case 'spells':UI.spells();break;
@@ -5638,6 +5833,10 @@ const UI=(()=>{
    if(e.code==='KeyM'&&(active||UI.mode==='atlas')&&!e.repeat){
      e.preventDefault();command(active?'atlas':'back');return
    }
+   if(active&&run.travel&&!e.repeat){
+     const key=({KeyG:'advance',KeyP:'power',KeyR:'route'})[e.code];
+     if(key){e.preventDefault();command(key);return}
+   }
    if(e.code==='Escape'){
      e.preventDefault();if(e.repeat)return;
      if(active)pause();else if(UI.back)command(UI.back);return;
@@ -5678,10 +5877,10 @@ const UI=(()=>{
    const a={x:jx+down('KeyD','ArrowRight')-down('KeyA','KeyQ','ArrowLeft'),y:jy+down('KeyS','ArrowDown')-down('KeyW','KeyZ','ArrowUp'),
     attack:tap||keys.has('KeyJ')||[...pointers.values()].includes('attack'),dash,wave,aim:sets.aim};
    if(View.nav){
-     if(!run.travel||a.attack||a.wave||Math.hypot(a.x,a.y)>.12)View.nav=null;
+     if(!run.travel||Math.hypot(a.x,a.y)>.12)guide();
      else{
        let p=World.aim(View.nav,run),d=Voyage.dist(run,p);
-       if(d<5)View.nav=null;
+       if(d<5)guide();
        else{a.x=(p.x-run.x)/d;a.y=(p.y-run.y)/d}
      }
    }
@@ -5696,27 +5895,46 @@ const UI=(()=>{
      $('cash').parentNode.animate?.([{boxShadow:'0 0 15px #e392ff',color:'#fff'},{boxShadow:'0 0 0 transparent'}],{duration:350})
    }
    if(tag==='arrive'){
-     View.nav=null;View.flash(Voyage.name(run));music();Profile.save()
+     View.nav=null;View.flash(b?'Pouvoir · '+b:Voyage.name(run));music();Profile.save()
    }
    if(tag==='chest'){
      if(View.nav?.chest===n)View.nav=null;
      Sound.sfx('chest');Profile.save()
    }
-   if(tag==='clear'){if(n===2){View.flash('Butin garanti · +20 fragments',1);Sound.sfx('chest')}if(n===1){if(!Profile.unlockBoat())View.flash('Lieu libéré  ·  +20 fragments',1)}Profile.save()}
+   if(tag==='clear'){
+     if(n===1&&!Profile.unlockBoat())View.flash('Lieu libéré · +20 fragments',1);
+     if(n===2){View.flash('Butin garanti · +20 fragments',1.25);Sound.sfx('chest')}
+     if(n===3&&run.route==='storm')View.flash('Griffe du spectre · Écho +15 %');
+     if(n===5)Profile.save()
+   }
    if(tag==='phase')Sound.scene('rage');
    if(tag==='stage'){
      if(n==='won'||n==='lost')finish();
-     else {
-       if(n==='power'){stop();if(run.room===2)data.lastTrio=[...run.cards];UI.reward()}
-       if(n==='combat'&&run.travel)View.flash(run.room===4&&run.relic?'Griffe du spectre  ·  Écho +15 %':'En route · '+Voyage.name(run));
-       Profile.save()
-     }
+     else{rememberCards();Profile.save()}
    }
  }
  function updateSkill(id,t,max){
    let el=$(id);el.classList.toggle('cool',t>0);let v=t>0?Math.ceil(t):'';
    if(el.querySelector('span').textContent!==String(v))el.querySelector('span').textContent=v;
    if(t>0)el.style.setProperty('--cd',(t/max*360)+'deg')
+ }
+ function travelHud(r){
+   const showPower=r.travel&&r.cards.length>0,showWay=r.travel&&r.room===3&&!r.route;
+   $('advance').hidden=!r.travel;
+   $('crossroads').hidden=!(showPower||showWay);
+   if(!r.travel)return;
+   $('pickWay').hidden=!showWay;$('pickPower').hidden=!showPower;
+   if(showPower){
+     const [label,,symbol]=Voyage.powers[r.cards[0]];
+     if($('powerTitle').textContent!==label){
+       setText('powerTitle',label);$('powerIcon').innerHTML=UI.icon(symbol)
+     }
+   }
+   const guided=!!View.nav;
+   $('advance').classList.toggle('guided',guided);
+   const target=View.nav||World.goal(r);
+   setText('walkDistance',Math.ceil(Voyage.dist(r,target)/10)+' m');
+   setText('walkLabel',guided?(View.nav.chest!=null?'Coffre · Arrêter':'Arrêter'):'Rejoindre')
  }
  function sync(){
    const r=run;
@@ -5728,11 +5946,12 @@ const UI=(()=>{
    setText('hpText',r.hp+' / '+r.maxHP+' PV');$('hp').style.width=r.hp/r.maxHP*100+'%';setText('cash',Shards.total(r));
    if(r.room===5)$('boss').querySelector('.bar div').style.width=(r.enemies.length?r.enemies[0].hp/r.enemies[0].max*100:r.wave?0:100)+'%';
    updateSkill('roll',r.cd,r.travel?.56:r.stats.dash);updateSkill('cast',r.wd,Voyage.cooldown(r));
+   travelHud(r);
    let tip='';
+   if(r.travel){setText('tip','');return}
    if(r.sigil.length)tip='Sors du sceau rouge !';
    else if(r.magnetTime>0)tip='Aimant ×2  ·  '+Shards.radius(r)/10+' m';
    else if(!r.collected&&r.crystals.some(g=>g.flight<0&&g.age>.6&&Voyage.dist(r,g)<140))tip='Approche-toi des cristaux pour les attirer';
-   else if(r.travel)tip=View.nav?(View.nav.chest!=null?'Marche vers le coffre':'Marche vers le prochain lieu'):'Suis la flèche ou touche la mini-carte';
    else if(r.room===1&&r.age<9&&!r.kills)tip=matchMedia('(pointer:coarse)').matches?'Approche-toi et maintiens le bouton rouge':'Déplace-toi avec les flèches et maintiens J';
    else if(r.room===1&&!r.usedEcho)tip=matchMedia('(pointer:coarse)').matches?'Frappe puis esquive avec le bouton violet':'Frappe puis appuie sur Espace pour ton Écho';
    else if(r.room===2&&!r.usedWave)tip=matchMedia('(pointer:coarse)').matches?'Bouton orange · Lance ton sort':'Appuie sur K pour lancer ton sort';

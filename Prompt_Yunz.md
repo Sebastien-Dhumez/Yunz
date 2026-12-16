@@ -1,6 +1,6 @@
 # Yunz · Les Cendres de Vesper
 
-**Brief de développement à partir de la version 0.4.0**
+**Brief de développement à partir de la version 0.4.1**
 
 Tu poursuis un hack’n’slash roguelite jouable sur navigateur mobile. Lis le README, lance les tests, puis repars des sources existantes. Prends en charge la conception, la programmation, les graphismes, les animations, les effets visuels, les bruitages, la composition musicale, l’interface et l’équilibrage. Travaille en français. Préserve les profils et les expéditions en cours. L’objectif à terme est une sortie sur Google Play et l’App Store. Attends une demande explicite pour engager une publication sur les stores ou activer des transactions.
 
@@ -25,6 +25,10 @@ Les cinq salles de chaque secteur sont désormais cinq places dans un même mond
 Préserve les vagues de 2, 3 puis 5 monstres du premier combat. Sur la voie du soin, les trois secteurs comptent respectivement 67, 68 et 81 ennemis hors gardiens. L’Autel du sang en ajoute six. Échelonne les attaques des groupes de sept au maximum. Garde les gardiens seuls.
 
 Dans `src/shards.js`, sépare les tirages aléatoires de cristaux de ceux du combat. Fais voler les cristaux en spirale vers Néri à portée et crédite les fragments à l’arrivée. Un violet vaut 1 fragment, un cyan en vaut 3. Au Sanctuaire, l’Aimant d’âme offre 4 m de portée. Les améliorations permanentes à 15, 45 et 90 fragments portent cette distance à 8, 13 et 20 m. Brasier et Nova funèbre doublent la portée pendant 1,5 s.
+
+### Transitions depuis la 0.4.1
+
+Ne fige pas Néri en fin de manche. Conserve sa direction, ses esquives et les cristaux déjà à portée. Affiche les propositions de pouvoir et de voie pendant les trajets. Le joueur peut les changer ou laisser le premier pouvoir et le soin s’appliquer à l’arrivée. Garde le bouton de guidage direct et les balises lumineuses. Un chemin vers un coffre doit contourner le prochain combat et rester accessible après une reprise.
 
 ## 3. Commandes et sensations
 

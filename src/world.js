@@ -41,6 +41,33 @@ const World=(()=>{
    }
    return Math.sqrt(d)
  }
+ // Pour aller au coffre, contourner la place active sans en franchir le
+ // seuil (92). La couronne reste sur les pavés. Chaque corde de 45° au
+ // plus laisse de la marge pour couper un virage au changement de repère.
+ function bypass(r,via,destination){
+   const hub=goal(r),radius=160,result=[];
+   const bearing=p=>Math.atan2(p.y-hub.y,p.x-hub.x);
+   let a=r,through=false;
+   for(const b of [...via,destination]){
+     if(b===hub){through=true;continue}
+     // Un départ hors chemin peut aussi couper la place sans passer
+     // par le nœud central. Contrôler le segment, pas seulement ses bouts.
+     const dx=b.x-a.x,dy=b.y-a.y;
+     const t=((hub.x-a.x)*dx+(hub.y-a.y)*dy)/(dx*dx+dy*dy||1);
+     if(through||t>0&&t<1&&Math.hypot(a.x+t*dx-hub.x,a.y+t*dy-hub.y)<110){
+       const start=bearing(a),turn=bearing(b)-start;
+       const arc=Math.atan2(Math.sin(turn),Math.cos(turn));
+       const n=Math.max(1,Math.ceil(Math.abs(arc)/(Math.PI/4)));
+       for(let i=0;i<=n;i++){
+         const angle=start+arc*i/n;
+         result.push({x:hub.x+radius*Math.cos(angle),y:hub.y+radius*Math.sin(angle)})
+       }
+     }
+     through=false;a=b;
+     if(b!==destination)result.push(b)
+   }
+   return result
+ }
  // Les itinéraires guidés privilégient le réseau de chemins. On peut le
  // rejoindre depuis n’importe quelle position, y compris après une reprise.
  function guide(r,index=null){
@@ -63,7 +90,7 @@ const World=(()=>{
    const via=[];
    for(let p=prev.get(destination);p;p=prev.get(p))via.unshift(p);
    while(via.length&&dist(r,via[0])<35)via.shift();
-   return {...destination,chest:index,via}
+   return {...destination,chest:index,via:index===null?via:bypass(r,via,destination)}
  }
  function aim(nav,player){
    while(nav.via.length&&Math.hypot(player.x-nav.via[0].x,player.y-nav.via[0].y)<14)nav.via.shift();

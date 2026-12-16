@@ -37,6 +37,7 @@ function play(seed,route='calm',rank=0,style='dodge',stopAt=6){
   assert.ok(V.dist(r,World.places(r)[0])<30);
   const summary={spawns:0,clears:[],power:[],phases:0,echoes:0,stuns:0,ms:[],relic:false,arrivals:[],kills:0,dropped:0,collected:0};
   const value=crystals=>crystals.reduce((sum,q)=>sum+q.value,0);
+  let finalDrop=[],expectedEnd;
   function event(tag,x,y,n){
     if(tag==='death')summary.kills++;
     if(tag==='drop'){
@@ -44,11 +45,15 @@ function play(seed,route='calm',rank=0,style='dodge',stopAt=6){
       assert.equal(batch.length,n);
       assert.ok(batch.every(q=>q.value===1||q.value===3));
       summary.dropped+=value(batch);
+      if(r.room===5)finalDrop=batch.map(q=>q.id);
     }
     if(tag==='pickup')summary.collected+=n;
     if(tag==='clear'){
-      assert.equal(r.earned,20*r.room);
-      assert.equal(summary.clears.length+1,r.room);
+      assert.equal(r.room,n);
+      assert.equal(r.earned,20*n);
+      assert.equal(summary.clears.length+1,n);
+      assert.equal(r.clearing>0,n===5,'Seul le gardien déclenche le délai de bilan');
+      if(n===5)expectedEnd=r.time+r.clearing;
       summary.clears.push(n);summary.ms.push(+r.time.toFixed(2));
     }
     if(tag==='spawn'){
@@ -61,8 +66,12 @@ function play(seed,route='calm',rank=0,style='dodge',stopAt=6){
   }
   let frame=0;
   while(frame++<60*360 && !['won','lost'].includes(r.stage)){
-    const x=r.x,y=r.y,travel=r.travel,room=r.room;
-    if(r.stage==='power'){
+    const x=r.x,y=r.y,travel=r.travel,room=r.room,earned=r.earned;
+    const pending=V.pending(r);
+    assert.equal(r.stage,'combat','Aucun écran obligatoire pendant une expédition');
+    if(pending==='power'){
+      assert.ok(r.travel&&[3,5].includes(room));
+      assert.equal(r.cards.length,3);
       assert.equal(new Set(r.cards).size,3);
       assert.ok(V.valid(clone(r)));
       if(r.reroll){
@@ -76,19 +85,27 @@ function play(seed,route='calm',rank=0,style='dodge',stopAt=6){
       const pick=r.cards[0];
       assert.ok(V.choose(r,pick));
       summary.power.push(pick);
+      assert.deepEqual(r.powers,summary.power);
+      assert.deepEqual(r.cards,[]);
+      assert.equal(V.pending(r),room===3?'route':'');
       assert.equal(V.choose(r,pick),false);
-    }else if(r.stage==='route'){
+    }else if(pending==='route'){
+      assert.ok(r.travel&&room===3);
       assert.ok(V.valid(clone(r)));
       const oldHP=r.hp;
       assert.equal(V.choose(r,'void'),false);
       assert.ok(V.choose(r,route));
       assert.equal(r.hp,route==='calm'?Math.min(oldHP+25,r.maxHP):oldHP);
+      assert.equal(V.pending(r),'');
+      assert.equal(V.choose(r,route),false);
     }else{
       if(!(frame%180))assert.ok(V.valid(clone(r)), 'Reprise invalide');
       V.step(r,!r.travel&&r.room>=stopAt?idle:pilot(r,style),event);
       if(r.room===4)summary.relic=r.relic;
       // Relancer le moteur à partir du JSON juste après le crédit de salle.
-      if(r.clearing>1.04){
+      if(r.earned!==earned){
+        assert.equal(r.earned,earned+20);
+        if(room<5)assert.ok(r.travel&&r.room===room+1);
         assert.ok(V.valid(clone(r)));
         r=clone(r);
       }
@@ -98,21 +115,32 @@ function play(seed,route='calm',rank=0,style='dodge',stopAt=6){
     // adversaires. La sélection des cartes ne doit jamais téléporter Néri.
     assert.ok(Math.hypot(r.x-x,r.y-y)<24,'Saut de position, graine '+seed+', étape '+r.room);
     assert.ok(r.x>=0&&r.x<=World.W&&r.y>=0&&r.y<=World.H);
+    if(pending){
+      assert.equal(r.x,x);assert.equal(r.y,y);
+      assert.equal(r.room,room);assert.equal(r.travel,true);
+    }
     if(room!==r.room){
       assert.equal(r.room,room+1);
       assert.equal(r.travel,true);
-      assert.equal(r.x,x);assert.equal(r.y,y);
+      assert.equal(V.pending(r),[3,5].includes(r.room)?'power':'');
+      assert.ok(Math.hypot(r.x-x,r.y-y)<=330*V.DT+1e-8,'Au plus un pas d’esquive au départ');
     }
     if(r.travel){
       assert.equal(r.stage,'combat');
       assert.equal(r.enemies.length,0);
       assert.equal(r.earned,(r.room-1)*20);
     }else if(travel){
+      assert.equal(V.pending(r),'');
       assert.ok(V.dist(r,World.places(r)[r.room-1])<=92,'Arrivée avant le prochain lieu');
       summary.arrivals.push(r.room);
     }
   }
   assert.ok(['won','lost'].includes(r.stage),'Partie bloquée, graine '+seed);
+  if(r.stage==='won'){
+    assert.ok(Math.abs(r.time-expectedEnd)<=V.DT+1e-8,'Délai du bilan après le gardien');
+    assert.equal(finalDrop.length,6);
+    assert.ok(!r.crystals.some(q=>finalDrop.includes(q.id)),'Le bilan doit inclure tous les cristaux du gardien');
+  }
   const before=JSON.stringify(r);
   for(let i=0;i<60;i++)V.step(r,idle,event);
   assert.equal(JSON.stringify(r),before,'Une partie close doit rester figée');
@@ -248,12 +276,13 @@ function mount(){
 let profile=mount(),r=V.start(3810),saves=0,resumedFlight=false;
 const journeys=new Set();
 for(let frame=0;frame<60*360;frame++){
-  if(r.stage==='combat')V.step(r,pilot(r));
-  else if(r.stage==='power')V.choose(r,r.cards[0]);
-  else if(r.stage==='route')V.choose(r,'storm');
-  else break;
+  if(r.stage!=='combat')break;
+  const pending=V.pending(r),earned=r.earned;
+  if(pending==='power')assert.ok(V.choose(r,r.cards[0]));
+  else if(pending==='route')assert.ok(V.choose(r,'storm'));
+  else V.step(r,pilot(r));
   const flight=!resumedFlight&&r.crystals.some(q=>q.flight>=0);
-  if((flight||frame%113===0||r.clearing>1.04||r.stage!=='combat')&&!['lost','won'].includes(r.stage)){
+  if((flight||frame%113===0||earned!==r.earned||pending)&&r.stage==='combat'){
     profile.data.run=r;
     if(r.earned)profile.unlockBoat();
     assert(profile.save());profile=mount();

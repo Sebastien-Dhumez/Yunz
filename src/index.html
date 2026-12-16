@@ -36,6 +36,11 @@
 <button id="roll" data-key="dash" class="act" aria-label="Esquiver"><i data-icon="dash"></i><span></span><small>Espace</small></button>
 <button id="cast" data-key="wave" class="act" aria-label="Sort"><i data-icon="fire"></i><span></span><small>K</small></button>
 </div></div>
+<div id="crossroads" hidden>
+<button data-do="power" id="pickPower"><i id="powerIcon"></i><span><small>Pouvoir à l’arrivée</small><strong id="powerTitle"></strong></span></button>
+<button data-do="route" id="pickWay"><i data-icon="heart"></i><span><small>Voie à l’arrivée</small><strong>Soin +25 PV</strong></span></button>
+</div>
+<button id="advance" data-do="advance" hidden><i data-icon="compass"></i><span id="walkLabel"></span><span id="walkDistance"></span></button>
 </section>
 <div id="veil" hidden><div id="dialog" class="sheet" role="dialog" aria-modal="true" aria-labelledby="heading"></div></div>
 <div id="toast" role="status" hidden></div>

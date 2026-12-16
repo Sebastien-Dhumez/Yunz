@@ -53,7 +53,6 @@ const Voyage = (()=>{
      enemies:[],bullets:[],rings:[],echoes:[],wave:0,delay:.35,completed:false,lock:0,combo:0,atk:0,atkDur:0,
      dash:0,ifr:.8,hit:0,cd:0,wd:0,cdHeal:0,last:null,target:0,clearing:0,phase:1,hitStop:0,
      sigil:[],hex:4,siphon:0,queue:lineup(r.loadout.area,n,r.route),cards:[],buffer:0,wait:0});
-   if(n===3 && r.route==='calm')r.hp=min(r.maxHP,r.hp+25);
    if(n===4 && r.route==='storm')r.relic=true;
    if(n===5)r.hp=min(r.maxHP,r.hp+18);
    return r
@@ -69,12 +68,37 @@ const Voyage = (()=>{
    if(ids.slice(0,3).every(i=>(r.cards.length?r.cards:r.previous).includes(i)))ids.reverse();
    r.cards=ids.slice(0,3)
  }
+ // Les choix appartiennent au trajet. Ils ne suspendent pas la simulation.
+ function pending(r){
+   if(r.stage!=='combat'||!r.travel)return '';
+   if(r.cards.length)return 'power';
+   return r.room===3&&!r.route?'route':''
+ }
  function choose(r,id){
-   if(r.stage==='route'&&['storm','calm'].includes(id)){r.route=id;prep(r,3);return true}
-   if(r.stage!=='power')return false;
+   if(r.stage!=='combat'||!r.travel)return false;
+   if(r.room===3&&!r.route&&['storm','calm'].includes(id)){
+     r.route=id;r.queue=lineup(r.loadout.area,3,id);
+     if(id==='calm')r.hp=min(r.maxHP,r.hp+25);
+     return true
+   }
+   if(!r.cards.length)return false;
    if(id==='again'&&r.reroll){r.reroll=false;roll(r);return true}
    if(!r.cards.includes(id))return false;
-   r.powers.push(id);if(r.room===2)r.stage='route';else prep(r,5);return true
+   r.powers.push(id);r.cards=[];return true
+ }
+ function depart(r){
+   // Une ancienne sauvegarde peut se trouver entre le crédit de salle et
+   // le départ, y compris devant des cartes déjà tirées ou une voie à choisir.
+   const old=r.stage,from=r.room,draw=old==='power'?r.cards:null;
+   const movement={moving:r.moving,dash:r.dash,dir:r.dir,atk:r.atk,atkDur:r.atkDur,
+     struck:r.struck,last:r.last,combo:r.combo,lock:r.lock};
+   prep(r,from+1);
+   Object.assign(r,movement);
+   if(draw)r.cards=draw;
+   else if(old!=='route'&&(from===2||from===4))roll(r);
+   // Une gemme sous les pieds de Néri doit pouvoir finir son rebond
+   // et la suivre même si le sprint démarre immédiatement.
+   for(const g of r.crystals)if(g.flight<0&&dist(r,g)<=Shards.radius(r))g.burst=true
  }
  function limit(o,k=0){
    o.x=clamp(o.x,86+k,World.W-86-k);o.y=clamp(o.y,118+k,World.H-144-k)
@@ -118,32 +142,42 @@ const Voyage = (()=>{
  function step(r,input,emit=()=>{}){
    if(r.stage!=='combat')return;
    const dt=DT, power=n=>r.powers.includes(n),say=(tag,o,val,more)=>emit(tag,o.x,o.y,val,more);
+   function liberated(){
+     r.completed=true;r.earned+=20;r.sigil=[];r.rings=[];r.bullets=[];r.echoes=[];
+     if(r.room===5)r.clearing=1.05;
+     say('clear',r,r.room)
+   }
+   function next(){depart(r);say('stage',r,'combat')}
+   if(r.completed&&r.room<5)next();
    if(r.hitStop>0){r.hitStop-=dt;if(input.attack)r.buffer=.12;if(!input.dash&&!input.wave)return}
    r.time+=dt;r.age+=dt;
    const picked=Shards.step(r,dt);
    if(picked)say('pickup',r,picked);
    for(let k of ['lock','atk','dash','ifr','hit','cd','wd','cdHeal','siphon','buffer','wait'])r[k]=max(0,r[k]-dt);
-   if(r.clearing>0){
+   if(r.clearing>0&&r.room===5){
+     // Le gardien est le seul à terminer l’expédition. Ses six cristaux
+     // doivent atteindre Néri avant le calcul du bilan.
      r.clearing-=dt;
-     if(r.clearing<=0){
-       if(r.room===1||r.room===3)prep(r,r.room+1);
-       else if(r.room===5)r.stage='won';
-       else {roll(r);r.stage='power'}
-       say('stage',r,r.stage)
-     }return
+     if(r.clearing<=0){r.stage='won';say('stage',r,'won')}
+     return
    }
    if(r.travel&&dist(r,World.goal(r))<=92){
+     let granted='';
+     if(r.cards.length){const id=r.cards[0];choose(r,id);granted=powers[id][0]}
+     if(r.room===3&&!r.route)choose(r,'calm');
+     delete r.guide;
      r.travel=false;r.age=0;r.delay=.32;r.ifr=.8;
      r.echoes=[];r.combo=0;r.atk=0;r.lock=0;r.last=null;
-     say('arrive',r,r.room)
+     say('arrive',r,r.room,granted)
    }
    if(!r.travel&&!r.enemies.length){
      r.delay-=dt;
      if(r.delay<=0){
        if(r.wave<r.queue.length){spawn(r);say('spawn',r,r.wave)}
        else {
-         r.clearing=1.05;r.completed=true;r.earned+=20;r.sigil=[];r.rings=[];r.bullets=[];r.echoes=[];
-         say('clear',r,r.room);return
+         liberated();
+         if(r.room===5)return;
+         next()
        }
      }
    }
@@ -213,6 +247,7 @@ const Voyage = (()=>{
    const treasure=World.chests(r);
    for(let j=0;j<treasure.length;j++)if(!(r.found&(1<<j))&&dist(r,treasure[j])<=27){
      r.found|=1<<j;
+     if(r.guide===j)delete r.guide;
      const gain=min(12,r.maxHP-r.hp);r.hp+=gain;
      say('chest',treasure[j],j,gain)
    }
@@ -337,8 +372,13 @@ const Voyage = (()=>{
    }
    r.rings=r.rings.filter(w=>w.rad<w.limit);
    let count=r.enemies.length;r.enemies=r.enemies.filter(e=>e.hp>0);
-   if(count&&!r.enemies.length){r.delay=r.wave>=r.queue.length?.16:.70;r.bullets=[];r.rings=[]}
-   if(!r.hp){r.stage='lost';say('stage',r,'lost')}
+   if(!r.hp){r.stage='lost';say('stage',r,'lost');return}
+   if(count&&!r.enemies.length){
+     r.bullets=[];r.rings=[];
+     if(r.wave<r.queue.length)r.delay=.70;
+     else if(r.room===5)r.delay=.16;
+     else {liberated();next()}
+   }
  }
  function valid(r){
    if(!r||typeof r!=='object')return false;
@@ -353,14 +393,20 @@ const Voyage = (()=>{
    const hit=o=>fields(o,'dir time dmg range combo')&&[1,2,3].includes(o.combo);
    if(!['queue','cards','previous','powers','enemies','rings','bullets','echoes'].every(k=>Array.isArray(r[k])&&r[k].length<40))return false;
    if(!Object.keys(ref).every(k=>typeof r[k]===typeof ref[k]&&(typeof ref[k]!=='number'||Number.isFinite(r[k]))))return false;
+   if(r.guide!==undefined&&(!r.travel||!Number.isInteger(r.guide)||r.guide< -1||r.guide>5||
+     (r.guide>=0&&r.found&(1<<r.guide))))return false;
+   if(r.stage!=='combat'&&!r.completed)return false;
    if(r.stage==='power'&&(![2,4].includes(r.room)||new Set(r.cards).size!==3||r.cards.length!==3))return false;
    if(r.stage==='route'&&(r.room!==2||r.powers.length!==1))return false;
-   if(!['','calm','storm'].includes(r.route)||r.room>=3&&!r.route)return false;
+   if(!['','calm','storm'].includes(r.route)||r.room>=3&&!r.route&&!(r.room===3&&r.travel))return false;
+   if(r.stage==='combat'&&r.cards.length&&(!r.travel||![3,5].includes(r.room)||r.cards.length!==3||
+     new Set(r.cards).size!==3||r.cards.some(id=>r.powers.includes(id))||r.powers.length!==(r.room===3?0:1)))return false;
+   if(r.completed&&(r.enemies.length||r.wave!==r.queue.length))return false;
    const matches=old=>{
      const expected=lineup(r.loadout.area,r.room,r.route,old);
      return r.queue.length===expected.length&&r.queue.every((s,i)=>s===expected[i])
    };
-   return (matches(false)||matches(true))&&
+   const ok=(matches(false)||matches(true))&&
      Number.isInteger(r.wave)&&r.wave>=0&&r.wave<=r.queue.length&&
      [0,1,2,3,4].includes(r.rank)&&[1,2].includes(r.phase)&&r.maxHP===(r.rank?110:100)+r.stats.hp&&
      r.hp>0&&r.hp<=r.maxHP&&r.earned===20*(r.room-(r.completed?0:1))&&r.cards.every(item)&&
@@ -371,6 +417,8 @@ const Voyage = (()=>{
        (e.kind!=='slam'||fields(e,'tx ty')))&&
      r.rings.every(e=>fields(e,'x y rad limit speed dmg')&&(e.gap===null||Number.isFinite(e.gap)))&&
      r.bullets.every(e=>fields(e,'x y vx vy life'))&&r.echoes.every(e=>fields(e,'x y age played')&&hit(e))
+   if(ok&&r.stage!=='combat')depart(r);
+   return ok
  }
- return {start,migrate,health,cooldown,choose,step,name,powers,valid,DT,clamp,dist,angle,arc}
+ return {start,migrate,health,cooldown,pending,choose,step,name,powers,valid,DT,clamp,dist,angle,arc}
 })();
