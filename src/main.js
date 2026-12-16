@@ -106,7 +106,17 @@
  }
  function command(key){
    if(key==='back'){if(UI.back)command(UI.back);return}
-   if(key==='smithy'&&UI.mode==='port'){UI.forge.open();return}
+   if(key==='elements'){
+     if(UI.mode==='pause'&&run)UI.elements.open('pause-panel',run);
+     else if(UI.mode==='port'||UI.mode==='campaign')UI.elements.open(UI.mode==='campaign'?'map':'port');
+     return
+   }
+   if((key==='myElements'||key==='demoElements')&&UI.mode==='elements'){UI.elements.toggle(key);return}
+   if(key==='smithy'){
+     if(UI.mode==='port')UI.forge.open();
+     if(UI.mode==='elements'&&UI.back!=='pause-panel')UI.forge.open(null,UI.elements.area);
+     return
+   }
    if(/^etch[0-9]+$/.test(key)&&UI.mode==='manage'){
      const id=Number(key.slice(4));
      if(data.stash.some(o=>o.id===id))UI.forge.open(id);
@@ -414,7 +424,7 @@
  }
  const sfx={starfall:'starfall',orbit:'orbit',guard:'guard',block:'block',furnace:'furnace',drop:'drop',pickup:'pickup',magnet:'magnet',nova:'nova',hurt:'hurt',wave:'wave',impact:'hit',dash:'dash',perfect:'perfect',echo:'echo',death:'kill',zap:'zap',clear:'loot',heal:'heal',stun:'perfect',phase:'crack',slam:'crack'};
  function event(tag,x,y,n,b){
-   View.cue(tag,x,y,n,tag==='phase'?run.loadout.area:b);
+   View.cue(tag,x,y,n,tag==='phase'?run.loadout.area:b,run);
    if(tag==='star'||tag==='starEcho')Sound.sfx(tag,n);
    else if(tag==='swing')Sound.sfx('swing'+n);else if(tag==='wind')Sound.sfx(n==='starfall'||n==='orbit'?'astralWind':n);
    else if(sfx[tag])Sound.sfx(sfx[tag]);
@@ -564,9 +574,9 @@
      if(!sets.low||now-drawAt>=31||!active){
        sync();View.draw(run,Math.min(.08,(now-drawAt)/1000));drawAt=now
      }
-   }else if(UI.mode==='smithy'){
+   }else if(UI.mode==='smithy'||UI.mode==='elements'){
      if(!sets.reduced&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&now-drawAt>(sets.low?83:33)){
-       UI.forge.animate(now/1000);drawAt=now
+       (UI.mode==='elements'?UI.elements:UI.forge).animate(now/1000);drawAt=now
      }
    }else if(UI.mode==='spire'||UI.mode==='spireEnd'){
      if(!sets.reduced&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&now-drawAt>(sets.low?100:55)){
@@ -602,6 +612,7 @@
    data.tower=null;Profile.save();UI.toast('Ascension invalide. Tes gains et tes records sont conservés.')
  }
  UI.sound();UI.home();View.layout();
+ if(location.hash==='#elements')UI.elements.open('port',null,true);
  if(location.hash==='#forge')UI.forge.open();
  if(location.hash==='#tour')UI.tower.lobby();
  if(location.hash==='#contrats')UI.contracts();

@@ -161,5 +161,5 @@ const RPG=(()=>{
    if(reward.familiar)d.companion='on';
    d.run=null;d.shards+=Shards.total(r)+reward.contracts+reward.extra;return reward
  }
- return {recycleList,generated,find,gearItem,canWear,equipFind,restoreGear,sectors,heroes,isHero,hero,items,lyraTraits,slots,quality,forgeCosts,salvage,progression,stats,snapshot,valid,sector,unlocked,change,label,upgradeText,finish}
+ return {recycleList,generated,find,gearItem,canWear,equipFind,restoreGear,sectors,isSector,heroes,isHero,hero,items,lyraTraits,slots,quality,forgeCosts,salvage,progression,stats,snapshot,valid,sector,unlocked,change,label,upgradeText,finish}
 })();

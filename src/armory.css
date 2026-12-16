@@ -62,7 +62,15 @@
 .wardOrder{display:flex;align-items:center;justify-content:space-between;margin:10px var(--pad) 6px;gap:3px;flex:none}
 .wardOrder strong{font:700 1.1em Georgia,serif;color:#ffdfaa}
 .wardOrder strong span{font:700 .83em Nunito,sans-serif;margin-left:4px;color:#d6bdad}
-.wardOrder select{color:#ffde9e;border-radius:6px;border:1px solid #805640;background:#241628;font:700 .9em Nunito,sans-serif;cursor:pointer;min-height:42px;padding:5px 8px;max-width:52%}
+.wardFilter{position:relative;width:8.25em;max-width:52%}
+.wardFilter:after{content:'';position:absolute;right:13px;top:43%;width:7px;height:7px;border:solid #dcb684;border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
+.wardOrder select{appearance:none;-webkit-appearance:none;color:#ffde9e;border-radius:6px;border:1px solid #805640;background:#241628;font:700 .9em Nunito,sans-serif;cursor:pointer;min-height:44px;padding:5px 29px 5px 10px;width:100%}
+.wardFilter .wardElement{position:absolute;left:10px;top:50%;transform:translateY(-50%);pointer-events:none}
+.wardFilter .wardElement+select{padding-left:34px}
+.wardElement{color:var(--el)}
+.wardrobe .wardElement .art{display:block;color:inherit;width:1.13em;height:1.13em}
+.wardElements{vertical-align:middle;gap:3px;margin-left:6px}
+.noGear .wardElement{font-size:1.8em;margin-bottom:8px}
 .wardLine{margin:0 0 7px;background:linear-gradient(110deg,color-mix(in srgb,var(--tone) 9%,#251929),#1a1120 77%);border-color:#76515d94}
 .wardLine .jewel{width:44px;height:44px}
 .wardLock{color:#ffd695;vertical-align:middle;margin-left:5px}
@@ -100,7 +108,7 @@
 .balance span,.impact td:last-child span{display:inline-flex;align-items:center;justify-content:center;padding:3px 8px;background:var(--wash,#342235);color:var(--change,#d2bfc6);border-radius:5px;line-height:1.35;font-weight:800}
 .balance b,.impact b{font:700 1.12em/1 system-ui,sans-serif;margin-right:4px}
 .impact{border-spacing:0;border-collapse:collapse;width:100%;font-size:.91em;text-align:right}
-.impact thead th{padding:10px 0;color:#d6bfbd;font-weight:700;font-size:.95em}
+.impact thead th{position:sticky;top:0;background:#201423;padding:10px 0;color:#d6bfbd;font-weight:700;font-size:.95em}
 .impact th:first-child{text-align:left}
 .impact tbody th span{display:flex;align-items:center;gap:7px}
 .impact th{font-weight:700;line-height:1.15}
@@ -111,9 +119,10 @@
 .impact td:last-child span{font-size:.94em;padding:3px 6px}
 .impact td:last-child{width:24%}
 .wardEffects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px;padding:12px 0;font-size:.92em;line-height:1.25}
-.wardEffects strong{font-size:1.04em;padding-bottom:8px}
+.wardEffects strong{position:sticky;top:0;background:#201423;font-size:1.04em;padding-bottom:8px}
 .wardEffects .absent{color:#ae919d}
 .wardEffects span{border-top:1px solid var(--wire);padding:6px 0;color:#f6e5d7}
+.wardEffects .wardElement{margin-right:5px;vertical-align:middle}
 .wardEffects small{color:#ffdc94;font-size:.9em}
 .wardTools{padding-top:14px;display:flex;flex-direction:column;gap:10px;justify-content:flex-start}
 .wardTools>*{flex:none}
@@ -156,6 +165,7 @@
  .wardSwitch{margin:7px var(--pad) 3px}
  .wardSwitch button{font-size:.87em}
  .impact{font-size:.87em}
+ .impact tbody th span{gap:4px}
  .impact th .art{display:none}
  .impact :is(td,tbody th){padding-block:7px}
  .impact td:last-child span{padding:3px 4px;font-size:.94em}
@@ -179,7 +189,7 @@
  .wardSwitch{margin:6px var(--pad) 0}
  .impact{font-size:.87em}
  .impact :is(td,tbody th){padding-block:3px}
- .impact thead th{position:sticky;top:0;background:#201423;padding-block:6px}
+ .impact thead th{padding-block:6px}
  .wardFoot{padding-block:6px 9px}
  .wardOrder{margin-block:5px}
  .wardSetup{padding:9px}

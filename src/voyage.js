@@ -101,8 +101,9 @@ const Voyage = (()=>{
    return Object.assign(r,{practice:true,travel:false,reroll:false,route:'calm',powers:[0,1],x:p.x-72,y:p.y+8})
  }
  // L'essai de forge emprunte le héros et ses pièces, sans pouvoirs de manche.
- function sparring(loadout,rank){
-   const r=start(1001,rank,[],{...loadout,area:0});
+ function sparring(loadout,rank,area=0){
+   if(!RPG.isSector(area))return null;
+   const r=start(1001,rank,[],{...loadout,area});
    prep(r,5);delete r.contracts;
    const p=World.goal(r);
    return Object.assign(r,{practice:true,testForge:true,travel:false,reroll:false,route:'calm',x:p.x-72,y:p.y+8})
@@ -323,7 +324,9 @@ const Voyage = (()=>{
      if(e.mark>0)n*=1.15;
      if(boss&&e.state==='rest'&&arc(e.face,a)>PI/2)n*=1.4;
      if(boss&&e.state==='stun')n*=1.25;
-     n=round(n);e.hp-=n;e.hit=.12;
+     // Un seul impact et un seul arrondi, y compris pour les salves de Lyra.
+     const extra=Loot.bonus(r.stats,r.loadout.area);
+     n=extra?round(n*(100+extra)/100+1e-9):round(n);e.hp-=n;e.hit=.12;
      if(combo===3&&power(1))e.mark=3;
      if(knock&&!boss&&e.type!=='king'){e.kx=-cos(a)*knock;e.ky=-sin(a)*knock}
      say('damage',e,n,kind);
@@ -487,7 +490,7 @@ const Voyage = (()=>{
      }
      // Une esquive parfaite est prioritaire et ne consomme pas la garde.
      if(r.loadout.hero===1&&r.guard>0){r.guard=0;say('block',r);Contracts.master(r,say);return}
-     n=max(1,n-r.stats.armor);r.hp=max(0,r.hp-n);r.ifr=.57;r.hit=.2;say('hurt',r,n)
+     n=Loot.protect(r.stats,r.loadout.area,n-r.stats.armor);r.hp=max(0,r.hp-n);r.ifr=.57;r.hit=.2;say('hurt',r,n)
    }
    function ring(e,delay,gap){
      r.rings.push({x:e.x,y:e.y,speed:e.type==='boss'?103:72,dmg:e.dmg,rad:-delay*103,limit:e.type==='boss'?208:107,gap,done:false})

@@ -217,7 +217,8 @@ function lose(d){
   assert.equal(r.stats.attack,100+mods.get('attack'));
   assert.equal(r.stats.speed,1-mods.get('speed')/100);
   assert.equal(V.cooldown(r),6*(1-mods.get('cd')/100));
-  assert.equal(r.stats.echo,1+mods.get('echo')/100);
+  assert.equal(r.stats.earth,20);
+  assert.equal(L.bonus(r.stats,r.loadout.area),20);
   assert.equal(r.hp,53);
   assert.deepEqual([r.cd,r.wd],timers);
   assert.deepEqual(d.worn,[0,1,2]);
@@ -261,7 +262,7 @@ function lose(d){
   Object.assign(target,{x:r.x+20,y:r.y,born:0,delay:1});
   V.step(r,{...idle,attack:true});
   for(let i=0;i<6;i++)V.step(r,idle);
-  assert.equal(target.hp,hp-Math.round(12*r.stats.attack/100));
+  assert.equal(target.hp,hp-Math.round(12*r.stats.attack/100*1.2));
   const reward=lose(d);
   assert.deepEqual(reward.finds,[weapon.id,talisman.id]);
   assert.equal(reward.scrap,0);

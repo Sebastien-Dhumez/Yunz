@@ -1,3 +1,10 @@
+# Yunz 0.11.0 · Les cinq éléments
+
+- Les armes, armures et talismans de butin peuvent offrir des dégâts et des résistances au feu, à l’eau, à la terre, au vent et à la foudre. Le nombre d’effets reste lié à la rareté.
+- Chaque secteur a un élément d’attaque et une faiblesse. **Sanctuaire → Éléments** et `#elements` affichent les affinités et les bonus cumulés.
+- Le sac permet de filtrer par élément et de comparer les nouvelles valeurs. La forge permet de les graver, de les polir et de les essayer contre le gardien de son choix.
+- Le schéma 6 est conservé. Les anciennes pièces gardent leurs effets.
+
 # Yunz 0.10.0 · La Forge des braises
 
 - **Sanctuaire → Forge** et `#forge` ouvrent l’atelier animé sur le thème musical *Le chant des braises*. Une réserve vide donne accès à des exemples gratuits.

@@ -9,7 +9,7 @@ const load=vm.runInThisContext('(globalThis=>{'+
 const {P,L,T,G,V,C,F}=load({}),pilot=require('./towerpilot.cjs')(V);
 const copy=o=>JSON.parse(JSON.stringify(o)),idle={x:0,y:0};
 const engrave=[8,14,24,40,65],polish=[5,9,16,26,42];
-const keys=['attack','speed','echo','spell','dash','cd','hp','heal'];
+const keys=['attack','speed','echo','spell','dash','cd','hp','heal',...L.elements,...L.elements.map(L.resistKey)];
 function rejected(d,q){
  const before=copy(d);
  assert.equal(F.commit(d,q),false);

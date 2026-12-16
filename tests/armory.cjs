@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const source=name=>fs.readFileSync(path.join(__dirname,'../src',name+'.js'),'utf8');
 const script=new vm.Script("'use strict';\n"+
-  ['loot','tower','profile','world','shards','contracts','rpg','voyage','compare','itemart','armory','towerui','reforge','forgeui','ui'].map(source).join('\n')+
+  ['loot','tower','profile','world','shards','contracts','rpg','voyage','compare','itemart','armory','towerui','reforge','forgeui','elements','ui'].map(source).join('\n')+
   '\n;({UI,d:Profile.data,G:RPG,L:Loot,V:Voyage,C:Compare})');
 
 const clean=s=>s.replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim();
@@ -183,5 +183,32 @@ function checkValues(view,rows){
   const view=render(()=>UI.found(a.id));
   assert.ok(view.text.includes(G.label(a)));
   assert.ok(!view.actions.includes('wear'+a.id));
+}
+// Les deux modes de sac gardent le filtre pendant le changement d'emplacement.
+// On doit retrouver à la fois les lignes de dégâts et celles de résistance.
+for(const field of [false,true]){
+  const {d,G,L,UI,V,render,gear,order}=load();
+  const items=[];
+  for(const key of L.elements)for(const slot of [0,1,2])for(const def of [false,true]){
+    const id=18+3*items.length+slot;
+    items.push({id,tier:0,level:0,name:0,locked:false,mods:[[def?L.resistKey(key):key,def?7:4]]})
+  }
+  if(field){
+    const r=d.run=V.start(144,0,[],G.snapshot(d));
+    r.uid=r.kills=items.length;r.finds=items;
+    render(()=>UI.finds('resume'))
+  }else{
+    d.stash=items;render(()=>UI.bag(0))
+  }
+  for(const key of L.elements){
+    order(key);
+    for(const slot of [0,1,2]){
+      const view=gear('slot'+slot);
+      const ids=view.actions.filter(k=>/^(item|found)\d+$/.test(k));
+      assert.equal(ids.length,2);
+      for(const o of items)assert.equal(ids.includes((field?'found':'item')+o.id),
+        slot===o.id%3&&L.elementKey(o.mods[0][0])===key)
+    }
+  }
 }
 console.log('OK · Armurerie, aperçu, forge, réserve pleine, protection et comparaison en expédition.');

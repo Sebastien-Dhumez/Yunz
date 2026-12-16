@@ -243,7 +243,37 @@ const View=(()=>{
      c.restore()
    }
  }
- function cue(k,x,y,v,b){
+ // Un seul signe par impact, de la couleur du bonus le plus puissant.
+ // Les chiffres indiquent toujours le total réellement infligé ou reçu.
+ function elemental(f,t){
+   const {x,y,el,col}=f;
+   c.translate(round(x),round(y)-10);
+   if(f.ward){
+     c.strokeStyle=col;c.lineWidth=2;
+     c.beginPath();c.moveTo(0,-17-t*4);c.lineTo(13,-11);c.quadraticCurveTo(13,6,0,13+t*3);
+     c.quadraticCurveTo(-13,6,-13,-11);c.closePath();c.stroke();return
+   }
+   if(el==='wind'){
+     for(let i=0;i<3;i++){
+       const a=t*3+TAU*i/3;
+       circle(0,0,7+t*16,'',col,1.8,a,a+1.25)
+     }
+   }else if(el==='lightning'){
+     c.beginPath();
+     for(const sign of [-1,1]){
+       c.moveTo(0,0);c.lineTo(12*sign,-6*sign);c.lineTo(9*sign,1*sign);c.lineTo((14+t*13)*sign,-11*sign)
+     }
+     c.strokeStyle=col;c.lineWidth=3;c.stroke();c.strokeStyle='#fff9ff';c.lineWidth=1;c.stroke()
+   }else{
+     for(let j=-2;j<=2;j++){
+       const dx=round(j*(4+t*6)),dy=round(-t*(23+(j%2)*6)+(el==='fire'?0:t*t*28));
+       if(el==='water'){circle(dx,dy,2.4,col);circle(dx,dy-1,1,'#e1faff')}
+       else if(el==='earth'){c.fillStyle='#9b6047';c.fillRect(dx-2,dy-3,5,6);c.fillStyle=col;c.fillRect(dx-2,dy-3,4,3)}
+       else{c.fillStyle=col;c.fillRect(dx-2,dy-4,4,7);c.fillStyle='#fff4a8';c.fillRect(dx-1,dy,2,3)}
+     }
+   }
+ }
+ function cue(k,x,y,v,b,r){
    let pop=(text,col,lift=26)=>fx.push({kind:'txt',x:x+Math.random()*13-7,y:y-lift,text,col,t:0,dur:.62});
    let aoe=(dur)=>fx.push({kind:k,x,y,t:0,v,b,dur});
    if(k==='gearDrop'||k==='gear'){
@@ -254,9 +284,16 @@ const View=(()=>{
    else if(k==='raven'){burst(x,y-20,'#ffd366',22);pop(v+' / 2','#ffec93')}
    else if(k==='chest'){burst(x,y,'#ffdc62',26);pop('+10','#fff295');flash('Coffre · +10 fragments'+(b?' · +'+b+' PV':''),1.75)}
    else if(k==='damage'){
-     let col=({echo:'#69fff7',hit:'#fff9cf',zap:'#ffea55',wave:'#ffbf52'})[b]||'#fff';
+     const el=r&&Loot.dominant(r.stats,r.loadout.area);
+     const col=Loot.elementColors[el]||({echo:'#69fff7',hit:'#fff9cf',zap:'#ffea55',wave:'#ffbf52'})[b]||'#fff';
+     if(el&&!S.reduced&&!S.low)fx.push({kind:'element',el,x,y,col,dur:.27,t:0});
      burst(x,y,col,5);pop(v,col)
-   }else if(k==='hurt'){shake=.18;pop('−'+v,'#ff9779');burst(x,y,'#ff7352');if(S.vibe&&navigator.vibrate)navigator.vibrate(24)}
+   }else if(k==='hurt'){
+     const el=r&&Loot.affinity(r.loadout.area).attack,ward=el&&r.stats[Loot.resistKey(el)]>0;
+     const col=ward?Loot.elementColors[el]:'#ff7352';
+     if(ward&&!S.reduced)fx.push({kind:'element',ward,el,x,y,col,dur:.33,t:0});
+     shake=.18;pop('−'+v,'#ff9779');burst(x,y,col);if(S.vibe&&navigator.vibrate)navigator.vibrate(24)
+   }
    else if(k==='heal')pop('+'+v,'#a9ffab');
    else if(k==='stardust'){
      if(!S.reduced){aoe(.24);burst(x,y,b==='echo'?'#d9b4ff':'#76fff5',v===3?10:4)}
@@ -936,6 +973,7 @@ const View=(()=>{
    for(let i=fx.length-1;i>=0;i--){
      const f=fx[i];f.t+=dt;let t=f.t/f.dur;if(t>=1){fx.splice(i,1);continue}
      c.save();c.globalAlpha=min(1,(1-t)*2.5);
+     if(f.kind==='element')elemental(f,t);
      if(f.kind==='stardust'){
        const col=f.b==='echo'?'#daa7ff':'#80fff2',d=4+(f.v===3?22:14)*t;
        circle(f.x,f.y-13,d,'',col,1.3);

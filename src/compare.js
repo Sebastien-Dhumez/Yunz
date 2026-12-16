@@ -11,7 +11,12 @@ const Compare=(()=>{
    ['dash','Recharge esquive','s'],
    ['heal','Soin / 5 ennemis','PV'],
    ['armor','Dégâts bloqués',''],
-   ['leech','Vol de vie','']
+   ['leech','Vol de vie',''],
+   ...Loot.elements.flatMap(key=>{
+     const name=Loot.elementNames[key].toLowerCase();
+     return [[key,key==='water'?'Dégâts d’eau':'Dégâts de '+name,'%'],
+       [Loot.resistKey(key),'Résist. '+name,'%']]
+   })
  ];
  const mageLabels={attack:'Dégâts de tir',speed:'Durée du tir'};
  const shorter=key=>key==='speed'||key==='cd'||key==='dash';
@@ -38,7 +43,8 @@ const Compare=(()=>{
    const current=totals(loadout,rank,powers),next=totals(replace(loadout,item),rank,powers);
    const result=[];
    for(const [key,label,unit] of fields){
-     const a=current[key],b=next[key];
+     // Un héros sans affixe de cet élément part de zéro.
+     const a=current[key]??0,b=next[key]??0;
      if(a===b)continue;
      if(key==='leech'){
        result.push({key,label,before:a?'Oui':'Non',after:b?'Oui':'Non',delta:b?'Acquis':'Perdu',good:b});
@@ -73,6 +79,10 @@ const Compare=(()=>{
        if(stats.leech)list[key]='+2 PV au 3ᵉ coup (délai 2 s)';
        continue
      }
+     if(Loot.elementKey(key)){
+       if(stats[key])list[key]=Loot.describe(key,stats[key],hero);
+       continue
+     }
      let amount=stats[key]-base[key];
      if(shorter(key))amount=amount/base[key]*100;
      if(key==='echo')amount*=100;
@@ -83,9 +93,9 @@ const Compare=(()=>{
    return list
  }
  const effects=(item,hero)=>Object.values(effectMap(item,hero));
- function pairedEffects(a,b,hero){
+ function pairedEffects(a,b,hero,format=(key,before,after)=>[before,after]){
    const left=effectMap(a,hero),right=effectMap(b,hero);
-   return fields.map(([key])=>[left[key],right[key]]).filter(([x,y])=>x||y)
+   return fields.filter(([key])=>left[key]||right[key]).map(([key])=>format(key,left[key],right[key]))
  }
  return {rows,effects,pairedEffects,replace}
 })();

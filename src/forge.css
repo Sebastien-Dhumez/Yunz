@@ -10,15 +10,24 @@
 .sheet.smithy h2{margin:3px 20px 11px;font-size:clamp(1.38em,6.1vw,1.8em)}
 .smithSource,.smithBench{min-width:0}
 #hearth{width:100%;height:auto;display:block;image-rendering:pixelated;border-radius:6px 6px 0 0;border:1px solid var(--trim);box-shadow:0 0 0 2px #100817}
-.smithItem,.smithMod{position:relative;display:flex;align-items:center;gap:11px;text-align:left;background:#120d18db;padding:8px 11px;border:1px solid var(--trim);border-radius:5px;line-height:1.3}
+.smithItem,.smithMod,.smithDuel{position:relative;display:flex;align-items:center;gap:11px;text-align:left;background:#120d18db;padding:8px 11px;border:1px solid var(--trim);border-radius:5px;line-height:1.3}
 .smithItem{border-top:0;border-radius:0 0 5px 5px;padding:8px 10px}
 .smithMod{margin-top:9px;min-height:54px;background:linear-gradient(110deg,#3b2130,#241622)}
 .smithItem strong{color:var(--ore);font:700 1.13em/1.26 Georgia,serif}
 .smithItem small,.smithMod small{color:#d8bfb6;display:block;font-size:.82em}
 .smithItem .jewel,.smithItem .itemArt{width:38px;height:38px}
-.smithItem>b,.smithMod>b{margin-left:auto;margin-top:-8px;color:#ffcf80;font:700 1.35em Georgia,serif}
+.smithItem>b,.smithMod>b,.smithDuel>b{margin-left:auto;margin-top:-8px;color:#ffcf80;font:700 1.35em Georgia,serif}
 .smithy select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;touch-action:manipulation;font:16px Nunito,system-ui}
-.smithItem:focus-within,.smithMod:focus-within{border-color:#ffda8b}
+.smithItem:focus-within,.smithMod:focus-within,.smithDuel:focus-within{border-color:#ffda8b}
+#smithTabs{display:flex;gap:3px;padding:3px;background:#110c16;border:1px solid #845948;border-radius:6px;margin:12px 0 8px}
+#smithTabs button{flex:auto;min-width:0;min-height:37px;font-size:max(.91em,14px);border:1px solid transparent;border-radius:4px;padding:0 4px;color:#e4cbbd}
+#smithTabs [aria-selected=true]{color:#ffe8b6;border-color:#ce915f;background:linear-gradient(135deg,#673148,#4a2430);box-shadow:inset 0 0 0 2px #2b1721}
+#smithTabs button:focus-visible{outline-offset:0}
+.smithDuel{flex-direction:column;justify-content:center;align-items:flex-start;gap:1px;margin-top:8px;padding:6px 26px 6px 10px;background:linear-gradient(115deg,#332034,#211423);min-height:46px}
+.smithDuel strong{color:#ffdc9e;font-size:.95em}
+.smithDuel small{display:flex;align-items:center;flex-wrap:wrap;font-size:max(.85em,13px)}
+.smithDuel>b{position:absolute;top:50%;right:9px;transform:translateY(-42%)}
+.smithRune .art{width:1.12em;height:1.12em;margin:0 3px 0 5px}
 .smithLabel{color:#ffcb8a;display:flex;gap:10px;justify-content:center;align-items:center;font:700 1em Georgia,serif;margin:13px 0 9px}
 .smithLabel:before,.smithLabel:after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,#ce925b)}
 .smithLabel:after{transform:rotate(180deg)}
@@ -29,6 +38,9 @@
 .smithChoices button b{margin-left:auto;white-space:nowrap;color:#ffe1a1}
 .smithChoices .art{color:#e7ac87;width:1.25em;height:1.25em;flex:none}
 .smithChoices [aria-pressed=true] .art{color:#ffde86}
+.smithChoices .smithElement span,.smithChoices .smithElement .art{color:var(--rune)}
+.smithChoices .smithElement small{display:block;color:#ffdc9e;font-size:.875em}
+.smithChoices .smithElement[aria-pressed=true]{border-color:var(--rune);background:linear-gradient(120deg,color-mix(in srgb,var(--rune) 22%,#251824),#251626);box-shadow:inset 0 0 0 2px #160e1b,inset 0 0 0 3px color-mix(in srgb,var(--rune) 54%,transparent)}
 .smithStat{display:grid;grid-template-columns:1fr auto 18px minmax(61px,auto);align-items:center;text-align:right;font-size:.92em;gap:6px;padding:4px 1px;font-variant-numeric:tabular-nums}
 .smithStat span:first-child{text-align:left}
 .smithStat span:nth-child(2){color:#e8c9c4}
@@ -51,15 +63,23 @@
  .smithStat{gap:4px}
 }
 @media (max-width:339px){
- .smithChoices .art{display:none}
+ .smithChoices button:not(.smithElement) .art{display:none}
  .sheet.smithy{font-size:.89rem}
+ .smithDuel{padding-left:6px;padding-right:19px}
+ .smithRune .art{margin-inline:2px}
 }
 @media (orientation:landscape) and (min-width:555px),(min-width:860px){
  .sheet.smithy{width:min(100%,870px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.07fr);grid-template-rows:auto auto 1fr;column-gap:20px;padding:21px 23px}
  .sheet.smithy .over,.sheet.smithy h2,.smithSource{grid-column:1}
  .smithBench{grid-row:1/4;grid-column:2;align-self:center}
- .smithBench>.smithLabel,.smithBench>.smithReview .smithLabel{margin:0 30px 11px}
+ #smithTabs{margin:0 33px 9px 0}
+ .smithReview .smithLabel{margin:0 30px 11px}
  .smithSource{align-self:start}
+ /* Le choix du gardien passe sous l'objet, au même niveau que le bouton d'essai. */
+ .smithBench:has(.smithDuel){display:contents}
+ .smithEffects{grid-column:2;grid-row:1/4;align-self:center}
+ .smithDuel{grid-column:1;grid-row:4;align-self:center}
+ .smithFoot{grid-column:2;grid-row:4;align-self:center}
 }
 @media (orientation:landscape) and (max-height:520px){
  .sheet.smithy{padding:11px 14px 14px;column-gap:16px;font-size:.94rem}
@@ -68,7 +88,9 @@
  .smithMod{margin-top:7px}
  .smithItem .jewel,.smithItem .itemArt{width:34px;height:34px}
  .smithLabel{margin:9px 0 6px}
- .smithBench>.smithLabel{margin-bottom:7px}
+ #smithTabs{margin-bottom:7px;padding:2px}
+ #smithTabs button{min-height:34px}
+ .smithDuel{margin-top:5px;padding-block:4px}
  .smithChoices{gap:5px}
  .smithChoices button{padding:4px 6px;min-height:40px}
  .smithStat{padding-block:2px}
@@ -78,9 +100,14 @@
 }
 @media (orientation:landscape) and (max-width:710px){
  .sheet.smithy{font-size:.83rem;padding:10px 11px 12px;column-gap:11px}
- .smithChoices .art{display:none}
+ .smithChoices button:not(.smithElement) .art{display:none}
  .smithChoices button{gap:3px;padding-inline:5px}
- .smithBench>.smithLabel{margin-bottom:5px}
+ #smithTabs{margin-right:30px;margin-bottom:5px;gap:1px}
+ #smithTabs button{font-size:13px;min-height:32px;padding:0 2px}
+ .smithDuel{padding:3px 18px 3px 6px;min-height:42px}
+ .smithDuel>b{right:4px}
+ .smithRune .art{margin-inline:2px}
+ .smithChoices .smithElement{min-height:36px;padding:2px 4px;font-size:1em}
  .smithLabel{margin:6px 0 5px;gap:5px}
  .smithNote{margin:5px auto;font-size:.88em}
  .sheet.smithy .row button{min-height:39px}
@@ -96,4 +123,14 @@
  .smithLabel{margin:6px 0}
  .smithNote,.sheet.smithy .row{margin:5px 0 0}
  .smithStat{padding-block:2px}
+}
+
+@media (orientation:landscape) and (max-width:620px){
+ .smithDuel .smithRune{display:none}
+ .smithDuel small{display:block}
+ .sheet.smithy #hearth{max-height:72px;object-fit:cover}
+}
+@media (orientation:portrait) and (max-height:630px){
+ .sheet.smithy #hearth{max-height:68px;object-fit:cover}
+ #smithTabs{margin-block:6px}
 }

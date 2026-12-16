@@ -59,8 +59,9 @@ for(const [type,rate,weights] of [
 
 // Chaque effet atteint plusieurs valeurs dans chaque tranche. Un tirage au
 // plus bas du rang supérieur dépasse le meilleur du rang précédent.
-const keys=['attack','hp','speed','spell','echo','heal','dash','cd'];
+const keys=['attack','hp','speed','spell','echo','heal','dash','cd',...L.elements,...L.elements.map(L.resistKey)];
 const ranges=Object.fromEntries(keys.map(k=>[k,L.tiers.map(()=>new Set())]));
+const chances=Array.from({length:3},()=>({lines:0,elem:0,offense:0}));
 const titles=new Set(),slots=[new Set(),new Set(),new Set()];
 const prices=[4,8,14,24,40];
 for(let seed=0;seed<50000;seed++){
@@ -74,11 +75,18 @@ for(let seed=0;seed<50000;seed++){
   for(const [key,v] of o.mods){
     assert.ok(keys.includes(key)&&Number.isInteger(v)&&v>0);
     ranges[key][o.tier].add(v);
+    const count=chances[o.id%3];count.lines++;
+    if(L.elementKey(key))count.elem++;
+    if(L.elements.includes(key))count.offense++;
     slots[o.id%3].add(key);
   }
 }
+for(const [i,t] of chances.entries()){
+  checkFrequency(t.elem,t.lines,.35);
+  checkFrequency(t.offense,t.elem,[.70,.30,.50][i])
+}
 assert.equal(titles.size,24);
-for(const pool of slots)assert.equal(pool.size,7);
+for(const pool of slots)assert.equal(pool.size,17);
 for(const key of keys){
   let max=0;
   for(const values of ranges[key]){
@@ -124,4 +132,4 @@ assert.ok(Math.abs(stats.echo-1.38)<1e-8);
 assert.ok(Math.abs(stats.speed-.95*.90)<1e-8);
 assert.ok(Math.abs(stats.cd-.88*.91)<1e-8);
 assert.ok(Math.abs(stats.dash-1.25*.85)<1e-8);
-console.log('Butin · 300 000 tirages, garantie au 6ᵉ ennemi, 5 raretés, 24 noms, 8 effets, cumuls et validation.');
+console.log('Butin · 300 000 tirages, garantie au 6ᵉ ennemi, 5 raretés, 24 noms, 18 effets, cumuls et validation.');

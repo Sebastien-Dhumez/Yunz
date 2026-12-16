@@ -2,6 +2,10 @@
 const UI=(()=>{
  const $=s=>document.getElementById(s),data=Profile.data,prefs=data.settings;
  const paths={
+ water:'<path d="M12 2C10 6 4.5 10 4.5 15a7.5 7.5 0 0 0 15 0C19.5 10 14 6 12 2Z" fill="#287ede" stroke="#7eeaff"/><path d="M8 14q-1 3 2 4" stroke="#c3fcff"/>',
+ earth:'<path d="M3 16 6 7l7-4 5 4 3 9-6 5H8Z" fill="#985335" stroke="#ffcb8b"/><path d="m6 7 6 3 6-3m-6 3 3 11m-3-11-9 6" stroke="#ffcb8b" stroke-width="1.45"/>',
+ wind:'<path d="M2 8h10a3 3 0 1 0-3-3M4 12h14a3 3 0 1 0-2-5M2 16h10a3 3 0 1 1-3 3" stroke="#80efca" stroke-width="2.2"/>',
+ lightning:'<path d="M14 2 4 14h7l-2 8 11-13h-8Z" stroke="#ebd6ff" fill="#ae72ff"/>',
  smith:'<path d="M2 9h20l-3 5h-3l1 5h2v2H6v-2h2l1-5H7l-5-4Z" fill="#dc8458" fill-opacity=".4"/><path d="m13 7 3-5 3 2-1 3M5 4l2 2m3-4v3"/>',
  spire:'<path d="M4 22h16M6 22l1-8-2-2v-2h14v2l-2 2 1 8M8 10l4-8 4 8M7 14h10m-7 8v-3a2 2 0 0 1 4 0v3" fill="currentColor" fill-opacity=".12"/><path stroke="#ffe0a2" d="M3 5v3M1.5 6.5h3M21 2v3m-1.5-1.5h3"/>',
  spokes:'<path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7"/><circle cx="12" cy="12" r="3" fill="#ffe696"/>',
@@ -142,7 +146,7 @@ const UI=(()=>{
    panel('campaign','Royaume de Vesper','Campagne','<div class="places">'+RPG.sectors.map((a,j)=>{
      let open=RPG.unlocked(data,j);
      return '<button class="place '+(i===j?'chosen':'')+'" data-do="area'+j+'" '+(!open||data.run?'disabled':'')+'><canvas width="222" height="102" id="boss'+j+'" aria-hidden="true"></canvas><span><small>'+['I','II','III','IV','V'][j]+' · '+(open?(data.stars[j]?'Vaincu × '+data.stars[j]:'Accessible'):'Verrouillé')+'</small><strong>'+a.name+'</strong><em>'+a.boss+'</em></span></button>'
-   }).join('')+'</div>'+p(site.lore)+hint(data.run?'Termine ton expédition pour changer de secteur.':'Vaincs le gardien de chaque secteur pour ouvrir le suivant.')+
+   }).join('')+'</div>'+elements.affinities(i,true)+p(site.lore)+hint(data.run?'Termine ton expédition pour changer de secteur.':'Vaincs le gardien de chaque secteur pour ouvrir le suivant.')+
     row(btn('port','Sanctuaire'),btn('observatory','Duel d’entraînement'),btn('play',data.run?'Reprendre':'Entrer en jeu',true)),'home',true);
    for(let j=0;j<RPG.sectors.length;j++){
      let canvas=$('boss'+j),ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;
@@ -164,7 +168,8 @@ const UI=(()=>{
     '<button class="loadout" data-do="bag"><i class="sigil">'+icon('armor')+'</i><span><strong>Équipement</strong><small>'+(100+(data.rank?10:0)+stats.hp)+' PV · '+(data.hero===2?'Tir':'Lame')+' '+stats.attack+' %</small></span></button>'+
     '<button class="loadout" data-do="spells"><i class="sigil">'+icon(data.skill==='nova'?'nova':'fire')+'</i><span><strong>Sort actif</strong><small>'+(data.skill==='nova'?'Nova funèbre':'Brasier')+'</small></span></button>'+
     '<button class="loadout" data-do="magnet"><i class="sigil">'+icon('gem')+'</i><span><strong>Aimant d’âme</strong><small>Rayon '+Shards.radii[data.magnet]/10+' m</small></span></button></div>'+
-    '<button data-do="smithy" class="smithEntry">'+icon('smith')+'<strong>Forge</strong><span>'+(data.stash.length?'Retoucher un effet':'Essai gratuit')+'</span></button>'+
+    '<div class="elAccess"><button data-do="smithy" class="smithEntry">'+icon('smith')+'<strong>Forge</strong><span>'+(data.stash.length?'Retoucher un effet':'Essai gratuit')+'</span></button>'+
+    '<button data-do="elements" class="smithEntry">'+icon('lightning')+'<strong>Éléments</strong><span>Dégâts et résistances</span></button></div>'+
     '<div class="workshop"><div class="block"><h3>Autel · Rang '+data.rank+'</h3>'+
     (desc?p(desc)+row(btn('upgrade','Rang '+(data.rank+1)+' · '+co+' fragments',true,data.shards<co)):p('Les quatre bénédictions sont actives. Change de sort avant le combat.'))+'</div>'+
     '<div class="block"><h3>Reliquaire</h3>'+
@@ -380,12 +385,13 @@ const UI=(()=>{
  const pieceList=(list,action,worn)=>'<div class="relics">'+list.map(o=>piece(o,action,worn.includes(o.id))).join('')+'</div>';
  function properties(o,caption,hero){
    if(!o||o.id<0)return '';
-   const mods=RPG.generated(o)?o.mods.map(([k,v])=>Loot.describe(k,v,hero)):
+   const mods=RPG.generated(o)?o.mods.map(([k,v])=>elements.mod(k,v,hero)):
      [hero===2&&RPG.lyraTraits[o.id]||RPG.items[o.id][1]];
    return '<section class="traits" style="--tone:'+tone(o)+'"><div>'+art(o)+'<div><small>'+caption+'</small><strong>'+RPG.label(o)+'</strong>'+
      '<em>'+quality(o)+(o.mods?' · '+count(o.mods.length):'')+'</em></div></div>'+
      '<ul>'+mods.map(m=>'<li>'+m+'</li>').join('')+(o.level?'<li class="forged">Forge · '+RPG.upgradeText(o,o.level,hero)+'</li>':'')+'</ul></section>'
  }
+ const elements=ElementUI({$,data,panel,icon,btn,row});
  const armory=Armory({$,data,panel,icon,btn,hint,row,art,tone,quality,properties,mode:()=>mode});
  let oddsBack='home';
  function recycle(id){
@@ -487,7 +493,7 @@ const UI=(()=>{
    if(r.tower){tower.pause(r);return}
    if(r.testForge){
      panel('pause','Forge des braises · '+clock(r.time),'Essai en pause',p(nameOf(r)+' · '+r.hp+' / '+r.maxHP+' PV')+
-       row(btn('resume','Reprendre',true),btn('smithReturn','Retour à la forge')),'resume');
+       elements.affinities(r.loadout.area,true)+row(btn('resume','Reprendre',true),btn('smithReturn','Retour à la forge')),'resume');
      return
    }
    if(r.practice){
@@ -500,7 +506,7 @@ const UI=(()=>{
    const balance=Shards.total(r)+Contracts.reward(r);
    panel('pause',Voyage.name(r)+' · '+r.room+' / 5','Pause',
      (r.powers.length?p(listPowers(r)):'')+hint(nameOf(r)+' · '+r.hp+' / '+r.maxHP+' PV · '+balance+(balance>1?' fragments gagnés':' fragment gagné'))+
-     row(btn('resume','Reprendre',true),btn('finds','Butin · '+(r.finds?.length||0)),btn('atlas','Carte'),btn('contracts','Contrats · '+Contracts.count(r)+'/3'),btn('help','Guide'),btn('settings','Réglages'))+
+     elements.affinities(r.loadout.area,true)+row(btn('resume','Reprendre',true),btn('finds','Butin · '+(r.finds?.length||0)),btn('atlas','Carte'),btn('contracts','Contrats · '+Contracts.count(r)+'/3'),btn('help','Guide'),btn('settings','Réglages'))+
      row(btn('home','Sauver et quitter'),r.completed?(Loot.waiting(Loot.guardian(r))?btn('depart','Terminer sans le butin'):''):btn('leave','Abandonner'))+(Profile.available?'':hint('Stockage local indisponible. Exporte ta partie avant de fermer.')),'resume')
  }
  let origin='home',folio=0,scene=null;
@@ -531,7 +537,7 @@ const UI=(()=>{
    const [type,title,attack,tip]=entries[folio],a=folio>=4?folio-4:data.sector;
    const pages=entries.map((e,j)=>'<button data-do="foe'+j+'" aria-pressed="'+(j===folio)+'" aria-label="'+e[1]+'"><canvas width="86" height="86" id="minion'+j+'" aria-hidden="true"></canvas></button>').join('');
    panel('creatures','Bestiaire · '+(folio+1)+' / '+entries.length,title,
-      '<div class="folio"><canvas id="portraitMonster" aria-hidden="true" width="240" height="112"></canvas><div><h3>'+attack+' · '+Voyage.health(type,a)+' PV</h3>'+p(tip)+'</div></div>'+
+      '<div class="folio"><canvas id="portraitMonster" aria-hidden="true" width="240" height="112"></canvas><div><h3>'+attack+' · '+Voyage.health(type,a)+' PV</h3>'+(folio>=4?elements.affinities(a):'')+p(tip)+'</div></div>'+
       '<div class="minions">'+pages+'</div>'+row(btn('guide','Retour au grimoire',true),folio>=7&&origin==='home'?btn(folio===8?'observatory':'duel','Duel d’entraînement'):''),'guide',true);
    for(let j=0;j<entries.length;j++)specimen($('minion'+j).getContext('2d'),j,43,78,.4,j>=4?.84:j===3?1.25:1.7);
    const bg=document.createElement('canvas');bg.width=480;bg.height=270;
@@ -561,7 +567,7 @@ const UI=(()=>{
  function settings(returnTo){
    const check=(k,s)=>'<label class="setting">'+s+'<input type="checkbox" data-pref="'+k+'" '+(prefs[k]?'checked':'')+'></label>';
    const range=(k,s)=>'<label class="setting">'+s+'<input type="range" min="0" max="1" step=".05" data-pref="'+k+'" value="'+prefs[k]+'"></label>';
-   panel('settings','Yunz  ·  0.10.0','Réglages',check('muted','Couper le son')+range('music','Musique')+range('effects','Effets sonores')+range('ambient','Ambiance')+check('aim','Visée assistée')+check('left','Commandes gaucher')+check('reduced','Réduire les mouvements')+check('large','Texte agrandi')+check('low','Limiter à 30 images/s')+('vibrate' in navigator?check('vibe','Vibrations'):'')+
+   panel('settings','Yunz  ·  0.11.0','Réglages',check('muted','Couper le son')+range('music','Musique')+range('effects','Effets sonores')+range('ambient','Ambiance')+check('aim','Visée assistée')+check('left','Commandes gaucher')+check('reduced','Réduire les mouvements')+check('large','Texte agrandi')+check('low','Limiter à 30 images/s')+('vibrate' in navigator?check('vibe','Vibrations'):'')+
    hint(Profile.available?'Sauvegarde automatique dans ce navigateur.':'Stockage indisponible ou autre onglet actif. Exporte ta sauvegarde.')+
    row(btn('export','Exporter'),btn('import','Importer'))+row(btn('back','Terminé',true)),returnTo)
  }
@@ -569,5 +575,5 @@ const UI=(()=>{
  function confirmImport(){prev=back;panel('confirm','Sauvegarde','Restaurer la partie ?',p('Le fichier remplacera ta progression actuelle sur cet appareil.')+row(btn('accept','Restaurer',true),btn('cancel','Annuler')),'cancel')}
  const tower=TowerUI({panel,icon,clock,btn,row,p,hint,drawHeroes});
  const forge=ForgeUI({$,data,panel,icon,art,tone,btn,row,p,hint,clock,mode:()=>mode});
- return {forge,tower,...armory,animateDuel,get duelArea(){return duelArea},contracts,animateContracts,lyra,animateLyra,depart,showDrop,bulk,odds,home,port,heroes,duel,duelResult,clock,magnet,recycle,map,atlas,spells,icon,help,bestiary,animateBook,settings,toast,hide,reward,result,pause,leave,sound,confirmImport,get mode(){return mode},get back(){return back},get prev(){return prev}}
+ return {elements,forge,tower,...armory,animateDuel,get duelArea(){return duelArea},contracts,animateContracts,lyra,animateLyra,depart,showDrop,bulk,odds,home,port,heroes,duel,duelResult,clock,magnet,recycle,map,atlas,spells,icon,help,bestiary,animateBook,settings,toast,hide,reward,result,pause,leave,sound,confirmImport,get mode(){return mode},get back(){return back},get prev(){return prev}}
 })();

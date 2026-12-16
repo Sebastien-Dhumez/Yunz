@@ -1,6 +1,6 @@
 # Yunz · Les Cendres de Vesper
 
-**Brief de développement à partir de la version 0.10.0**
+**Brief de développement à partir de la version 0.11.0**
 
 Tu poursuis un hack’n’slash roguelite jouable sur navigateur mobile. Lis le README, lance les tests, puis repars des sources existantes. Prends en charge la conception, la programmation, les graphismes, les animations, les effets visuels, les bruitages, la composition musicale, l’interface et l’équilibrage. Travaille en français. Préserve les profils et les expéditions en cours. L’objectif à terme est une sortie sur Google Play et l’App Store. Attends une demande explicite pour engager une publication sur les stores ou activer des transactions.
 
@@ -64,13 +64,13 @@ La portée de base est de 17 m. Le troisième tir lance trois étoiles simultan�
 
 La sentinelle d’os charge en ligne droite, le vampire ailé tire en reculant, l’acolyte du néant lance un cercle et le chevalier noir enchaîne deux charges. Limite le nombre de menaces simultanées. Préserve la lisibilité de l’anticipation, du contact et de la récupération. Le bestiaire animé du grimoire et de la pause permet de reconnaître les neuf adversaires.
 
-| Secteur | Gardien | Enjeu |
-| --- | --- | --- |
-| Faubourgs de Vesper | Le Veilleur | Sortir de la zone rouge et saisir l’ouverture derrière lui |
-| Nécropole des voiles | L’Évêque creux | Passer entre les projectiles de ses salves en éventail |
-| Cathédrale écarlate | Le Roi des Cendres | Quitter le sceau au sol tout en gardant une esquive pour la prochaine onde |
-| Forges de l’Éclipse | Le Colosse de fer | Éviter les bandes des trois puis cinq chaînes en fusion |
-| Observatoire de minuit | La Tisseuse d’astres | Se glisser entre six puis huit rayons. Pour l’anneau, gagner le centre ou dépasser le bord extérieur. |
+| Secteur | Gardien | Attaques ennemies | Faiblesse | Enjeu |
+| --- | --- | --- | --- | --- |
+| Faubourgs de Vesper | Le Veilleur | Terre | Vent | Sortir de la zone rouge et saisir l’ouverture derrière lui |
+| Nécropole des voiles | L’Évêque creux | Eau | Foudre | Passer entre les projectiles de ses salves en éventail |
+| Cathédrale écarlate | Le Roi des Cendres | Vent | Feu | Quitter le sceau au sol tout en gardant une esquive pour la prochaine onde |
+| Forges de l’Éclipse | Le Colosse de fer | Feu | Eau | Éviter les bandes des trois puis cinq chaînes en fusion |
+| Observatoire de minuit | La Tisseuse d’astres | Foudre | Terre | Se glisser entre six puis huit rayons. Pour l’anneau, gagner le centre ou dépasser le bord extérieur. |
 
 Pour la Tisseuse, fige les marques rouges au début de l’attaque. Utilise la même géométrie pour dessiner les zones dangereuses et calculer les dégâts. Conserve la direction, le nombre de branches et le temps restant après une sauvegarde.
 
@@ -98,7 +98,13 @@ Séparer la pièce portée des autres objets du même type. Afficher le nombre d
 
 Ouvrir l’atelier depuis **Sanctuaire → Forge**, **Gérer → Retoucher un effet** ou `#forge`. Réserver les retouches au butin généré déjà en réserve. Proposer des exemples gratuits si elle est vide. **Graver** remplace un seul effet par une propriété compatible et absente de la pièce. Prendre le milieu de la plage de cette rareté et arrondir à l’entier inférieur. **Polir** maximise l’effet choisi s’il reste une marge.
 
-Afficher le prix du README et comparer le héros portant la même pièce avant et après retouche. **Essayer** prête une copie de l’équipement du prochain départ avec la modification proposée pour un duel sans récompense contre le Veilleur. Attendre la confirmation avant de débiter les fragments. Préserver les autres effets, la rareté, le rang et la protection.
+Afficher le prix du README et comparer le héros portant la même pièce avant et après retouche. **Essayer** prête une copie de l’équipement du prochain départ avec la modification proposée pour un duel sans récompense. Garder le Veilleur pour l’onglet **Classique** et proposer les cinq gardiens dans **Dégâts** et **Résistances**. Attendre la confirmation avant de débiter les fragments. Préserver les autres effets, la rareté, le rang et la protection.
+
+### Les cinq éléments depuis la 0.11.0
+
+Sur les armes, armures et talismans de butin, tirer aussi des dégâts et des résistances au feu, à l’eau, à la terre, au vent et à la foudre. Garder les plages du README, le nombre d’effets par rareté et l’absence de doublons. Conserver les pièces existantes. Afficher les cumuls et les affinités dans **Sanctuaire → Éléments** et `#elements`. Permettre le filtrage par élément et la comparaison de chaque bonus dans le sac.
+
+Additionner les bonus de dégâts sur les frappes, les tirs, les Échos et les sorts. Multiplier par 1,5 le seul bonus qui exploite la faiblesse du secteur avant l’arrondi final. Cumuler la résistance à l’élément des attaques ennemies sur les trois pièces, jusqu’à 75 %. L’appliquer après l’armure et garder au moins 1 PV de dégâts par coup reçu.
 
 ## 6. Progression
 
@@ -214,6 +220,7 @@ Lors du passage dans Codex, commence par reproduire le lancement, exécuter les 
 | 0.8.0 · L’Observatoire de minuit | Cinquième secteur, Tisseuse d’astres, trois pièces et choix du duel | Les trois héros peuvent vaincre la Tisseuse. La reprise préserve les attaques annoncées et les anciennes trouvailles. |
 | 0.9.0 · La Tour des Échos | Ascension sans fin, règles par étage, records et Nimbe | Chaque héros peut jouer le même défi. La reprise conserve les deux parties sans doubler les gains. |
 | 0.10.0 · La Forge des braises | Gravure, polissage et essai contre le Veilleur | Le duel laisse les deux parties intactes. Seule la confirmation applique la retouche. |
+| 0.11.0 · Les cinq éléments | Dégâts et résistances, affinités par secteur, filtres et forge | Les valeurs affichées correspondent au combat. Les anciennes pièces conservent leurs effets. |
 | Alpha mobile | Commandes peaufinées, synchronisation, progression étendue, premiers paquets Android et iOS | Tests de reprise, de stabilité, de consommation et d’accessibilité sur appareils réels |
 | Bêta | Campagne complète, équilibrage, localisation, économie et intégrations en environnement de test | Les achats, les refus, les interruptions et les restaurations ont été éprouvés |
 | 1.0 | Versions candidates, pages de présentation, assistance et suivi des incidents | Validation humaine des versions et des informations de publication avant envoi |
@@ -240,6 +247,7 @@ Exécute les tests disponibles et indique le résultat réel. En l’absence d�
 | Tour des Échos | Lance `node tests/towerbattle.cjs` et `node tests/tower.cjs`. Vérifie la reprise en pleine vague et au choix de pouvoir. Contrôle les records et le déblocage du Nimbe. |
 | Cristaux | Vérifie avec `node tests/shards.cjs` les portées, les deux sorts et la reprise en plein vol sans double gain. |
 | Comparaison | Vérifie les écarts avec `node tests/compare.cjs` et les parcours du sac au sanctuaire et en expédition avec `node tests/armory.cjs`. |
+| Éléments | Vérifie les dix effets, les cumuls, les affinités et la reprise avec `node tests/elements.cjs`. |
 | Forge des braises | Lancer `node tests/reforge.cjs`. Vérifier les cinq raretés, le double appui et l’import des pièces retouchées au schéma 6. |
 | Sanctuaire | Les rangs 1 à 3 coûtent ensemble 100 fragments. L’achat est enregistré une seule fois, même après un double appui. |
 | Absence | Vérifie 0 min, 90 min, 8 h et 36 h, l’horloge reculée, deux collectes rapprochées et la reprise après fermeture. |

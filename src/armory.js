@@ -8,6 +8,15 @@ const Armory=({$,data,panel,icon,btn,hint,row,art,tone,quality,properties,mode})
  const accent=o=>empty(o)?'#c0b1ad':tone(o);
  const grade=o=>empty(o)?'Aucune pièce':quality(o);
  const glyph=o=>empty(o)?'<i class="jewel">'+icon('bag')+'</i>':art(o);
+ const matchesElement=(o,element)=>o.mods?.some(([key])=>Loot.elementKey(key)===element);
+ function elementIcon(key){
+   const element=Loot.elementKey(key);
+   return element?'<i class="wardElement" style="--el:'+Loot.elementColors[element]+'">'+icon(element)+'</i>':''
+ }
+ function elementList(o){
+   const keys=Loot.elements.filter(element=>matchesElement(o,element));
+   return keys.length?'<i class="wardElements" role="img" aria-label="'+keys.map(k=>Loot.elementNames[k]).join(', ')+'">'+keys.map(elementIcon).join('')+'</i>':''
+ }
  const check='<svg class="art" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg>';
  const wornLabel=o=>empty(o)?'Actuel':check+' Équipé';
  const lock='<svg class="art" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v4"/></svg>';
@@ -54,31 +63,36 @@ const Armory=({$,data,panel,icon,btn,hint,row,art,tone,quality,properties,mode})
    const newest=(a,b)=>b.o.id-a.o.id;
    const rare=(a,b)=>(b.o.tier??-1)-(a.o.tier??-1)||b.o.level-a.o.level||newest(a,b);
    list.sort(order==='recent'?newest:order==='name'?(a,b)=>name(a.o).localeCompare(name(b.o),'fr'):rare);
-   const filtered=order==='up'?list.filter(v=>v.rows.length&&v.rows.every(x=>x.good)):order==='safe'?list.filter(v=>v.o.locked):list;
+   const filtered=Loot.elements.includes(order)?list.filter(v=>matchesElement(v.o,order)):
+     order==='up'?list.filter(v=>v.rows.length&&v.rows.every(x=>x.good)):order==='safe'?list.filter(v=>v.o.locked):list;
    return {filtered,total:list.length}
  }
  function itemLine(c,o,rows){
    const effects=Compare.effects(o,c.set.hero),n=effects.length;
    const subtitle=o.initial?(grade(o)==='Départ'?'Pièce de départ':'Au départ · '+grade(o)):grade(o)+' · '+(n>1?n+' effets':effects[0]||'Aucun bonus');
    return control(o.initial?'initialGear':(c.field?'found':'item')+o.id,
-     glyph(o)+'<span class="wardName"><strong>'+name(o)+protect(o)+'</strong><small>'+subtitle+'</small></span>'+
+     glyph(o)+'<span class="wardName"><strong>'+name(o)+protect(o)+'</strong><small>'+subtitle+elementList(o)+'</small></span>'+
      balance(rows,false)+arrow,'wardLine','style="--tone:'+accent(o)+'"')
  }
  function inventory(c){
    const {state,field,set,hero}=c,{slot,order}=state,wear=current(c,slot);
+   const element=Loot.elements.includes(order)?order:null;
    const tabs=labels.map((s,i)=>{
-     const o=current(c,i),n=c.options.filter(a=>slotOf(a)===i&&a.id!==o.id).length;
+     const o=current(c,i),n=c.options.filter(a=>slotOf(a)===i&&a.id!==o.id&&(!element||matchesElement(a,element))).length;
      return control('slot'+i, glyph(o)+'<span>'+s+'</span>'+(n?'<b>'+n+'</b>':''),'wardSlot',
        'style="--tone:'+accent(o)+'" aria-pressed="'+(i===slot)+'" aria-label="'+s+' · '+n+' à comparer"')
    }).join('');
    const {filtered,total}=choices(c);
    const options=[['tier','Rareté'],['recent','Récentes'],['name','Nom'],['up','Sans perte'],...(field?[]:[['safe','Protégées']])];
-   const orderBy='<select id="gearOrder" aria-label="Trier ou filtrer les pièces">'+options.map(([id,text])=>'<option value="'+id+'" '+(id===order?'selected':'')+'>'+text+'</option>').join('')+'</select>';
+   const option=([id,text])=>'<option value="'+id+'" '+(id===order?'selected':'')+'>'+text+'</option>';
+   const orderBy='<div class="wardFilter">'+(element?elementIcon(element):'')+'<select id="gearOrder" aria-label="Trier ou filtrer les pièces">'+
+     options.map(option).join('')+'<optgroup label="Dégâts ou résistance">'+
+     Loot.elements.map(k=>option([k,Loot.elementNames[k]])).join('')+'</optgroup></select></div>';
    const active=control('wornInfo','<span class="wardName"><small>'+(empty(wear)?RPG.slots[slot]:check+' Équipé · '+grade(wear))+'</small><strong>'+name(wear)+protect(wear)+'</strong></span>'+(empty(wear)?'':arrow),
        'wearLine','style="--tone:'+accent(wear)+'"'+(empty(wear)?' disabled':''));
    const advice=field&&data.run.ground?.some(Loot.waiting)?'Des pièces t’attendent au sol. Ouvre la carte pour les retrouver.':
       field?'Approche-toi des faisceaux de lumière pour récupérer des pièces.':'Les monstres peuvent laisser des pièces. La première tombe au plus tard au sixième ennemi vaincu.';
-   const blank='<div class="noGear">'+icon('bag')+'<strong>'+(total?'Aucun résultat':'Aucune autre pièce de ce type')+'</strong>'+
+   const blank='<div class="noGear">'+(element?elementIcon(element):icon('bag'))+'<strong>'+(total?'Aucun résultat':'Aucune autre pièce de ce type')+'</strong>'+
       (total?control('allGear','Tout afficher','minor'):hint(advice)+(!field?control('previewGear','Voir un exemple de comparaison','minor'):''))+'</div>';
    const cap=data.stash.length,overflow=cap+(field?c.items.length:0)>Loot.CAP;
    const info=overflow?'Réserve pleine au bilan. Les pièces portées puis les plus rares sont prioritaires.':
@@ -114,17 +128,16 @@ const Armory=({$,data,panel,icon,btn,hint,row,art,tone,quality,properties,mode})
    if(!rows.length)return '<div class="noGear">'+icon('shield')+'<strong>Statistiques identiques</strong>'+hint('Changer de pièce ne modifiera pas les caractéristiques du héros.')+'</div>';
    const icons={attack:'sword',hp:'heart',spell:'fire',echo:'echo',speed:'zap',cd:'vortex',dash:'compass',heal:'heart',armor:'shield',leech:'heart'};
    return '<table class="impact"><thead><tr><th>Statistique</th><th>Avant</th><th>Après</th><th>Écart</th></tr></thead><tbody>'+
-    rows.map(({key,label,before,after,delta,good})=>'<tr class="'+(good?'gain':'loss')+'"><th scope="row"><span>'+icon(icons[key])+label+'</span></th><td>'+before+'</td><td>'+after+'</td>'+
+    rows.map(({key,label,before,after,delta,good})=>'<tr class="'+(good?'gain':'loss')+'"><th scope="row"><span>'+(elementIcon(key)||icon(icons[key]))+label+'</span></th><td>'+before+'</td><td>'+after+'</td>'+
      '<td><span><b aria-label="'+(good?'Gain':'Perte')+'">'+(good?'↑':'↓')+'</b> '+delta+'</span></td></tr>').join('')+
     '</tbody></table>'
  }
  function effects(a,b,hero){
    const heading=o=>'<strong style="--tone:'+accent(o)+'">'+name(o)+'</strong>';
    const forge=o=>'<small>'+(o?.level?'Forge +'+o.level+' incluse':'')+'</small>';
-   const pairs=Compare.pairedEffects(a,b,hero);
-   const cell=value=>value?'<span>'+value+'</span>':'<span class="absent" aria-label="Sans cet effet">—</span>';
-   if(!pairs.length)pairs.push(['Aucun bonus','Aucun bonus']);
-   return '<div class="wardEffects">'+heading(a)+heading(b)+pairs.map(([x,y])=>cell(x)+cell(y)).join('')+
+   const cell=(key,value)=>value?'<span>'+elementIcon(key)+value+'</span>':'<span class="absent" aria-label="Sans cet effet">—</span>';
+   const pairs=Compare.pairedEffects(a,b,hero,(key,x,y)=>cell(key,x)+cell(key,y));
+   return '<div class="wardEffects">'+heading(a)+heading(b)+(pairs.join('')||'<span>Aucun bonus</span><span>Aucun bonus</span>')+
      (a?.level||b?.level?forge(a)+forge(b):'')+'</div>'
  }
  function preview(){
@@ -194,8 +207,9 @@ const Armory=({$,data,panel,icon,btn,hint,row,art,tone,quality,properties,mode})
    focus={c,o:item,back:'finds',list,view:'Stats'};
    preview()
  }
- // Paires reproductibles du grimoire. Aucun de ces objets ne rejoint le profil.
- const pairs=[[117,144],[26,163],[24,276]];
+ // Les trois exemples du grimoire montrent les dix bonus élémentaires.
+ // La première dague correspond aux forces et faiblesses des Faubourgs.
+ const pairs=[[117,7381],[26,163],[54500,276]];
  function demo(i=0,from='home',view='Stats'){
    exampleBack=from;
    const [before,after]=pairs[i].map(seed=>Loot.roll({seed,kills:6,loadout:{area:0}},{id:6,type:'crab'}));

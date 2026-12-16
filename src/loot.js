@@ -15,13 +15,45 @@ const Loot=(()=>{
  ];
  const title=o=>names[o.id%3][o.name];
  const salvage=o=>[4,8,14,24,40][o.tier]+5*o.level;
- // La première propriété est tirée parmi les trois spécialités de la pièce.
- // Les suivantes sont tirées sans remise dans toute la ligne.
- const pools=[
+ // Les anciennes clés restent valables sur leurs emplacements respectifs.
+ const classics=[
    ['attack','speed','echo','spell','dash','cd','hp'],
    ['hp','heal','dash','echo','cd','spell','speed'],
    ['spell','echo','cd','hp','heal','dash','attack']
  ];
+ const elements=['fire','water','earth','wind','lightning'];
+ const elementNames={fire:'Feu',water:'Eau',earth:'Terre',wind:'Vent',lightning:'Foudre'};
+ const elementColors={fire:'#ff976a',water:'#74d7ff',earth:'#efbc85',wind:'#79eecb',lightning:'#d6afff'};
+ const resistKey=k=>'res'+k[0].toUpperCase()+k.slice(1);
+ const defences=elements.map(resistKey);
+ const elementKey=k=>elements.includes(k)?k:elements[defences.indexOf(k)]??null;
+ const pools=classics.map(keys=>keys.concat(elements,defences));
+ // Attaques des ennemis, puis vulnérabilité commune à tout le secteur.
+ const affinities=[
+   {attack:'earth',weak:'wind'},{attack:'water',weak:'lightning'},{attack:'wind',weak:'fire'},
+   {attack:'fire',weak:'water'},{attack:'lightning',weak:'earth'}
+ ];
+ const affinity=area=>affinities[area]??affinities[0];
+ const contribution=(stats,k,weak)=>(stats[k]||0)*(k===weak?1.5:1);
+ function dominant(stats,area){
+   const {weak}=affinity(area);
+   let best=null,high=0;
+   for(const k of elements){
+     const n=contribution(stats,k,weak);
+     if(n>high){best=k;high=n}
+   }
+   return best
+ }
+ function bonus(stats,area){
+   const {weak}=affinity(area);
+   let sum=0;
+   for(const k of elements)sum+=contribution(stats,k,weak);
+   return sum
+ }
+ function protect(stats,area,hit){
+   const resistance=stats[resistKey(affinity(area).attack)]||0;
+   return Math.max(1,Math.round(hit*(100-resistance)/100))
+ }
  // Une tranche par rareté. La borne supérieure est exclue et devient
  // le minimum de la rareté suivante, y compris au moment d’un import.
  const bands={
@@ -29,6 +61,10 @@ const Loot=(()=>{
    spell:[4,8,12,17,22,28], echo:[5,10,15,21,28,36], heal:[1,3,5,7,9,11],
    dash:[2,4,6,9,12,16], cd:[2,4,6,9,12,16]
  };
+ for(const k of elements){
+   bands[k]=[4,7,10,14,18,23];
+   bands[resistKey(k)]=[6,9,13,17,21,26]
+ }
  const effects={
    attack:v=>'+'+v+' % de dégâts de lame',
    hp:v=>'+'+v+' PV maximum',
@@ -39,6 +75,12 @@ const Loot=(()=>{
    dash:v=>'−'+v+' % de recharge de l’esquive',
    cd:v=>'−'+v+' % de recharge du sort'
  };
+ const damageNames=['de feu','d’eau','de terre','de vent','de foudre'];
+ const resistanceNames=['au feu','à l’eau','à la terre','au vent','à la foudre'];
+ elements.forEach((k,i)=>{
+   effects[k]=v=>'+'+v+' % de dégâts '+damageNames[i];
+   effects[resistKey(k)]=v=>'+'+v+' % de résistance '+resistanceNames[i]
+ });
  function describe(key,value,hero){
    if(hero===2&&key==='attack')return '+'+value+' % de dégâts de tir';
    if(hero===2&&key==='speed')return '−'+value+' % de durée des tirs';
@@ -80,10 +122,21 @@ const Loot=(()=>{
    const first=r.kills===6&&!r.finds?.length&&!r.ground?.length;
    if(draw(100)>=table.chance&&!first)return null;
    const chance=draw(100),tier=table.limits.findIndex(limit=>chance<limit);
-   const slot=draw(3),name=draw(names[slot].length),pool=pools[slot].slice(),mods=[];
+   const slot=draw(3),name=draw(names[slot].length),pool=classics[slot].slice(),mods=[];
    for(let i=0;i<=tier;i++){
      const [key]=pool.splice(draw(i?pool.length:3),1),b=bands[key];
      mods.push([key,b[tier]+draw(b[tier+1]-b[tier])])
+   }
+   // Après les tirages historiques, chaque ligne a 35 % de chances de
+   // devenir élémentaire. Le type de pièce favorise l'attaque ou la défense.
+   // Deux listes distinctes permettent de cumuler dégâts et résistance
+   // d'un même élément, sans tirer deux fois le même bonus.
+   const offense=elements.slice(),defense=defences.slice();
+   for(let i=0;i<mods.length;i++){
+     if(draw(100)>=35)continue;
+     const choices=draw(100)<[70,30,50][slot]?offense:defense;
+     const [key]=choices.splice(draw(choices.length),1),b=bands[key];
+     mods[i]=[key,b[tier]+draw(b[tier+1]-b[tier])]
    }
    const id=FIRST+3*((r.loadout.lootBase??0)+e.id-1)+slot;
    return {id,tier,name,mods,level:0,locked:false}
@@ -132,7 +185,7 @@ const Loot=(()=>{
  }
  // Exemples du grimoire avec un même effet à chaque palier.
  function sample(tier){
-   return roll({seed:[46,76,82,117,1021][tier],kills:6,loadout:{area:0}},{id:6,type:'crab'})
+   return roll({seed:[4,76,82,117,1021][tier],kills:6,loadout:{area:0}},{id:6,type:'crab'})
  }
  // Les durées se multiplient. Chaque réduction garde son effet et aucune
  // combinaison ne peut supprimer entièrement une recharge.
@@ -143,12 +196,13 @@ const Loot=(()=>{
      for(const [key,v] of piece.mods){
        if(key==='speed'||key==='cd'||key==='dash')stats[key]*=1-v/100;
        else if(key==='echo')stats.echo+=v/100;
-       else stats[key]+=v
+       else stats[key]=(stats[key]??0)+v
      }
    }
    return stats
  }
  const pool=slot=>pools[slot].slice();
  const range=(key,tier)=>[bands[key][tier],bands[key][tier+1]-1];
- return {CAP,FIRST,ordinal,tiers,colors,title,describe,valid,roll,drop,step,guardian,waiting,target,sample,apply,salvage,odds,pool,range}
+ return {elements,resistKey,elementKey,elementNames,elementColors,affinity,bonus,protect,dominant,contribution,
+   CAP,FIRST,ordinal,tiers,colors,title,describe,valid,roll,drop,step,guardian,waiting,target,sample,apply,salvage,odds,pool,range}
 })();

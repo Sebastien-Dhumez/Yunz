@@ -766,7 +766,15 @@ i{display:inline-flex;align-items:center;justify-content:center;flex:none;font-s
 .wardOrder{display:flex;align-items:center;justify-content:space-between;margin:10px var(--pad) 6px;gap:3px;flex:none}
 .wardOrder strong{font:700 1.1em Georgia,serif;color:#ffdfaa}
 .wardOrder strong span{font:700 .83em Nunito,sans-serif;margin-left:4px;color:#d6bdad}
-.wardOrder select{color:#ffde9e;border-radius:6px;border:1px solid #805640;background:#241628;font:700 .9em Nunito,sans-serif;cursor:pointer;min-height:42px;padding:5px 8px;max-width:52%}
+.wardFilter{position:relative;width:8.25em;max-width:52%}
+.wardFilter:after{content:'';position:absolute;right:13px;top:43%;width:7px;height:7px;border:solid #dcb684;border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
+.wardOrder select{appearance:none;-webkit-appearance:none;color:#ffde9e;border-radius:6px;border:1px solid #805640;background:#241628;font:700 .9em Nunito,sans-serif;cursor:pointer;min-height:44px;padding:5px 29px 5px 10px;width:100%}
+.wardFilter .wardElement{position:absolute;left:10px;top:50%;transform:translateY(-50%);pointer-events:none}
+.wardFilter .wardElement+select{padding-left:34px}
+.wardElement{color:var(--el)}
+.wardrobe .wardElement .art{display:block;color:inherit;width:1.13em;height:1.13em}
+.wardElements{vertical-align:middle;gap:3px;margin-left:6px}
+.noGear .wardElement{font-size:1.8em;margin-bottom:8px}
 .wardLine{margin:0 0 7px;background:linear-gradient(110deg,color-mix(in srgb,var(--tone) 9%,#251929),#1a1120 77%);border-color:#76515d94}
 .wardLine .jewel{width:44px;height:44px}
 .wardLock{color:#ffd695;vertical-align:middle;margin-left:5px}
@@ -804,7 +812,7 @@ i{display:inline-flex;align-items:center;justify-content:center;flex:none;font-s
 .balance span,.impact td:last-child span{display:inline-flex;align-items:center;justify-content:center;padding:3px 8px;background:var(--wash,#342235);color:var(--change,#d2bfc6);border-radius:5px;line-height:1.35;font-weight:800}
 .balance b,.impact b{font:700 1.12em/1 system-ui,sans-serif;margin-right:4px}
 .impact{border-spacing:0;border-collapse:collapse;width:100%;font-size:.91em;text-align:right}
-.impact thead th{padding:10px 0;color:#d6bfbd;font-weight:700;font-size:.95em}
+.impact thead th{position:sticky;top:0;background:#201423;padding:10px 0;color:#d6bfbd;font-weight:700;font-size:.95em}
 .impact th:first-child{text-align:left}
 .impact tbody th span{display:flex;align-items:center;gap:7px}
 .impact th{font-weight:700;line-height:1.15}
@@ -815,9 +823,10 @@ i{display:inline-flex;align-items:center;justify-content:center;flex:none;font-s
 .impact td:last-child span{font-size:.94em;padding:3px 6px}
 .impact td:last-child{width:24%}
 .wardEffects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px;padding:12px 0;font-size:.92em;line-height:1.25}
-.wardEffects strong{font-size:1.04em;padding-bottom:8px}
+.wardEffects strong{position:sticky;top:0;background:#201423;font-size:1.04em;padding-bottom:8px}
 .wardEffects .absent{color:#ae919d}
 .wardEffects span{border-top:1px solid var(--wire);padding:6px 0;color:#f6e5d7}
+.wardEffects .wardElement{margin-right:5px;vertical-align:middle}
 .wardEffects small{color:#ffdc94;font-size:.9em}
 .wardTools{padding-top:14px;display:flex;flex-direction:column;gap:10px;justify-content:flex-start}
 .wardTools>*{flex:none}
@@ -860,6 +869,7 @@ i{display:inline-flex;align-items:center;justify-content:center;flex:none;font-s
  .wardSwitch{margin:7px var(--pad) 3px}
  .wardSwitch button{font-size:.87em}
  .impact{font-size:.87em}
+ .impact tbody th span{gap:4px}
  .impact th .art{display:none}
  .impact :is(td,tbody th){padding-block:7px}
  .impact td:last-child span{padding:3px 4px;font-size:.94em}
@@ -883,7 +893,7 @@ i{display:inline-flex;align-items:center;justify-content:center;flex:none;font-s
  .wardSwitch{margin:6px var(--pad) 0}
  .impact{font-size:.87em}
  .impact :is(td,tbody th){padding-block:3px}
- .impact thead th{position:sticky;top:0;background:#201423;padding-block:6px}
+ .impact thead th{padding-block:6px}
  .wardFoot{padding-block:6px 9px}
  .wardOrder{margin-block:5px}
  .wardSetup{padding:9px}
@@ -1386,15 +1396,24 @@ i{display:inline-flex;align-items:center;justify-content:center;flex:none;font-s
 .sheet.smithy h2{margin:3px 20px 11px;font-size:clamp(1.38em,6.1vw,1.8em)}
 .smithSource,.smithBench{min-width:0}
 #hearth{width:100%;height:auto;display:block;image-rendering:pixelated;border-radius:6px 6px 0 0;border:1px solid var(--trim);box-shadow:0 0 0 2px #100817}
-.smithItem,.smithMod{position:relative;display:flex;align-items:center;gap:11px;text-align:left;background:#120d18db;padding:8px 11px;border:1px solid var(--trim);border-radius:5px;line-height:1.3}
+.smithItem,.smithMod,.smithDuel{position:relative;display:flex;align-items:center;gap:11px;text-align:left;background:#120d18db;padding:8px 11px;border:1px solid var(--trim);border-radius:5px;line-height:1.3}
 .smithItem{border-top:0;border-radius:0 0 5px 5px;padding:8px 10px}
 .smithMod{margin-top:9px;min-height:54px;background:linear-gradient(110deg,#3b2130,#241622)}
 .smithItem strong{color:var(--ore);font:700 1.13em/1.26 Georgia,serif}
 .smithItem small,.smithMod small{color:#d8bfb6;display:block;font-size:.82em}
 .smithItem .jewel,.smithItem .itemArt{width:38px;height:38px}
-.smithItem>b,.smithMod>b{margin-left:auto;margin-top:-8px;color:#ffcf80;font:700 1.35em Georgia,serif}
+.smithItem>b,.smithMod>b,.smithDuel>b{margin-left:auto;margin-top:-8px;color:#ffcf80;font:700 1.35em Georgia,serif}
 .smithy select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;touch-action:manipulation;font:16px Nunito,system-ui}
-.smithItem:focus-within,.smithMod:focus-within{border-color:#ffda8b}
+.smithItem:focus-within,.smithMod:focus-within,.smithDuel:focus-within{border-color:#ffda8b}
+#smithTabs{display:flex;gap:3px;padding:3px;background:#110c16;border:1px solid #845948;border-radius:6px;margin:12px 0 8px}
+#smithTabs button{flex:auto;min-width:0;min-height:37px;font-size:max(.91em,14px);border:1px solid transparent;border-radius:4px;padding:0 4px;color:#e4cbbd}
+#smithTabs [aria-selected=true]{color:#ffe8b6;border-color:#ce915f;background:linear-gradient(135deg,#673148,#4a2430);box-shadow:inset 0 0 0 2px #2b1721}
+#smithTabs button:focus-visible{outline-offset:0}
+.smithDuel{flex-direction:column;justify-content:center;align-items:flex-start;gap:1px;margin-top:8px;padding:6px 26px 6px 10px;background:linear-gradient(115deg,#332034,#211423);min-height:46px}
+.smithDuel strong{color:#ffdc9e;font-size:.95em}
+.smithDuel small{display:flex;align-items:center;flex-wrap:wrap;font-size:max(.85em,13px)}
+.smithDuel>b{position:absolute;top:50%;right:9px;transform:translateY(-42%)}
+.smithRune .art{width:1.12em;height:1.12em;margin:0 3px 0 5px}
 .smithLabel{color:#ffcb8a;display:flex;gap:10px;justify-content:center;align-items:center;font:700 1em Georgia,serif;margin:13px 0 9px}
 .smithLabel:before,.smithLabel:after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,#ce925b)}
 .smithLabel:after{transform:rotate(180deg)}
@@ -1405,6 +1424,9 @@ i{display:inline-flex;align-items:center;justify-content:center;flex:none;font-s
 .smithChoices button b{margin-left:auto;white-space:nowrap;color:#ffe1a1}
 .smithChoices .art{color:#e7ac87;width:1.25em;height:1.25em;flex:none}
 .smithChoices [aria-pressed=true] .art{color:#ffde86}
+.smithChoices .smithElement span,.smithChoices .smithElement .art{color:var(--rune)}
+.smithChoices .smithElement small{display:block;color:#ffdc9e;font-size:.875em}
+.smithChoices .smithElement[aria-pressed=true]{border-color:var(--rune);background:linear-gradient(120deg,color-mix(in srgb,var(--rune) 22%,#251824),#251626);box-shadow:inset 0 0 0 2px #160e1b,inset 0 0 0 3px color-mix(in srgb,var(--rune) 54%,transparent)}
 .smithStat{display:grid;grid-template-columns:1fr auto 18px minmax(61px,auto);align-items:center;text-align:right;font-size:.92em;gap:6px;padding:4px 1px;font-variant-numeric:tabular-nums}
 .smithStat span:first-child{text-align:left}
 .smithStat span:nth-child(2){color:#e8c9c4}
@@ -1427,15 +1449,23 @@ i{display:inline-flex;align-items:center;justify-content:center;flex:none;font-s
  .smithStat{gap:4px}
 }
 @media (max-width:339px){
- .smithChoices .art{display:none}
+ .smithChoices button:not(.smithElement) .art{display:none}
  .sheet.smithy{font-size:.89rem}
+ .smithDuel{padding-left:6px;padding-right:19px}
+ .smithRune .art{margin-inline:2px}
 }
 @media (orientation:landscape) and (min-width:555px),(min-width:860px){
  .sheet.smithy{width:min(100%,870px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.07fr);grid-template-rows:auto auto 1fr;column-gap:20px;padding:21px 23px}
  .sheet.smithy .over,.sheet.smithy h2,.smithSource{grid-column:1}
  .smithBench{grid-row:1/4;grid-column:2;align-self:center}
- .smithBench>.smithLabel,.smithBench>.smithReview .smithLabel{margin:0 30px 11px}
+ #smithTabs{margin:0 33px 9px 0}
+ .smithReview .smithLabel{margin:0 30px 11px}
  .smithSource{align-self:start}
+ /* Le choix du gardien passe sous l'objet, au même niveau que le bouton d'essai. */
+ .smithBench:has(.smithDuel){display:contents}
+ .smithEffects{grid-column:2;grid-row:1/4;align-self:center}
+ .smithDuel{grid-column:1;grid-row:4;align-self:center}
+ .smithFoot{grid-column:2;grid-row:4;align-self:center}
 }
 @media (orientation:landscape) and (max-height:520px){
  .sheet.smithy{padding:11px 14px 14px;column-gap:16px;font-size:.94rem}
@@ -1444,7 +1474,9 @@ i{display:inline-flex;align-items:center;justify-content:center;flex:none;font-s
  .smithMod{margin-top:7px}
  .smithItem .jewel,.smithItem .itemArt{width:34px;height:34px}
  .smithLabel{margin:9px 0 6px}
- .smithBench>.smithLabel{margin-bottom:7px}
+ #smithTabs{margin-bottom:7px;padding:2px}
+ #smithTabs button{min-height:34px}
+ .smithDuel{margin-top:5px;padding-block:4px}
  .smithChoices{gap:5px}
  .smithChoices button{padding:4px 6px;min-height:40px}
  .smithStat{padding-block:2px}
@@ -1454,9 +1486,14 @@ i{display:inline-flex;align-items:center;justify-content:center;flex:none;font-s
 }
 @media (orientation:landscape) and (max-width:710px){
  .sheet.smithy{font-size:.83rem;padding:10px 11px 12px;column-gap:11px}
- .smithChoices .art{display:none}
+ .smithChoices button:not(.smithElement) .art{display:none}
  .smithChoices button{gap:3px;padding-inline:5px}
- .smithBench>.smithLabel{margin-bottom:5px}
+ #smithTabs{margin-right:30px;margin-bottom:5px;gap:1px}
+ #smithTabs button{font-size:13px;min-height:32px;padding:0 2px}
+ .smithDuel{padding:3px 18px 3px 6px;min-height:42px}
+ .smithDuel>b{right:4px}
+ .smithRune .art{margin-inline:2px}
+ .smithChoices .smithElement{min-height:36px;padding:2px 4px;font-size:1em}
  .smithLabel{margin:6px 0 5px;gap:5px}
  .smithNote{margin:5px auto;font-size:.88em}
  .sheet.smithy .row button{min-height:39px}
@@ -1472,6 +1509,112 @@ i{display:inline-flex;align-items:center;justify-content:center;flex:none;font-s
  .smithLabel{margin:6px 0}
  .smithNote,.sheet.smithy .row{margin:5px 0 0}
  .smithStat{padding-block:2px}
+}
+
+@media (orientation:landscape) and (max-width:620px){
+ .smithDuel .smithRune{display:none}
+ .smithDuel small{display:block}
+ .sheet.smithy #hearth{max-height:72px;object-fit:cover}
+}
+@media (orientation:portrait) and (max-height:630px){
+ .sheet.smithy #hearth{max-height:68px;object-fit:cover}
+ #smithTabs{margin-block:6px}
+}
+
+.port .elAccess{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.port .elAccess button{height:100%;margin:0;padding:7px;gap:7px}
+.port .elAccess button:last-child{border-color:#a88bd6;background:linear-gradient(115deg,#492954,#251933);color:#e1c0ff}
+.port .elAccess strong{font-size:1.04em}
+.port .elAccess span{margin-left:3px}
+.elGlyph{display:inline-flex;align-items:center;color:var(--el);gap:.33em}
+.elGlyph .art{width:1.22em;height:1.22em;flex:none}
+.elPair{display:flex;align-items:center;justify-content:center;gap:6%;margin:8px auto;font-size:.92em;line-height:1.25;color:#e8cbbb}
+.elPair>span{display:flex;gap:.45em;align-items:center;flex-wrap:wrap;justify-content:center}
+button.elPair{border:1px solid #b284736e;background:#100b15aa;border-radius:5px;width:min(100%,440px);padding:5px 7px;gap:4%}
+.sheet.elements{width:min(100%,460px);padding:16px 15px 19px;line-height:1.25;background:radial-gradient(ellipse at 30% 0%,#6e375368,transparent 58%),linear-gradient(155deg,#2c1a31,#1d131f 50%,#160d19)}
+.sheet.elements .close{position:absolute;float:none;top:3px;right:4px;margin:0;background:transparent}
+.sheet.elements .over{margin:0 31px;color:#ecb699;font-size:.77em;letter-spacing:.11em}
+.sheet.elements h2{margin:3px 20px 11px;font-size:clamp(1.38em,6.1vw,1.8em)}
+.elPreview{border:1px solid #b5886999;border-radius:6px;overflow:hidden;background:#160e1b;box-shadow:0 0 0 2px #100815}
+#elScene{display:block;width:100%;height:auto;image-rendering:pixelated}
+.elPreview label{display:flex;min-height:44px;position:relative;align-items:center;justify-content:center;background:linear-gradient(100deg,#542437,#32192c);color:#ffe0a7;gap:9px;padding:3px 7px;font:700 1.05em Georgia,serif}
+.elPreview label:focus-within{box-shadow:inset 0 0 0 1px #ffcf82}
+.elPreview label b{margin-top:-6px;color:#ffcb83;font:700 1.25em Georgia,serif}
+.elPreview select{position:absolute;inset:0;width:100%;height:100%;font:16px Nunito,system-ui;opacity:0;cursor:pointer;touch-action:manipulation}
+.elStats{min-width:0}
+.elTabs{display:flex;gap:4px;background:#110d18;border:1px solid #95705894;border-radius:6px;margin:12px auto 6px;padding:2px}
+.elTabs button{flex:1;min-height:39px;font-size:.94em;color:#dec6bf;border-radius:4px}
+.elTabs button[aria-pressed=true]{color:#ffe6b0;background:linear-gradient(125deg,#793536,#482134);box-shadow:inset 0 0 0 1px #dca76e}
+.elStats table{border-collapse:separate;border-spacing:0 2px;width:100%;font-variant-numeric:tabular-nums;font-size:.96em}
+.elStats th,.elStats td{padding:5px 4px;line-height:1.25;vertical-align:middle}
+.elStats th:first-child{text-align:left;padding-left:9px}
+.elStats thead{color:#e6c6b5;font-size:.9em}
+.elStats tbody th{display:table-cell;width:36%}
+.elStats th .elGlyph{vertical-align:middle}
+.elStats tbody tr{background:#10091585}
+.elStats tbody td{color:#e7d4ce;width:32%}
+.elStats td.elOn{color:var(--el);background:color-mix(in srgb,var(--el) 13%,#1d101f);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--el) 56%,transparent);border-radius:4px}
+.elTotals{display:grid;grid-template-columns:1fr 1fr;background:#4424388a;border:1px solid #a172548c;padding:7px 0;border-radius:6px;color:#e3c9c1;font-size:.86em;margin-top:6px}
+.elTotals>div+div{border-left:1px solid #b3846561}
+.elTotals strong{display:block;color:#ffda8f;font-size:1.3em;margin-top:1px;font-variant-numeric:tabular-nums}
+.elTotals div+div strong{color:#98f1d8}
+.elTip b{display:block}
+.elTip{font-size:.875em;color:#e2cbc5;margin:11px 0 0;text-wrap:pretty}
+.sheet.elements .row{flex-wrap:nowrap;gap:10px;margin:10px 0 0}
+.sheet.elements .row button{flex:1;min-width:0;font-size:1em;padding:8px 4px}
+@media (max-width:620px){
+ .port .elAccess span{display:none}
+ .elPair{font-size:.88em;gap:3%}
+ .elPair>span{gap:.22em}
+}
+@media (max-width:400px){
+ .sheet.elements{padding:13px 10px 15px;font-size:.96rem}
+ .elTabs{margin-top:9px}
+ .elStats th,.elStats td{padding:4px 2px}
+ .elStats th:first-child{padding-left:6px}
+}
+@media (max-width:340px),(orientation:portrait) and (max-height:700px){
+ .sheet.elements{font-size:.89rem;padding-block:10px 12px}
+ .sheet.elements h2{margin-bottom:6px}
+ .elTotals,.elStats td,.elStats th{padding-block:3px}
+ .elPreview .elPair,.elTip,.sheet.elements .row{margin-block:5px}
+ .elTabs{margin-bottom:0}
+ .elStats table{border-spacing:0 1px}
+}
+@media (orientation:landscape) and (min-width:550px),(min-width:860px){
+ .sheet.elements{width:min(100%,870px);display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-rows:auto auto 1fr auto;column-gap:21px;padding:20px}
+ .sheet.elements .over,.sheet.elements h2,.elScene,.elFoot{grid-column:1}
+ .elScene{align-self:center}
+ .elStats{grid-column:2;grid-row:1/5;align-self:center}
+ .elTabs{margin:0 30px 8px 0}
+ .elStats th,.elStats td{padding-block:9px}
+}
+@media (orientation:landscape) and (max-height:500px){
+ .sheet.elements{column-gap:16px;font-size:.94rem;padding:11px 14px 14px}
+ .sheet.elements h2{font-size:1.4em;margin:2px 6px 6px}
+ .sheet.elements .close{width:34px;min-height:39px;top:3px;right:3px}
+ .elPreview .elPair{margin:6px 0}
+ .elStats th,.elStats td{padding-block:6px}
+ .elTip{margin-top:6px;font-size:.87em}
+ .sheet.elements .row{margin-top:7px}
+ .elPreview label{min-height:40px}
+}
+@media (orientation:landscape) and (max-height:355px),(orientation:landscape) and (max-width:700px){
+ .sheet.elements{font-size:.835rem;padding:9px 11px 12px;column-gap:12px}
+ .sheet.elements .over{display:none}
+ .sheet.elements h2{margin:0 0 5px}
+ .elStats th,.elStats td{padding:4px 2px}
+ .elStats th:first-child{padding-left:3px}
+ .elTabs{margin-bottom:4px}
+ .elPreview label,.elTabs button,.sheet.elements .row button{min-height:38px}
+ .elTip{font-size:.9em}
+ .elPreview .elPair{gap:4%;font-size:.88em}
+ .elScene #elScene{max-height:80px;object-fit:cover}
+}
+.big .sheet.elements{font-size:1.08rem}
+
+@media (orientation:landscape) and (max-height:400px) and (min-width:701px){
+ .elScene #elScene{max-height:108px;object-fit:cover}
 }
 </style></head>
 <body>
@@ -4830,13 +4973,45 @@ const Loot=(()=>{
  ];
  const title=o=>names[o.id%3][o.name];
  const salvage=o=>[4,8,14,24,40][o.tier]+5*o.level;
- // La première propriété est tirée parmi les trois spécialités de la pièce.
- // Les suivantes sont tirées sans remise dans toute la ligne.
- const pools=[
+ // Les anciennes clés restent valables sur leurs emplacements respectifs.
+ const classics=[
    ['attack','speed','echo','spell','dash','cd','hp'],
    ['hp','heal','dash','echo','cd','spell','speed'],
    ['spell','echo','cd','hp','heal','dash','attack']
  ];
+ const elements=['fire','water','earth','wind','lightning'];
+ const elementNames={fire:'Feu',water:'Eau',earth:'Terre',wind:'Vent',lightning:'Foudre'};
+ const elementColors={fire:'#ff976a',water:'#74d7ff',earth:'#efbc85',wind:'#79eecb',lightning:'#d6afff'};
+ const resistKey=k=>'res'+k[0].toUpperCase()+k.slice(1);
+ const defences=elements.map(resistKey);
+ const elementKey=k=>elements.includes(k)?k:elements[defences.indexOf(k)]??null;
+ const pools=classics.map(keys=>keys.concat(elements,defences));
+ // Attaques des ennemis, puis vulnérabilité commune à tout le secteur.
+ const affinities=[
+   {attack:'earth',weak:'wind'},{attack:'water',weak:'lightning'},{attack:'wind',weak:'fire'},
+   {attack:'fire',weak:'water'},{attack:'lightning',weak:'earth'}
+ ];
+ const affinity=area=>affinities[area]??affinities[0];
+ const contribution=(stats,k,weak)=>(stats[k]||0)*(k===weak?1.5:1);
+ function dominant(stats,area){
+   const {weak}=affinity(area);
+   let best=null,high=0;
+   for(const k of elements){
+     const n=contribution(stats,k,weak);
+     if(n>high){best=k;high=n}
+   }
+   return best
+ }
+ function bonus(stats,area){
+   const {weak}=affinity(area);
+   let sum=0;
+   for(const k of elements)sum+=contribution(stats,k,weak);
+   return sum
+ }
+ function protect(stats,area,hit){
+   const resistance=stats[resistKey(affinity(area).attack)]||0;
+   return Math.max(1,Math.round(hit*(100-resistance)/100))
+ }
  // Une tranche par rareté. La borne supérieure est exclue et devient
  // le minimum de la rareté suivante, y compris au moment d’un import.
  const bands={
@@ -4844,6 +5019,10 @@ const Loot=(()=>{
    spell:[4,8,12,17,22,28], echo:[5,10,15,21,28,36], heal:[1,3,5,7,9,11],
    dash:[2,4,6,9,12,16], cd:[2,4,6,9,12,16]
  };
+ for(const k of elements){
+   bands[k]=[4,7,10,14,18,23];
+   bands[resistKey(k)]=[6,9,13,17,21,26]
+ }
  const effects={
    attack:v=>'+'+v+' % de dégâts de lame',
    hp:v=>'+'+v+' PV maximum',
@@ -4854,6 +5033,12 @@ const Loot=(()=>{
    dash:v=>'−'+v+' % de recharge de l’esquive',
    cd:v=>'−'+v+' % de recharge du sort'
  };
+ const damageNames=['de feu','d’eau','de terre','de vent','de foudre'];
+ const resistanceNames=['au feu','à l’eau','à la terre','au vent','à la foudre'];
+ elements.forEach((k,i)=>{
+   effects[k]=v=>'+'+v+' % de dégâts '+damageNames[i];
+   effects[resistKey(k)]=v=>'+'+v+' % de résistance '+resistanceNames[i]
+ });
  function describe(key,value,hero){
    if(hero===2&&key==='attack')return '+'+value+' % de dégâts de tir';
    if(hero===2&&key==='speed')return '−'+value+' % de durée des tirs';
@@ -4895,10 +5080,21 @@ const Loot=(()=>{
    const first=r.kills===6&&!r.finds?.length&&!r.ground?.length;
    if(draw(100)>=table.chance&&!first)return null;
    const chance=draw(100),tier=table.limits.findIndex(limit=>chance<limit);
-   const slot=draw(3),name=draw(names[slot].length),pool=pools[slot].slice(),mods=[];
+   const slot=draw(3),name=draw(names[slot].length),pool=classics[slot].slice(),mods=[];
    for(let i=0;i<=tier;i++){
      const [key]=pool.splice(draw(i?pool.length:3),1),b=bands[key];
      mods.push([key,b[tier]+draw(b[tier+1]-b[tier])])
+   }
+   // Après les tirages historiques, chaque ligne a 35 % de chances de
+   // devenir élémentaire. Le type de pièce favorise l'attaque ou la défense.
+   // Deux listes distinctes permettent de cumuler dégâts et résistance
+   // d'un même élément, sans tirer deux fois le même bonus.
+   const offense=elements.slice(),defense=defences.slice();
+   for(let i=0;i<mods.length;i++){
+     if(draw(100)>=35)continue;
+     const choices=draw(100)<[70,30,50][slot]?offense:defense;
+     const [key]=choices.splice(draw(choices.length),1),b=bands[key];
+     mods[i]=[key,b[tier]+draw(b[tier+1]-b[tier])]
    }
    const id=FIRST+3*((r.loadout.lootBase??0)+e.id-1)+slot;
    return {id,tier,name,mods,level:0,locked:false}
@@ -4947,7 +5143,7 @@ const Loot=(()=>{
  }
  // Exemples du grimoire avec un même effet à chaque palier.
  function sample(tier){
-   return roll({seed:[46,76,82,117,1021][tier],kills:6,loadout:{area:0}},{id:6,type:'crab'})
+   return roll({seed:[4,76,82,117,1021][tier],kills:6,loadout:{area:0}},{id:6,type:'crab'})
  }
  // Les durées se multiplient. Chaque réduction garde son effet et aucune
  // combinaison ne peut supprimer entièrement une recharge.
@@ -4958,14 +5154,15 @@ const Loot=(()=>{
      for(const [key,v] of piece.mods){
        if(key==='speed'||key==='cd'||key==='dash')stats[key]*=1-v/100;
        else if(key==='echo')stats.echo+=v/100;
-       else stats[key]+=v
+       else stats[key]=(stats[key]??0)+v
      }
    }
    return stats
  }
  const pool=slot=>pools[slot].slice();
  const range=(key,tier)=>[bands[key][tier],bands[key][tier+1]-1];
- return {CAP,FIRST,ordinal,tiers,colors,title,describe,valid,roll,drop,step,guardian,waiting,target,sample,apply,salvage,odds,pool,range}
+ return {elements,resistKey,elementKey,elementNames,elementColors,affinity,bonus,protect,dominant,contribution,
+   CAP,FIRST,ordinal,tiers,colors,title,describe,valid,roll,drop,step,guardian,waiting,target,sample,apply,salvage,odds,pool,range}
 })();
 
 /* La Tour des Échos. Un seul étage est simulé à la fois. La suite des
@@ -8109,7 +8306,7 @@ const RPG=(()=>{
    if(reward.familiar)d.companion='on';
    d.run=null;d.shards+=Shards.total(r)+reward.contracts+reward.extra;return reward
  }
- return {recycleList,generated,find,gearItem,canWear,equipFind,restoreGear,sectors,heroes,isHero,hero,items,lyraTraits,slots,quality,forgeCosts,salvage,progression,stats,snapshot,valid,sector,unlocked,change,label,upgradeText,finish}
+ return {recycleList,generated,find,gearItem,canWear,equipFind,restoreGear,sectors,isSector,heroes,isHero,hero,items,lyraTraits,slots,quality,forgeCosts,salvage,progression,stats,snapshot,valid,sector,unlocked,change,label,upgradeText,finish}
 })();
 
 /* Simulation strictement déterministe, 60 pas par seconde. Les effets ne participent
@@ -8215,8 +8412,9 @@ const Voyage = (()=>{
    return Object.assign(r,{practice:true,travel:false,reroll:false,route:'calm',powers:[0,1],x:p.x-72,y:p.y+8})
  }
  // L'essai de forge emprunte le héros et ses pièces, sans pouvoirs de manche.
- function sparring(loadout,rank){
-   const r=start(1001,rank,[],{...loadout,area:0});
+ function sparring(loadout,rank,area=0){
+   if(!RPG.isSector(area))return null;
+   const r=start(1001,rank,[],{...loadout,area});
    prep(r,5);delete r.contracts;
    const p=World.goal(r);
    return Object.assign(r,{practice:true,testForge:true,travel:false,reroll:false,route:'calm',x:p.x-72,y:p.y+8})
@@ -8437,7 +8635,9 @@ const Voyage = (()=>{
      if(e.mark>0)n*=1.15;
      if(boss&&e.state==='rest'&&arc(e.face,a)>PI/2)n*=1.4;
      if(boss&&e.state==='stun')n*=1.25;
-     n=round(n);e.hp-=n;e.hit=.12;
+     // Un seul impact et un seul arrondi, y compris pour les salves de Lyra.
+     const extra=Loot.bonus(r.stats,r.loadout.area);
+     n=extra?round(n*(100+extra)/100+1e-9):round(n);e.hp-=n;e.hit=.12;
      if(combo===3&&power(1))e.mark=3;
      if(knock&&!boss&&e.type!=='king'){e.kx=-cos(a)*knock;e.ky=-sin(a)*knock}
      say('damage',e,n,kind);
@@ -8601,7 +8801,7 @@ const Voyage = (()=>{
      }
      // Une esquive parfaite est prioritaire et ne consomme pas la garde.
      if(r.loadout.hero===1&&r.guard>0){r.guard=0;say('block',r);Contracts.master(r,say);return}
-     n=max(1,n-r.stats.armor);r.hp=max(0,r.hp-n);r.ifr=.57;r.hit=.2;say('hurt',r,n)
+     n=Loot.protect(r.stats,r.loadout.area,n-r.stats.armor);r.hp=max(0,r.hp-n);r.ifr=.57;r.hit=.2;say('hurt',r,n)
    }
    function ring(e,delay,gap){
      r.rings.push({x:e.x,y:e.y,speed:e.type==='boss'?103:72,dmg:e.dmg,rad:-delay*103,limit:e.type==='boss'?208:107,gap,done:false})
@@ -8866,7 +9066,12 @@ const Compare=(()=>{
    ['dash','Recharge esquive','s'],
    ['heal','Soin / 5 ennemis','PV'],
    ['armor','Dégâts bloqués',''],
-   ['leech','Vol de vie','']
+   ['leech','Vol de vie',''],
+   ...Loot.elements.flatMap(key=>{
+     const name=Loot.elementNames[key].toLowerCase();
+     return [[key,key==='water'?'Dégâts d’eau':'Dégâts de '+name,'%'],
+       [Loot.resistKey(key),'Résist. '+name,'%']]
+   })
  ];
  const mageLabels={attack:'Dégâts de tir',speed:'Durée du tir'};
  const shorter=key=>key==='speed'||key==='cd'||key==='dash';
@@ -8893,7 +9098,8 @@ const Compare=(()=>{
    const current=totals(loadout,rank,powers),next=totals(replace(loadout,item),rank,powers);
    const result=[];
    for(const [key,label,unit] of fields){
-     const a=current[key],b=next[key];
+     // Un héros sans affixe de cet élément part de zéro.
+     const a=current[key]??0,b=next[key]??0;
      if(a===b)continue;
      if(key==='leech'){
        result.push({key,label,before:a?'Oui':'Non',after:b?'Oui':'Non',delta:b?'Acquis':'Perdu',good:b});
@@ -8928,6 +9134,10 @@ const Compare=(()=>{
        if(stats.leech)list[key]='+2 PV au 3ᵉ coup (délai 2 s)';
        continue
      }
+     if(Loot.elementKey(key)){
+       if(stats[key])list[key]=Loot.describe(key,stats[key],hero);
+       continue
+     }
      let amount=stats[key]-base[key];
      if(shorter(key))amount=amount/base[key]*100;
      if(key==='echo')amount*=100;
@@ -8938,9 +9148,9 @@ const Compare=(()=>{
    return list
  }
  const effects=(item,hero)=>Object.values(effectMap(item,hero));
- function pairedEffects(a,b,hero){
+ function pairedEffects(a,b,hero,format=(key,before,after)=>[before,after]){
    const left=effectMap(a,hero),right=effectMap(b,hero);
-   return fields.map(([key])=>[left[key],right[key]]).filter(([x,y])=>x||y)
+   return fields.filter(([key])=>left[key]||right[key]).map(([key])=>format(key,left[key],right[key]))
  }
  return {rows,effects,pairedEffects,replace}
 })();
@@ -8989,8 +9199,8 @@ const Reforge=(()=>{
    d.shards-=q.cost;
    return true
  }
- function trial(d,q){
-   return current(d,q)?Voyage.sparring(Compare.replace(RPG.snapshot(d),copy(q.after)),d.rank):null
+ function trial(d,q,area=0){
+   return current(d,q)?Voyage.sparring(Compare.replace(RPG.snapshot(d),copy(q.after)),d.rank,area):null
  }
  return {options,preview,commit,trial}
 })();
@@ -9601,6 +9811,212 @@ const ForgeArt=(()=>{
  return {draw}
 })();
 
+/* Les cinq éléments · Duel miniature sans état de jeu ni tirage aléatoire.
+   Le héros montre la faiblesse du secteur, le gardien son attaque. */
+const ElementArt=(()=>{
+ const W=360,H=112,T=2*Math.PI;
+ const {round,floor,sin,cos,min,max,abs}=Math;
+ const rooms=[],white='#fff9df';
+ const palette={
+   fire:['#a52334','#ff5e20','#ffb42c','#ffef85'],
+   water:['#264cbc','#138ef5','#49d8ff','#bffbff'],
+   wind:['#11766b','#0ecf95','#55ffc1','#ceffe6'],
+   earth:['#552737','#af5b3e','#f59d41','#ffe3a3'],
+   lightning:['#5c22ba','#984aff','#d898ff','#f6e8ff']
+ };
+ let c;
+ function box(x,y,w,h,col){
+   c.fillStyle=col;c.fillRect(round(x),round(y),w,h)
+ }
+ function line(x,y,X,Y,col,width=1){
+   const steps=max(1,round(max(abs(X-x),abs(Y-y))));
+   c.fillStyle=col;
+   for(let i=0;i<=steps;i++)c.fillRect(round(x+(X-x)*i/steps),round(y+(Y-y)*i/steps),width,width)
+ }
+ function oval(x,y,w,h,col){
+   for(let i=-h;i<=h;i++){
+     const l=round(w*Math.sqrt(1-i*i/((h+.25)*(h+.25))));
+     box(x-l,y+i,2*l+1,1,col)
+   }
+ }
+ function glow(x,y,w,h,key,amount){
+   c.save();c.globalAlpha*=amount;c.globalCompositeOperation='lighter';
+   c.translate(round(x),round(y));c.scale(w,h);
+   const g=c.createRadialGradient(0,0,0,0,0,1);
+   g.addColorStop(0,Loot.elementColors[key]);g.addColorStop(.42,palette[key][1]+'85');g.addColorStop(1,palette[key][0]+'00');
+   c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore()
+ }
+ function field(area){
+   if(rooms[area])return rooms[area];
+   const bg=document.createElement('canvas'),scene=document.createElement('canvas');
+   bg.width=W;bg.height=H;scene.width=480;scene.height=270;
+   const b=bg.getContext('2d'),s=scene.getContext('2d');
+   s.imageSmoothingEnabled=false;b.imageSmoothingEnabled=false;
+   if(area===4){
+     const r={loadout:{area:4},room:5,phase:1,seed:39,route:'calm',found:0};
+     Object.assign(r,World.goal(r));
+     const cam={x:r.x-240,y:r.y-259,w:480,h:270};
+     s.translate(-cam.x,-cam.y);Terrain.draw(s,r,cam);Monuments.draw(s,r,cam,2);
+     b.drawImage(scene,0,24,480,200,0,0,W,76);
+     b.drawImage(scene,0,224,480,46,0,76,W,36)
+   }else{
+     Scenery.draw(s,[1,3,5,5][area],'calm',23,2,1,area);
+     if(area===3){
+       b.drawImage(scene,0,14,480,111,0,0,W,76);
+       b.drawImage(scene,0,125,480,48,0,76,W,36)
+     }else b.drawImage(scene,0,0,480,150,0,0,W,H)
+   }
+   const shade=b.createLinearGradient(0,0,0,H);
+   shade.addColorStop(0,'#0908225c');shade.addColorStop(.45,'#0e061e96');
+   shade.addColorStop(.8,'#130d264a');shade.addColorStop(1,'#0c091edb');
+   b.fillStyle=shade;b.fillRect(0,0,W,H);
+   return rooms[area]=bg
+ }
+ function glint(x,y,r,col){
+   box(x-r,y,r*2+1,1,col);box(x,y-r-1,1,r*2+3,col);box(x,y,1,1,white)
+ }
+ function seal(x,y,key,r,t){
+   glow(x,y,r+17,12,key,.7);
+   oval(x,y,r-5,4,'#0e071ada');
+   const p=palette[key];
+   for(let i=0;i<96;i++){
+     const a=T*i/96;
+     box(x+r*cos(a),y+6*sin(a),2,1,i%12===0?p[3]:p[1]);
+     if(i%8===0)box(x+(r+4)*cos(a+t),y+8*sin(a+t),2,1,p[3])
+   }
+ }
+ function flame(p,t){
+   for(let k=0;k<3;k++){
+     const n=42-k*8;
+     for(let i=0;i<n;i++){
+       const f=i/n,h=round((10-k*3)*(1-f)+2*sin(i*.36-t*11+k));
+       const y=2*sin(i*.18-t*9)-f*f*10;
+       if(h>0)box(-i,y-h,1,h*2,p[1+k])
+     }
+     oval(0,0,10-k*3,10-k*3,p[1+k])
+   }
+   oval(2,1,4,4,white)
+ }
+ function stream(p,t,key){
+   const wind=key==='wind';
+   if(wind){
+     for(let i=0;i<3;i++){
+       const q=(i*.333+t*1.35)%1,x=-q*54,y=sin(i*15+t*8)*14;
+       line(x,y,x+4,y-2,p[2],2);line(x,y+1,x+2,y,p[3])
+     }
+   }
+   for(let i=0;i<54;i++){
+     const u=i/54,amp=sin(u*Math.PI)*(wind?10:6),a=wind?i*.08-t*6:i*.18-t*9;
+     const y=round((2+amp)*sin(a)),h=round((1-u)*7);
+     if(!wind)box(-i,y-h,1,h*2+1,p[1]);
+     box(-i,y-h,1,1+floor(3*(1-u)),p[2]);
+     box(-i,-y+h,1,1+floor(2*(1-u)),p[3]);
+     if(wind&&i<42)box(-i,y+3-h,1,1,p[3])
+   }
+   if(!wind){
+     oval(0,0,10,9,p[1]);oval(-1,-2,9,7,p[2]);oval(3,0,5,7,p[3]);
+     box(3,-5,4,4,white);box(5,-3,3,5,white)
+   }else{
+     for(let k=0;k<3;k++)for(let f=0;f<=32;f++){
+       const a=T*(k/3-f/124)-t*9,r=4+f*.28;
+       box(r*cos(a),r*sin(a),2,2,f<20?p[3]:p[2])
+     }
+     glint(1,0,3,white)
+   }
+ }
+ function stone(p,t){
+   for(let j=0;j<4;j++){
+     const s=j===3?10:4,x=j===3?0:-15-j*9,y=j===3?0:round(sin(t*11+j*5)*11);
+     for(let i=-s;i<=s;i++){
+       const r=round((s-min(4,abs(i)*.42))*(abs(i)===s?.58:1));
+       const off=round(i*sin(t*9+j)*.45);
+       box(x-r+off,y+i,r*2+1,1,p[0]);
+       if(abs(i)<s){
+         box(x-r+off+1,y+i,r*2-1,1,p[1]);
+         box(x+off+min(1,i),y+i,r-min(1,i),1,i<0?p[3]:p[2])
+       }
+     }
+   }
+   line(-6,-8,-2,0,p[2]);line(-2,0,4,2,p[3]);line(4,2,1,9,p[2])
+ }
+ function arc(p,t){
+   const n=floor(t*23);
+   for(let k=0;k<2;k++){
+     let x=0,y=0;
+     for(let i=1;i<=7;i++){
+       const X=-i*8+4*sin(i*3),Y=sin(i*13.4+n*2+k*4)*10;
+       line(x,y,X,Y,p[1+k],3);line(x+1,y+1,X+1,Y+1,k?white:p[2]);
+       x=X;y=Y
+     }
+   }
+   oval(0,0,9,8,p[2]);glint(0,0,12,p[3]);oval(0,0,5,5,white);
+   line(3,-11,-6,2,p[3],3);line(-6,2,5,-2,p[3],3);line(5,-2,-2,11,p[3],3)
+ }
+ // La trajectoire haute et la trajectoire basse restent lisibles au croisement.
+ function spell(key,t,start,x0,x1,y0,y1,curve){
+   const p=palette[key],u=(t-start),side=x1>x0?1:-1;
+   if(u<-.33||u>1.45)return;
+   const f=min(1,max(0,u)),x=x0+(x1-x0)*f,y=y0+(y1-y0)*f+curve*sin(f*Math.PI);
+   const strength=min(1,(u+.33)*3.1,(1.45-u)*2.8);
+   glow(x,91,36,9,key,strength*.46);glow(x,y,40,36,key,strength);
+   c.save();c.translate(round(x),round(y));c.scale(side,1);
+   if(u<0){
+     for(let j=0;j<9;j++){
+       const a=j*T/9+t*6,r=22*(1-strength);
+       box(cos(a)*r,sin(a)*r,2,2,p[3])
+     }
+     oval(0,0,round(strength*8),round(strength*7),p[2]);glint(0,0,round(strength*5),white)
+   }else if(u<1){
+     c.save();
+     if(u<.16)c.scale(.55+u*2.8,.55+u*2.8);
+     for(let i=0;i<18;i++){
+       const r=(i*.335+t*1.35)%1;
+       box(-r*59,round(sin(i*31.7+t*4)*(8+r*10)),i%3+1,i%2+1,p[1+i%3])
+     }
+     if(key==='fire')flame(p,t);
+     else if(key==='earth')stone(p,t);
+     else if(key==='lightning')arc(p,t);
+     else stream(p,t,key);
+     c.restore()
+   }else{
+     const age=(u-1)/.45;
+     c.globalAlpha=1-age*age;
+     for(let i=0;i<16;i++){
+       const a=i*T/16,r=6+Math.sqrt(age)*(17+13*sin(i*4.49)),h=(1-age)*15;
+       line(cos(a)*r,sin(a)*r,cos(a)*(r+h),sin(a)*(r+h),p[i%2+2],i%3===0?2:1)
+     }
+     if(age<.45)glint(0,0,round(16*(1-age*2)),white)
+   }
+   c.restore()
+ }
+ function draw(canvas,area,hero,t,reduced=false){
+   if(canvas.width!==W)canvas.width=W;
+   if(canvas.height!==H)canvas.height=H;
+   c=canvas.getContext('2d');c.save();c.imageSmoothingEnabled=false;
+   c.drawImage(field(area),0,0);
+   t=reduced?1.12:t%2.4;
+   const {attack,weak}=Loot.affinity(area);
+   const step=sin(Math.PI*min(1,max(0,(t-.15)/.73))),rush=sin(Math.PI*min(1,max(0,(t-.59)/.32)));
+   const x=round(51+step*13-6*sin(Math.PI*min(1,max(0,(t-1.72)/.3))));
+   const b=round(303-rush*12+4*sin(Math.PI*min(1,max(0,(t-1.44)/.28))));
+   seal(x,92,weak,31,t);seal(b,92,attack,41,-t);
+   for(let j=0;j<22;j++){
+     const key=j%2?weak:attack,px=(j*31.1)%159+13,py=(90-j*13%81-t*15+96)%96;
+     box((j%2?px:W-px)+sin(t*3+j)*4,py,1,1+j%2,palette[key][j%3+1])
+   }
+   c.save();c.translate(x,91);c.scale(1.5,1.5);
+   Sprites.hero(c,0,0,t,{hero,dir:-.16,blade:Loot.elementColors[weak],attack:t<.15||t>.84?-1:(t-.15)/.69,
+     hit:t>=1.72&&t<1.78,guard:t>1.5&&t<2.1?1:0});
+   c.restore();
+   Sprites.enemy(c,b,91,t,{type:'boss',sector:area,dir:Math.PI,phase:1,kind:area===4?'starfall':'slam',
+     state:t<.27||t>1?'walk':t<.62?'wind':'attack',progress:t<.62?(t-.27)/.35:(t-.62)/.38,hit:t>=1.44&&t<1.50});
+   spell(weak,t,.44,99,284,60,54,-22);
+   spell(attack,t,.72,265,76,58,66,14);
+   c.restore()
+ }
+ return {draw}
+})();
+
 /* Le corbeau des contrats. Le plumage se dessine sur une grille de 48 px.
    La dernière rémige suit le poignet avec un léger retard. */
 const Raven=(()=>{
@@ -10004,7 +10420,37 @@ const View=(()=>{
      c.restore()
    }
  }
- function cue(k,x,y,v,b){
+ // Un seul signe par impact, de la couleur du bonus le plus puissant.
+ // Les chiffres indiquent toujours le total réellement infligé ou reçu.
+ function elemental(f,t){
+   const {x,y,el,col}=f;
+   c.translate(round(x),round(y)-10);
+   if(f.ward){
+     c.strokeStyle=col;c.lineWidth=2;
+     c.beginPath();c.moveTo(0,-17-t*4);c.lineTo(13,-11);c.quadraticCurveTo(13,6,0,13+t*3);
+     c.quadraticCurveTo(-13,6,-13,-11);c.closePath();c.stroke();return
+   }
+   if(el==='wind'){
+     for(let i=0;i<3;i++){
+       const a=t*3+TAU*i/3;
+       circle(0,0,7+t*16,'',col,1.8,a,a+1.25)
+     }
+   }else if(el==='lightning'){
+     c.beginPath();
+     for(const sign of [-1,1]){
+       c.moveTo(0,0);c.lineTo(12*sign,-6*sign);c.lineTo(9*sign,1*sign);c.lineTo((14+t*13)*sign,-11*sign)
+     }
+     c.strokeStyle=col;c.lineWidth=3;c.stroke();c.strokeStyle='#fff9ff';c.lineWidth=1;c.stroke()
+   }else{
+     for(let j=-2;j<=2;j++){
+       const dx=round(j*(4+t*6)),dy=round(-t*(23+(j%2)*6)+(el==='fire'?0:t*t*28));
+       if(el==='water'){circle(dx,dy,2.4,col);circle(dx,dy-1,1,'#e1faff')}
+       else if(el==='earth'){c.fillStyle='#9b6047';c.fillRect(dx-2,dy-3,5,6);c.fillStyle=col;c.fillRect(dx-2,dy-3,4,3)}
+       else{c.fillStyle=col;c.fillRect(dx-2,dy-4,4,7);c.fillStyle='#fff4a8';c.fillRect(dx-1,dy,2,3)}
+     }
+   }
+ }
+ function cue(k,x,y,v,b,r){
    let pop=(text,col,lift=26)=>fx.push({kind:'txt',x:x+Math.random()*13-7,y:y-lift,text,col,t:0,dur:.62});
    let aoe=(dur)=>fx.push({kind:k,x,y,t:0,v,b,dur});
    if(k==='gearDrop'||k==='gear'){
@@ -10015,9 +10461,16 @@ const View=(()=>{
    else if(k==='raven'){burst(x,y-20,'#ffd366',22);pop(v+' / 2','#ffec93')}
    else if(k==='chest'){burst(x,y,'#ffdc62',26);pop('+10','#fff295');flash('Coffre · +10 fragments'+(b?' · +'+b+' PV':''),1.75)}
    else if(k==='damage'){
-     let col=({echo:'#69fff7',hit:'#fff9cf',zap:'#ffea55',wave:'#ffbf52'})[b]||'#fff';
+     const el=r&&Loot.dominant(r.stats,r.loadout.area);
+     const col=Loot.elementColors[el]||({echo:'#69fff7',hit:'#fff9cf',zap:'#ffea55',wave:'#ffbf52'})[b]||'#fff';
+     if(el&&!S.reduced&&!S.low)fx.push({kind:'element',el,x,y,col,dur:.27,t:0});
      burst(x,y,col,5);pop(v,col)
-   }else if(k==='hurt'){shake=.18;pop('−'+v,'#ff9779');burst(x,y,'#ff7352');if(S.vibe&&navigator.vibrate)navigator.vibrate(24)}
+   }else if(k==='hurt'){
+     const el=r&&Loot.affinity(r.loadout.area).attack,ward=el&&r.stats[Loot.resistKey(el)]>0;
+     const col=ward?Loot.elementColors[el]:'#ff7352';
+     if(ward&&!S.reduced)fx.push({kind:'element',ward,el,x,y,col,dur:.33,t:0});
+     shake=.18;pop('−'+v,'#ff9779');burst(x,y,col);if(S.vibe&&navigator.vibrate)navigator.vibrate(24)
+   }
    else if(k==='heal')pop('+'+v,'#a9ffab');
    else if(k==='stardust'){
      if(!S.reduced){aoe(.24);burst(x,y,b==='echo'?'#d9b4ff':'#76fff5',v===3?10:4)}
@@ -10697,6 +11150,7 @@ const View=(()=>{
    for(let i=fx.length-1;i>=0;i--){
      const f=fx[i];f.t+=dt;let t=f.t/f.dur;if(t>=1){fx.splice(i,1);continue}
      c.save();c.globalAlpha=min(1,(1-t)*2.5);
+     if(f.kind==='element')elemental(f,t);
      if(f.kind==='stardust'){
        const col=f.b==='echo'?'#daa7ff':'#80fff2',d=4+(f.v===3?22:14)*t;
        circle(f.x,f.y-13,d,'',col,1.3);
@@ -10756,6 +11210,15 @@ const Armory=({$,data,panel,icon,btn,hint,row,art,tone,quality,properties,mode})
  const accent=o=>empty(o)?'#c0b1ad':tone(o);
  const grade=o=>empty(o)?'Aucune pièce':quality(o);
  const glyph=o=>empty(o)?'<i class="jewel">'+icon('bag')+'</i>':art(o);
+ const matchesElement=(o,element)=>o.mods?.some(([key])=>Loot.elementKey(key)===element);
+ function elementIcon(key){
+   const element=Loot.elementKey(key);
+   return element?'<i class="wardElement" style="--el:'+Loot.elementColors[element]+'">'+icon(element)+'</i>':''
+ }
+ function elementList(o){
+   const keys=Loot.elements.filter(element=>matchesElement(o,element));
+   return keys.length?'<i class="wardElements" role="img" aria-label="'+keys.map(k=>Loot.elementNames[k]).join(', ')+'">'+keys.map(elementIcon).join('')+'</i>':''
+ }
  const check='<svg class="art" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg>';
  const wornLabel=o=>empty(o)?'Actuel':check+' Équipé';
  const lock='<svg class="art" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v4"/></svg>';
@@ -10802,31 +11265,36 @@ const Armory=({$,data,panel,icon,btn,hint,row,art,tone,quality,properties,mode})
    const newest=(a,b)=>b.o.id-a.o.id;
    const rare=(a,b)=>(b.o.tier??-1)-(a.o.tier??-1)||b.o.level-a.o.level||newest(a,b);
    list.sort(order==='recent'?newest:order==='name'?(a,b)=>name(a.o).localeCompare(name(b.o),'fr'):rare);
-   const filtered=order==='up'?list.filter(v=>v.rows.length&&v.rows.every(x=>x.good)):order==='safe'?list.filter(v=>v.o.locked):list;
+   const filtered=Loot.elements.includes(order)?list.filter(v=>matchesElement(v.o,order)):
+     order==='up'?list.filter(v=>v.rows.length&&v.rows.every(x=>x.good)):order==='safe'?list.filter(v=>v.o.locked):list;
    return {filtered,total:list.length}
  }
  function itemLine(c,o,rows){
    const effects=Compare.effects(o,c.set.hero),n=effects.length;
    const subtitle=o.initial?(grade(o)==='Départ'?'Pièce de départ':'Au départ · '+grade(o)):grade(o)+' · '+(n>1?n+' effets':effects[0]||'Aucun bonus');
    return control(o.initial?'initialGear':(c.field?'found':'item')+o.id,
-     glyph(o)+'<span class="wardName"><strong>'+name(o)+protect(o)+'</strong><small>'+subtitle+'</small></span>'+
+     glyph(o)+'<span class="wardName"><strong>'+name(o)+protect(o)+'</strong><small>'+subtitle+elementList(o)+'</small></span>'+
      balance(rows,false)+arrow,'wardLine','style="--tone:'+accent(o)+'"')
  }
  function inventory(c){
    const {state,field,set,hero}=c,{slot,order}=state,wear=current(c,slot);
+   const element=Loot.elements.includes(order)?order:null;
    const tabs=labels.map((s,i)=>{
-     const o=current(c,i),n=c.options.filter(a=>slotOf(a)===i&&a.id!==o.id).length;
+     const o=current(c,i),n=c.options.filter(a=>slotOf(a)===i&&a.id!==o.id&&(!element||matchesElement(a,element))).length;
      return control('slot'+i, glyph(o)+'<span>'+s+'</span>'+(n?'<b>'+n+'</b>':''),'wardSlot',
        'style="--tone:'+accent(o)+'" aria-pressed="'+(i===slot)+'" aria-label="'+s+' · '+n+' à comparer"')
    }).join('');
    const {filtered,total}=choices(c);
    const options=[['tier','Rareté'],['recent','Récentes'],['name','Nom'],['up','Sans perte'],...(field?[]:[['safe','Protégées']])];
-   const orderBy='<select id="gearOrder" aria-label="Trier ou filtrer les pièces">'+options.map(([id,text])=>'<option value="'+id+'" '+(id===order?'selected':'')+'>'+text+'</option>').join('')+'</select>';
+   const option=([id,text])=>'<option value="'+id+'" '+(id===order?'selected':'')+'>'+text+'</option>';
+   const orderBy='<div class="wardFilter">'+(element?elementIcon(element):'')+'<select id="gearOrder" aria-label="Trier ou filtrer les pièces">'+
+     options.map(option).join('')+'<optgroup label="Dégâts ou résistance">'+
+     Loot.elements.map(k=>option([k,Loot.elementNames[k]])).join('')+'</optgroup></select></div>';
    const active=control('wornInfo','<span class="wardName"><small>'+(empty(wear)?RPG.slots[slot]:check+' Équipé · '+grade(wear))+'</small><strong>'+name(wear)+protect(wear)+'</strong></span>'+(empty(wear)?'':arrow),
        'wearLine','style="--tone:'+accent(wear)+'"'+(empty(wear)?' disabled':''));
    const advice=field&&data.run.ground?.some(Loot.waiting)?'Des pièces t’attendent au sol. Ouvre la carte pour les retrouver.':
       field?'Approche-toi des faisceaux de lumière pour récupérer des pièces.':'Les monstres peuvent laisser des pièces. La première tombe au plus tard au sixième ennemi vaincu.';
-   const blank='<div class="noGear">'+icon('bag')+'<strong>'+(total?'Aucun résultat':'Aucune autre pièce de ce type')+'</strong>'+
+   const blank='<div class="noGear">'+(element?elementIcon(element):icon('bag'))+'<strong>'+(total?'Aucun résultat':'Aucune autre pièce de ce type')+'</strong>'+
       (total?control('allGear','Tout afficher','minor'):hint(advice)+(!field?control('previewGear','Voir un exemple de comparaison','minor'):''))+'</div>';
    const cap=data.stash.length,overflow=cap+(field?c.items.length:0)>Loot.CAP;
    const info=overflow?'Réserve pleine au bilan. Les pièces portées puis les plus rares sont prioritaires.':
@@ -10862,17 +11330,16 @@ const Armory=({$,data,panel,icon,btn,hint,row,art,tone,quality,properties,mode})
    if(!rows.length)return '<div class="noGear">'+icon('shield')+'<strong>Statistiques identiques</strong>'+hint('Changer de pièce ne modifiera pas les caractéristiques du héros.')+'</div>';
    const icons={attack:'sword',hp:'heart',spell:'fire',echo:'echo',speed:'zap',cd:'vortex',dash:'compass',heal:'heart',armor:'shield',leech:'heart'};
    return '<table class="impact"><thead><tr><th>Statistique</th><th>Avant</th><th>Après</th><th>Écart</th></tr></thead><tbody>'+
-    rows.map(({key,label,before,after,delta,good})=>'<tr class="'+(good?'gain':'loss')+'"><th scope="row"><span>'+icon(icons[key])+label+'</span></th><td>'+before+'</td><td>'+after+'</td>'+
+    rows.map(({key,label,before,after,delta,good})=>'<tr class="'+(good?'gain':'loss')+'"><th scope="row"><span>'+(elementIcon(key)||icon(icons[key]))+label+'</span></th><td>'+before+'</td><td>'+after+'</td>'+
      '<td><span><b aria-label="'+(good?'Gain':'Perte')+'">'+(good?'↑':'↓')+'</b> '+delta+'</span></td></tr>').join('')+
     '</tbody></table>'
  }
  function effects(a,b,hero){
    const heading=o=>'<strong style="--tone:'+accent(o)+'">'+name(o)+'</strong>';
    const forge=o=>'<small>'+(o?.level?'Forge +'+o.level+' incluse':'')+'</small>';
-   const pairs=Compare.pairedEffects(a,b,hero);
-   const cell=value=>value?'<span>'+value+'</span>':'<span class="absent" aria-label="Sans cet effet">—</span>';
-   if(!pairs.length)pairs.push(['Aucun bonus','Aucun bonus']);
-   return '<div class="wardEffects">'+heading(a)+heading(b)+pairs.map(([x,y])=>cell(x)+cell(y)).join('')+
+   const cell=(key,value)=>value?'<span>'+elementIcon(key)+value+'</span>':'<span class="absent" aria-label="Sans cet effet">—</span>';
+   const pairs=Compare.pairedEffects(a,b,hero,(key,x,y)=>cell(key,x)+cell(key,y));
+   return '<div class="wardEffects">'+heading(a)+heading(b)+(pairs.join('')||'<span>Aucun bonus</span><span>Aucun bonus</span>')+
      (a?.level||b?.level?forge(a)+forge(b):'')+'</div>'
  }
  function preview(){
@@ -10942,8 +11409,9 @@ const Armory=({$,data,panel,icon,btn,hint,row,art,tone,quality,properties,mode})
    focus={c,o:item,back:'finds',list,view:'Stats'};
    preview()
  }
- // Paires reproductibles du grimoire. Aucun de ces objets ne rejoint le profil.
- const pairs=[[117,144],[26,163],[24,276]];
+ // Les trois exemples du grimoire montrent les dix bonus élémentaires.
+ // La première dague correspond aux forces et faiblesses des Faubourgs.
+ const pairs=[[117,7381],[26,163],[54500,276]];
  function demo(i=0,from='home',view='Stats'){
    exampleBack=from;
    const [before,after]=pairs[i].map(seed=>Loot.roll({seed,kills:6,loadout:{area:0}},{id:6,type:'crab'}));
@@ -11523,7 +11991,7 @@ function TowerUI({panel,icon,clock,btn,row,p,hint,drawHeroes}){
 /* Le panier de la forge est local à l'atelier. Un essai ne fait que
    suspendre l'édition, sans confirmer le devis ni vider les exemples. */
 const ForgeUI=({$,data,panel,icon,art,tone,btn,row,p,hint,clock,mode})=>{
- let original=null,examples=[],pieces=[],item,index,q,page,struck=-1,saved=true;
+ let original=null,examples=[],pieces=[],item,index,q,page,struck=-1,saved=true,duelArea=0,selection=[];
  const demo=()=>examples.includes(item);
  const worn=o=>!examples.includes(o)&&data.worn.includes(o.id);
  const text=mod=>Loot.describe(...mod,data.hero);
@@ -11532,9 +12000,13 @@ const ForgeUI=({$,data,panel,icon,art,tone,btn,row,p,hint,clock,mode})=>{
  const names=()=>({attack:data.hero===2?'Tir':'Lame',speed:data.hero===2?'Durée du tir':'Durée de frappe',
    echo:'Échos',hp:'PV max.',heal:'PV / 5 ennemis',cd:'Recharge du sort',dash:'Délai esquive',spell:'Sort'});
  const glyphs={attack:'sword',speed:'zap',echo:'echo',hp:'heart',heal:'heart',cd:'vortex',dash:'dash',spell:'fire'};
- function open(id=null){
-   original=id;struck=-1;
-   examples=[36,163,276].map(seed=>Loot.roll({seed,kills:6,loadout:{area:0}},{id:6,type:'crab'}));
+ const families=['Classique','Dégâts','Résistances'];
+ const family=key=>!Loot.elementKey(key)?0:Loot.elements.includes(key)?1:2;
+ const rune=k=>'<i class="smithRune" style="color:'+Loot.elementColors[k]+'">'+icon(k)+'</i>';
+ function open(id=null,area=data.sector){
+   original=id;struck=-1;duelArea=area;
+   // Vent et terre font découvrir les deux affinités du Veilleur aux novices.
+   examples=[1436,8010,276].map(seed=>Loot.roll({seed,kills:6,loadout:{area:0}},{id:6,type:'crab'}));
    const stash=data.stash.slice().sort((a,b)=>order(b)-order(a)||b.id-a.id);
    pieces=stash.concat(examples);
    item=stash.find(o=>o.id===id)||pieces[0];
@@ -11549,14 +12021,22 @@ const ForgeUI=({$,data,panel,icon,art,tone,btn,row,p,hint,clock,mode})=>{
  function choose(i,key){
    const options=Reforge.options(item,i);
    if(!options.length)return;
+   // Commencer dans la famille de l'effet actuel. Le polissage, quand
+   // il est possible, y figure toujours avant les nouvelles gravures.
+   if(!key){
+     selection=[];
+     const active=family(item.mods[i][0]);
+     key=(options.find(o=>family(o.key)===active)||options[0]).key
+   }
    index=i;
-   q=Reforge.preview(data,item,index,key??options[0].key);
-   if(q)show('edit')
+   q=Reforge.preview(data,item,index,key);
+   if(q){selection[family(key)]=key;show('edit')}
  }
  function change(control,value){
    if(mode()!=='smithy'||page!=='edit')return;
    if(control==='forgePiece'&&pieces[value]){item=pieces[value];choose(0)}
    else if(control==='forgeEffect'&&item.mods[value])choose(+value);
+   else if(control==='forgeDuel'&&RPG.sectors[value]){duelArea=+value;show('edit')}
    else return;
    Sound.sfx('rune');$(control).focus({preventScroll:true})
  }
@@ -11579,14 +12059,30 @@ const ForgeUI=({$,data,panel,icon,art,tone,btn,row,p,hint,clock,mode})=>{
    return '<div class="smithSource"><canvas id="hearth" width="400" height="136" aria-label="Le forgeron de Vesper à son enclume"></canvas>'+piece+(editable?effect:'')+'</div>'
  }
  function choices(){
-   const labels=names();
-   return '<div class="smithLabel">Choisis la retouche</div><div class="smithChoices">'+Reforge.options(item,index).map(({key,value,polish})=>{
-     const title=polish?'Polir':labels[key],unit=['hp','heal'].includes(key)?'':' %';
+   const labels=names(),active=family(q.key),groups=families.map(()=>[]);
+   for(const option of Reforge.options(item,index))groups[family(option.key)].push(option);
+   const tabs=families.map((label,i)=>!groups[i].length?'':'<button id="smithGroup'+i+'" data-do="smithGroup'+i+'" role="tab" aria-controls="smithOptions" aria-selected="'+(i===active)+'" tabindex="'+(i===active?0:-1)+'">'+label+'</button>').join('');
+   return '<div id="smithTabs" role="tablist" aria-label="Famille de la retouche">'+tabs+'</div>'+
+   '<div id="smithOptions" class="smithChoices" role="tabpanel" aria-labelledby="smithGroup'+active+'">'+groups[active].map(({key,value,polish})=>{
+     const element=Loot.elementKey(key);
+     const title=element?Loot.elementNames[element]+(polish?'<small>Polir</small>':''):polish?'Polir':labels[key];
+     const unit=['hp','heal'].includes(key)?'':' %';
      const sign=['cd','dash','speed'].includes(key)?'−':'+';
      const label=(polish?'Polir':'Graver')+' · '+text([key,value]);
-     return '<button data-do="rune-'+key+'" aria-label="'+label+'" aria-pressed="'+(q.key===key)+'">'+
-       icon(polish?'star':glyphs[key])+'<span>'+title+'</span><b>'+sign+value+unit+'</b></button>'
+     const color=element?' class="smithElement" style="--rune:'+Loot.elementColors[element]+'"':'';
+     return '<button data-do="rune-'+key+'" aria-label="'+label+'" aria-pressed="'+(q.key===key)+'"'+color+'>'+
+       icon(element||(polish?'star':glyphs[key]))+'<span>'+title+'</span><b>'+sign+value+unit+'</b></button>'
    }).join('')+'</div>'
+ }
+ function duelPicker(){
+   const {attack,weak}=Loot.affinity(duelArea),name=Loot.elementNames;
+   const list=RPG.sectors.map(({boss},i)=>{
+     const a=Loot.affinity(i);
+     return '<option value="'+i+'"'+(i===duelArea?' selected':'')+'>'+boss+' · Attaque '+name[a.attack]+' · Faiblesse '+name[a.weak]+'</option>'
+   }).join('');
+   return '<div class="smithDuel"><strong>Essai gratuit · '+RPG.sectors[duelArea].boss+'</strong>'+
+     '<small>Attaque '+rune(attack)+name[attack]+' · Faiblesse '+rune(weak)+name[weak]+'</small><b>⌄</b>'+
+     '<select id="forgeDuel" aria-label="Gardien à affronter">'+list+'</select></div>'
  }
  function impact(){
    return '<div class="smithStats" aria-live="polite"><div class="smithLabel">'+RPG.heroes[data.hero]+' · Si la pièce est portée</div>'+
@@ -11600,7 +12096,7 @@ const ForgeUI=({$,data,panel,icon,art,tone,btn,row,p,hint,clock,mode})=>{
    const missing=q.cost-data.shards;
    let note,buttons;
    if(page==='edit'){
-     note=demo()?'Exemple gratuit · Le butin rejoint la réserve en fin de partie.':
+     note=family(q.key)&&(demo()||missing<=0)?'':demo()?'Exemple gratuit · Le butin rejoint la réserve en fin de partie.':
        missing>0?'Il manque '+missing+' fragment'+(missing>1?'s':'')+'. L’essai reste gratuit.':'Essai gratuit contre le Veilleur · Prix en fragments';
      buttons=btn('smithTry','Essayer')+btn('smithReview',(q.polish?'Polir':'Graver')+(demo()?' · Gratuit':' · '+amount(q.cost)),true,!demo()&&missing>0)
    }else if(!done){
@@ -11613,14 +12109,16 @@ const ForgeUI=({$,data,panel,icon,art,tone,btn,row,p,hint,clock,mode})=>{
        worn(item)?'Pièce prête pour la prochaine expédition.':'La pièce est en réserve. Équipe-la avant de repartir.';
      buttons=btn('smithMore','Retoucher')+btn('smithExit','Terminé',true)
    }
-   return '<div class="smithNote">'+note+'</div>'+row(buttons)
+   return (note?'<div class="smithNote">'+note+'</div>':'')+row(buttons)
  }
  function show(step){
    const scroll=(mode()==='smithy'&&page==='edit'&&step==='edit')?$('dialog').scrollTop:0;
    page=step;
    const done=step==='done';
    const balance=demo()?'Démonstration':amount(data.shards)+' fragments';
-   panel('smithy',balance,'Forge des braises',source()+'<div class="smithBench">'+(step==='edit'?choices():review(done))+impact()+actions(done)+'</div>',
+   const picker=step==='edit'&&family(q.key)?duelPicker():'';
+   panel('smithy',balance,'Forge des braises',source()+'<div class="smithBench"><div class="smithEffects">'+
+     (step==='edit'?choices():review(done))+impact()+'</div>'+picker+'<div class="smithFoot">'+actions(done)+'</div></div>',
      step==='review'?'smithCancel':'smithExit',true);
    $('dialog').scrollTop=scroll;
    // Une deuxième pression au même endroit ne doit pas valider le prix.
@@ -11630,7 +12128,14 @@ const ForgeUI=({$,data,panel,icon,art,tone,btn,row,p,hint,clock,mode})=>{
      setTimeout(()=>{confirm.disabled=false},400)
    }
    animate(performance.now()/1000);
-   for(const id of ['forgePiece','forgeEffect']){
+   const tabs=$('smithTabs');
+   if(tabs)tabs.onkeydown=e=>{
+     if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+     e.preventDefault();
+     const list=Array.from(tabs.children),next=list.indexOf(e.target)+(e.key==='ArrowLeft'?-1:1);
+     list[e.key==='Home'?0:e.key==='End'?list.length-1:(next+list.length)%list.length].click()
+   };
+   for(const id of ['forgePiece','forgeEffect','forgeDuel']){
      const select=$(id);
      if(select)select.onchange=()=>change(id,select.value)
    }
@@ -11641,7 +12146,12 @@ const ForgeUI=({$,data,panel,icon,art,tone,btn,row,p,hint,clock,mode})=>{
  function command(key){
    if(mode()!=='smithy')return;
    if(page==='edit'){
-     if(key.startsWith('rune-')){
+     if(/^smithGroup[0-2]$/.test(key)){
+       const id=+key.at(-1),first=Reforge.options(item,index).find(o=>family(o.key)===id);
+       if(!first||id===family(q.key))return;
+       Sound.sfx('rune');choose(index,selection[id]??first.key);
+       $(key).focus({preventScroll:true})
+     }else if(key.startsWith('rune-')){
        const name=key.slice(5);
        if(!Reforge.options(item,index).some(o=>o.key===name))return;
        Sound.sfx('rune');choose(index,name);
@@ -11663,21 +12173,107 @@ const ForgeUI=({$,data,panel,icon,art,tone,btn,row,p,hint,clock,mode})=>{
    ForgeArt.draw($('hearth'),item,now,reduced,!reduced&&page==='done'&&elapsed>=0&&elapsed<1.6?elapsed:-1)
  }
  function verdict(r){
-   panel('smithResult','Essai · '+clock(r.time),r.stage==='won'?'Veilleur vaincu':'Essai terminé',
+   const area=r.loadout.area,boss=RPG.sectors[area].boss;
+   panel('smithResult','Essai · '+clock(r.time),r.stage==='won'?boss+(area===4?' vaincue':' vaincu'):'Essai terminé',
      p(RPG.heroes[r.loadout.hero]+' · '+RPG.label(item))+p(text(q.after.mods[index]))+
      hint('Aucune dépense, aucun gain. La retouche reste à confirmer.')+
      row(btn('smithTry','Réessayer'),btn('smithReturn','Retour à la forge',true)),'smithReturn')
  }
  function trial(){
-   return (mode()==='smithy'&&page==='edit'||mode()==='smithResult')?Reforge.trial(data,q):null
+   return (mode()==='smithy'&&page==='edit'||mode()==='smithResult')?Reforge.trial(data,q,family(q.key)?duelArea:0):null
  }
  return {open,exit,command,trial,verdict,restore,animate}
+};
+
+/* Lecture seule. Choisir un autre secteur simule les affinités de ses
+   ennemis sans changer de destination ni équiper la tenue d'exemple. */
+const ElementUI=({$,data,panel,icon,btn,row})=>{
+ const glyph=k=>'<span class="elGlyph" style="--el:'+Loot.elementColors[k]+'">'+icon(k)+Loot.elementNames[k]+'</span>';
+ const percent=v=>String(v).replace('.',',')+' %';
+ let back,kit,area,demo;
+ function affinities(i,link=false){
+   const {attack,weak}=Loot.affinity(i);
+   const html='<span>Attaque '+glyph(attack)+'</span><span>Faiblesse '+glyph(weak)+'</span>';
+   return link?'<button class="elPair" data-do="elements">'+html+'</button>':'<div class="elPair">'+html+'</div>'
+ }
+ function mod(k,v,hero){
+   const e=Loot.elementKey(k),text=Loot.describe(k,v,hero);
+   return e?'<span class="elGlyph" style="--el:'+Loot.elementColors[e]+'">'+icon(e)+text+'</span>':text
+ }
+ function open(from,r=null,direct=false){
+   back=from;
+   kit=r?r.loadout:RPG.snapshot(data);
+   area=kit.area;
+   demo=direct&&!kit.gear.some(g=>g[2]?.mods.some(([k])=>Loot.elementKey(k)));
+   show()
+ }
+ function example(){
+   // Trois tirages normaux du jeu réunissant les dix propriétés.
+   return RPG.stats({...kit,gear:[342,160,83650].map(seed=>{
+     const o=Loot.roll({seed,kills:6,loadout:{area:0}},{id:6,type:'crab'});
+     return [o.id,o.level,o]
+   })})
+ }
+ function scene(){
+   const select=RPG.sectors.map((a,i)=>'<option value="'+i+'"'+(i===area?' selected':'')+'>'+a.name+'</option>').join('');
+   return '<div class="elScene"><div class="elPreview"><canvas id="elScene" aria-hidden="true" width="360" height="112"></canvas>'+
+     '<label><strong>'+RPG.sectors[area].name+'</strong><b>⌄</b><select aria-label="Aperçu du secteur" id="elSector">'+select+'</select></label>'+
+     affinities(area)+'</div></div>'
+ }
+ function table(stats){
+   const {attack,weak}=Loot.affinity(area);
+   const lines=Loot.elements.map(k=>{
+     const hit=stats[k]||0,def=stats[Loot.resistKey(k)]||0;
+     return '<tr style="--el:'+Loot.elementColors[k]+'"><th scope="row">'+glyph(k)+'</th>'+
+       '<td'+(weak===k?' class="elOn"':'')+'>'+(hit?'+'+percent(hit):'0 %')+'</td>'+
+       '<td'+(attack===k?' class="elOn"':'')+'>'+percent(def)+'</td></tr>'
+   }).join('');
+   const control=(key,label,on)=>'<button data-do="'+key+'" aria-pressed="'+on+'">'+label+'</button>';
+   const damage=Loot.bonus(stats,area),res=stats[Loot.resistKey(attack)]||0;
+   return '<div class="elStats"><div class="elTabs">'+control('myElements','Mon équipement',!demo)+control('demoElements','Exemple',demo)+'</div>'+
+     '<table aria-label="Bonus cumulés des trois pièces"><thead><tr><th>Élément</th><th>Dégâts</th><th>Résistance</th></tr></thead><tbody>'+lines+'</tbody></table>'+
+     '<div class="elTotals" aria-live="polite"><div>Dégâts ajoutés<strong>+'+percent(damage)+'</strong></div>'+
+     '<div>Dégâts reçus<strong>'+(res?'−':'')+percent(res)+'</strong></div></div></div>'
+ }
+ function show(){
+   const field=back==='pause-panel',hero=RPG.heroes[kit.hero??0];
+   const stats=demo?example():RPG.stats(kit);
+   const {weak,attack}=Loot.affinity(area),name=Loot.elementNames;
+   const boosted=stats[weak]?name[weak]+' · +'+percent(stats[weak])+' × 1,5 = +'+percent(Loot.contribution(stats,weak,weak)):
+     'Bonus de dégâts × 1,5 pour l’élément '+name[weak];
+   const tip='<div class="elTip"><b style="color:'+Loot.elementColors[weak]+'">'+boosted+
+     '</b>Les dégâts se cumulent. Seule la résistance '+name[attack]+' protège ici.</div>';
+   const buttons=field?row(btn('back','Pause'),btn('resume','Reprendre',true)):
+     row(btn('back',back==='map'?'Campagne':'Sanctuaire'),btn('smithy',icon('smith')+'Forge',true));
+   panel('elements',hero+' · '+(demo?'Exemple de butin':field?'En combat':'Prochain départ'),'Les cinq éléments',
+     scene()+table(stats)+'<div class="elFoot">'+tip+buttons+'</div>',back,true);
+   const picker=$('elSector');
+   picker.onchange=()=>{
+     const next=+picker.value;
+     if(!RPG.isSector(next))return;
+     area=next;Sound.sfx('rune');show();$('elSector').focus({preventScroll:true})
+   };
+   animate(performance.now()/1000)
+ }
+ function toggle(key){
+   demo=key==='demoElements';show();
+   $('dialog').querySelector('[data-do="'+key+'"]').focus({preventScroll:true})
+ }
+ function animate(t){
+   const reduced=data.settings.reduced||matchMedia('(prefers-reduced-motion: reduce)').matches;
+   ElementArt.draw($('elScene'),area,kit.hero??0,t,reduced)
+ }
+ return {open,animate,toggle,mod,affinities,get area(){return area}}
 };
 
 /* Icônes de navigation et panneaux de jeu en français. */
 const UI=(()=>{
  const $=s=>document.getElementById(s),data=Profile.data,prefs=data.settings;
  const paths={
+ water:'<path d="M12 2C10 6 4.5 10 4.5 15a7.5 7.5 0 0 0 15 0C19.5 10 14 6 12 2Z" fill="#287ede" stroke="#7eeaff"/><path d="M8 14q-1 3 2 4" stroke="#c3fcff"/>',
+ earth:'<path d="M3 16 6 7l7-4 5 4 3 9-6 5H8Z" fill="#985335" stroke="#ffcb8b"/><path d="m6 7 6 3 6-3m-6 3 3 11m-3-11-9 6" stroke="#ffcb8b" stroke-width="1.45"/>',
+ wind:'<path d="M2 8h10a3 3 0 1 0-3-3M4 12h14a3 3 0 1 0-2-5M2 16h10a3 3 0 1 1-3 3" stroke="#80efca" stroke-width="2.2"/>',
+ lightning:'<path d="M14 2 4 14h7l-2 8 11-13h-8Z" stroke="#ebd6ff" fill="#ae72ff"/>',
  smith:'<path d="M2 9h20l-3 5h-3l1 5h2v2H6v-2h2l1-5H7l-5-4Z" fill="#dc8458" fill-opacity=".4"/><path d="m13 7 3-5 3 2-1 3M5 4l2 2m3-4v3"/>',
  spire:'<path d="M4 22h16M6 22l1-8-2-2v-2h14v2l-2 2 1 8M8 10l4-8 4 8M7 14h10m-7 8v-3a2 2 0 0 1 4 0v3" fill="currentColor" fill-opacity=".12"/><path stroke="#ffe0a2" d="M3 5v3M1.5 6.5h3M21 2v3m-1.5-1.5h3"/>',
  spokes:'<path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7"/><circle cx="12" cy="12" r="3" fill="#ffe696"/>',
@@ -11818,7 +12414,7 @@ const UI=(()=>{
    panel('campaign','Royaume de Vesper','Campagne','<div class="places">'+RPG.sectors.map((a,j)=>{
      let open=RPG.unlocked(data,j);
      return '<button class="place '+(i===j?'chosen':'')+'" data-do="area'+j+'" '+(!open||data.run?'disabled':'')+'><canvas width="222" height="102" id="boss'+j+'" aria-hidden="true"></canvas><span><small>'+['I','II','III','IV','V'][j]+' · '+(open?(data.stars[j]?'Vaincu × '+data.stars[j]:'Accessible'):'Verrouillé')+'</small><strong>'+a.name+'</strong><em>'+a.boss+'</em></span></button>'
-   }).join('')+'</div>'+p(site.lore)+hint(data.run?'Termine ton expédition pour changer de secteur.':'Vaincs le gardien de chaque secteur pour ouvrir le suivant.')+
+   }).join('')+'</div>'+elements.affinities(i,true)+p(site.lore)+hint(data.run?'Termine ton expédition pour changer de secteur.':'Vaincs le gardien de chaque secteur pour ouvrir le suivant.')+
     row(btn('port','Sanctuaire'),btn('observatory','Duel d’entraînement'),btn('play',data.run?'Reprendre':'Entrer en jeu',true)),'home',true);
    for(let j=0;j<RPG.sectors.length;j++){
      let canvas=$('boss'+j),ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;
@@ -11840,7 +12436,8 @@ const UI=(()=>{
     '<button class="loadout" data-do="bag"><i class="sigil">'+icon('armor')+'</i><span><strong>Équipement</strong><small>'+(100+(data.rank?10:0)+stats.hp)+' PV · '+(data.hero===2?'Tir':'Lame')+' '+stats.attack+' %</small></span></button>'+
     '<button class="loadout" data-do="spells"><i class="sigil">'+icon(data.skill==='nova'?'nova':'fire')+'</i><span><strong>Sort actif</strong><small>'+(data.skill==='nova'?'Nova funèbre':'Brasier')+'</small></span></button>'+
     '<button class="loadout" data-do="magnet"><i class="sigil">'+icon('gem')+'</i><span><strong>Aimant d’âme</strong><small>Rayon '+Shards.radii[data.magnet]/10+' m</small></span></button></div>'+
-    '<button data-do="smithy" class="smithEntry">'+icon('smith')+'<strong>Forge</strong><span>'+(data.stash.length?'Retoucher un effet':'Essai gratuit')+'</span></button>'+
+    '<div class="elAccess"><button data-do="smithy" class="smithEntry">'+icon('smith')+'<strong>Forge</strong><span>'+(data.stash.length?'Retoucher un effet':'Essai gratuit')+'</span></button>'+
+    '<button data-do="elements" class="smithEntry">'+icon('lightning')+'<strong>Éléments</strong><span>Dégâts et résistances</span></button></div>'+
     '<div class="workshop"><div class="block"><h3>Autel · Rang '+data.rank+'</h3>'+
     (desc?p(desc)+row(btn('upgrade','Rang '+(data.rank+1)+' · '+co+' fragments',true,data.shards<co)):p('Les quatre bénédictions sont actives. Change de sort avant le combat.'))+'</div>'+
     '<div class="block"><h3>Reliquaire</h3>'+
@@ -12056,12 +12653,13 @@ const UI=(()=>{
  const pieceList=(list,action,worn)=>'<div class="relics">'+list.map(o=>piece(o,action,worn.includes(o.id))).join('')+'</div>';
  function properties(o,caption,hero){
    if(!o||o.id<0)return '';
-   const mods=RPG.generated(o)?o.mods.map(([k,v])=>Loot.describe(k,v,hero)):
+   const mods=RPG.generated(o)?o.mods.map(([k,v])=>elements.mod(k,v,hero)):
      [hero===2&&RPG.lyraTraits[o.id]||RPG.items[o.id][1]];
    return '<section class="traits" style="--tone:'+tone(o)+'"><div>'+art(o)+'<div><small>'+caption+'</small><strong>'+RPG.label(o)+'</strong>'+
      '<em>'+quality(o)+(o.mods?' · '+count(o.mods.length):'')+'</em></div></div>'+
      '<ul>'+mods.map(m=>'<li>'+m+'</li>').join('')+(o.level?'<li class="forged">Forge · '+RPG.upgradeText(o,o.level,hero)+'</li>':'')+'</ul></section>'
  }
+ const elements=ElementUI({$,data,panel,icon,btn,row});
  const armory=Armory({$,data,panel,icon,btn,hint,row,art,tone,quality,properties,mode:()=>mode});
  let oddsBack='home';
  function recycle(id){
@@ -12163,7 +12761,7 @@ const UI=(()=>{
    if(r.tower){tower.pause(r);return}
    if(r.testForge){
      panel('pause','Forge des braises · '+clock(r.time),'Essai en pause',p(nameOf(r)+' · '+r.hp+' / '+r.maxHP+' PV')+
-       row(btn('resume','Reprendre',true),btn('smithReturn','Retour à la forge')),'resume');
+       elements.affinities(r.loadout.area,true)+row(btn('resume','Reprendre',true),btn('smithReturn','Retour à la forge')),'resume');
      return
    }
    if(r.practice){
@@ -12176,7 +12774,7 @@ const UI=(()=>{
    const balance=Shards.total(r)+Contracts.reward(r);
    panel('pause',Voyage.name(r)+' · '+r.room+' / 5','Pause',
      (r.powers.length?p(listPowers(r)):'')+hint(nameOf(r)+' · '+r.hp+' / '+r.maxHP+' PV · '+balance+(balance>1?' fragments gagnés':' fragment gagné'))+
-     row(btn('resume','Reprendre',true),btn('finds','Butin · '+(r.finds?.length||0)),btn('atlas','Carte'),btn('contracts','Contrats · '+Contracts.count(r)+'/3'),btn('help','Guide'),btn('settings','Réglages'))+
+     elements.affinities(r.loadout.area,true)+row(btn('resume','Reprendre',true),btn('finds','Butin · '+(r.finds?.length||0)),btn('atlas','Carte'),btn('contracts','Contrats · '+Contracts.count(r)+'/3'),btn('help','Guide'),btn('settings','Réglages'))+
      row(btn('home','Sauver et quitter'),r.completed?(Loot.waiting(Loot.guardian(r))?btn('depart','Terminer sans le butin'):''):btn('leave','Abandonner'))+(Profile.available?'':hint('Stockage local indisponible. Exporte ta partie avant de fermer.')),'resume')
  }
  let origin='home',folio=0,scene=null;
@@ -12207,7 +12805,7 @@ const UI=(()=>{
    const [type,title,attack,tip]=entries[folio],a=folio>=4?folio-4:data.sector;
    const pages=entries.map((e,j)=>'<button data-do="foe'+j+'" aria-pressed="'+(j===folio)+'" aria-label="'+e[1]+'"><canvas width="86" height="86" id="minion'+j+'" aria-hidden="true"></canvas></button>').join('');
    panel('creatures','Bestiaire · '+(folio+1)+' / '+entries.length,title,
-      '<div class="folio"><canvas id="portraitMonster" aria-hidden="true" width="240" height="112"></canvas><div><h3>'+attack+' · '+Voyage.health(type,a)+' PV</h3>'+p(tip)+'</div></div>'+
+      '<div class="folio"><canvas id="portraitMonster" aria-hidden="true" width="240" height="112"></canvas><div><h3>'+attack+' · '+Voyage.health(type,a)+' PV</h3>'+(folio>=4?elements.affinities(a):'')+p(tip)+'</div></div>'+
       '<div class="minions">'+pages+'</div>'+row(btn('guide','Retour au grimoire',true),folio>=7&&origin==='home'?btn(folio===8?'observatory':'duel','Duel d’entraînement'):''),'guide',true);
    for(let j=0;j<entries.length;j++)specimen($('minion'+j).getContext('2d'),j,43,78,.4,j>=4?.84:j===3?1.25:1.7);
    const bg=document.createElement('canvas');bg.width=480;bg.height=270;
@@ -12237,7 +12835,7 @@ const UI=(()=>{
  function settings(returnTo){
    const check=(k,s)=>'<label class="setting">'+s+'<input type="checkbox" data-pref="'+k+'" '+(prefs[k]?'checked':'')+'></label>';
    const range=(k,s)=>'<label class="setting">'+s+'<input type="range" min="0" max="1" step=".05" data-pref="'+k+'" value="'+prefs[k]+'"></label>';
-   panel('settings','Yunz  ·  0.10.0','Réglages',check('muted','Couper le son')+range('music','Musique')+range('effects','Effets sonores')+range('ambient','Ambiance')+check('aim','Visée assistée')+check('left','Commandes gaucher')+check('reduced','Réduire les mouvements')+check('large','Texte agrandi')+check('low','Limiter à 30 images/s')+('vibrate' in navigator?check('vibe','Vibrations'):'')+
+   panel('settings','Yunz  ·  0.11.0','Réglages',check('muted','Couper le son')+range('music','Musique')+range('effects','Effets sonores')+range('ambient','Ambiance')+check('aim','Visée assistée')+check('left','Commandes gaucher')+check('reduced','Réduire les mouvements')+check('large','Texte agrandi')+check('low','Limiter à 30 images/s')+('vibrate' in navigator?check('vibe','Vibrations'):'')+
    hint(Profile.available?'Sauvegarde automatique dans ce navigateur.':'Stockage indisponible ou autre onglet actif. Exporte ta sauvegarde.')+
    row(btn('export','Exporter'),btn('import','Importer'))+row(btn('back','Terminé',true)),returnTo)
  }
@@ -12245,7 +12843,7 @@ const UI=(()=>{
  function confirmImport(){prev=back;panel('confirm','Sauvegarde','Restaurer la partie ?',p('Le fichier remplacera ta progression actuelle sur cet appareil.')+row(btn('accept','Restaurer',true),btn('cancel','Annuler')),'cancel')}
  const tower=TowerUI({panel,icon,clock,btn,row,p,hint,drawHeroes});
  const forge=ForgeUI({$,data,panel,icon,art,tone,btn,row,p,hint,clock,mode:()=>mode});
- return {forge,tower,...armory,animateDuel,get duelArea(){return duelArea},contracts,animateContracts,lyra,animateLyra,depart,showDrop,bulk,odds,home,port,heroes,duel,duelResult,clock,magnet,recycle,map,atlas,spells,icon,help,bestiary,animateBook,settings,toast,hide,reward,result,pause,leave,sound,confirmImport,get mode(){return mode},get back(){return back},get prev(){return prev}}
+ return {elements,forge,tower,...armory,animateDuel,get duelArea(){return duelArea},contracts,animateContracts,lyra,animateLyra,depart,showDrop,bulk,odds,home,port,heroes,duel,duelResult,clock,magnet,recycle,map,atlas,spells,icon,help,bestiary,animateBook,settings,toast,hide,reward,result,pause,leave,sound,confirmImport,get mode(){return mode},get back(){return back},get prev(){return prev}}
 })();
 
 /* Adaptateurs du navigateur. Les entrées sont lues une fois par pas du jeu. */
@@ -12356,7 +12954,17 @@ const UI=(()=>{
  }
  function command(key){
    if(key==='back'){if(UI.back)command(UI.back);return}
-   if(key==='smithy'&&UI.mode==='port'){UI.forge.open();return}
+   if(key==='elements'){
+     if(UI.mode==='pause'&&run)UI.elements.open('pause-panel',run);
+     else if(UI.mode==='port'||UI.mode==='campaign')UI.elements.open(UI.mode==='campaign'?'map':'port');
+     return
+   }
+   if((key==='myElements'||key==='demoElements')&&UI.mode==='elements'){UI.elements.toggle(key);return}
+   if(key==='smithy'){
+     if(UI.mode==='port')UI.forge.open();
+     if(UI.mode==='elements'&&UI.back!=='pause-panel')UI.forge.open(null,UI.elements.area);
+     return
+   }
    if(/^etch[0-9]+$/.test(key)&&UI.mode==='manage'){
      const id=Number(key.slice(4));
      if(data.stash.some(o=>o.id===id))UI.forge.open(id);
@@ -12664,7 +13272,7 @@ const UI=(()=>{
  }
  const sfx={starfall:'starfall',orbit:'orbit',guard:'guard',block:'block',furnace:'furnace',drop:'drop',pickup:'pickup',magnet:'magnet',nova:'nova',hurt:'hurt',wave:'wave',impact:'hit',dash:'dash',perfect:'perfect',echo:'echo',death:'kill',zap:'zap',clear:'loot',heal:'heal',stun:'perfect',phase:'crack',slam:'crack'};
  function event(tag,x,y,n,b){
-   View.cue(tag,x,y,n,tag==='phase'?run.loadout.area:b);
+   View.cue(tag,x,y,n,tag==='phase'?run.loadout.area:b,run);
    if(tag==='star'||tag==='starEcho')Sound.sfx(tag,n);
    else if(tag==='swing')Sound.sfx('swing'+n);else if(tag==='wind')Sound.sfx(n==='starfall'||n==='orbit'?'astralWind':n);
    else if(sfx[tag])Sound.sfx(sfx[tag]);
@@ -12814,9 +13422,9 @@ const UI=(()=>{
      if(!sets.low||now-drawAt>=31||!active){
        sync();View.draw(run,Math.min(.08,(now-drawAt)/1000));drawAt=now
      }
-   }else if(UI.mode==='smithy'){
+   }else if(UI.mode==='smithy'||UI.mode==='elements'){
      if(!sets.reduced&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&now-drawAt>(sets.low?83:33)){
-       UI.forge.animate(now/1000);drawAt=now
+       (UI.mode==='elements'?UI.elements:UI.forge).animate(now/1000);drawAt=now
      }
    }else if(UI.mode==='spire'||UI.mode==='spireEnd'){
      if(!sets.reduced&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&now-drawAt>(sets.low?100:55)){
@@ -12852,6 +13460,7 @@ const UI=(()=>{
    data.tower=null;Profile.save();UI.toast('Ascension invalide. Tes gains et tes records sont conservés.')
  }
  UI.sound();UI.home();View.layout();
+ if(location.hash==='#elements')UI.elements.open('port',null,true);
  if(location.hash==='#forge')UI.forge.open();
  if(location.hash==='#tour')UI.tower.lobby();
  if(location.hash==='#contrats')UI.contracts();

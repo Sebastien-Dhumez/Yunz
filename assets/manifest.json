@@ -1,5 +1,5 @@
 {
-  "version": "0.10.0",
+  "version": "0.11.0",
   "sortie": "dist/index.html",
   "ressources": [
     {
@@ -18,6 +18,8 @@
         "src/armory.css",
         "src/contracts.css",
         "src/observatory.css",
+        "src/elements.css",
+        "src/elements.js",
         "src/forge.css",
         "src/forgeui.js",
         "src/tower.css",
@@ -36,6 +38,7 @@
         "src/raven.js",
         "src/towerart.js",
         "src/forgeart.js",
+        "src/elementart.js",
         "src/itemart.js",
         "src/effects.js",
         "src/shards.js",

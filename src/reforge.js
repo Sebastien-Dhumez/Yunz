@@ -42,8 +42,8 @@ const Reforge=(()=>{
    d.shards-=q.cost;
    return true
  }
- function trial(d,q){
-   return current(d,q)?Voyage.sparring(Compare.replace(RPG.snapshot(d),copy(q.after)),d.rank):null
+ function trial(d,q,area=0){
+   return current(d,q)?Voyage.sparring(Compare.replace(RPG.snapshot(d),copy(q.after)),d.rank,area):null
  }
  return {options,preview,commit,trial}
 })();
