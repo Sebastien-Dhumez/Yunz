@@ -1,3 +1,12 @@
+# Yunz 0.5.0 · Les Forges de l’Éclipse
+
+- Les Forges ouvrent après le Roi des Cendres. Cinq nouveaux lieux, six coffres, des passerelles, une abbaye en ruine et des hauts fourneaux animés occupent la quatrième carte.
+- Orin est disponible dès l’accueil. Son Écho absorbe un coup pendant 1,2 s et se recharge en 3,6 s. Le double frappe 15 % moins fort que celui de Néri.
+- Le Colosse de fer déploie trois chaînes puis cinq sous la moitié de ses PV. En portrait, la caméra tient compte du gardien pour cadrer son entrée.
+- Un duel d’entraînement accessible depuis Campagne ou `#duel` permet d’essayer les deux héros au niveau 10. Il ne distribue aucun gain et garde intacte l’expédition en cours.
+- Trois pièces mythiques complètent la collection de quinze équipements. Les douze pièces à découvrir reçoivent des effets visuels. Une composition originale en 6/8 et les sons de garde et de chaînes accompagnent les Forges.
+- Le profil passe au schéma 3 sous la même clé locale. Les sauvegardes 0.1 à 0.4.1 gardent leurs récompenses et leur parcours. Les anciennes parties démarrées avec Néri reprennent avec elle.
+
 # Yunz 0.4.1 · Sur les chemins de Vesper
 
 - Le dernier adversaire d’un lieu ouvre la route immédiatement. Néri peut continuer à courir ou esquiver. Les cristaux à portée la suivent dès le départ.

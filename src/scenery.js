@@ -7,7 +7,8 @@ const Scenery = (() => {
   const sets=[
     {floor:0x777883, rim:0x524f62, sky:0x989bc3, gleam:0xffae59, shade:0x373956, drape:0xb12f3e, fog:'#9fbdde', stone:0x796f71},
     {floor:0x776b8b, rim:0x49405d, sky:0xa982ff, gleam:0x70e2ff, shade:0x442f62, drape:0x792fa0, fog:'#d2a6ff',stone:0x705e87},
-    {floor:0x896969, rim:0x5d414a, sky:0xff6952, gleam:0xff732b, shade:0x5b2739, drape:0xb10f2b, fog:'#ff9678',stone:0x8c6561}
+    {floor:0x896969, rim:0x5d414a, sky:0xff6952, gleam:0xff732b, shade:0x5b2739, drape:0xb10f2b, fog:'#ff9678',stone:0x8c6561},
+    {floor:0x555369,rim:0x354258,sky:0xf68f3c,gleam:0xffb03e,drape:0x117d86,fog:'#efa784',stone:0x74808f}
   ];
   let img,layer,ctx,mask,buf,key,cycles,state,R,S,P,blood,crypt,flames,flags,fx,torch,ash,slab;
   const rnd=()=>((state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296);
@@ -745,6 +746,59 @@ const Scenery = (() => {
     }
     return sheet;
   }
+  // Panorama des Forges visible dans la campagne et le bestiaire.
+  function eclipse(){
+    const horizon=124,red=0xe45127;
+    for(let j=0;j<horizon;j++)box(0,j,W,1,mix(0x301c3e,0xff963f,j/horizon));
+    for(let i=0;i<130;i++){
+      const x=num(-30,W),y=num(0,horizon);
+      box(x,y,num(4,58),num(1,3),0x241d37,rnd()*.35)
+    }
+    // L'auréole déborde de la silhouette du Colosse.
+    halo(240,63,193,142,0xff7c1d,.96);
+    for(let j=0;j<90;j++){
+      const a=j*T/90,r=num(55,87);
+      line(240,63,240+sin(a)*r,63+cos(a)*r,pale,.28)
+    }
+    oval(240,63,55,55,0xffad38);oval(240,63,52,52,0xffef9c);
+    oval(240,60,49,49,red);oval(240,60,47,47,0x211328);
+    for(let i=0;i<60;i++){
+      const x=num(0,W),w=num(4,12),y=num(71,112);
+      box(x,y,w,horizon-y,0x622835);
+      box(x-1,y,w+2,3,0x481e31);
+      if(i%2)box(x+1,y+7,2,6,gold)
+    }
+    for(let d of [-1,1]){
+      for(let i of [0,1,2,3]){
+        const x=240+d*(88+i*39),y=[50,17,29,4][i]+(d===1?10:0);
+        const h=horizon-y;
+        box(x-11,y,23,h,black);box(x-8,y,17,h,iron);box(x-d*9,y,2,h,red);
+        for(let j of [y,y+8,y+42])ledge(x-13,j,27,4,P.rim);
+        for(let j of [-5,0,5]){
+          box(x+j-1,y+18,3,17,red);box(x+j-1,y+24,2,11,pale)
+        }
+        halo(x,y+30,22,32,red,.36);
+        if(i!==3)chain(x,y+13,x+39*d,32,24)
+      }
+      chain(240+d*67,112,240+d*163,47,23);
+      const x=240+d*101;
+      ledge(x-16,89,33,38,P.rim);
+      ledge(x-20,86,41,7,gold);
+      fire(x,85,5);fire(x-9,86,4);fire(x+9,86,4)
+    }
+    ledge(0,horizon,W,7,P.rim);
+    for(let x=3;x<W;x+=9)dot(x,horizon+2,gold);
+    for(let i of [82,88,103]){
+      ring(240,176,i,i*.36,gold,.78);ring(240,177,i,i*.36,iron,.91)
+    }
+    for(let d of [-1,1]){
+      const x=240+d*155;
+      ledge(x-10,131,21,111,iron);
+      box(x-6,132,13,109,red);box(x-3,132,6,109,pale);
+      halo(x,166,43,77,red,.36);
+      for(let y=136;y<241;y+=13)ledge(x-11,y,23,3,P.rim)
+    }
+  }
   function newScene(room,route,seed,sector){
     R=room;S=sector;P=sets[S];
     state=((seed|0)^Math.imul(S+1,197039)^Math.imul(room,155071))>>>0;
@@ -756,13 +810,17 @@ const Scenery = (() => {
       torch=[flameStrip(false),flameStrip(true)];
     }
     flagstones();
-    if(R===1)corvid();
-    if(R===2)floorGlass();
-    if(crypt)moon();
-    if(blood)sigil(240,144,126,true);
-    if(R===4)stepped();
-    if(R===5){rug();sigil(240,145,132,false)}
-    debris();upper();edges();shading();paint();
+    if(S===3)eclipse();
+    else{
+      if(R===1)corvid();
+      if(R===2)floorGlass();
+      if(crypt)moon();
+      if(blood)sigil(240,144,126,true);
+      if(R===4)stepped();
+      if(R===5){rug();sigil(240,145,132,false)}
+      debris();upper()
+    }
+    edges();shading();paint();
     for(let f of flags)f.frames=ribbon(f);
     cycles=new Array(8);
     mask=[makeGlow(blood?'#ff3e1a':'#ff922f'),makeGlow('#32adff'),makeGlow('#eb2421'),makeMist()];
@@ -786,7 +844,7 @@ const Scenery = (() => {
     }
   }
   function draw(c,room,route,seed,t,phase=1,sector=0){
-    t=t||0;room=min(5,max(1,room|0));sector=min(2,max(0,sector|0));
+    t=t||0;room=min(5,max(1,room|0));sector=min(sets.length-1,max(0,sector|0));
     const k=room+'|'+route+'|'+seed+'|'+sector;
     if(k!==key){newScene(room,route,seed,sector);key=k}
     c.save();c.imageSmoothingEnabled=false;

@@ -1,8 +1,8 @@
 # Prochains jalons envisagés
 
-## 0.5 · Les forges de l’éclipse
+## 0.6 · Contrats de Vesper
 
-Étendre Vesper à une terre de hauts fourneaux, d’abbayes en ruine et de passerelles de fer. Tester un deuxième héros doté d’un Écho défensif. Donner aux pièces rares des effets visuels distincts. Préserver la reprise des sauvegardes 0.1 à 0.4, la durée des expéditions et le parcours gratuit.
+Proposer de petites missions facultatives sur les quatre cartes. Par exemple, libérer un lieu avec un Écho, ouvrir deux coffres avant le gardien ou bloquer une chaîne avec Orin. Garder les duels hors des récompenses de campagne. Vérifier la reprise après une interruption et le crédit unique des gains. Préserver la durée des expéditions, le parcours gratuit et les profils de la 0.1 à la 0.5.
 
 ## Validation mobile
 

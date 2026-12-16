@@ -205,6 +205,162 @@ const Sprites = (() => {
     rect(dx-5,dy-18,5,1,k);rect(dx+1,dy-16,3,1,k);rect(dx-2,dy-14,5,1,R);
     if(view===2){rect(dx-3,dy-16,5,3,r);dot(dx-2,dy-16,k);dot(dx-1,dy-15,s)}
   }
+  // Orin, sentinelle des Forges. Les lames du diadème encadrent des mèches
+  // argentées. Le fanion noué à l'épaule conserve la teinture du profil.
+  const orinHeads=[[
+    '.........76....7..',
+    '......777W76677...',
+    '....77WWWWWW766...',
+    '...67W7777765557..',
+    '.6677776677664676.',
+    '..77667566776645..',
+    '.6764d675d67d5456.',
+    '756MOON6dd5NOOM453',
+    '65NMddOOMMOOddM356',
+    '46dwwddwOwdwwwd654',
+    '35w101woooow101w54',
+    '.5oWg1olloloWg1o5.',
+    '.Noae1ooooloae1oN.',
+    '.OwwooooooooowwdO.',
+    '..Q.ddoooowwdd.Q..',
+    '......ddwwdd......'
+  ],[
+    '..........7...7...',
+    '.....777777777....',
+    '...777WWWWWW777...',
+    '.6677W7777766677..',
+    '..677766667755577.',
+    '67666566676765556.',
+    '.6756466556576554.',
+    '656435655Nd6756ddM',
+    '.4643545MOOOM6MMON',
+    '4533444NNddwOOOON.',
+    '.44NNMOddwwwwo101.',
+    '45OOddowwwwooowWg1',
+    '.566lOdwwwwooooae1',
+    '..44.Qdwwwwwwoooo.',
+    '...4.A.ddwwwwwoo..',
+    '.........ddwwwd...'
+  ],[
+    '.......77..7......',
+    '...7..77777777....',
+    '....777777WW776...',
+    '..67777766777767..',
+    '.6776667777677767.',
+    '..665677776667656.',
+    '.66466566667666656',
+    '65646665566655654.',
+    '.44556545655556554',
+    '45535443455344545.',
+    '.43443344434433454',
+    '.NMMNNNOOONNNMMMN.',
+    '.O435445O4445434O.',
+    '..Q34435A534443Q..',
+    '...3.34343343.3...',
+    '.......3.3........'
+  ]];
+  const buckler=[
+    '.......Q.......',
+    '.....QQOON.....',
+    '...QQO776NON...',
+    '.QQO7jjjh66NON.',
+    'QO76mbnAnbm65ON',
+    'O6mbnbnynbnbm5N',
+    'O6bQOngygnOQm5N',
+    'O5nNOQeyeQONb4M',
+    'Nhn1NQyWyQN1b4M',
+    'Mmbbntayaengm3M',
+    '.NmngOtatOng4M.',
+    '.M4bONgtgNOb3M.',
+    '..M4bngtgnb3M..',
+    '...M3bnenb3M...',
+    '....O3bgb3N....',
+    '.....O434N.....',
+    '......OON......',
+    '.......N.......'
+  ];
+  function orin(view,frame,move,att,step,dash,blue,blink,guard){
+    const ph=frame*Math.PI/4,pace=move&&!att&&!dash,walking=pace?sin(ph):0;
+    const bob=dash?4:att?[0,1,1,0,1,1][step]:pace?-round(1-cos(ph*2)):+(frame>=5);
+    const bend=dash?5:att?[0,1,3,4,3,2][step]:0;
+    const dx=view===1?bend:0,dy=bob+(1-view)*Math.floor(bend*.5),back=view===2;
+    const R=blue?'D':'R',r=blue?'C':'r',s=blue?'B':'s',k=blue?'A':'k';
+    const flow=move||att||dash;
+    function mantle(){
+      // L'ourlet lesté suit le haut du tissu avec un temps de retard.
+      for(let j=12;j>=0;j--){
+        const u=j/12,trail=view===1?(flow?17:8):flow?6:3;
+        const x=dx+round(u*(sin(ph-j*.43)*2-trail)),w=round(6+u*5);
+        for(let i=-w;i<=w;i++){
+          const v=i/w,fold=cos(10*v+u*sin(ph)*1.5);
+          const y=dy-14+j+round(u*(fold-1-v*v+v*(flow&&view===1?6:1)))-
+            round(u*(dash?9:flow?2:0));
+          const col=fold>.5?'t':fold>-.5?'g':'q';
+          rect(x+i,y,1,3,j===12?'n':j===11?'O':j===10?'q':col);
+          if(Math.abs(i)===w)dot(x+i,y,'e')
+        }
+      }
+    }
+    if(!back)mantle();
+    for(let side of [-1,1]){
+      const advance=side*walking,x=side*(att?5:4)+(view===1?round(advance*3):0)-(dash?4:0);
+      const y=-1-(pace?round(3*Math.max(0,cos(ph)*side)):0);
+      line(dx+side*2,bob-8,x,y-2,'0',2);
+      line(dx+side*2,bob-8,x,y-2,'b',1);
+      tile(x-2,y-5,['.676.','6hjmb','ONNNM','4mnbb','65m345','111111']);
+      const ax=dx+side*7-round(advance*2),ay=dy-9+round(advance*2);
+      line(dx+side*5,dy-13,ax,ay,'1',2);
+      line(dx+side*5,dy-13,ax,ay,'m',1);
+      tile(ax-2,ay-2,['.7j6.','5mmm4','NOONM','14431','.111.']);
+    }
+    tile(dx-6,bob-15,[
+      '.17776666661.',
+      '..6jjbNbhh5..',
+      '..mhjjOjhmb..',
+      '..nmmhOhmbn..',
+      '..nbbmNmbbn..',
+      '..1MMOQONM1..',
+      '.15nbNONbnh1.',
+      '.6jhngOgnjm4.',
+      '5hmbngtgmbbm3',
+      'ONM1ntetn1MNN',
+      '1n1.gOeNg.1n1'
+    ]);
+    if(back)mantle();
+    pair(side=>{
+      tile(dx*side+4,dy-16,['.7776..','67jjh65','6hhmmmb','bNOOONM','.bbmnn.'])
+    });
+    tile(dx-9,dy-32,orinHeads[view]);
+    if(blink&&!back){
+      for(let x of view===1?[6]:[-6,3]){
+        rect(dx+x,dy-22,3,3,'o');rect(dx+x,dy-20,3,1,'v')
+      }
+    }
+    const cx=dx-(view===1?4:0),cy=dy-24;
+    tile(cx-2,cy-2,['..Q..','.OQO.','QOaON','.NON.','..N..']);
+    for(let i=1;i<=13;i++){
+      const y=dy-16+round(sin(ph-i*.5)*1.2+i*(flow?-.18:.2));
+      rect(dx-3-i,y,1,3,i===11?'O':r);dot(dx-3-i,y,i===11?'Q':s)
+    }
+    rect(dx-5,dy-17,11,3,R);
+    line(dx-5,dy-17,dx+2,dy-15,r,1);line(dx-5,dy-18,dx+2,dy-16,s);
+    line(dx+1,dy-15,dx+5,dy-17,s);dot(dx+3,dy-17,k);
+    if(back)gem(dx,dy-12,'A');
+    // Au déclenchement de la garde, le bras ramène l'écu devant le torse.
+    const raised=guard||dash;
+    const sx=dx+(raised?(view===1?6:-6):att?-12:-10);
+    const sy=dy-19+round(walking)-(raised?2:0);
+    tile(sx-7,sy,buckler);
+    if(guard){
+      pair(side=>{
+        line(sx*side,sy,sx*side+7,sy+4,'y');
+        line(sx*side+7,sy+4,sx*side+6,sy+11,'A');
+        line(sx*side+6,sy+11,sx*side,sy+17,'A');
+        line(sx*side+1,sy+8,sx*side+4,sy+6,'y')
+      });
+      shine(sx,sy+8);dot(sx-4,sy+2,'W');dot(sx+4,sy+13,'W')
+    }
+  }
   // La pointe, le tranchant et le fil de lumière partagent un angle.
   function weapon(ctx,x,y,angle,attack,combo,echo,dash,range,blade){
     const active=attack>=0, k=combo===2?-1:1, reach=combo===3?29:24;
@@ -266,8 +422,9 @@ const Sprites = (() => {
     const aim=(flip?Math.PI-ang:ang)+(combo===2?-1:1)*Math.sin((swing-.5)*Math.PI)*(combo===3?1.72:1.26);
     const behind=dash||view===2||(active&&sin(aim)<-.84);
     if(behind)blade();
-    draw(ctx,x,y,'h'+[view,frame,+move,+active,step,+dash,+!!o.blue,+blink].join(''),64,flip,o.hit,o.echo,
-      ()=>neri(view,frame,move,active,step,dash,o.blue,blink));
+    const knight=o.hero===1,guard=knight&&o.guard>0;
+    draw(ctx,x,y,(knight?'o':'h')+[view,frame,+move,+active,step,+dash,+!!o.blue,+blink,+guard].join(''),64,flip,o.hit,o.echo,
+      ()=>(knight?orin:neri)(view,frame,move,active,step,dash,o.blue,blink,guard));
     if(!behind)blade()
   }
   // Les identifiants de sauvegarde restent stables. Chaque nouvelle
@@ -851,10 +1008,231 @@ const Sprites = (() => {
       }
     }
   }
+  // Le Colosse. Deux hauts fourneaux montés dans son dos alimentent la
+  // chambre circulaire du plastron, dont les volets s'ouvrent en phase 2.
+  const chimney=[
+    '7h6hhh6h5',
+    '633222314',
+    '6NOMMMNO4',
+    '.4532224.',
+    '.4532124.',
+    '.4532124.',
+    '.3432113.',
+    '.3432113.',
+    'hONMMMMN5',
+    'h43211124',
+    'j6hhhhhm3',
+    'mGdGdGdGM',
+    'mGdGdGdGM',
+    'mGdGdGdGM',
+    '344443333',
+    'nhhmmbbbb',
+    '213322112',
+    '535421115',
+    '535321115',
+    '535321115'
+  ];
+  function flue(x,y,ph,hot,stun){
+    tile(x-4,y,chimney);
+    if(stun)return;
+    for(let i=-1;i<=1;i++)rect(x+i*2,y+11,1,3,hot?'J':'k');
+    for(let j=0;j<3;j++){
+      const length=(hot?8:4)+round(2*sin(ph*2+j)+cos(ph+j*3));
+      for(let i=0;i<length;i++){
+        const w=i/length,m=x-2+2*j+round(sin(ph-i*.7)*w*1.6+i*.25);
+        rect(m-1,y-1-i,3,1,w>.8?'s':'k');dot(m,y-1-i,w>.55?'J':'K');
+        if(w<.18)dot(m,y-1-i,'L')
+      }
+    }
+    for(let k=0;k<4;k++){
+      const t=(ph/TAU+k*.25)%1;
+      dot(x-3+k*2+round(sin(ph+k*4)*2+5*t),y-6-t*(hot?12:7),t>.8?'s':'J')
+    }
+    line(x-3,y,x+3,y,'J')
+  }
+  const pauldron=[
+    '...........QN..',
+    '..........O4N..',
+    '.........ON1M..',
+    '...77666ONM145.',
+    '..6765hh6hj6665',
+    '.76hmmmmmhhh5m3',
+    '65mmm3333333221',
+    '3b3OO3b333bOO13',
+    '4b3312b2b223113',
+    '2nn1nnn1nnn1nn2',
+    '6ONMMNMMMMMNNO5',
+    '2b3bbnnb11nnmb3',
+    '133322211112321',
+    '.5655hhmmhh654.',
+    '..22221111121..',
+    '...OOMMMMMNN...',
+    '.....11111.....'
+  ];
+  const glove=[
+    '...66hhhhhh65...',
+    '..6hmmm3333335..',
+    '..343222211112..',
+    '.OQONNMMMMMNONM.',
+    '.M322111111122M.',
+    '6742464246424654',
+    '5h32hh32hh32hmm2',
+    '3m21mm21mm21mmb1',
+    '1b11bb11bb11bnn1',
+    '3111111111111122',
+    '6554hh34hh345662',
+    '442bmm22mm22mm32',
+    '1321bn11bn11n221',
+    '.11111111111111.'
+  ];
+  function chain(x,y,ph,hot,extension){
+    // Maillons vus de face et de profil. La tension en dessine la courbe
+    // pendant que les poings remontent, avant la détente de l'impact.
+    let m=x,n=y;
+    for(let i=1;i<=7;i++){
+      const f=i/7;
+      const fall=y+f*(18+10*extension),slack=Math.max(0,fall-2);
+      const X=round(x+cos(ph+i*.35)*2+sin(f*Math.PI)*(5+extension*6)+extension*f*4+slack);
+      const Y=round(fall-slack+sin(f*3-ph)*1.5);
+      line(m,n,X,Y,'0',1);line(m,n,X,Y,hot?'k':'4');
+      if(i&1){
+        rect(X-2,Y-2,5,5,'1');rect(X-1,Y-2,3,5,hot?'k':'5');
+        rect(X-2,Y-1,5,3,hot?'J':'N');rect(X-1,Y-1,3,3,'0');
+        dot(X-1,Y-2,hot?'L':'7');dot(X+1,Y+2,hot?'Q':'O')
+      }
+      m=X;n=Y
+    }
+  }
+  const greave=[
+    '..6hhhmhh65..',
+    '.675m33335h5.',
+    '.54bONONMb43.',
+    '..422111223..',
+    '..3ONOMMMN3..',
+    '..353221123..',
+    '.64321111125.',
+    '.75545455452.',
+    '6hhmmmbbbmm32',
+    '3mm3222222231',
+    '1NNMMNNMMMMN1',
+    '1221122112211',
+    '0100010000100'
+  ];
+  function furnace(x,y,ph,hot,stun,lift,phase){
+    // Le moyeu noir éclipse le cœur pendant la première phase.
+    oval(x,y,14,14,'0');oval(x,y,13,13,'3');
+    for(let j=0;j<12;j++){
+      const a=ph*.25+j*Math.PI/6,dx=cos(a),dy=sin(a);
+      const px=round(x+dx*13),py=round(y+dy*13);
+      line(px-dy,py+dx,px+dy,py-dx,'1',1);
+      line(px-dy,py+dx,px+dy,py-dx,'N');
+      dot(px-1,py-1,'Q')
+    }
+    oval(x,y,12,12,'5');oval(x,y,11,11,'1');oval(x,y,10,10,'M');oval(x,y,9,9,'0');
+    for(let j=0;j<8;j++){
+      let a=j*TAU/8,px=round(x+cos(a)*11),py=round(y+sin(a)*11);
+      dot(px,py,'O');dot(px,py-1,'Q')
+    }
+    if(stun){oval(x,y,8,8,'d');oval(x,y,7,7,'1');return}
+    for(let i=-9;i<=9;i++)for(let j=-9;j<=9;j++){
+      let dist=i*i+j*j;
+      if(dist>82)continue;
+      const flicker=sin(ph*2+i*.71+sin(j*.8+ph))*1.4+sin(i+j+ph);
+      const t=Math.sqrt(dist)+flicker*.72-lift*2-(hot?1:0);
+      dot(x+i,y+j,t<4?'L':t<5?'K':t<6.2?'J':t<7.7?'k':t<9?'s':'G')
+    }
+    const r=phase===2?3:6;
+    oval(x,y-1,r,r,hot?'J':'G');oval(x,y-2,r-1,r-1,'1');
+    if(hot)shine(x,y+3,'W');
+    if(phase===1){
+      for(let sign of [-1,1]){
+        let px=x+sign*7;
+        line(px,y-6,px,y+6,'1');dot(px,y+5,'J')
+      }
+    }
+  }
+  function colossus(ph,lift,rush,stun,gaze,phase,kind){
+    const hot=phase===2||lift>=.5||rush>0;
+    const chains=kind==='chains',sweep=kind==='sweep',bells=kind==='bells';
+    const bob=round(sin(ph*2)*1.3+stun*5-lift*2+rush*3);
+    const x=round(rush*3-lift*2),y=-30+bob;
+    const sway=round(sin(ph)*2);
+    pair(side=>{
+      const X=x*side;
+      const fx=10+side*sway,fy=-round(Math.max(0,cos(ph)*side)*(stun?0:4));
+      // Membres porteurs articulés et rivets de cuivre.
+      line(X+6,y+5,fx,fy-7,'0',6);line(X+6,y+5,fx,fy-7,'3',4);
+      line(X+7,y+6,fx+3,fy-8,'5');line(X+3,y+8,fx-3,fy-9,'N');
+      for(let i=0;i<3;i++)line(X+7+i,y+9+i*2,X+14+i,y+7+i*2,'1',1);
+      tile(fx-6,fy-12,greave);
+      flue(X+16,y-29,ph+side*.6,hot,stun);
+      // Arcs de renfort et clous qui relient la boîte à feu aux tuyères.
+      line(X+8,y-7,X+13,y-22,'1',3);line(X+8,y-7,X+13,y-22,'N',1);
+      line(X+10,y-9,X+15,y-22,'Q');
+      rect(X,y-12,16,26,'1');rect(X+10,y-9,6,16,'3');
+      line(X+15,y-4,X+15,y+9,'N');line(X+14,y-5,X+14,y+3,'2');
+      for(let j=0;j<3;j++)line(X+13,y+8+j*3,X+7,y+11+j*3,j===2?'N':'3');
+      const raised=chains?29:bells?14:sweep?(side===1?10:4):side===1?28:0;
+      const fist=X+30+round(lift*(chains?4:bells?9:3)+rush*(sweep?10:-4)+side*sway);
+      const floor=round(-14+stun*5+cos(ph)*side*2);
+      const impact=bells?-22:sweep?-24:-6;
+      const arm=round(floor-raised*lift+(impact-floor)*rush);
+      line(X+18,y-5,fist,arm,'0',6);line(X+18,y-5,fist,arm,'3',4);
+      line(X+14,y-6,fist-3,arm,'5',1);line(X+14,y-6,fist-3,arm,'7');
+      line(X+19,y-5,fist+3,arm,'M',1);line(X+19,y-5,fist+3,arm,'O');
+      tile(X+12,y-17-round(lift*5),pauldron);
+      if(!stun){
+        for(let i=0;i<3;i++)rect(X+15+i*4,y-8-round(lift*5),2,1,hot?'J':'G');
+      }
+      if(chains&&(lift||rush))chain(fist+6,arm-3,ph,hot,lift);
+      else chain(X+24,y-6,ph,false,0);
+      tile(fist-8,arm-8,glove);
+      line(fist-6,arm-5,fist+6,arm-5,stun?'3':hot?'J':'G');
+      if(hot&&!stun){
+        for(let i=0;i<3;i++)rect(fist-5+i*4,arm-2,1,4,'k');
+        line(fist-5,arm+1,fist+4,arm+1,'J');
+        dot(fist-5,arm+1,'L')
+      }
+    });
+    furnace(x,y+3,ph,hot,stun,lift,phase);
+    // La visière s'enfonce entre les épaules lorsque la machine cale.
+    const hx=x+gaze,hy=y-14+stun*3;
+    pair(side=>{
+      let X=hx*side;
+      tile(X,hy-13,[
+        'N..........',
+        'ON...7.....',
+        'OOON76...6.',
+        'OQOOONM.65.',
+        '5655h6NONM.',
+        '64554333NM.',
+        'N331112314.',
+        'O411122311.',
+        'N221334425.',
+        'QOOONMOMMN.',
+        'ON11111111.',
+        'N100000013.',
+        'N100000013.',
+        'M100011124.',
+        'M111123431.',
+        '111123321..',
+        '32323441...',
+        '5252441....',
+        '323231.....',
+        '11111......'
+      ]);
+      if(!stun){
+        line(X+2,hy,X+7,hy-2,'s',1);line(X+2,hy,X+7,hy-2,'J');
+        line(X+3,hy,X+5,hy-1,hot?'W':'L');
+        for(let j=0;j<2;j++)rect(X+j*2+1,hy+3,1,3-j,hot?'J':'G')
+      }
+    });
+    gem(hx,hy-6,stun?'3':hot?'J':'k')
+  }
   function enemy(ctx,x,y,t,o={}){
     x=round(x);y=round(y);
     let kind=o.type||'crab',phase=o.phase||1,ang=o.dir??1.57;
-    const sector=kind==='boss'?Math.max(0,Math.min(2,o.sector|0)):0;
+    const sector=kind==='boss'?Math.max(0,Math.min(3,o.sector|0)):0;
     let frame=Math.floor(t*(kind==='boss'?7:kind==='ray'?13:9)*(o.state==='rest'||o.state==='stun' ? .5 : 1))%8,ph=frame*TAU/8;
     let progress=Math.min(1,Math.max(0,o.progress||0));
     let state=o.state||'walk',stun=+(state==='stun');
@@ -864,10 +1242,14 @@ const Sprites = (() => {
     if(rush&&kind!=='ray'&&kind!=='toad')rush=[.31,.69,1,.92,.72][Math.min(4,Math.floor(progress*5))];
     let gaze=Math.abs(cos(ang))>.51?1:0,flip=cos(ang)<-.51;
     let key=kind+sector+phase+frame+':'+lift+':'+rush+':'+stun+gaze;
+    if(sector===3&&(lift||rush))key+=':'+o.kind;
     if(lift>=.75)x+=frame%2;
     draw(ctx,x,y,key,kind==='boss'?128:kind==='king'?88:64,flip,o.hit,false,()=>{
       switch(kind){
-        case 'boss':lord(ph,lift,rush,stun,gaze,phase,sector);break;
+        case 'boss':
+          if(sector===3)colossus(ph,lift,rush,stun,gaze,phase,o.kind);
+          else lord(ph,lift,rush,stun,gaze,phase,sector);
+          break;
         case 'ray':vampire(ph,lift,rush,stun,gaze);break;
         case 'toad':cultist(ph,lift,rush,stun,gaze);break;
         case 'king':blackKnight(ph,lift,rush,stun,gaze);break;

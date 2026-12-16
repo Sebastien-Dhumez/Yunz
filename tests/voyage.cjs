@@ -305,7 +305,7 @@ assert.equal(profile.data.shards,100+r.collected);assert(profile.boat().unlocked
 console.log('Reprises intégrées pendant une victoire',saves,'· crédit au bilan',profile.data.shards);
 
 // Les tracés de marche guidée sont indépendants du framerate et du profil.
-for(let area=0;area<3;area++){
+for(let area=0;area<G.sectors.length;area++){
   for(let room=2;room<=5;room++){
     for(let target of [null,0,1,2,3,4,5]){
       const r={room,loadout:{area}};
@@ -322,4 +322,4 @@ for(let area=0;area<3;area++){
     }
   }
 }
-console.log('84 parcours guidés validés.');
+console.log('112 parcours guidés validés.');

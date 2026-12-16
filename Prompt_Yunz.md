@@ -1,6 +1,6 @@
 # Yunz · Les Cendres de Vesper
 
-**Brief de développement à partir de la version 0.4.1**
+**Brief de développement à partir de la version 0.5.0**
 
 Tu poursuis un hack’n’slash roguelite jouable sur navigateur mobile. Lis le README, lance les tests, puis repars des sources existantes. Prends en charge la conception, la programmation, les graphismes, les animations, les effets visuels, les bruitages, la composition musicale, l’interface et l’équilibrage. Travaille en français. Préserve les profils et les expéditions en cours. L’objectif à terme est une sortie sur Google Play et l’App Store. Attends une demande explicite pour engager une publication sur les stores ou activer des transactions.
 
@@ -22,13 +22,17 @@ Les cinq salles de chaque secteur sont désormais cinq places dans un même mond
 
 ### Hordes et cristaux depuis la 0.4.0
 
-Préserve les vagues de 2, 3 puis 5 monstres du premier combat. Sur la voie du soin, les trois secteurs comptent respectivement 67, 68 et 81 ennemis hors gardiens. L’Autel du sang en ajoute six. Échelonne les attaques des groupes de sept au maximum. Garde les gardiens seuls.
+Préserve les vagues de 2, 3 puis 5 monstres du premier combat. Sur la voie du soin, les quatre secteurs comptent respectivement 67, 68, 81 et 85 ennemis hors gardiens. L’Autel du sang en ajoute six. Échelonne les attaques des groupes de sept au maximum. Garde les gardiens seuls.
 
 Dans `src/shards.js`, sépare les tirages aléatoires de cristaux de ceux du combat. Fais voler les cristaux en spirale vers Néri à portée et crédite les fragments à l’arrivée. Un violet vaut 1 fragment, un cyan en vaut 3. Au Sanctuaire, l’Aimant d’âme offre 4 m de portée. Les améliorations permanentes à 15, 45 et 90 fragments portent cette distance à 8, 13 et 20 m. Brasier et Nova funèbre doublent la portée pendant 1,5 s.
 
 ### Transitions depuis la 0.4.1
 
 Ne fige pas Néri en fin de manche. Conserve sa direction, ses esquives et les cristaux déjà à portée. Affiche les propositions de pouvoir et de voie pendant les trajets. Le joueur peut les changer ou laisser le premier pouvoir et le soin s’appliquer à l’arrivée. Garde le bouton de guidage direct et les balises lumineuses. Un chemin vers un coffre doit contourner le prochain combat et rester accessible après une reprise.
+
+### Les Forges depuis la 0.5.0
+
+Néri et Orin partagent équipement et expérience. L’Écho d’Orin inflige 15 % de dégâts en moins que celui de Néri. Il lève aussi une garde qui absorbe un coup pendant 1,2 s, toutes les 3,6 s. Conserve le choix du héros pour le prochain départ et le héros d’origine pour l’expédition en cours. Les Forges s’ouvrent après le Roi des Cendres. Le duel libre accessible via `#duel` laisse essayer le Colosse dès le début, sans gain ni écrasement de la campagne.
 
 ## 3. Commandes et sensations
 
@@ -38,13 +42,14 @@ L’enchaînement inflige 12, 16 et 26 dégâts de base. Le troisième coup bala
 
 ## 4. Adversaires
 
-La sentinelle d’os charge en ligne droite, le vampire ailé tire en reculant, l’acolyte du néant lance un cercle et le chevalier noir enchaîne deux charges. Limite le nombre de menaces simultanées. Préserve la lisibilité de l’anticipation, du contact et de la récupération. Le bestiaire animé du grimoire et de la pause permet de reconnaître les sept adversaires.
+La sentinelle d’os charge en ligne droite, le vampire ailé tire en reculant, l’acolyte du néant lance un cercle et le chevalier noir enchaîne deux charges. Limite le nombre de menaces simultanées. Préserve la lisibilité de l’anticipation, du contact et de la récupération. Le bestiaire animé du grimoire et de la pause permet de reconnaître les huit adversaires.
 
 | Secteur | Gardien | Enjeu |
 | --- | --- | --- |
 | Faubourgs de Vesper | Le Veilleur | Sortir de la zone rouge et saisir l’ouverture derrière lui |
 | Nécropole des voiles | L’Évêque creux | Passer entre les projectiles de ses salves en éventail |
 | Cathédrale écarlate | Le Roi des Cendres | Quitter le sceau au sol tout en gardant une esquive pour la prochaine onde |
+| Forges de l’Éclipse | Le Colosse de fer | Éviter les bandes des trois puis cinq chaînes en fusion |
 
 ## 5. Pouvoirs et butin
 
@@ -87,7 +92,7 @@ Le simulateur de la 0.2 est accessible dans `tests/economie.html`, sous le titre
 
 ## 8. Univers et suite
 
-Privilégie une ambiance de RPG gothique, avec une histoire lisible dans le décor et des objectifs courts. Le registre, le blason du corbeau, les cierges et la lanterne de Néri doivent guider le regard. La clé du Veilleur ouvre la nécropole. La mitre fendue du prélat cache le dernier fragment du sceau royal. Lorsque Néri libère Vesper, l’aube traverse enfin les vitraux. Pour le prochain chapitre, envisager une terre de forges et un héros dont l’Écho protège au lieu de frapper.
+Privilégie une ambiance de RPG gothique, avec une histoire lisible dans le décor et des objectifs courts. Le registre, le blason du corbeau, les cierges et la lanterne de Néri doivent guider le regard. La clé du Veilleur ouvre la nécropole. La mitre fendue du prélat cache le dernier fragment du sceau royal. Lorsque Néri libère Vesper, l’aube traverse enfin les vitraux. Sous les vitraux se réveillent les Forges de l’Éclipse. Le Colosse retient le soleil dans ses chaînes. Orin reconnaît le bruit de son ancien atelier.
 
 ## 9. Direction artistique
 
@@ -146,7 +151,8 @@ Lors du passage dans Codex, commence par reproduire le lancement, exécuter les 
 | 0.2 · ChatGPT | Vesper, trois secteurs, équipement, forge, deux sorts, simulateur | Les choix modifient les stratégies et les sauvegardes 0.1 restent utilisables |
 | 0.3 · Les routes de Vesper | Cartes continues, coffres, marche guidée et Vercel | Les trois secteurs sont traversables et la reprise conserve le trajet |
 | 0.4.0 · L’Aimant d’âme | Hordes, cristaux et attraction améliorée au Sanctuaire | Les sauvegardes 0.1 à 0.3 reprennent leurs vagues jusqu’au lieu suivant |
-| 0.5 · Les forges de l’éclipse | Reprise Codex, profilage, deuxième terre et deuxième personnage | Une installation neuve peut reconstruire et lancer le jeu |
+| 0.4.1 · Sur les chemins de Vesper | Pouvoirs et voies en mouvement, guidage direct | Une fin de manche laisse les commandes actives |
+| 0.5.0 · Les Forges de l’Éclipse | Quatrième carte, Orin, Colosse, duel libre, trois pièces mythiques | Une partie 0.4.1 reprend après un duel sans perte ni gain indu |
 | Alpha mobile | Commandes peaufinées, synchronisation, progression étendue, premiers paquets Android et iOS | Tests de reprise, de stabilité, de consommation et d’accessibilité sur appareils réels |
 | Bêta | Campagne complète, équilibrage, localisation, économie et intégrations en environnement de test | Les achats, les refus, les interruptions et les restaurations ont été éprouvés |
 | 1.0 | Versions candidates, pages de présentation, assistance et suivi des incidents | Validation humaine des versions et des informations de publication avant envoi |
@@ -162,7 +168,7 @@ Exécute les tests disponibles et indique le résultat réel. En l’absence d�
 | Scénario | Critère de réussite |
 | --- | --- |
 | Premier lancement | Le premier ennemi est accessible en moins de 15 secondes après avoir touché Jouer. Aucun tutoriel plein écran ne bloque l’action. |
-| Multitactile | Néri peut courir, frapper et esquiver. Une interruption tactile ne laisse pas de direction active. |
+| Multitactile | Chaque héros peut courir, frapper et esquiver. Une interruption tactile ne laisse pas de direction active. |
 | Écho | Une frappe de base à 26 rejouée à 70 % donne 18 dégâts après arrondi, une esquive parfaite donne 26. Aucun Écho ne s’engendre lui-même. |
 | Pouvoirs | Les 15 paires possibles des six pouvoirs s’exécutent sans boucle infinie. Une relance ne propose pas de carte déjà acquise. |
 | Génération | Sur 100 graines de test, sortie et boss sont accessibles. Les deux routes peuvent être prises. |

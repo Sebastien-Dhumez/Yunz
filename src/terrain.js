@@ -23,6 +23,12 @@ const Terrain = (() => {
       flower:[0x4d1825,0xa83127,0xeb5c29,0xffc15b],fallen:[0x8f5242,0xb63632,0xcd6e36,0xd59649],
       soil:0x593838,gravel:0xa77962,stone:0x806566,paver:0x826864,
       accent:0xe29d5b,alloy:0x975044,enamel:0x79283a,glint:0xffdb87
+    },{ // Ardoise, suie, laiton et fer bleui des Forges
+      earth:[0x13182c,0x182439,0x203042,0x2d3f52,0x465460,0x605e66],
+      blade:[0x151b29,0x243546,0x334955,0x506573,0x668396],
+      flower:[0x412c36,0x7d463a,0xd66d37,0xffbe64],fallen:[0x36485c,0x735045,0x966049,0xcb8848],
+      soil:0x433e49,gravel:0x837982,stone:0x656877,paver:0x5b6072,
+      accent:0xe5a662,alloy:0xa25c3c,enamel:0x1d2b42,glint:0xffdf8d
     }
   ];
   const ink=0x171427, ivory=0xffeed4;
@@ -163,7 +169,7 @@ const Terrain = (() => {
       for(let i=floor((originX-72)/25); i*25<originX+W+36; i++){
         const x=edge(i),w=edge(i+1)-x,cx=x+(w>>1),cy=y+6;
         const courtyard=plaza(cx,cy),road=distance(cx,cy);
-        if(courtyard>10&&road>15)continue;
+        if(courtyard>10&&(area===3||road>15))continue;
         local=hash(i+123,j);const weather=noise(cx/44,cy/30);
         const d=min(courtyard,road+(weather-.5)*24);
         if(d>int(-10,6)||(d>-18&&random()<.32))continue;
@@ -174,6 +180,93 @@ const Terrain = (() => {
           const w1=int(9,w-9);
           slab(x,y,w1,13,stone);slab(x+w1,y,w-w1,13,tone(stone,-.12))
         }else slab(x,y,w,13,stone)
+      }
+    }
+  }
+  // Dalles de métal embouties en losange. La trame reste continue aux
+  // bifurcations et la couleur varie légèrement d’une plaque à l’autre.
+  function iron(x,y,k){
+    const u=x+2*y,v=x-2*y,a=u&63,b=v&63;
+    const i=min(a,63-a),j=min(b,63-b),m=min(i,j);
+    let col;
+    if(m<2)col=0x1c1d30;
+    else if(m<4)col=a===m||b!==m&&a!==63-m?0x9b93a1:0x38354a;
+    else if(i>=8&&i<=12&&j>=8&&j<=12)col=(a<32?1:-1)*(i-10)>(b<32?1:-1)*(j-10)?ink:0xc9a16d;
+    else{
+      const tone=hash(u>>6,v>>6)&3;
+      col=tone===0?0x5b5e71:tone===1?0x62697c:tone===2?0x6a6d7f:0x6a7180;
+      if(i+j>45)col=blend(col,0x2f3349,.22);
+      if(m===7||i+j===45)col=blend(col,0xaab4c3,.33);
+      const wear=hash(x>>2,y)&127;
+      if(wear<8)col=blend(col,wear<3?0xffead5:0x151d3a,.16)
+    }
+    pens[k]=blend(col,pens[k],.17)
+  }
+  // Les rigoles sont encastrées sous une grille. La largeur et la distance
+  // au bord sont calculées sur l’union des tronçons, sans raccord aux tuiles.
+  const edges=new Float32Array(W),bands=new Uint8Array(W);
+  function foundry(){
+    if(!lanes.length)return;
+    for(let j=0;j<H;j++){
+      const y=j+originY;
+      let first=W,last=0;
+      edges.fill(27);
+      for(const s of lanes){
+        // Réduire le calcul à la seule portion de la bande qui coupe
+        // cette ligne de la tuile. En dehors du pont, garder le sol.
+        const rad=s.w+27,dy=y-s.y;
+        if(y<s.top-rad||y>s.bottom+rad)continue;
+        const center=s.v?s.x+dy*s.u/s.v:0;
+        const half=s.v?rad*s.length/abs(s.v):Infinity;
+        const l=max(0,Math.ceil(max(s.left-rad,center-half))-originX);
+        const h=min(W-1,floor(min(s.right+rad,center+half))-originX);
+        for(let i=l;i<=h;i++){
+          const dx=i+originX-s.x;
+          const t=(dx*s.u+dy*s.v)*s.inv;
+          let edge,band;
+          if(t>0&&t<1){
+            edge=abs(dx*s.v-dy*s.u)/s.length-s.w;
+            band=round(t*s.length)%42
+          }else{
+            const u=t<=0?dx:dx-s.u,v=t<=0?dy:dy-s.v;
+            edge=sqrt(u*u+v*v)-s.w;
+            band=edge< -10?0:round((Math.atan2(v,u)+PI)*s.w)%42
+          }
+          if(edge<edges[i]){edges[i]=edge;bands[i]=band}
+        }
+        first=min(l,first);last=max(h,last)
+      }
+      for(let i=first;i<=last;i++){
+        const edge=edges[i],x=i+originX,k=j*W+i;
+        if(edge>=27||plaza(x,y)<-1)continue;
+        if(edge< -10){
+          iron(x,y,k);
+          if(edge> -21)pens[k]=blend(pens[k],0xe57d39,.023*(21+edge));
+          continue
+        }
+        const d=round(edge),band=bands[i];
+        const wide=band<6,bolt=wide&&band>1&&band<4;
+        let c;
+        if(d>15){
+          pens[k]=blend(pens[k],0x100f21,.072*(27-d));continue
+        }else if(d===15||d===10||d===-10||d===-3)c=ink;
+        else if(d===14||d===-9)c=0x976749;
+        else if(d===11||d===-4)c=0xeaa75e;
+        else if(d>=12||d<=-5)c=0x544354;
+        else if(d===-2||d===9)c=0x8c4a34;
+        else if(d===-1||d===8)c=0xbe5c2e;
+        else if(d===0||d===7)c=0x412635;
+        else{
+          const z=hash(x>>2,y>>2)&7;
+          c=z===0?0xd8632c:z<4?0xf18a32:z<7?0xffac47:0xffdc78;
+          if(band%7<2)c=band%7?0x7f4530:ink
+        }
+        if(wide&&d>-10&&d<15){
+          c=band===0?0xe2a266:band===5?ink:0x614d52;
+          if(bolt&&(d===-7||d===12))c=0xffda8b;
+          if(bolt&&(d===-6||d===13))c=ink
+        }
+        pens[k]=c
       }
     }
   }
@@ -202,7 +295,7 @@ const Terrain = (() => {
         local=hash(i-777,j);
         const x=14*i+int(0,13),y=12*j+int(0,11);
         const g=plaza(x,y),d=min(distance(x,y),g),v=noise(x/37,y/23);
-        if(random()<(d<-20?.84:d<2?.36:.29))continue;
+        if(area===3&&g>0&&d<=20||random()<(d<-20?.84:d<2?.36:.29))continue;
         const trail=d<10;
         if(random()<(trail?.64:.33)){
           const n=int(2,9);
@@ -220,7 +313,7 @@ const Terrain = (() => {
             row(cx-1,cy,3,ink,.42);row(cx-1,cy-1,2,c,.85);
             put(cx+1,cy-2,c);put(cx,cy-1,tone(c,.14))
           }
-        }else if(area===2&&random()<.61){
+        }else if((area===2||area===3)&&random()<.61){
           for(let k=0;k<4;k++)pebble(x+int(-6,6),y+int(-4,4),int(1,3),tone(P.soil,random()*.19));
           if(random()<.36){row(x,y,4,0xba342a);put(x+1,y,0xffbc47)}
         }else{
@@ -241,7 +334,16 @@ const Terrain = (() => {
       diamond(x+u,y+v,h+2,h+2,B,.87);diamond(x+u,y+v,h+1,h+1,F,.75);
       diamond(x+u,y+v,h,h,E);put(x+u,y+v-1,P.glint,.93)
     };
-    if(n===0){
+    if(area===3&&n===4){
+      // L’éclipse et l’enclume du Colosse.
+      ellipse(x,y-16,23,16,B,.96);ellipse(x,y-16,22,15,F,.88);
+      ellipse(x+4,y-19,18,13,E,.98);
+      poly([[-50,-3],[44,-3],[44,6],[27,6],[20,12],[30,20],[30,24],[-20,24],
+        [-20,20],[-11,14],[-15,9],[-30,8],[-44,3]],B,.96);
+      stroke(-49,-3,44,-3);stroke(-48,-2,-29,7);stroke(-29,7,-17,7);
+      stroke(-19,22,29,22);stroke(41,4,26,4);stroke(-17,2,27,2);
+      gem(5,9,6)
+    }else if(n===0){
       for(const s of [-1,1]){
         poly([[3,-5],[16,-15],[29,-15],[55,-28],[52,-19],[37,-11],[51,-14],
               [42,-6],[29,-3],[45,-4],[35,2],[22,4],[33,7],[20,10],[9,9],[3,4]],B,.75,s);
@@ -328,6 +430,24 @@ const Terrain = (() => {
       line(...point(86,0),...point(108,0),P.alloy,.75);
       medallion(...point(125,0),5)
     }
+    if(area===3){
+      // L’engrenage sertit chaque médaillon dans l’ardoise. Une flamme
+      // en cuivre émaillé occupe l’emplacement libre entre deux dents.
+      for(let i=0;i<24;i++){
+        const a=i*TAU/24,pt=(s,b)=>[x+sin(a+b)*s,y+cos(a+b)*s*.72];
+        const tooth=(r,s,b,col)=>polygon([pt(r,-b),pt(s,-b),pt(s,b),pt(r,b)],col,.87);
+        tooth(82,103,.08,ink);tooth(86,101,.068,P.alloy);tooth(86,99,.054,P.enamel);
+        line(...pt(100,-.06),...pt(100,.06),F,.84);
+        line(...pt(89,-.053),...pt(98,-.053),F,.67);
+        const [u,v]=pt(92,0);
+        diamond(u,v,2,2,P.alloy,.8);put(u,v,P.glint);
+        if(i%3!==1)continue;
+        const [tx,ty]=pt(134,PI/24);
+        diamond(tx,ty,13,9,ink,.82);diamond(tx,ty,11,7,P.alloy);
+        diamond(tx,ty,9,6,P.enamel);diamond(tx,ty,6,4,0xf58a3d);
+        diamond(tx,ty,3,2,P.glint)
+      }
+    }
     ellipse(x,y,83,60,ink,.19);
     for(let i=75;i<=85;i++)ring(i,.72,ink,.58);
     for(const d of [67,72,74,84,86])ring(d,.72,F,.72);
@@ -349,7 +469,9 @@ const Terrain = (() => {
     const l=originX-75,r=originX+W+75,t=originY-60,b=originY+H+60;
     nearby=sites.filter(p=>p.x>l-205&&p.x<r+205&&p.y>t-205&&p.y<b+205);
     lanes=trails.filter(p=>p.right>l-90&&p.left<r+90&&p.bottom>t-90&&p.top<b+90);
-    base();paving();litter();
+    base();paving();
+    if(area===3)foundry();
+    litter();
     for(const p of nearby)site(p);
     border();
     let tile;
@@ -376,7 +498,8 @@ const Terrain = (() => {
     trails=paths.map(([a,b],i)=>{
       const u=b.x-a.x,v=b.y-a.y;
       const branch=forks.some(p=>p===a||p===b);
-      return {x:a.x,y:a.y,u,v,inv:1/max(.01,u*u+v*v),w:branch?24:37+(hash(i,55)%9),
+      const w=area===3?(branch?27:42):(branch?24:37+(hash(i,55)%9));
+      return {x:a.x,y:a.y,u,v,inv:1/max(.01,u*u+v*v),w,length:sqrt(u*u+v*v),
         left:min(a.x,b.x),right:max(a.x,b.x),top:min(a.y,b.y),bottom:max(a.y,b.y)}
     })
   }

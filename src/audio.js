@@ -1,5 +1,5 @@
 /*
- * Yunz 0.4 — Les Cendres de Vesper
+ * Yunz 0.5 — Les Cendres de Vesper
  * Partition et synthèse originales, sans échantillons externes.
  * Les temps de la partition sont en croches, les hauteurs en notes MIDI.
  */
@@ -176,6 +176,18 @@ const Sound = (() => {
       ['e',83,-1,79,76,-1,71],['a',72,-1,69,76,-1,72],
       ['h',69,72,69,66,-1,64],['b',63,-1,-1,71,-1,75]
     ],
+    // « Les soufflets ». Le fa naturel tombe d'un demi-ton sur la
+    // pédale de mi, puis la réponse monte vers le do au deuxième passage.
+    forge:[
+      ['e',64,-1,59,65,-1,64],['f',60,-1,-1,57,60,65],
+      ['e',64,-1,59,55,-1,59],['b',63,-1,-1,0,59,63],
+      ['a',64,-1,60,69,-1,67],['f',65,-1,-1,60,-1,57],
+      ['h',54,57,60,66,-1,64],['b',63,-1,59,0,0,71],
+      ['e',76,-1,71,77,-1,76],['c',72,-1,-1,67,72,76],
+      ['g',74,-1,71,67,-1,62],['d',66,-1,-1,69,-1,74],
+      ['a',72,-1,69,76,-1,72],['f',77,-1,76,72,69,65],
+      ['b',66,69,71,75,-1,71],['e',64,-1,-1,0,0,59]
+    ],
     boss:[
       ['e',59,-1,64,67,-1,66],['f',65,-1,-1,60,-1,57],
       ['e',59,-1,64,71,-1,67],['b',66,-1,-1,63,66,69],
@@ -198,7 +210,7 @@ const Sound = (() => {
     ]
   };
   function beat(t,idx,d){
-    const b=phraseBus,m=sceneName,abbey=m==='port',fury=m==='rage',danger=fury||m==='boss';
+    const b=phraseBus,m=sceneName,abbey=m==='port',forge=m==='forge',fury=m==='rage',danger=fury||m==='boss';
     const bar=Math.floor(idx/6)%16,s=idx%6,alt=Math.floor(idx/96)%2;
     const line=maps[m][bar],c=chords[line[0]],pitch=line[s+1];
     const n=(kind,key,len,level,pan=0,delay=0)=>note(b,kind,key,t+delay,len*d,level,pan);
@@ -212,12 +224,21 @@ const Sound = (() => {
     if(!abbey&&(s===3||s===5||danger&&s===2)){
       n('cello',c[0]+(s===3?7:s===5?12:0),s===3?1.7:.9,s===3?.103:.077,.1);
     }
-    const key=(danger?[1,2,1,3,2,4]:[1,2,3,alt?5:4,3,2])[s];
-    if(!abbey||bar%4!==3||s===0)n('quill',c[key],abbey?3.5:2.3,s%3?.055:.078,s%2?.28:-.24);
+    const key=(forge?[1,2,3,1,2,alt?5:4]:danger?[1,2,1,3,2,4]:[1,2,3,alt?5:4,3,2])[s];
+    if(forge){
+      // La frappe d'enclume répond au violoncelle, le soufflet reprend
+      // sur les silences. Les partiels s'éteignent avant le temps suivant.
+      if(s===0||s===3||s===5&&bar%2){
+        const f=hz(c[s===0?2:3]),pan=s===0?-.32:.32;
+        play(b,'sine',t,f*1.014,f,.38,.062,.002,0,pan);
+        play(b,'sine',t,f*2.731,f*2.703,.19,.026,.002,0,pan);
+      }else if(s===4)play(b,'hiss',t,320,1360,d*1.98,.088,d*1.28);
+      if(s%3!==1)n('quill',c[key],1.6,.063,.21);
+    }else if(!abbey||bar%4!==3||s===0)n('quill',c[key],abbey?3.5:2.3,s%3?.055:.078,s%2?.28:-.24);
     if(fury&&s%3===2)n('quill',c[4],1.2,.051,.23,d/2);
     if(pitch>0){
       let len=1;while(line[s+1+len]===-1)len++;
-      n(abbey?'organ':danger?'organ':'viol',pitch,len+.33,abbey?.062:danger?.098:.091,.14);
+      n(abbey||forge||danger?'organ':'viol',pitch,len+.33,abbey?.062:danger?.098:.091,.14);
       if((alt||lit||danger)&&s===0)n('viol',pitch-12,len+.8,.048,-.18,.023);
     }
     if(abbey)return;
@@ -232,7 +253,7 @@ const Sound = (() => {
     if(danger||s%3===2)play(b,'hiss',t,5700,3110,.123,.041,.004,0,.26);
     if(fury&&bar%4===3&&s===5)play(b,'cello',t+d/2,112,68,.21,.13);
   }
-  const eighth=()=>20/(sceneName==='port'?59:96);
+  const eighth=()=>20/(sceneName==='port'?59:sceneName==='forge'?84:96);
   function schedule(){
     if(asleep||!ac||!phraseBus||ending)return;
     const time=ac.currentTime;
@@ -254,7 +275,7 @@ const Sound = (() => {
     ending=!maps[sceneName];
     phraseBus=amp(music,1);
     atLevel(breeze,sceneName==='quiet'?0:sceneName==='port'?.46:.25,.4);
-    atLevel(embers,sceneName==='quiet'?0:sceneName==='port'?.48:.31,.3);
+    atLevel(embers,sceneName==='quiet'?0:sceneName==='port'?.48:sceneName==='forge'?.71:.31,.3);
     if(ending){
       clearInterval(timer);timer=null;
       if(sceneName==='win'||sceneName==='lose'){
@@ -339,6 +360,14 @@ const Sound = (() => {
       case 'dash':fx('hiss',4230,426,.31,.308,0,.028);fx('shiver',274,84,.18,.067);break;
       case 'perfect':metal(1244,.111,.85);fx('choir',659,988,.42,.085,.046,.06);break;
       case 'echo':fx('hiss',1350,3360,.257,.197,0,.029);fx('choir',632,330,.382,.087,.006,.02);break;
+      case 'guard': // Le timbre du double se résout en quinte.
+        fx('shiver',218,440,.22,.076,0,.043);fx('choir',658,657,.46,.085,.075,.061);break;
+      case 'block':
+        fx('cello',169,96,.19,.184);metal(553,.14,.62);fx('shiver',1321,656,.25,.081,.052);break;
+      case 'furnace':
+        fx('hiss',3720,421,.46,.29);fx('cello',111,36,.57,.23);
+        metal(281,.13,.69);metal(421,.095,.43,.064);
+        fx('hiss',292,2620,.28,.155,.026,.077);break;
       case 'wave':flame(.243);break;
       case 'nova':flame(.256);fx('organ',91,329,.82,.127,.072,.089);
         fx('choir',196,494,.89,.105,.23,.16);metal(932,.088,.88,.13);break;

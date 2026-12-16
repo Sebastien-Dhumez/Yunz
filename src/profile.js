@@ -4,7 +4,8 @@
 const Profile = (() => {
   'use strict';
   // La clé de stockage reste stable, seul le schéma interne évolue.
-  const KEY = 'yunz.profile.v1', BACKUP = KEY + '.backup', VERSION = 2;
+  const KEY = 'yunz.profile.v1', BACKUP = KEY + '.backup', VERSION = 3;
+  const SECTORS = 4, SLOTS = 3;
   const HOUR = 3600000, LIMIT = 12 * HOUR, COSTS = [20, 30, 50, 100];
   const defaults = {
     music: .55, effects: .8, ambient: .4, muted: false, left: false,
@@ -13,7 +14,7 @@ const Profile = (() => {
   function initialEquipment(wins) {
     const worn = [0,1,2];
     return {
-      xp: 0, magnet: 0, sector: 0, stars: [wins,0,0], skill: 'burst',
+      xp: 0, magnet: 0, hero: 0, sector: 0, stars: [wins,0,0,0], skill: 'burst',
       bag: worn.map(id => ({id, level: 0, locked: false})), worn
     };
   }
@@ -34,25 +35,28 @@ const Profile = (() => {
   const own = (o,k) => Object.prototype.hasOwnProperty.call(o,k);
 
   function validRun(r) {
-    return obj(r) && uint(r.room,5) && r.room > 0 && Number.isFinite(r.hp) &&
+    return obj(r) && !r.practice && uint(r.room,5) && r.room > 0 && Number.isFinite(r.hp) &&
       Number.isSafeInteger(r.seed) && Array.isArray(r.powers) && r.powers.length <= 6;
   }
 
-  function validProgress(d) {
-    if (!uint(d.magnet,3) || !uint(d.xp) || !uint(d.sector,2) || !Array.isArray(d.stars) ||
-        d.stars.length !== 3 || !d.stars.every(n => uint(n)) ||
+  function validProgress(d, sectors) {
+    // Un équipement initial et un par secteur, tous de trois pièces.
+    const itemCount = SLOTS * (sectors + 1);
+    if (!uint(d.hero,1) || !uint(d.magnet,3) || !uint(d.xp) || !uint(d.sector,sectors-1) ||
+        !Array.isArray(d.stars) || d.stars.length !== sectors || !d.stars.every(n => uint(n)) ||
+        (d.sector > 0 && !d.stars[d.sector-1]) ||
         !(d.skill === 'burst' || (d.skill === 'nova' && d.rank >= 4)) ||
-        !Array.isArray(d.bag) || d.bag.length > 12 ||
-        !Array.isArray(d.worn) || d.worn.length !== 3) return false;
+        !Array.isArray(d.bag) || d.bag.length > itemCount ||
+        !Array.isArray(d.worn) || d.worn.length !== SLOTS) return false;
     const owned = new Set();
     for (const item of d.bag) {
-      if (!obj(item) || !uint(item.id,11) || owned.has(item.id) ||
+      if (!obj(item) || !uint(item.id,itemCount-1) || owned.has(item.id) ||
           !uint(item.level,3) || typeof item.locked !== 'boolean') return false;
       owned.add(item.id);
     }
     // Dans l'ordre, les emplacements sont l'arme, l'armure et le talisman.
     return d.worn.every((id,slot) =>
-      id === -1 || (owned.has(id) && id % 3 === slot));
+      id === -1 || (owned.has(id) && id % SLOTS === slot));
   }
 
   function decode(raw, validateRun) {
@@ -63,7 +67,7 @@ const Profile = (() => {
           throw new Error('Clé non prise en charge');
         return value;
       });
-      if (!obj(file) || (file.version !== 1 && file.version !== VERSION) || !uint(file.savedAt) ||
+      if (!obj(file) || ![1,2,VERSION].includes(file.version) || !uint(file.savedAt) ||
           !uint(file.revision) || !obj(file.data) || !obj(file.cargo)) return null;
       const d = file.data, c = file.cargo;
       if (!uint(d.rank, COSTS.length) || !uint(d.shards) || !uint(d.shells) ||
@@ -84,10 +88,15 @@ const Profile = (() => {
       if (file.version === 1) {
         if (d.rank > 3) return null;
         Object.assign(d,initialEquipment(d.wins));
-        file.version = VERSION;
+      } else if (file.version === 2) {
+        d.hero = 0;
+        if (!own(d, 'magnet')) d.magnet = 0;
       }
-      if (!own(d, "magnet")) d.magnet = 0;
-      if (!validProgress(d)) return null;
+      // Valider les trois anciens secteurs avant d’ajouter les Forges.
+      // Le profil peut avoir changé de héros depuis le début de l’expédition.
+      if (!validProgress(d, file.version === 2 ? 3 : SECTORS)) return null;
+      if (file.version === 2) d.stars.push(0);
+      file.version = VERSION;
       if (d.run !== null && (!validRun(d.run) || (validateRun && !validateRun(d.run)))) return null;
       return file;
     } catch { return null; }

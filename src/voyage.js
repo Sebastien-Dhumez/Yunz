@@ -4,7 +4,7 @@ const Voyage = (()=>{
  const PI=Math.PI, TAU=2*PI, {sin,cos,hypot,atan2,round,max,min,abs}=Math;
  const clamp=(v,l,h)=>max(l,min(h,v)), dist=(a,b)=>hypot(a.x-b.x,a.y-b.y),
   angle=(a,b)=>atan2(b.y-a.y,b.x-a.x), arc=(a,b)=>abs(atan2(sin(a-b),cos(a-b)));
- const DT=1/60;
+ const DT=1/60,GUARD=1.2,GUARD_CD=3.6;
  const foes={
    crab:[38,8,34,11,.67],ray:[30,7,28,12,.87],toad:[72,12,25,14,.91],
    king:[210,14,39,19,.78],boss:[2000,15,28,31,.96]
@@ -30,7 +30,8 @@ const Voyage = (()=>{
  const waves=[
    [[],['cc','ccc','ccccc'],['ccr','ccrcc','crcrc','ccrccc'],['tcc','rctc','tcrcc','ccrctc'],['trcc','tcrrcc','kccc','kcrctc'],['b']],
    [[],['ccr','ctcc','rcrcc'],['tcc','cctrc','rctcc','kctc'],['crcrc','crtcc','tcct','kcrcrc'],['rccr','tctrc','kckc','kkcrtc'],['b']],
-   [[],['tcc','ccctc','kccrc'],['kcrcc','tctcc','ccrcrt','kcctk'],['ccrctc','kcctc','rctrtc','kckctrc'],['kccct','kctcrr','ckckt','kckcrcc'],['b']]
+   [[],['tcc','ccctc','kccrc'],['kcrcc','tctcc','ccrcrt','kcctk'],['ccrctc','kcctc','rctrtc','kckctrc'],['kccct','kctcrr','ckckt','kckcrcc'],['b']],
+   [[],['rctc','kccrc','kcctctc'],['kctcc','tcrcc','ckrkcc','ktccr'],['kccrc','tcctcc','kkcrcc','rtcckt'],['tckrcc','kctrcc','kcckct','krckctc'],['b']]
  ];
  function lineup(area,n,route,old=false){
    const list=(old?archived:waves)[area][n];
@@ -40,7 +41,7 @@ const Voyage = (()=>{
    if(!r||typeof r!=='object')return r;
    if(r.loadout){World.migrate(r);Shards.init(r);return r}
    // Une partie de la version 0.1 garde ses PV, ses tirages et sa salle en cours.
-   r.loadout={area:0,level:1,gear:[[0,0],[1,0],[2,0]],skill:'burst'};
+   r.loadout={area:0,hero:0,level:1,gear:[[0,0],[1,0],[2,0]],skill:'burst'};
    r.stats=RPG.stats(r.loadout);r.sigil=[];r.hex=4;r.siphon=0;World.migrate(r);Shards.init(r);
    return r
  }
@@ -55,12 +56,30 @@ const Voyage = (()=>{
      sigil:[],hex:4,siphon:0,queue:lineup(r.loadout.area,n,r.route),cards:[],buffer:0,wait:0});
    if(n===4 && r.route==='storm')r.relic=true;
    if(n===5)r.hp=min(r.maxHP,r.hp+18);
+   if(r.loadout.hero===1)r.guard=r.guardCd=0;
    return r
  }
  function start(seed,rank=0,last=[],loadout={area:0,level:1,gear:[[0,0],[1,0],[2,0]],skill:'burst'}){
    const stats=RPG.stats(loadout),cap=(rank?110:100)+stats.hp;
    return prep({loadout:{...loadout},stats,rank,seed,rng:seed>>>0,hp:cap,maxHP:cap,time:0,uid:0,earned:0,kills:0,
    reroll:rank>=3,powers:[],previous:last.slice(),route:'',relic:false,usedEcho:false,usedWave:false,perfects:0},1)
+ }
+ // Le duel utilise son propre équipement et ne peut pas être repris en campagne.
+ function practice(hero=0){
+   const r=start(505,4,[],{area:3,hero:hero===1?1:0,level:10,gear:[[9,1],[10,1],[11,1]],skill:'burst'});
+   prep(r,5);
+   const p=World.goal(r);
+   return Object.assign(r,{practice:true,travel:false,reroll:false,route:'calm',powers:[0,1],x:p.x-72,y:p.y+8})
+ }
+ // Les mêmes rectangles servent au dessin et au calcul de l’impact.
+ // Leur centre reste fixe pendant l’armement, même si le joueur se déplace.
+ function chains(e){
+   const lanes=[],side=e.laneCount===5?2:1;
+   for(let i=-side;i<=side;i++){
+     const d=i*64;
+     lanes.push(e.vertical?{x:e.tx+d-13,y:e.ty-148,w:26,h:296}:{x:e.tx-148,y:e.ty+d-13,w:296,h:26})
+   }
+   return lanes
  }
  function roll(r){
    let ids=powers.map((_,i)=>i).filter(i=>!r.powers.includes(i));
@@ -143,7 +162,9 @@ const Voyage = (()=>{
    if(r.stage!=='combat')return;
    const dt=DT, power=n=>r.powers.includes(n),say=(tag,o,val,more)=>emit(tag,o.x,o.y,val,more);
    function liberated(){
-     r.completed=true;r.earned+=20;r.sigil=[];r.rings=[];r.bullets=[];r.echoes=[];
+     r.completed=true;r.sigil=[];r.rings=[];r.bullets=[];r.echoes=[];
+     if(r.practice){r.clearing=.38;return}
+     r.earned+=20;
      if(r.room===5)r.clearing=1.05;
      say('clear',r,r.room)
    }
@@ -154,6 +175,7 @@ const Voyage = (()=>{
    const picked=Shards.step(r,dt);
    if(picked)say('pickup',r,picked);
    for(let k of ['lock','atk','dash','ifr','hit','cd','wd','cdHeal','siphon','buffer','wait'])r[k]=max(0,r[k]-dt);
+   if(r.loadout.hero===1){r.guard=max(0,r.guard-dt);r.guardCd=max(0,r.guardCd-dt)}
    if(r.clearing>0&&r.room===5){
      // Le gardien est le seul à terminer l’expédition. Ses six cristaux
      // doivent atteindre Néri avant le calcul du bilan.
@@ -197,7 +219,7 @@ const Voyage = (()=>{
      if(e.hp<=0)return;
      let boss=e.type==='boss',a=angle(e,source);
      if(kind==='hit'||kind==='echo')n*=r.stats.attack/100;
-     if(kind==='echo')n*=r.stats.echo;
+     if(kind==='echo')n*=r.stats.echo*(r.loadout.hero===1 ? .85 : 1);
      if(kind==='wave'||kind==='zap')n*=r.stats.spell/100;
      if(e.mark>0)n*=1.15;
      if(boss&&e.state==='rest'&&arc(e.face,a)>PI/2)n*=1.4;
@@ -215,7 +237,7 @@ const Voyage = (()=>{
        r.phase=2;set(e,'rest',1.45);e.cycle=2;say('phase',e)
      }
      if(e.hp<=0){r.kills++;say('death',e,e.type);
-       const drops=Shards.drop(r,e);if(drops)say('drop',e,drops);
+       const drops=!r.practice&&Shards.drop(r,e);if(drops)say('drop',e,drops);
        if(r.kills%5===0&&!boss&&r.hp<r.maxHP){let gain=min(r.stats.heal,r.maxHP-r.hp);r.hp+=gain;say('heal',r,gain)}
      }
    }
@@ -239,13 +261,16 @@ const Voyage = (()=>{
      if(r.last&&r.time-r.last.time<=1.2){
        const g={...r.last,x:r.x,y:r.y,age:0,perfect:false,played:0};
        r.echoes.push(g);r.usedEcho=true;
+       if(r.loadout.hero===1&&!r.guardCd){
+         r.guard=GUARD;r.guardCd=GUARD_CD;say('guard',r)
+       }
      }
      say('dash',r)
    }
    if(r.dash>0){r.x+=cos(r.dashDir)*dt*(r.travel?330:195);r.y+=sin(r.dashDir)*dt*(r.travel?330:195)}
    limit(r);
    const treasure=World.chests(r);
-   for(let j=0;j<treasure.length;j++)if(!(r.found&(1<<j))&&dist(r,treasure[j])<=27){
+   for(let j=0;!r.practice&&j<treasure.length;j++)if(!(r.found&(1<<j))&&dist(r,treasure[j])<=27){
      r.found|=1<<j;
      if(r.guide===j)delete r.guide;
      const gain=min(12,r.maxHP-r.hp);r.hp+=gain;
@@ -293,6 +318,8 @@ const Voyage = (()=>{
          if(power(3)&&r.cdHeal<=0){r.hp=min(r.maxHP,r.hp+4);r.cdHeal=5;say('heal',r,4)}
        }return
      }
+     // Une esquive parfaite est prioritaire et ne consomme pas la garde.
+     if(r.loadout.hero===1&&r.guard>0){r.guard=0;say('block',r);return}
      n=max(1,n-r.stats.armor);r.hp=max(0,r.hp-n);r.ifr=.57;r.hit=.2;say('hurt',r,n)
    }
    function ring(e,delay,gap){
@@ -300,8 +327,15 @@ const Voyage = (()=>{
    }
    function plan(e){
      const b=e.type==='boss',a=angle(e,r);
-     e.kind=b?['slam','sweep','bells'][e.cycle++%(r.phase===2?3:2)]:e.type;
+     if(b&&r.loadout.area===3){
+       const pattern=r.phase===2?['chains','bells','chains','sweep','chains','slam']:['chains','sweep','chains','slam'];
+       e.kind=pattern[e.cycle++%pattern.length]
+     }else e.kind=b?['slam','sweep','bells'][e.cycle++%(r.phase===2?3:2)]:e.type;
      let duration=foes[e.type][4];if(e.kind==='bells')duration=1.1;
+     if(e.kind==='chains'){
+       e.vertical=!e.vertical;e.laneCount=r.phase===2?5:3;
+       duration=r.phase===2?1.05:1.2
+     }
      if(b&&r.loadout.area===1&&e.cycle%3===2)e.kind='volley';
      if(b&&r.loadout.area===2&&e.cycle%4===2)e.kind='volley';
      e.dir=e.face=a;e.tx=r.x;e.ty=r.y;e.done=false;set(e,'wind',duration);say('wind',e,e.type)
@@ -332,6 +366,10 @@ const Voyage = (()=>{
        if(k==='toad')ring(e,0,null);
        if(k==='bells'){let gap=to+1.02;ring(e,0,gap);ring(e,.78,gap-.55)}
        if(k==='slam'){if(hypot(e.tx-r.x,e.ty-r.y)<38)hurt(e.dmg);emit('slam',e.tx,e.ty)}
+       if(k==='chains'){
+         if(chains(e).some(l=>r.x>=l.x&&r.x<=l.x+l.w&&r.y>=l.y&&r.y<=l.y+l.h))hurt(e.dmg);
+         say('furnace',e)
+       }
        if(k==='sweep'){if(d<91&&arc(to,e.dir)<1.9)hurt(e.dmg);say('sweep',e,e.dir)}
      }else if(e.state==='attack'){
        if(['crab','king'].includes(e.type)){
@@ -381,11 +419,15 @@ const Voyage = (()=>{
    }
  }
  function valid(r){
-   if(!r||typeof r!=='object')return false;
+   if(!r||typeof r!=='object'||r.practice)return false;
    migrate(r);
    if(!Shards.valid(r)||!World.contains(r)||typeof r.travel!=='boolean'||!Number.isInteger(r.found)||r.found<0||r.found>63)return false;
    if(r.travel&&(r.room===1||r.stage!=='combat'||r.completed||r.wave||r.enemies?.length))return false;
    if(!RPG.valid(r.loadout)||(r.rank<4&&r.loadout.skill==="nova")||!Array.isArray(r.sigil)||r.sigil.length>4||!r.sigil.every(g=>g&&[g.x,g.y,g.ttl].every(Number.isFinite)))return false;
+   if(r.loadout.hero===1){
+     if(!Number.isFinite(r.guard)||!Number.isFinite(r.guardCd)||
+       r.guard<0||r.guard>GUARD||r.guardCd<r.guard||r.guardCd>GUARD_CD)return false
+   }else if(r.guard!==undefined||r.guardCd!==undefined)return false;
    r.stats=RPG.stats(r.loadout);
    if(!Number.isInteger(r.room)||r.room<1||r.room>5||!['combat','power','route'].includes(r.stage))return false;
    const ref=start(1),fields=(o,keys)=>o&&keys.split(' ').every(k=>Number.isFinite(o[k])&&Math.abs(o[k])<1e8);
@@ -403,6 +445,7 @@ const Voyage = (()=>{
      new Set(r.cards).size!==3||r.cards.some(id=>r.powers.includes(id))||r.powers.length!==(r.room===3?0:1)))return false;
    if(r.completed&&(r.enemies.length||r.wave!==r.queue.length))return false;
    const matches=old=>{
+     if(old&&!archived[r.loadout.area])return false;
      const expected=lineup(r.loadout.area,r.room,r.route,old);
      return r.queue.length===expected.length&&r.queue.every((s,i)=>s===expected[i])
    };
@@ -414,11 +457,13 @@ const Voyage = (()=>{
      (r.last===null?r.atk<=0:hit(r.last))&&(!r.dash||Number.isFinite(r.dashDir))&&
      r.enemies.every(e=>fields(e,'x y id dir hp max kx ky mark pair gate hit timer total delay cycle speed rad dmg born')&&
        Object.hasOwn(foes,e.type)&&['walk','wind','attack','rest','stun'].includes(e.state)&&
-       (e.kind!=='slam'||fields(e,'tx ty')))&&
+       (e.kind!=='slam'||fields(e,'tx ty'))&&
+       (e.kind!=='chains'||r.loadout.area===3&&e.type==='boss'&&fields(e,'tx ty')&&
+         typeof e.vertical==='boolean'&&[3,5].includes(e.laneCount)))&&
      r.rings.every(e=>fields(e,'x y rad limit speed dmg')&&(e.gap===null||Number.isFinite(e.gap)))&&
      r.bullets.every(e=>fields(e,'x y vx vy life'))&&r.echoes.every(e=>fields(e,'x y age played')&&hit(e))
    if(ok&&r.stage!=='combat')depart(r);
    return ok
  }
- return {start,migrate,health,cooldown,pending,choose,step,name,powers,valid,DT,clamp,dist,angle,arc}
+ return {start,practice,chains,migrate,health,cooldown,pending,choose,step,name,powers,valid,DT,GUARD,GUARD_CD,clamp,dist,angle,arc}
 })();

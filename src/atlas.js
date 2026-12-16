@@ -3,8 +3,8 @@
 const Atlas=(()=>{
   const {min,max,round,hypot,sin,cos,PI}=Math, TAU=2*PI;
   const paper=[null,null], dark='#1a0f1c',gold='#ffd581';
-  const dim=['#22232b','#191b32','#2a1521'];
-  const pigments=[[135,94,58],[102,81,91],[143,72,48]];
+  const dim=['#22232b','#191b32','#2a1521','#152437'];
+  const pigments=[[135,94,58],[102,81,91],[143,72,48],[76,93,110]];
   const project=p=>({x:640*p.x/World.W,y:360*p.y/World.H});
 
   function line(c,x,y,u,v,col,w=1){
@@ -66,6 +66,15 @@ const Atlas=(()=>{
           line(c,u-m,t,u,t-m,light+'95');
           for(let k=1;k<m-1;k+=3)line(c,u+k,t-m+k+1,u+k*.5,t-1,light+'4a')
         }
+      }else if(z<.46&&area===3){
+        // Cheminées et rejets de suie le long des veines de minerai.
+        for(let j=0;j<3;j++){
+          const u=round(x)+6*j,t=round(y)+j,h=5+round(random()*11);
+          c.fillStyle=pen;c.fillRect(u-2,t-h,5,h);
+          c.fillStyle='#ff9f54';c.fillRect(u-1,t-h,3,1);
+          line(c,u-1,t-h+2,u-1,t,light+'95');
+          line(c,u,t-h-2,u+6,t-h-5,pen,2)
+        }
       }else if(z<.46){
         for(let j=0;j<4;j++){
           const u=round(x+random()*17),t=round(y+random()*9),m=5+round(random()*5);
@@ -109,7 +118,7 @@ const Atlas=(()=>{
   // Tours, murailles et clochers dessinés à l'échelle de la carte.
   function keep(c,p,i,area){
     c.save();c.translate(round(p.x),round(p.y)-5);
-    const stone=['#90715c','#777091','#925452'][area],roof=['#681d30','#35335e','#861b32'][area];
+    const stone=['#90715c','#777091','#925452','#8b8ba0'][area],roof=['#681d30','#35335e','#861b32','#26324e'][area];
     const w=i===4?30:21,glass=area===1?'#8ae5ef':'#ffc566';
     const rect=(x,y,b,h,col)=>{c.fillStyle=col;c.fillRect(x,y,b,h)};
     function tower(x,h,b,spire){
@@ -132,7 +141,29 @@ const Atlas=(()=>{
     for(let k=-w;k<w;k+=6)rect(k,-18,3,3,stone);
     tower(-w+4,18+i*2,4,i===0?0:10);
     tower(w-4,20+i*2,4,i===0?0:10);
-    if(i===4){
+    if(area===3){
+      // L’abbaye et la chapelle gardent leurs flèches. Les fourneaux
+      // se reconnaissent à leurs cheminées de fer et à l’éclipse finale.
+      if(i===1||i===2)tower(0,32,8,17);
+      else{
+        for(let side of [-1,1]){
+          const x=side*(i===4?15:7),h=i===0?30:37+side*2;
+          tower(x,h,4,0);
+          rect(x-6,-h-3,12,4,dark);rect(x-5,-h-2,10,2,'#ffb251');
+          for(let y=-h+4;y<-15;y+=7)rect(x-5,y,10,2,'#bd6f3a');
+          for(let j=0;j<4;j++)circle(c,x+3*j,-h-6-j*2,j+2,'#241925b0')
+        }
+        if(i===4){
+          tower(0,43,7,0);
+          haze(c,0,-49,26,'#ff8e31d9');
+          circle(c,0,-49,12,'#ffc252',dark,2);
+          circle(c,2,-51,10,dim[area])
+        }
+      }
+      poly(c,[-12,-11,-12,-22,0,-31,12,-22,12,-11],dark,'#d08757',1.5);
+      haze(c,0,-20,17,'#fc5e1cce');
+      for(const x of [-5,0,5])rect(x-1,-23,3,9,'#ffd56a')
+    }else if(i===4){
       tower(-13,31,4,16);tower(13,31,4,16);tower(0,39,7,21)
     }else{
       tower(0,27+i*2,7,i%2?14:0);
@@ -158,9 +189,10 @@ const Atlas=(()=>{
     if(!mini){
       for(const p of places)haze(c,p.x,p.y,51,'#f1bc6960');
       // Placer la rose dans le coin le moins occupé par les repères.
+      const marks=places.concat(chests,places.map(p=>({x:p.x,y:p.y-52})));
       let best=-1,corner;
       for(const x of [51,589])for(const y of [55,305]){
-        const d=min(...places.concat(chests).map(p=>hypot(x-p.x,y-p.y)));
+        const d=min(...marks.map(p=>hypot(x-p.x,y-p.y)));
         if(d>best){best=d;corner=[x,y]}
       }
       compass(c,...corner);frame(c)
@@ -205,7 +237,7 @@ const Atlas=(()=>{
       diamond(c,x,y,goal?18:16,tint,dark,4);return
     }
     if(goal)haze(c,x,y,37,'#ffb235ba');
-    // Dégager le numéro du lieu si Néri se trouve sur ce même repère.
+    // Dégager le numéro du lieu si le personnage se trouve sur ce même repère.
     let v=y;
     if(hypot(player.x-x,player.y-y)<30){
       // Garder les silhouettes visibles au-dessus des numéros.

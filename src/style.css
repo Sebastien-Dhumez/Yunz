@@ -353,3 +353,112 @@ i{display:inline-flex;align-items:center;justify-content:center;flex:none;font-s
  #crossroads small{font-size:.75rem}
  #advance{font-size:.88rem;gap:6px}
 }
+/* Forges de l’Éclipse · héros et épreuve libre */
+#champion{position:absolute;top:var(--t);left:var(--l);height:46px;line-height:1;gap:4px;padding:0 12px 0 0;background:linear-gradient(115deg,#923046,#2d1426 72%);font:700 1.06rem Georgia,serif}
+#champion.orin{background:linear-gradient(115deg,#1d777c,#112337 72%)}
+#champion:after{content:'';margin:-4px 0 0 4px;transform:rotate(45deg);width:6px;height:6px;border:solid #f9d999;border-width:0 2px 2px 0}
+#championIcon{image-rendering:pixelated;width:45px;height:45px}
+#duelClock{color:#ffeac4;font:700 1rem Nunito,system-ui;background:#1a1021ed;border:1px solid #dcb783;border-radius:4px;padding:4px 10px;font-variant-numeric:tabular-nums}
+.roster{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:12px auto}
+.fighter{--aura:#f6bf7c;display:flex;align-items:stretch;flex-direction:column;justify-content:flex-start;gap:0;overflow:hidden;border:1px solid #93644c;background:linear-gradient(170deg,#602138,#281421);border-radius:5px}
+.fighter:nth-child(2){--aura:#8cf2e7;border-color:#457782;background:linear-gradient(170deg,#154461,#111827)}
+.fighter[aria-pressed=true]{border-color:var(--aura);box-shadow:0 0 0 2px #150b14,0 0 0 3px var(--aura)}
+.fighter canvas{display:block;width:100%;image-rendering:pixelated;border-bottom:1px solid #ffffff20}
+.fighter span{display:flex;flex-direction:column;align-items:center;padding:9px 10px;gap:4px}
+.fighter strong{color:#fff2cf;font:700 1.42rem/1.1 Georgia,serif}
+.fighter em{color:var(--aura);font-weight:800;font-size:.95rem;font-style:normal}
+.fighter small{font-size:.9rem;line-height:1.28;color:#eadedc}
+.fighter b{margin:auto 0 0;display:grid;place-items:center;color:var(--aura);background:#10081985;border-top:1px solid #ffe6c229;min-height:39px}
+.duelIntro{display:grid;grid-template-columns:38% 1fr;align-items:center;text-align:left;overflow:hidden;border:1px solid #d79b5e61;border-radius:4px;background:#1a111bc4;font-size:.95rem}
+.duelIntro canvas{width:100%;height:100%;display:block;object-fit:cover;image-rendering:pixelated}
+.duelIntro span{padding:9px 12px}
+.duel .fighter small{display:none}
+.duel .fighter b{background:linear-gradient(#92223e,#591028);color:#ffe5af}
+.duel .fighter:nth-child(2) b{background:linear-gradient(#1b6769,#0d3942);color:#ceffff}
+.armory,.places{grid-template-columns:repeat(4,minmax(0,1fr))}
+.armory .loadout{padding:6px 3px;gap:5px;text-align:center;flex-direction:column;justify-content:center;min-width:0}
+.armory .loadout small,.armory .loadout strong{display:block;margin:0}
+.armory .loadout strong{font-size:clamp(.88rem,1.9vw,1.04rem)}
+.armory .loadout small{font-size:.82rem;margin-top:3px}
+.armory .loadout canvas{width:50px}
+.armory .loadout .sigil{font-size:1.07rem}
+.minions{grid-template-columns:repeat(8,minmax(0,1fr))}
+.campaign .place strong{font-size:1.04rem}
+.campaign .place:disabled:not(.chosen){opacity:.86;filter:saturate(.6)}
+.campaign .place[data-do=area3]{background:linear-gradient(145deg,#66331e,#291724 85%)}
+.campaign .place[data-do=area3].chosen{background:linear-gradient(145deg,#a54523,#391323)}
+.campaign .place em{font-size:.85rem}
+.campaign .row,.heroes .row{gap:10px}
+.campaign .row button,.heroes .row button{min-width:0}
+@media (orientation:portrait){
+ #battle.practice #boss{width:calc(100% - var(--l) - var(--r));height:46px;align-items:center}
+ .places{grid-template-columns:1fr;margin:10px auto}
+ .campaign .place canvas{height:clamp(70px,11vh,96px);width:31%}
+ .campaign .place span{gap:2px}
+ .campaign p{margin:8px 0}
+ .minions{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;max-width:290px}
+ .armory{grid-template-columns:1fr 1fr;gap:7px}
+ .armory .loadout{flex-direction:row;text-align:left;justify-content:flex-start;padding:6px;gap:8px;min-height:60px}
+ .armory .loadout .sigil{font-size:.9rem;margin:0}
+ .armory .loadout canvas{width:38px}
+ .armory .loadout strong{font-size:1rem}
+ .armory .loadout small{font-size:.84rem}
+}
+@media (orientation:portrait) and (max-width:480px){
+ .campaign .row{display:grid;grid-template-columns:1fr 1fr}
+ .campaign .row [data-do=duel]{grid-column:span 2;grid-row:1}
+ .campaign .row button{padding:8px 5px}
+ .heroes .row button{font-size:.92rem;padding:9px}
+ .heroes .row .gold{flex-grow:1}
+ .armory .loadout{padding:5px 3px;gap:4px}
+ .armory .loadout strong{font-size:clamp(.78rem,3.8vw,1.05rem)}
+ .armory .loadout small{font-size:clamp(.7rem,3.12vw,.9rem)}
+ .duelIntro{grid-template-columns:36% 1fr;font-size:.89rem}
+ .duelIntro span,.fighter span{padding:8px 5px}
+ .fighter small{font-size:.82rem}
+ .fighter em{font-size:.85rem}
+ .fighter strong{font-size:1.21rem}
+ .roster{gap:10px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ #champion{height:42px;min-height:42px}
+ .armory .loadout{flex-direction:row;gap:7px;padding:3px;text-align:left}
+ .armory .loadout canvas{width:42px}
+ .armory .loadout .sigil{font-size:.9rem}
+ .armory .loadout small{margin-top:0}
+ .places{gap:8px}
+ .campaign .place span{padding:5px 7px}
+ .campaign .place canvas{height:clamp(50px,17vh,75px)}
+ .campaign .place strong{font-size:.95rem}
+ .campaign .place small{font-size:.71rem}
+ .campaign p{font-size:.9rem;margin:5px auto}
+ .campaign .hint{display:none}
+ .sheet.duel,.sheet.heroes{width:min(95vw,760px)}
+ .roster{margin:8px auto}
+ .fighter{display:grid;grid-template-columns:37% 1fr}
+ .fighter canvas{height:100%;min-height:69px;object-fit:cover;grid-row:1;grid-column:1}
+ .fighter span{text-align:left;align-items:flex-start;padding:5px 10px;gap:2px}
+ .fighter strong{font-size:1.12rem}
+ .fighter small{font-size:.78rem}
+ .fighter b{grid-column:span 2;min-height:28px;font-size:.9rem}
+ .duelIntro{grid-template-columns:21% 1fr;font-size:.88rem}
+ .duelIntro canvas{max-height:70px}
+ .heroes p{font-size:.86rem}
+ .heroes .hint,.duel .hint{font-size:.82rem}
+ .heroes .over,.duel .over,.campaign .over{display:none}
+ .heroes h2,.duel h2,.campaign h2{font-size:1.34rem}
+}
+@media (max-width:650px) and (orientation:landscape){
+ .armory .loadout strong,.campaign .place strong{font-size:.8rem}
+ .armory .loadout small,.campaign .place em{font-size:.73rem}
+ .armory .loadout .sigil,.campaign .place small{font-size:.63rem}
+ .campaign .row button{padding:8px}
+ .fighter span{padding:4px 6px}
+ .fighter small{display:none}
+}
+@media (max-width:355px){
+ #champion{gap:1px;padding-right:8px;font-size:.94rem}
+ #championIcon{width:38px;height:38px}
+ .tools{gap:7px}
+ .armory .loadout .sigil{font-size:.78rem}
+}

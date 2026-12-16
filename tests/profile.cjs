@@ -22,6 +22,8 @@ const waitOffline = minutes => {
 };
 let p = load();
 assert(p.available);
+assert.equal(p.data.hero,0);
+assert.deepEqual([...p.data.stars],[0,0,0,0]);
 assert.equal(p.boat().unlocked,false);
 waitOffline(12*60);
 assert(!p.collect());
@@ -159,9 +161,10 @@ mem.set('yunz.profile.v1',textV1);
 advance(30);
 p=load();
 const migrated=JSON.parse(p.exportJSON());
-assert.equal(migrated.version,2);
+assert.equal(migrated.version,3);
 for(const [key,value] of Object.entries(legacy.data)) assert.deepEqual(migrated.data[key],value);
-assert.deepEqual(migrated.data.stars,[7,0,0]);
+assert.deepEqual(migrated.data.stars,[7,0,0,0]);
+assert.equal(migrated.data.hero,0);
 assert.equal(migrated.data.xp,0);
 assert.equal(migrated.data.magnet,0);
 assert.equal(migrated.data.sector,0);
@@ -186,7 +189,7 @@ p.data.skill='nova';
 p.data.xp=1300;
 p.data.magnet=3;
 p.data.sector=2;
-p.data.stars=[7,2,1];
+p.data.stars=[7,2,1,0];
 p.data.wins=10;
 p.data.bag.push({id:11,level:3,locked:true});
 p.data.worn=[0,-1,11];
@@ -194,30 +197,61 @@ assert(p.save());
 const newData=JSON.parse(p.exportJSON()).data;
 p=load();
 assert.deepEqual(JSON.parse(p.exportJSON()).data,newData);
-const exportV2=p.exportJSON();
-for(const edit of [
-  d=>d.magnet=-1, d=>d.magnet=4, d=>d.magnet=1.5, d=>d.magnet=null,
-  d=>delete d.xp, d=>d.xp=-1, d=>d.xp=2.2, d=>d.sector=3, d=>d.sector='1',
-  d=>d.stars=[7,0], d=>d.stars=[1,-1,3], d=>d.stars=[4,5,0.5],
-  d=>d.skill='unknown', d=>d.rank=3, d=>d.bag=null, d=>d.bag.push(d.bag[0]),
-  d=>d.bag[0].level=4, d=>d.bag[1].id=12, d=>d.bag[2].locked=0,
-  d=>d.worn=[0,1], d=>d.worn=[0,1,8], d=>d.worn=[0,2,1], d=>d.worn=[0,-2,11]
-]) {
-  const file=JSON.parse(exportV2);
-  edit(file.data);
-  assert(!p.importJSON(JSON.stringify(file),()=>true),String(edit));
-  assert.equal(p.exportJSON(),exportV2);
-}
-assert(!p.importJSON(textV1.replace('"rank":3','"rank":4'),()=>true));
-assert(!p.importJSON(exportV2.replace('"version": 2','"version": 3'),()=>true));
-assert.equal(p.exportJSON(),exportV2);
-assert(p.importJSON(exportV2,()=>true));
+// Le schéma 2 couvre à la fois les profils précédant l’Aimant et la 0.4.1.
+const legacy2=JSON.parse(p.exportJSON());
+legacy2.version=2;
+delete legacy2.data.hero;
+legacy2.data.stars.pop();
+const exportV2=JSON.stringify(legacy2);
+mem.set('yunz.profile.v1',exportV2);
+p=load();
 assert.deepEqual(JSON.parse(p.exportJSON()).data,newData);
-console.log('OK · Migration v1 et import v2, partie conservée, secteurs, expérience, rang 4, compétence et équipement.');
-
 const beforeCrystals=JSON.parse(exportV2);
 delete beforeCrystals.data.magnet;
 assert(p.importJSON(JSON.stringify(beforeCrystals),()=>true));
 assert.equal(p.data.magnet,0);
 assert(p.importJSON(exportV2,()=>true));
-assert.equal(p.data.magnet,3);
+assert.deepEqual(JSON.parse(p.exportJSON()).data,newData);
+for(const edit of [d=>d.stars.push(0),d=>d.sector=3,d=>d.bag[1].id=12]){
+  const file=JSON.parse(exportV2);
+  edit(file.data);
+  assert(!p.importJSON(JSON.stringify(file),()=>true),String(edit));
+  assert.deepEqual(JSON.parse(p.exportJSON()).data,newData);
+}
+
+p.data.hero=1;
+p.data.sector=3;
+for(const id of [12,13,14]) p.data.bag.push({id,level:3,locked:true});
+p.data.worn=[12,13,14];
+p.data.stars[3]++;
+p.data.wins++;
+assert(p.save());
+const forgeData=JSON.parse(p.exportJSON()).data;
+p=load();
+assert.deepEqual(JSON.parse(p.exportJSON()).data,forgeData);
+const exportV3=p.exportJSON();
+for(const edit of [
+  d=>d.run.practice=true,
+  d=>delete d.hero, d=>d.hero=-1, d=>d.hero=2, d=>d.hero='1', d=>d.hero=.5,
+  d=>delete d.magnet,
+  d=>d.magnet=-1, d=>d.magnet=4, d=>d.magnet=1.5, d=>d.magnet=null,
+  d=>delete d.xp, d=>d.xp=-1, d=>d.xp=2.2, d=>d.sector=4, d=>d.sector='1',
+  d=>d.stars=[7,2,1], d=>d.stars=[1,-1,3,1], d=>d.stars=[4,5,1,0.5],
+  d=>d.stars=[7,2,0,0], d=>d.stars.push(0),
+  d=>d.skill='unknown', d=>d.rank=3, d=>d.bag=null, d=>d.bag.push(d.bag[0]),
+  d=>d.bag[0].level=4, d=>d.bag[1].id=15, d=>d.bag[2].locked=0,
+  d=>d.worn=[0,1], d=>d.worn=[0,1,8], d=>d.worn=[0,2,1], d=>d.worn=[0,-2,11]
+]) {
+  const file=JSON.parse(exportV3);
+  edit(file.data);
+  assert(!p.importJSON(JSON.stringify(file),()=>true),String(edit));
+  assert.equal(p.exportJSON(),exportV3);
+}
+assert(!p.importJSON(textV1.replace('"rank":3','"rank":4'),()=>true));
+assert(!p.importJSON(exportV3.replace('"version": 3','"version": 4'),()=>true));
+assert.equal(p.exportJSON(),exportV3);
+assert(p.importJSON(exportV2,()=>true));
+assert.deepEqual(JSON.parse(p.exportJSON()).data,newData);
+assert(p.importJSON(exportV3,()=>true));
+assert.deepEqual(JSON.parse(p.exportJSON()).data,forgeData);
+console.log('OK · Migrations v1 et v2, import v3, partie conservée, 4 secteurs, 2 héros, expérience, rang 4, compétence et équipement.');

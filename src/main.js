@@ -30,25 +30,35 @@
  function rememberCards(){
    if(run.room===3&&run.cards.length)data.lastTrio=run.cards.slice()
  }
- function music(){Sound.scene(run.room===5&&!run.travel?(run.phase===2?'rage':'boss'):'sea')}
- function play(){
+ function music(){Sound.scene(run.room===5&&!run.travel?(run.phase===2?'rage':'boss'):run.loadout.area===3?'forge':'sea')}
+ function play(trialHero=null){
    stop();UI.hide();
-   if(!data.run){
+   // Le duel ne devient jamais data.run. Les sauvegardes périodiques et la
+   // reprise après mise en veille restent celles de la campagne.
+   const duel=trialHero!==null;
+   if(!duel&&!data.run){
      let a=new Uint32Array(1);if(globalThis.crypto?.getRandomValues)crypto.getRandomValues(a);else a[0]=Date.now()>>>0;
      data.run=Voyage.start(a[0],data.rank,data.lastTrio,RPG.snapshot(data));data.attempts++;
    }
-   run=data.run;seenRoom=0;$('title').hidden=true;$('battle').hidden=false;
-   View.clear();restoreGuide();rememberCards();View.avatar(run);
+   run=duel?Voyage.practice(trialHero):data.run;
+   $('battle').classList.toggle('practice',duel);
+   $('minimap').hidden=$('wallet').hidden=duel;$('duelClock').hidden=!duel;
+   seenRoom=0;$('title').hidden=true;$('battle').hidden=false;
+   View.clear();restoreGuide();if(!duel)rememberCards();View.avatar(run);
    $('cast').querySelector('i').innerHTML=UI.icon(run.loadout.skill==='nova'?'nova':'fire');
    $('cast').setAttribute('aria-label',run.loadout.skill==='nova'?'Nova funèbre':'Brasier');
-   if(!run.age&&run.room===1)View.flash(RPG.sectors[run.loadout.area].name);sync();View.layout();View.draw(run,.1);Profile.save();music();
+   if(!run.age&&run.room===1)View.flash(RPG.sectors[run.loadout.area].name);sync();View.layout();View.draw(run,.1);if(!duel)Profile.save();music();
    active=true;t0=performance.now()
  }
- function pause(){if(!active)return;stop();Sound.scene('quiet');Profile.save();UI.pause()}
+ function pause(){if(!active)return;stop();Sound.scene('quiet');Profile.save();UI.pause(run)}
  function resume(){if(!run)return;UI.hide();release();restoreGuide();music();sync();active=true;t0=performance.now();acc=0}
  function home(){stop();Profile.save();run=null;UI.home();View.layout()}
  function finish(giveUp=false){
-   if(!run||!data.run)return;stop();if(giveUp)run.stage='lost';
+   if(!run)return;
+   if(run.practice){
+     stop();Sound.scene(run.stage==='won'?'win':'lose');UI.duelResult(run);return
+   }
+   if(run!==data.run)return;stop();if(giveUp)run.stage='lost';
    const prize=RPG.finish(data,run);
    Profile.save();Sound.scene(run.stage==='won'?'win':'lose');
    if(giveUp)home();else{
@@ -69,7 +79,14 @@
      const n=+key.at(-1);if(run.found&(1<<n))return;
      guide(n);resume();View.flash('Vers le coffre · Stick pour annuler');return
    }
-   if(/^foe[0-6]$/.test(key)){UI.bestiary(+key[3]);return}
+   if(/^hero[01]$/.test(key)&&UI.mode==='heroes'){
+     if(RPG.hero(data,+key.at(-1))){Profile.save();Sound.sfx('select');UI.heroes(UI.back)}
+     return
+   }
+   if(/^trial[01]$/.test(key)&&(UI.mode==='duel'||(UI.mode==='result'&&run?.practice))){
+     play(+key.at(-1));return
+   }
+   if(/^foe[0-7]$/.test(key)){UI.bestiary(+key[3]);return}
    if(/^attune[0-2]$/.test(key)&&UI.mode==='magnet'){
      const now=performance.now();
      if(now-lastAttune>450&&Shards.upgrade(data,+key.at(-1))){
@@ -91,13 +108,18 @@
      return
    }
    switch(key){
+     case 'heroes':UI.heroes(UI.mode==='port'?'port':'home');break;
+     case 'duel':{
+       const from=UI.mode;
+       if(run?.practice)home();
+       UI.duel(({campaign:'map',heroes:'heroes',creatures:'foe7'})[from]||'home');break}
      case 'book':UI.bestiary();break;
      case 'guide':UI.help();break;
      case 'map':UI.map();break;
      case 'atlas':{
-       if(!run||run.stage!=='combat')return;
+       if(!run||run.practice||run.stage!=='combat')return;
        const fromPause=UI.mode==='pause';if(active){stop();Sound.scene('quiet');Profile.save()}
-       UI.atlas(fromPause);break}
+       UI.atlas(fromPause,run);break}
      case 'walk':if(UI.mode==='atlas'&&run?.travel){guide(-1);resume()}break;
      case 'advance':
        if(active&&run.travel){
@@ -122,7 +144,7 @@
      case 'resume':resume();break;
      case 'help':UI.help(UI.mode==='pause'?'pause-panel':'home');break;
      case 'settings':UI.settings(UI.mode==='pause'?'pause-panel':UI.mode==='port'?'port':'home');break;
-     case 'pause-panel':UI.pause();break;
+     case 'pause-panel':UI.pause(run);break;
      case 'sound':sets.muted=!sets.muted;UI.sound();Profile.save();break;
      case 'full':
        try{let p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();if(p)p.catch(()=>UI.toast('Plein écran indisponible ici.'))}
@@ -218,7 +240,7 @@
    }
    tap=dash=wave=false;return a
  }
- const sfx={drop:'drop',pickup:'pickup',magnet:'magnet',nova:'nova',hurt:'hurt',wave:'wave',impact:'hit',dash:'dash',perfect:'perfect',echo:'echo',death:'kill',zap:'zap',clear:'loot',heal:'heal',stun:'perfect',phase:'crack',slam:'crack'};
+ const sfx={guard:'guard',block:'block',furnace:'furnace',drop:'drop',pickup:'pickup',magnet:'magnet',nova:'nova',hurt:'hurt',wave:'wave',impact:'hit',dash:'dash',perfect:'perfect',echo:'echo',death:'kill',zap:'zap',clear:'loot',heal:'heal',stun:'perfect',phase:'crack',slam:'crack'};
  function event(tag,x,y,n,b){
    View.cue(tag,x,y,n,b);
    if(tag==='swing')Sound.sfx('swing'+n);else if(tag==='wind')Sound.sfx(n);
@@ -275,20 +297,25 @@
      $('boss').hidden=r.room!==5||r.travel;$('progress').hidden=r.room===5&&!r.travel;
      setText('bossName',RPG.sectors[r.loadout.area].boss);setText('where',Voyage.name(r));$('steps').innerHTML=[1,2,3,4,5].map(i=>'<i class="'+(i===r.room?'now':i<r.room?'passed':'')+'"></i>').join('');
    }
-   setText('hpText',r.hp+' / '+r.maxHP+' PV');$('hp').style.width=r.hp/r.maxHP*100+'%';setText('cash',Shards.total(r));
+   setText('hpText',r.hp+' / '+r.maxHP+' PV');$('hp').style.width=r.hp/r.maxHP*100+'%';if(r.practice)setText('duelClock',UI.clock(r.time));else setText('cash',Shards.total(r));
    if(r.room===5)$('boss').querySelector('.bar div').style.width=(r.enemies.length?r.enemies[0].hp/r.enemies[0].max*100:r.wave?0:100)+'%';
    updateSkill('roll',r.cd,r.travel?.56:r.stats.dash);updateSkill('cast',r.wd,Voyage.cooldown(r));
    travelHud(r);
    let tip='';
    if(r.travel){setText('tip','');return}
-   if(r.sigil.length)tip='Sors du sceau rouge !';
+   const guard=r.loadout.hero===1,chains=r.enemies[0];
+   if(chains?.kind==='chains'&&chains.state==='wind')tip='Place-toi entre les chaînes !';
+   else if(r.guard>0)tip='Écho protecteur · Garde active';
+   else if(r.sigil.length)tip='Sors du sceau rouge !';
    else if(r.magnetTime>0)tip='Aimant ×2  ·  '+Shards.radius(r)/10+' m';
    else if(!r.collected&&r.crystals.some(g=>g.flight<0&&g.age>.6&&Voyage.dist(r,g)<140))tip='Approche-toi des cristaux pour les attirer';
    else if(r.room===1&&r.age<9&&!r.kills)tip=matchMedia('(pointer:coarse)').matches?'Approche-toi et maintiens le bouton rouge':'Déplace-toi avec les flèches et maintiens J';
-   else if(r.room===1&&!r.usedEcho)tip=matchMedia('(pointer:coarse)').matches?'Frappe puis esquive avec le bouton violet':'Frappe puis appuie sur Espace pour ton Écho';
+   else if((r.room===1||r.practice)&&!r.usedEcho&&guard)tip=matchMedia('(pointer:coarse)').matches?'Frappe puis esquive pour lever le bouclier':'Frappe puis appuie sur Espace pour te protéger';
+   else if((r.room===1||r.practice)&&!r.usedEcho)tip=matchMedia('(pointer:coarse)').matches?'Frappe puis esquive avec le bouton violet':'Frappe puis appuie sur Espace pour ton Écho';
    else if(r.room===2&&!r.usedWave)tip=matchMedia('(pointer:coarse)').matches?'Bouton orange · Lance ton sort':'Appuie sur K pour lancer ton sort';
    else if(r.room===5&&r.age<6)tip='Esquive au dernier instant pour renforcer ton Écho';
    else if(r.enemies.some(e=>e.state==='wind'&&e.timer<.25&&Voyage.dist(r,e)<94)&&!r.cd)tip='Esquive !';
+   else if(r.practice)tip='Entraînement · '+RPG.heroes[r.loadout.hero];
    else if(innerHeight>=innerWidth)tip='Horde '+Math.max(1,r.wave)+' / '+r.queue.length+'   ·   Lieu '+r.room+' / 5';
    setText('tip',tip)
  }
@@ -317,6 +344,7 @@
  $('full').hidden=!document.fullscreenEnabled;
  if(data.run&&!Voyage.valid(data.run)){data.run=null;UI.toast('La progression du sanctuaire a été conservée.')}
  UI.sound();UI.home();View.layout();
+ if(location.hash==='#duel')UI.duel();
  if(!Profile.available)UI.toast('Stockage local indisponible. Pense à exporter ta partie.');
  setInterval(()=>{Profile.heartbeat()},5000);
  requestAnimationFrame(frame)

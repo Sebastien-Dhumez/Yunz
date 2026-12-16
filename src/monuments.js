@@ -3,14 +3,15 @@
    Les flammes, la brume et les bannières s'animent ensuite indépendamment. */
 const Monuments = (() => {
   const {sin,cos,PI,round,floor,max,min,abs,sqrt,hypot}=Math,T=2*PI;
-  let W,H,buf,state,S,P,R,ash,crypt,blood,flags,flames,smoke;
+  let W,H,buf,state,S,P,R,ash,crypt,blood,flags,flames,smoke,spouts;
   let layoutKey,artKey,rows,glows,torches,mist;
   const cache=new Map(),silk=new Map();
   const black=0x100e20, iron=0x272338, gold=0xb38554, pale=0xffdb8d;
   const sets=[
     {floor:0x777883, rim:0x524f62, sky:0x989bc3, gleam:0xffae59, shade:0x373956, drape:0xb12f3e, fog:'#9fbdde', stone:0x796f71},
     {floor:0x776b8b, rim:0x49405d, sky:0xa982ff, gleam:0x70e2ff, shade:0x442f62, drape:0x792fa0, fog:'#d2a6ff',stone:0x705e87},
-    {floor:0x896969, rim:0x5d414a, sky:0xff6952, gleam:0xff732b, shade:0x5b2739, drape:0xb10f2b, fog:'#ff9678',stone:0x8c6561}
+    {floor:0x896969, rim:0x5d414a, sky:0xff6952, gleam:0xff732b, shade:0x5b2739, drape:0xb10f2b, fog:'#ff9678',stone:0x8c6561},
+    {rim:0x3e495d, sky:0xf68f3c, gleam:0xffb03e, drape:0x117d86, fog:'#a0c1db',stone:0x74808f}
   ];
   const rnd=()=>((state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296);
   const num=(l,h)=>floor(rnd()*(h-l+1))+l, any=a=>a[num(0,a.length-1)];
@@ -250,7 +251,8 @@ const Monuments = (() => {
     }
   }
   function fern(x,y,r,scarlet=false){
-    let p=scarlet?[0x221020,0x41182c,0x672134,0xa62938,0xce4150]:
+    let p=S===3?[0x121628,0x192534,0x2d3e51,0x4c666c,0x6d8899]:
+      scarlet?[0x221020,0x41182c,0x672134,0xa62938,0xce4150]:
       S===1?[0x141128,0x231e40,0x332960,0x594171,0x96699f]:
       [0x13182a,0x183036,0x2d4550,0x486454,0x718657];
     for(let j=0;j<r*3;j++){
@@ -352,7 +354,7 @@ const Monuments = (() => {
     ledge(x-w-3,y-5,w*2+6,6,P.stone)
   }
   function roof(x,y,w,h,top=0){
-    const tone=[0x3c465e,0x423e68,0x5e3549][S];
+    const tone=[0x3c465e,0x423e68,0x5e3549,0x214759][S];
     for(let j=0;j<h;j++){
       const radius=round(top+(w-top)*((j+1)/h)**1.39);
       box(x-radius-2,y-h+j,2*radius+5,1,black);
@@ -514,7 +516,8 @@ const Monuments = (() => {
   const greens=[
     [0x111722,0x142932,0x1d3d40,0x275549,0x3f7057,0x68945c,0xa6b869],
     [0x141528,0x27223e,0x39345a,0x454577,0x536198,0x8180ae,0xadadd1],
-    [0x1b1121,0x381527,0x5d1a31,0x882439,0xb4353b,0xdd4c39,0xf9944c]
+    [0x1b1121,0x381527,0x5d1a31,0x882439,0xb4353b,0xdd4c39,0xf9944c],
+    [0x101324,0x192133,0x1d3447,0x2f485a,0x476075,0x617c8e,0x84a8ab]
   ];
   function leaves(x,y,k,p){
     for(let i=0;i<k;i++){
@@ -627,6 +630,229 @@ const Monuments = (() => {
       statue(x,y);votive(x-13,y+1);fern(x+13,y,8,S!==1)
     }
   }
+  // Les Forges de l’Éclipse. Les viroles de cuivre et les boulons restent
+  // gravés dans le décor. Seules les coulées, la fumée et les braises bougent.
+  const steel=0x304151,copper=0xa65d3e,ember=0xff6722;
+  function girder(x,y,w,tone=steel){
+    ledge(x-w,y,2*w+1,6,tone);
+    box(x-w+1,y+1,2*w-1,1,black,.52);
+    for(let i=3;i<2*w;i+=8){
+      box(x-w+i-1,y+2,3,3,black);
+      box(x-w+i-1,y+2,2,2,gold);dot(x-w+i-1,y+2,pale)
+    }
+  }
+  function pipe(x,y,w,h,tone){
+    box(x-w-2,y-h,w*2+5,h,black);
+    for(let dx=-w;dx<=w;dx++){
+      const z=dx/w;
+      box(x+dx,y-h,1,h,light(tone,-.25-.19*z+.34*cos(z*4)+.32*cos(z*9+4)));
+    }
+    box(x+w,y-h,1,h,0xcb794d);
+    box(x-w,y-h,1,h,0x8292ae);
+    for(let j=12;j<h-10;j+=22){
+      box(x-w,y-j,w*2,2,black,.83);box(x-w,y-j+2,w*2,1,P.stone,.58)
+    }
+  }
+  function chimney(x,y,w,h,lit=true){
+    const top=y-h;
+    pipe(x,y,w,h,steel);
+    for(let j of [y-6,y-19,top+14,top+3])girder(x,j,w+3,j===top+14?copper:steel);
+    // Bouche ovale vue de haut. Reflets sur la couronne et écailles de suie.
+    oval(x,top,w+4,6,black);oval(x,top,w+3,5,P.stone);oval(x,top,w,4,iron);
+    if(lit){
+      oval(x,top+1,w-2,2,ember);box(x-w+4,top+1,w*2-7,1,pale);
+      smoke.push([x,top]);fire(x,top,3)
+    }
+    for(let i=-1;i<=1;i++){
+      const u=x+i*5,j=top+26;
+      box(u-2,j-1,4,16,black);box(u-1,j,2,14,lit?ember:P.rim);
+      if(lit)box(u-1,j+6,2,7,pale)
+    }
+    if(lit)halo(x,top+33,22,22,ember,.38)
+  }
+  function sunwheel(x,y,r,eclipse=false){
+    // Une couronne dentée entoure le disque noir de l’éclipse.
+    for(let i=0;i<12;i++){
+      const a=i*T/12,dx=sin(a),dy=cos(a);
+      line(x+dx*r-3,y+dy*r-3,x+dx*(r+3)-3,y+dy*(r+3)-3,black,1,7);
+      box(x+dx*(r+2)-2,y+dy*(r+2)-2,5,5,copper);
+      box(x+dx*(r+2)-2,y+dy*(r+2)-2,4,1,pale)
+    }
+    for(let [i,k] of [black,copper,gold,steel,black].entries())oval(x,y,r+1-i,r+1-i,k);
+    if(eclipse){
+      oval(x,y,r-4,r-4,ember);oval(x,y+1,r-6,r-6,pale);
+      oval(x,y-2,r-8,r-8,black);
+      ring(x,y-2,r-8,r-8,copper);
+      for(let d of [-1,1])gem(x+d*(r-5),y,3,7,0xffedb5);
+      halo(x,y+r-8,r+9,15,ember,.32);fire(x,y+r-5,0)
+    }else{
+      for(let j=0;j<6;j++){
+        const u=x+(r-4)*cos(j*PI/3),v=y+(r-4)*sin(j*PI/3);
+        line(x-1,y-1,u-1,v-1,copper,1,3);line(x,y-1,u,v-1,gold)
+      }
+      oval(x,y,5,5,black);oval(x,y,4,4,gold);
+      gem(x,y,3,4,iron);gem(x,y,2,2,ash)
+    }
+  }
+  function hearth(x,y,w,h){
+    vault(x,y,w,h,'hole');
+    for(let i=1;i<h;i++){
+      const n=round((w-1)*sqrt(1-max(0,1-i/(w*1.25))**2));
+      const shade=i<h*.5?mix(0x731a24,ember,i*2/h):mix(ember,0xffec93,2*i/h-1);
+      box(x-n,y-h+i,2*n+1,1,shade);
+      if(i<h*.8&&rnd()<.6)box(x+num(-n,n),y-h+i,1,2,pale)
+    }
+    for(let i=-w+4;i<w-1;i+=7){
+      const j=y-h+round(i*i/(w*1.37));
+      box(x+i-1,j,3,y-j,black);box(x+i-1,j,1,y-j,copper);
+      gem(x+i,y-7,2,4,black)
+    }
+    halo(x,y-5,w+20,32,ember,.44);
+    for(let i=-1;i<=1;i++)fire(x+round(i*w*.55),y-1,3)
+  }
+  function spill(x,y,h){
+    // Un canal de fonte plonge dans le moule.
+    ledge(x-7,y-h-5,15,7,copper);box(x-5,y-h-3,11,h+3,black);
+    box(x-4,y-h-1,9,h,0xce3420);box(x-3,y-h,7,h,0xff8118);
+    box(x-2,y-h-1,4,h,0xffdc5d);
+    oval(x,y,14,6,black);oval(x,y,13,5,copper);oval(x,y,11,4,ember);
+    oval(x,y-1,9,3,pale);box(x-5,y-2,9,2,0xffffac);
+    halo(x,y-3,29,25,ember,.42);spouts.push([x,y,h])
+  }
+  function foundry(x,y){
+    const bridge=R===1,core=R===5;
+    const width=bridge?142:core?151:123;
+    if(bridge){
+      // Viaduc suspendu à deux pylônes.
+      for(let j of [-3,-1,1,3]){
+        let u=x+36*j;
+        wall(u,y-1,36,55,steel);hearth(u,y-7,24,38)
+      }
+      ironwork(x-width,y-63,2*width);girder(x,y-64,width+4,copper);
+      chain(x-100,y-133,x+100,y-133,53)
+    }else{
+      for(let d of [-1,1]){
+        const u=x+d*(width-20);
+        chimney(u+d*14,y-3,10,core?145:190);
+        chimney(u-d*12,y-8,9,core?194:149);
+        chimney(u-d*44,y-23,13,core?125:99);
+        chain(u+d*14,y-112,x+d*43,y-96,42)
+      }
+      wall(x,y-4,width,59,steel);
+      girder(x,y-63,width+3,copper)
+    }
+    for(let d of [-1,1]){
+      const u=x+d*(bridge?104:width-18);
+      if(bridge){
+        wall(u,y-4,15,136,steel);girder(u,y-143,20,copper);
+        for(let i of [-11,11])pipe(u+i,y-8,4,130,steel);
+        roof(u,y-144,21,49,1);
+        chain(u,y-132,u+d*63,y-3,27);
+        pennant(u,y-114,43,true);
+        sunwheel(u,y-41,15)
+      }else{
+        hearth(u,y-9,15,44);
+        for(let v of [-1,1])pipe(u+21*v,y,5,66,copper);
+        girder(u,y-70,28);spill(u,y+4,16)
+      }
+      rocks(u+d*18,y+4,14)
+    }
+    if(bridge){
+      wall(x,y-6,43,66,steel);vault(x,y-7,26,47,'door');
+      girder(x,y-83,49);sunwheel(x,y-67,14);steps(x,y-6,56)
+    }else{
+      wall(x,y-6,core?67:55,core?116:84,steel);
+      const k=core?126:96;
+      for(let d of [-1,1]){
+        const u=x+d*(core?61:50);
+        buttress(u,y,k,9);roof(u,y-k,15,49);
+        if(core)chain(u,y-k+4,x+d*23,y-13,16);
+        else chimney(u+d*23,y-4,9,76,false);
+        sconce(u,y-13)
+      }
+      girder(x,y-k,50,copper);
+      if(core){
+        sunwheel(x,y-99,37,true);hearth(x,y-11,30,44);
+        for(let d of [-1,1])spill(x+d*43,y+4,46);
+        steps(x,y-7,49)
+      }else{
+        sunwheel(x,y-84,22);hearth(x,y-24,28,30);
+        girder(x,y-21,35);spill(x,y+3,19)
+      }
+    }
+    for(let d of [-1,1]){
+      const u=x+d*(bridge?54:core?86:46);
+      if(bridge){
+        pipe(u,y-3,9,86,copper);girder(u,y-9,11);girder(u,y-92,11);
+        spill(u,y+4,29)
+      }else if(core)sunwheel(u,y-37,10);
+      else pennant(u,y-55,32,false)
+    }
+  }
+  function abbey(x,y){
+    const ruin=R===2;
+    for(let d of [-1,1]){
+      const u=x+d*92,h=ruin?(d<0?97:63):87;
+      wall(u,y-5,36,h);
+      if(ruin){
+        for(let i=-2;i<3;i++){
+          for(let j=0;j<2-i*d;j++)brick(u+i*14-7,y-h-17-j*7,14,7,P.stone,black)
+        }
+        rocks(u,y-h-12,31)
+      }else roof(u,y-h-10,40,59,8);
+      vault(u,y-12,15,h-21,ruin?'broken':'glass');
+      buttress(u+d*33,y,h+10,7);
+      if(ruin)statue(u+21*d,y+1);
+      else chimney(u+d*38,y-4,8,68);
+      chain(u+d*33,y-h+5,x+d*39,y-89,32);
+      rocks(u,y+3,24);votive(u,y+1)
+    }
+    wall(x,y-4,54,104);
+    if(ruin){
+      for(let d of [-1,1]){
+        for(let i=0;i<5;i++){
+          ledge(x+d*(50-i*7)-6,y-115-i*5,13,6,P.stone)
+        }
+      }
+      vault(x,y-6,27,51,'hole');steps(x,y-6,57);
+      rose(x,y-86,21,[0xecaa59,0x177785,0x9feced,0x358eb3]);
+      sunwheel(x,y-86,10)
+    }else{
+      roof(x,y-113,59,57,9);cross(x,y-170,19,gold);
+      vault(x,y-11,24,79,'glass');sunwheel(x,y-56,18);
+      ledge(x-22,y-24,45,21,blood?0x813043:0x317480);ledge(x-26,y-27,53,5,P.stone);
+      if(blood)skull(x,y-13);else cross(x,y-6,14,pale);
+      fire(x,y-28,4,crypt)
+    }
+    for(let d of [-1,1]){
+      const u=x+d*48;
+      buttress(u,y+3,126,9);roof(u,y-125,14,41);
+      pennant(u,y-79,42,true);sconce(u,y-13);
+      if(ruin)spill(u+d*17,y+2,19);
+      else votive(x+d*17,y-29)
+    }
+  }
+  function smelter(x,y,i){
+    if(i%3===0){
+      // Creuset suspendu entre deux montants.
+      for(let d of [-1,1]){
+        pipe(x+24*d,y,3,33,steel);chain(x+24*d,y-32,x+11*d,y-16,3)
+      }
+      for(let j=0;j<=16;j++){
+        const w=10+round(.31*j);
+        box(x-w,y-1-j,2*w+1,1,black);box(x-w+1,y-1-j,2*w-1,1,j===10?gold:steel)
+      }
+      oval(x,y-18,16,6,black);oval(x,y-18,15,5,gold);
+      oval(x,y-18,13,4,ember);oval(x,y-17,10,2,pale);
+      fire(x,y-18,3);smoke.push([x,y-18])
+    }else if(i%3===1){
+      wall(x,y,16,23,steel);hearth(x,y-5,9,18);
+      girder(x,y-36,22);rocks(x-13,y+1,12)
+    }else{
+      wall(x,y,28,16,steel);girder(x,y-21,32);
+      sunwheel(x+12,y-12,10);pipe(x-19,y-5,4,30,copper);rocks(x-13,y,12)
+    }
+  }
   // Atlas borné, partagé entre tous les exemplaires d'un motif dans le secteur.
   function sprite(kind,i){
     const key=kind+'#'+i;
@@ -636,10 +862,20 @@ const Monuments = (() => {
     const x=W>>1,y=H-20;
     buf=new Uint32Array(W*H);
     state=(i*236829+kind.charCodeAt(1)*182959+S*835453+76365221)>>>0;
-    flags=[];flames=[];smoke=[];R=wide?i%10:0;blood=wide&&i===13;crypt=R===3&&!blood;
+    flags=[];flames=[];smoke=[];spouts=[];R=wide?i%10:0;blood=wide&&i===13;crypt=R===3&&!blood;
     ash=crypt?0x64dedb:blood?0xfe512d:P.gleam;
     let span=12;
-    if(wide){gate(x,y);span=R===5?148:125}
+    if(S===3&&wide){
+      if(R===2||R===3)abbey(x,y);else foundry(x,y);
+      span=R===1?162:R===5?152:132
+    }
+    else if(S===3&&kind==='cluster'){smelter(x,y,i);span=27}
+    else if(S===3&&kind==='chapel'){
+      chimney(x-12,y-4,9,92+i*14);
+      chimney(x+14,y-6,9,82-i*8,false);
+      smelter(x,y,1);span=27
+    }
+    else if(wide){gate(x,y);span=R===5?148:125}
     else if(kind==='post'){post(x,y,i);span=10}
     else if(kind==='cluster'){cluster(x,y,i);span=i%3?28:18}
     else if(kind==='chapel'){chapel(x,y);span=46}
@@ -666,7 +902,7 @@ const Monuments = (() => {
       if(!silk.has(size))silk.set(size,ribbon(f));
       f.frames=silk.get(size)
     }
-    const made={cv,x,y,l:l-x,top:top-y,span,flags,flames,smoke};
+    const made={cv,x,y,l:l-x,top:top-y,span,flags,flames,smoke,spouts};
     cache.set(key,made);buf=null;
     return made
   }
@@ -712,7 +948,7 @@ const Monuments = (() => {
       put(x,y-83,'gate',i+1);
       for(let d of [-1,1]){
         for(let s of [-1,1]){
-          let u=x+d*135,v=y+s*72;
+          let u=x+d*(S===3&&s<0?182:135),v=y+s*72;
           if(World.nearPath(r,u,v)>52)postAt(u,v,(i+S)%2?0:2)
         }
         let u=x+d*193,v=y+45;
@@ -732,37 +968,54 @@ const Monuments = (() => {
       const x=x0+num(-22,22),y=y0+num(-20,20);
       let wild=sin(x*.012+y*.006)+cos(y*.021-x*.007)+sin((y+x)*.016);
       if(rnd()>.58+.20*wild&&min(x,y,World.W-x,World.H-y)>160)continue;
-      if(hubs.some(p=>nearby(p,x,y,205)||abs(x-p.x)<179&&y<p.y&&y>p.y-192)||
+      if(hubs.some(p=>nearby(p,x,y,205)||abs(x-p.x)<179&&y<p.y&&y>p.y-(S===3?309:192))||
         loot.some(p=>nearby(p,x,y,105))||poles.some(p=>nearby(p,x,y,62)))continue;
       let d=World.nearPath(r,x,y);
       if(d<80)continue;
       const a=rnd();
-      let kind=a<.065?(S===0?'house':'chapel'):a<.24+(S===0?0:.15)?'cluster':
+      let kind=a<.065?(S===0?'house':'chapel'):a<(S===0||S===3?.24:.39)?'cluster':
         a<.55?(S===1?'dead':'pine'):a<.74&&S!==0?'dead':'oak';
       if(d<108||d<136&&World.nearPath(r,x,y-52)<84)kind='cluster';
       if(d<87&&World.nearPath(r,x,y-29)<58)continue;
-      put(x,y,kind,num(0,kind==='cluster'?5:kind==='pine'?2:kind==='oak'?6:2))
+      put(x,y,kind,num(0,kind==='cluster'&&S!==3?5:kind==='pine'?2:kind==='oak'?6:2))
     }
     for(let group of rows)group.sort((a,b)=>a.y-b.y)
   }
   function decorate(c,node,g,t,opacity){
     const left=node.x-g.x,top=node.y-g.y,frame=floor(t*9)+node.k;
     for(const f of g.flags)c.drawImage(f.frames[(frame+floor(f.phase))&7],left+f.x-f.w-3,top+f.y);
+    for(let [u,v,h] of g.spouts){
+      const x=left+u,y=top+v;
+      c.fillStyle='#fffee2';
+      for(let j=-1;j<2;j++){
+        c.fillRect(x+2*j,y-h+((frame*3+u+7*j)%(h-5)),1,4);
+        const f=(t*1.6+u*.16+j/3)%1;
+        c.fillRect(x+round((j*8+2)*f),y-round(16*f*(1-f))-2,1,1)
+      }
+    }
     for(const [u,v] of g.smoke){
       for(let i=0;i<3;i++){
         const progress=(t*.33+node.k*.3+i/3)%1;
         c.globalAlpha=opacity*.54*(1-progress);
         c.drawImage(mist,round(left+u-44+progress*24),round(top+v-7-progress*49),87,21)
       }
+      if(S===3){
+        c.fillStyle='#ffc15f';
+        for(let i=0;i<5;i++){
+          const f=(t*.73+node.k*.3+i/5)%1;
+          c.globalAlpha=opacity*(1-f);
+          c.fillRect(round(left+u+f*16+5*cos(31*i+5*f)),round(top+v-f*48),1,2)
+        }
+      }
     }
     if(!g.flames.length)return;
     c.globalCompositeOperation='lighter';
     for(let f of g.flames){
       let {x,y,rad,ghost,phase:p}=f;
-      let z=rad===1?17:rad===0?54:69;
+      let z=rad===1?17:rad===0?54:rad===3?43:69;
       c.globalAlpha=opacity*(.55+.13*sin(t*8+p)+.08*sin(t*13+p*2));
       c.drawImage(glows[ghost?1:0],left+x-(z>>1),top+y-(z>>1)-rad,z,z);
-      if(rad!==1){
+      if(rad!==1&&(S!==3||top+y>node.y-45)){
         c.globalAlpha*=.53;
         c.drawImage(glows[ghost?1:0],left+x-46,node.y-12,94,34)
       }
@@ -791,7 +1044,7 @@ const Monuments = (() => {
         c.fillStyle='#0c082c73';
         c.beginPath();c.ellipse(x+3,y+1,g.span+7,max(5,min(14,g.span*.31)),0,0,T);c.fill();
         c.drawImage(g.cv,x+g.l,y+g.top);
-        if(g.flags.length||g.flames.length||g.smoke.length)decorate(c,node,g,t,opacity)
+        if(g.flags.length||g.flames.length||g.smoke.length||g.spouts.length)decorate(c,node,g,t,opacity)
       }
     }
     // La brume et les étincelles dérivent dans le repère du monde.

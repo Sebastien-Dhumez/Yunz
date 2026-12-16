@@ -1,21 +1,38 @@
-# Yunz 0.4.1 · Les Cendres de Vesper
+# Yunz 0.5.0 · Les Cendres de Vesper
 
 ## Première partie
 
 Ouvrir `dist/index.html` dans un navigateur moderne, ou jouer depuis le site sur téléphone. Tous les décors, les personnages, la police et la bande-son sont intégrés au document. Le premier geste lance l’audio si le navigateur l’autorise. Après le chargement, l’expédition fonctionne sans requête réseau. Pour une ouverture à froid sans réseau, conserver le fichier HTML et l’ouvrir dans un navigateur qui exécute les fichiers locaux.
 
-- Au toucher, diriger Néri avec le stick, maintenir le bouton rouge pour enchaîner les frappes, esquiver avec le bouton violet et lancer le sort avec le bouton orange.
+- Au toucher, diriger le héros avec le stick, maintenir le bouton rouge pour enchaîner les frappes, esquiver avec le bouton violet et lancer le sort avec le bouton orange.
 - Au clavier, utiliser les flèches, ZQSD ou WASD, puis J pour frapper, Espace pour esquiver, K pour le sort et M pour la carte. Échap ouvre la pause.
-- Esquiver dans les 1,2 seconde après une frappe pour laisser un double à l’emplacement de départ. Le troisième coup est le plus puissant. Une esquive parfaite donne à l’Écho toute sa puissance. Attaquer le gardien de deux côtés avec Néri et son Écho pour l’étourdir.
+- Esquiver dans les 1,2 seconde après une frappe pour laisser un double à l’emplacement de départ. Le troisième coup est le plus puissant. Une esquive parfaite renforce l’Écho. Attaquer le gardien de deux côtés avec le héros et son Écho pour l’étourdir.
 - Le bouton Grimoire ouvre le guide et le bestiaire animé. En pleine expédition, les mêmes pages sont accessibles via Pause puis Guide.
 
-## Explorer les trois secteurs
+## Les Forges de l’Éclipse
 
-La caméra suit Néri dans les deux axes sur une surface de 3 840 × 2 160 unités par secteur. Seule la partie visible du décor et ses abords sont dessinés. Les éléments du décor s’estompent au passage du personnage.
+**Essayer le Colosse dès maintenant** — Dans Campagne, toucher **Duel d’entraînement**, puis le portrait de Néri ou d’Orin. Le suffixe `#duel` à l’ouverture du jeu conduit directement à ce choix. Le duel utilise un équipement de prêt, deux pouvoirs, Brasier et le niveau 10. Les chaînes frappent sur les bandes lumineuses, d’abord trois puis cinq à mi-vie. Se placer entre elles et profiter du temps de récupération du Colosse pour frapper. La pause permet de recommencer avec l’autre héros. Les duels ne donnent ni expérience, ni fragments, ni victoire de campagne. Ils ne remplacent jamais une partie sauvegardée.
 
-Dès la dernière élimination, continuer au stick ou toucher **Rejoindre** pour partir vers le prochain lieu. Les lumières dorées indiquent la direction. Elles passent au cyan pendant la marche guidée. Toucher **Arrêter** ou diriger Néri pour reprendre la main. Le guidage reste actif pendant les attaques, les sorts et les esquives. Une pause ou une sauvegarde conserve la destination.
+**Choisir son héros** — Toucher le portrait en haut à gauche de l’accueil ou ouvrir **Sanctuaire → Héros**. Néri et Orin partagent équipement, niveau et progression. Un changement prend effet au prochain départ. Une expédition entamée conserve son héros.
 
-Toucher la mini-carte ou appuyer sur **M** pour ouvrir la carte du secteur. Le losange cyan représente Néri. La carte montre les cinq lieux, la zone visible et les six coffres. Entre les combats, toucher un coffre fermé pour s’y rendre en contournant la zone du combat suivant.
+- Néri inflige avec son Écho 70 % de la puissance du coup d’origine, ou 100 % après une esquive parfaite.
+- Orin peut bloquer un coup pendant 1,2 s lorsqu’il crée un Écho. Sa garde se recharge en 3,6 s et ne se consomme pas sur une esquive parfaite. Son double inflige 15 % de dégâts de moins que celui de Néri.
+
+**Débloquer la quatrième région** — Vaincre le Roi des Cendres à la Cathédrale écarlate. Si le Roi est déjà vaincu, terminer la partie en cours puis sélectionner les Forges dans Campagne. Les cinq lieux et six coffres des Forges prolongent la campagne. La voie du soin compte 85 ennemis avant le Colosse, celle du sang en compte 91.
+
+| Pièce mythique | Effet de base |
+| --- | --- |
+| Tranche-soleil | +25 % de dégâts de lame et durée de frappe réduite de 10 % |
+| Plastron de braise | +35 PV et 8 PV supplémentaires récupérés tous les cinq ennemis |
+| Astre captif | +40 % aux Échos et durée de recharge du sort réduite de 20 % |
+
+## Explorer les quatre secteurs
+
+La caméra suit le héros dans les deux axes sur une surface de 3 840 × 2 160 unités par secteur. Seule la partie visible du décor et ses abords sont dessinés. Les éléments du décor s’estompent au passage du personnage.
+
+Dès la dernière élimination, continuer au stick ou toucher **Rejoindre** pour partir vers le prochain lieu. Les lumières dorées indiquent la direction. Elles passent au cyan pendant la marche guidée. Toucher **Arrêter** ou diriger le héros pour reprendre la main. Le guidage reste actif pendant les attaques, les sorts et les esquives. Une pause ou une sauvegarde conserve la destination.
+
+Toucher la mini-carte ou appuyer sur **M** pour ouvrir la carte du secteur. Le losange cyan représente le héros. La carte montre les cinq lieux, la zone visible et les six coffres. Entre les combats, toucher un coffre fermé pour s’y rendre en contournant la zone du combat suivant.
 
 Après les lieux 2 et 4, le pouvoir annoncé en haut de l’écran s’active à l’arrivée. Pour le changer, toucher le bouton du pouvoir et choisir une carte. Sur le trajet vers le lieu 3, toucher le bouton de la voie pour choisir le défi de l’Autel du sang à la place du soin. Ces panneaux facultatifs mettent le jeu en pause le temps de comparer les options. Les fermer sans choisir conserve les propositions. Sur clavier, **G** active ou arrête le guidage, **P** ouvre les pouvoirs et **R** les voies.
 
@@ -23,9 +40,9 @@ Chaque coffre s’ouvre au contact une seule fois par expédition. Il rend jusqu
 
 ## Hordes et cristaux
 
-Dans les Faubourgs, le premier combat oppose Néri à dix monstres en trois vagues de deux, trois et cinq. Plus loin, les groupes comptent jusqu’à sept ennemis. Chaque gardien reste seul.
+Dans les Faubourgs, le premier combat oppose le héros à dix monstres en trois vagues de deux, trois et cinq. Plus loin, les groupes comptent jusqu’à sept ennemis. Chaque gardien reste seul.
 
-Les monstres vaincus peuvent laisser des cristaux. Passer à proximité pour les attirer en spirale. Un cristal violet vaut **1 fragment**, un cristal cyan en vaut **3**. Seuls les cristaux qui atteignent Néri comptent au bilan, même en cas de défaite.
+Les monstres vaincus peuvent laisser des cristaux. Passer à proximité pour les attirer en spirale. Un cristal violet vaut **1 fragment**, un cristal cyan en vaut **3**. Seuls les cristaux qui atteignent le héros comptent au bilan, même en cas de défaite.
 
 Dans **Sanctuaire → Aimant d’âme**, la portée initiale de 4 m passe à 8, 13 puis 20 m. Ces améliorations permanentes coûtent respectivement 15, 45 et 90 fragments. Lancer Brasier ou Nova funèbre double la portée pendant 1,5 s.
 
@@ -33,7 +50,7 @@ Dans **Sanctuaire → Aimant d’âme**, la portée initiale de 4 m passe à 8, 
 
 Chaque secteur relie cinq lieux de combat sur une seule carte. Vaincre son gardien ouvre le suivant. L’écran Campagne permet de revenir dans un secteur déjà exploré entre deux expéditions. Les deux choix de pouvoirs de chaque partie sont temporaires. En troisième salle, prendre le soin de 25 PV ou défier l’Autel du sang. La voie dangereuse ajoute une horde et accorde un tirage d’équipement et une relique qui renforce les Échos.
 
-Les salles franchies rapportent chacune 20 fragments. La deuxième garantit un tirage d’équipement et la victoire en ajoute un. Une fois les trois pièces du secteur obtenues, les récompenses suivantes donnent des fragments. Le bilan crédite aussi les gains de la partie en cas de défaite. Le niveau de Néri monte jusqu’à 20.
+Les salles franchies rapportent chacune 20 fragments. La deuxième garantit un tirage d’équipement et la victoire en ajoute un. Une fois les trois pièces du secteur obtenues, les récompenses suivantes donnent des fragments. Le bilan crédite aussi les gains de la partie en cas de défaite. Le niveau des héros monte jusqu’à 20.
 
 Dans Sanctuaire puis Équipement, toucher une pièce pour la comparer, l’équiper, la protéger du recyclage ou la renforcer jusqu’à +3. L’autel débloque quatre rangs de bénédictions. Au rang 4, choisir entre Brasier et Nova funèbre dans Sort actif. Les modifications d’équipement, de rang, de sort et d’aimant s’appliquent à l’expédition suivante.
 
@@ -41,7 +58,7 @@ Le reliquaire s’ouvre après la première salle. Il recueille un fragment par 
 
 ## Sauvegarde
 
-La progression est locale à chaque navigateur et adresse. Pour changer d’appareil ou passer du fichier HTML au site, choisir **Réglages → Exporter** dans la version de départ, puis **Réglages → Importer** dans la nouvelle. Vérifier le fichier avant de confirmer le remplacement. Les sauvegardes des versions 0.1 à 0.4.0 sont converties au chargement. Un combat suspendu conserve ses vagues. Les nouvelles hordes arrivent au lieu suivant. La reprise conserve aussi les cristaux au sol ou en vol et les cartes déjà tirées, même depuis un ancien écran de choix. L’ancien jeu ne sait pas lire la nouvelle sauvegarde. Certains navigateurs refusent le stockage des fichiers locaux. Utiliser alors l’export manuel avant de fermer.
+La progression est locale à chaque navigateur et adresse. Pour changer d’appareil ou passer du fichier HTML au site, choisir **Réglages → Exporter** dans la version de départ, puis **Réglages → Importer** dans la nouvelle. Vérifier le fichier avant de confirmer le remplacement. Les sauvegardes des versions 0.1 à 0.4.1 sont converties au chargement. Un combat suspendu conserve ses vagues. Les nouvelles hordes arrivent au lieu suivant. La reprise conserve aussi les cristaux au sol ou en vol et les cartes déjà tirées, même depuis un ancien écran de choix. L’ancien jeu ne sait pas lire la nouvelle sauvegarde. Certains navigateurs refusent le stockage des fichiers locaux. Utiliser alors l’export manuel avant de fermer.
 
 ## Déploiement automatique sur Vercel
 
@@ -65,7 +82,7 @@ Utiliser Node.js 20 ou plus récent. Aucun paquet à télécharger. Depuis la ra
 sh tools/check.sh
 ```
 
-Sous Windows, exécuter les commandes Node du script une par une, dont `node tests/shards.cjs`, `node tests/transitions.cjs` et `node tests/guide.cjs`. Pour une simple reconstruction, `node tools/build.mjs` suffit. Le script historique `python3 tools/build.py` reproduit également le document. Le résultat est `dist/index.html`. Pour examiner les tailles d’écran, copier ce fichier sous le nom `tests/play.html` puis ouvrir `tests/mobile.html`. Le simulateur facultatif `tests/economie.html` est indépendant. Il ne modifie aucun profil et ne déclenche aucun achat.
+Sous Windows, exécuter les commandes Node du script une par une, dont `node tests/forge.cjs`, `node tests/shards.cjs`, `node tests/transitions.cjs` et `node tests/guide.cjs`. Pour une simple reconstruction, `node tools/build.mjs` suffit. Le script historique `python3 tools/build.py` reproduit également le document. Le résultat est `dist/index.html`. Pour examiner les tailles d’écran, copier ce fichier sous le nom `tests/play.html` puis ouvrir `tests/mobile.html`. Le simulateur facultatif `tests/economie.html` est indépendant. Il ne modifie aucun profil et ne déclenche aucun achat.
 
 - `src/world.js` décrit les lieux et les trajets. `src/terrain.js`, `src/monuments.js` et `src/atlas.js` dessinent le paysage et les cartes.
 - `src/voyage.js` gère les combats, les tirages par graine et les choix de salle à 60 pas par seconde.
@@ -74,7 +91,7 @@ Sous Windows, exécuter les commandes Node du script une par une, dont `node tes
 - `src/scenery.js`, `src/sprites.js` et `src/effects.js` dessinent en mémoire les arènes, les personnages et les effets.
 - `src/audio.js` synthétise musique, ambiances et bruitages via Web Audio.
 - `src/main.js` traite les commandes, les écrans et le rendu. `src/ui.js` contient les menus et le bestiaire.
-- `src/profile.js` gère le reliquaire et la sauvegarde locale de schéma 2 sous la clé historique `yunz.profile.v1`, avec copie de secours.
+- `src/profile.js` gère le reliquaire et la sauvegarde locale de schéma 3 sous la clé historique `yunz.profile.v1`, avec copie de secours.
 - `assets/manifest.json` décrit les ressources. La licence de la police Nunito est incluse dans le dossier.
 
 Cette version est un prototype solo. Il n’y a ni compte de jeu, ni synchronisation en ligne, ni paiement, ni publicité intégrée.

@@ -44,7 +44,7 @@ function check(run,start,target,restore=false){
   assert(length<=V.dist(start,end)*1.8+190,'Détour excessif. '+note)
 }
 
-for(let area=0;area<3;area++){
+for(let area=0;area<4;area++){
   const r=V.start(42,0,[],{area,skill:'burst',level:1,gear:[[0,0],[1,0],[2,0]],magnet:0});
   for(let room=2;room<=5;room++){
     // Isoler le dernier pas de la salle précédente, sans rejouer les hordes.
@@ -68,5 +68,5 @@ for(let area=0;area<3;area++){
     assert(!r.travel&&V.valid(r))
   }
 }
-assert.equal(journeys,84);
+assert.equal(journeys,112);assert.equal(extra,192);
 console.log('OK · '+journeys+' trajets guidés et '+extra+' reprises près des bifurcations et des places.');
