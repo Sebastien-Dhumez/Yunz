@@ -6,7 +6,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const src = f => fs.readFileSync(path.resolve(__dirname,'../src',f+'.js'),'utf8');
-const {V,G,World,Loot} = vm.runInThisContext('(()=>{'+['loot','world','shards','rpg','voyage'].map(src).join('\n')+'\nreturn {V:Voyage,G:RPG,World,Loot}})()');
+const {V,G,World,Loot} = vm.runInThisContext('(()=>{'+['loot','world','shards','contracts','rpg','voyage'].map(src).join('\n')+'\nreturn {V:Voyage,G:RPG,World,Loot}})()');
 const idle={x:0,y:0,attack:false,dash:false,wave:false,aim:true};
 const clone = o=>JSON.parse(JSON.stringify(o));
 assert.equal(World.W,3840);
@@ -304,7 +304,7 @@ const reward=G.finish(profile.data,r);
 assert.equal(reward.collected,r.collected);
 assert.equal(G.finish(profile.data,r),null);
 profile.save();profile=mount();
-assert.equal(profile.data.shards,100+r.collected);assert(profile.boat().unlocked);assert.equal(profile.data.run,null);
+assert.equal(profile.data.shards,100+r.collected+reward.contracts);assert(profile.boat().unlocked);assert.equal(profile.data.run,null);
 console.log('Reprises intégrées pendant une victoire',saves,'· crédit au bilan',profile.data.shards);
 
 // Les tracés de marche guidée sont indépendants du framerate et du profil.

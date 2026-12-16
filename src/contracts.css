@@ -1,0 +1,130 @@
+/* Le parchemin reste dans la ligne des étapes pour ne pas recouvrir l’arène. */
+#contractsHome{right:auto;left:var(--l);bottom:calc(var(--b) + 60px);color:#ffdc94}
+#progress{pointer-events:auto;gap:2px;min-height:44px;padding:4px 12px}
+#progress:active:not(:disabled){transform:translate(-50%,1px)}
+.stepsLine,#contractsHud{display:flex;align-items:center}
+.stepsLine{gap:10px}
+#progress .steps{margin:0;gap:8px}
+#contractsHud{gap:3px;border-left:1px solid #fef1bc5c;padding-left:9px;color:#ffda8d;font-size:.81rem}
+#contractsHud svg{width:16px;height:16px}
+#contractsHud.allDone{color:#7dffe3}
+@media(orientation:portrait){
+ #contractsHome{top:calc(43.5% + clamp(54px,7vh,70px) + 80px);height:46px;bottom:auto;left:50%;transform:translateX(-50%);width:calc(.90 * clamp(200px,57vw,322px));font-size:1.05rem}
+ #contractsHome:active:not(:disabled){transform:translate(-50%,2px)}
+ #progress:active:not(:disabled){transform:translateY(1px)}
+ #progress{padding:3px;gap:4px}
+}
+@media(orientation:portrait) and (max-height:870px){
+ #contractsHome,#port{width:min(43vw,175px);font-size:clamp(.89rem,4.35vw,1.05rem);padding:0 6px;gap:6px}
+ #port{right:calc(min(21.5vw,87.5px) + 7px)}
+ #contractsHome{left:calc(50% + 7px);top:calc(43.5% + clamp(54px,7vh,70px) + 17px);transform:none}
+ #contractsHome:active:not(:disabled){transform:translateY(1px)}
+}
+@media(orientation:portrait) and (max-height:680px){
+ #contractsHome{top:calc(45% + 63px);height:42px}
+}
+@media(orientation:landscape) and (max-width:680px){
+ #progress{font-size:.8rem;padding:3px 7px}
+ #contractsHome{bottom:calc(var(--b) + 53px)}
+}
+
+/* Table des contrats */
+.sheet.contracts{width:min(94vw,480px);padding:19px 18px 22px;background:radial-gradient(ellipse at 50% -23%,#893b53aa,transparent 58%),linear-gradient(155deg,#331b2d,#1b1020 61%,#16101f)}
+.sheet.contracts .close{position:absolute;top:6px;right:5px;margin:0;float:none;background:none}
+.sheet.contracts .over{margin:0 28px;color:#f8bf91;font-size:.72rem;letter-spacing:.18em}
+.sheet.contracts h2{color:#ffe7b0;font-size:1.72em;margin:5px 17px 12px}
+.qSummary{display:flex;align-items:center;justify-content:space-between;font-size:.9em;color:#ffe4b2;padding:0 4px;margin-bottom:8px}
+.qSummary span,.qHead span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.qSummary svg.art,.qHead svg.art{width:1.15em;height:1.15em}
+.qSummary span+span{color:#b6fff1}
+.questList{display:grid;grid-template-columns:1fr;gap:8px}
+.quest,.familiar{position:relative;display:grid;align-items:center;grid-template-columns:56px 1fr;column-gap:9px;row-gap:4px;text-align:left;background:linear-gradient(108deg,#39243b,#211623 72%);border:1px solid #aa7456a8;border-radius:6px;padding:10px 12px 9px 7px;box-shadow:inset 0 1px #fff3bb0e}
+.quest canvas,.familiar canvas{grid-row:1/4;image-rendering:pixelated;width:100%;background:radial-gradient(circle,#ce98613d,transparent 66%)}
+.quest:nth-child(2) canvas{background:radial-gradient(circle,#ffb94728,transparent 70%);mask-image:radial-gradient(ellipse,#000 58%,transparent 73%)}
+.qHead{display:flex;align-items:center;justify-content:space-between;gap:5px;line-height:1.1}
+.qHead strong,.familiar strong{font:700 1.12em/1.1 Georgia,serif;color:#ffdfa9}
+.qHead span{color:#c3ffef;font-size:.92em;gap:2px}
+.qText,.familiar>div>div{color:#f0dde0;line-height:1.27;font-size:.88em}
+.qBar{display:flex;gap:3px;align-items:center}
+.qBar i{flex:1;height:6px;background:#100b15;border:1px solid #855b56a6;border-radius:2px}
+.qBar i.lit{background:linear-gradient(#fff0ac,#e88e38);border-color:#d09242}
+.qBar b{font-size:.79em;margin-left:5px;color:#ffd69a;line-height:1.2}
+.quest.fulfilled{background:linear-gradient(118deg,#113e43,#15172a);border-color:#48b5af96}
+.fulfilled .qHead strong,.fulfilled .qBar b{color:#91ffdf}
+.fulfilled .qBar i{background:#7cedd4;border-color:#5bd1c4}
+.quest button{grid-column:1/-1;width:100%;min-height:41px;border-radius:5px;border:1px solid #e6b06694;color:#ffdda0;font-size:.9em;background:#150d19b0;margin:3px 0 0 2px}
+.familiar{grid-template-columns:56px 1fr auto;margin-top:12px;background:radial-gradient(ellipse at -5% 30%,#15657475,transparent 65%),linear-gradient(110deg,#17263e,#1b152c);border-color:#5eb3b688;padding:10px 9px}
+.familiar canvas{grid-row:auto;background:radial-gradient(circle,#3afacf28,transparent 70%)}
+.familiar strong{display:block;color:#89f7ef;margin-bottom:4px}
+.familiar>div>div{color:#c9e6ef}
+.familiar button{min-width:0;font-size:.83em;padding:8px}
+.sheet.contracts .hint{font-size:.82em;margin:11px 0 0}
+.sheet.contracts .row{margin-top:12px}
+.sheet.contracts .gold{min-width:56%}
+@media(max-width:390px){
+ .sheet.contracts{padding:16px 13px 19px;font-size:.94rem}
+ .sheet.contracts h2{font-size:1.46em;margin-inline:7px}
+ .sheet.contracts .over{font-size:.65rem}
+ .quest{grid-template-columns:48px 1fr;padding:9px 8px 8px 4px;gap:4px 7px}
+ .familiar{grid-template-columns:48px 1fr auto;gap:6px;padding:9px 6px}
+ .sheet.contracts .hint{font-size:.83em}
+}
+@media(orientation:portrait) and (max-height:700px){
+ .sheet.contracts{padding:13px 11px 16px}
+ .sheet.contracts h2{margin-bottom:7px}
+ .questList{gap:6px}
+ .quest{padding-block:7px;row-gap:3px}
+ .sheet.contracts .hint,.sheet.contracts .row,.familiar{margin-top:8px}
+}
+@media(orientation:landscape) and (min-width:530px){
+ .sheet.contracts{width:min(95vw,830px);padding:17px}
+ .questList{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ .quest{display:flex;flex-direction:column;align-items:stretch;gap:7px;padding:10px 12px}
+ .quest canvas{align-self:center;width:68px}
+ .qText{flex:1}
+ .qBar{margin-top:auto}
+ .quest button{margin:0}
+ .familiar{padding-block:6px}
+ .sheet.contracts .gold{min-width:32%}
+}
+@media(orientation:landscape) and (max-height:510px) and (min-width:530px){
+ .sheet.contracts{padding:10px 14px 14px;font-size:.88rem}
+ .sheet.contracts .over{display:none}
+ .sheet.contracts h2{text-align:left;font-size:1.4em;margin:3px 0 11px}
+ .qSummary{position:absolute;right:54px;top:16px;gap:14px}
+ .questList{gap:6px}
+ .quest{padding:6px 9px;gap:4px}
+ .quest canvas{width:43px}
+ .qHead strong{font-size:1.06em}
+ .familiar{padding:5px 9px;grid-template-columns:46px 1fr auto;margin-top:8px}
+ .sheet.contracts .row{margin:0}
+ .sheet.contracts .hint{margin:7px 0}
+ .sheet.contracts .gold{padding:5px 16px;min-height:40px}
+ .quest button{gap:4px;font-size:.89em}
+ .contracts:has(.quest button) .hint{display:none}
+ .contracts:has(.quest button) .row{margin-top:8px}
+ .contracts:has(.quest button) .quest canvas{width:37px}
+}
+@media(orientation:landscape) and (max-width:695px){
+ .sheet.contracts{padding:9px 11px 13px;font-size:.8rem}
+ .sheet.contracts h2{font-size:1.35em}
+ .quest{padding:6px}
+ .quest canvas{width:36px}
+ .qHead strong{font-size:1em}
+ .qSummary{right:47px}
+ .quest button .art{display:none}
+ .contracts:has(.quest button) .quest canvas{width:30px}
+ .contracts:has(.quest button) .familiar{grid-template-columns:34px 1fr auto;margin-top:5px;padding:4px 6px}
+ .contracts:has(.quest button) .familiar strong{display:inline;margin-right:5px}
+ .contracts:has(.quest button) .familiar>div>div{display:inline}
+ .familiar{grid-template-columns:40px 1fr auto}
+}
+@media(orientation:landscape) and (max-height:345px){
+ .sheet.contracts h2{margin-bottom:7px}
+ .contracts .quest{padding-block:4px;gap:3px}
+ .contracts .quest button{min-height:38px}
+ .contracts .row{margin-top:5px}
+ .contracts .familiar{margin-top:5px;padding-block:4px}
+ .sheet.contracts .gold{min-height:38px}
+ .contracts:has(.quest button) .row{margin-top:5px}
+}

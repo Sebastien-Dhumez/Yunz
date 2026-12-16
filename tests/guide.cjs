@@ -4,7 +4,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const source=n=>fs.readFileSync(path.join(__dirname,'../src',n+'.js'),'utf8');
-const {V,W,L}=vm.runInThisContext('(()=>{'+['loot','world','shards','rpg','voyage'].map(source).join('\n')+
+const {V,W,L}=vm.runInThisContext('(()=>{'+['loot','world','shards','contracts','rpg','voyage'].map(source).join('\n')+
   '\nreturn {V:Voyage,W:World,L:Loot}})()');
 const clone=o=>JSON.parse(JSON.stringify(o));
 const idle={x:0,y:0,attack:false,dash:false,wave:false,aim:true};

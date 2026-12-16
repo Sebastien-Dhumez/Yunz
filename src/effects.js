@@ -54,7 +54,7 @@ const View=(()=>{
  function txt(s,x,y,col,sz=11){
    c.font='900 '+sz+'px Nunito, sans-serif';c.textAlign='center';c.lineJoin='round';c.lineWidth=2.8;c.strokeStyle='#09162e';c.strokeText(s,round(x),round(y));c.fillStyle=col;c.fillText(s,round(x),round(y))
  }
- function shadow(x,y,r){c.fillStyle='#19213758';c.beginPath();c.ellipse(x,y-1,r,r*.37,0,0,TAU);c.fill()}
+ function shadow(x,y,r,ctx=c){ctx.fillStyle='#19213758';ctx.beginPath();ctx.ellipse(x,y-1,r,r*.37,0,0,TAU);ctx.fill()}
  function flash(text,sec=1.35){lastText=text;lastTime=performance.now()+sec*1000;$('notice').textContent=text;$('notice').style.opacity=1}
  function burst(x,y,col,n=10){
    if(S.reduced)n=3;
@@ -250,6 +250,8 @@ const View=(()=>{
      if(!S.reduced)burst(x,y,Loot.colors[v.tier],k==='gearDrop'?5+v.tier*2:8)
    }else if(k==='pickup')chain={t:0,value:v+(chain&&chain.t<.38?chain.value:0)};
    else if(k==='magnet')pulse={t:0,radius:v};
+   else if(k==='contract'&&v===0){burst(x,y-16,'#87ffe6',12)}
+   else if(k==='raven'){burst(x,y-20,'#ffd366',22);pop(v+' / 2','#ffec93')}
    else if(k==='chest'){burst(x,y,'#ffdc62',26);pop('+10','#fff295');flash('Coffre · +10 fragments'+(b?' · +'+b+' PV':''),1.75)}
    else if(k==='damage'){
      let col=({echo:'#69fff7',hit:'#fff9cf',zap:'#ffea55',wave:'#ffbf52'})[b]||'#fff';
@@ -523,9 +525,12 @@ const View=(()=>{
  }
  function chest(x,y,used,t){
    if(x<cam.x-32||y<cam.y-36||x>cam.x+cam.w+32||y>cam.y+cam.h+55)return;
+   drawChest(c,x,y,used,t)
+ }
+ function drawChest(c,x,y,used,t){
    c.save();c.translate(x,y);
    const rect=(x,y,w,h,tone)=>{c.fillStyle=tone;c.fillRect(x,y,w,h)};
-   shadow(0,1,16);
+   shadow(0,1,16,c);
    if(!used){
      const glow=c.createRadialGradient(0,-11,0,0,-11,29);
      glow.addColorStop(0,'#ffd265a8');glow.addColorStop(1,'#ffb32000');
@@ -623,6 +628,15 @@ const View=(()=>{
    // La distance reste du même côté du trajet en passant par l'horizontale.
    if(d>75)txt(Math.ceil(d/10)+' m',px-25*sin(a),py+20*cos(a)+4,'#fff4b6',11)
  }
+ let petX=null,petY;
+ function companion(r,t,dt){
+   if(r.practice||Profile.data.companion!=='on'){petX=null;return}
+   const x=r.x-29*cos(r.dir),y=r.y-49-5*sin(r.dir);
+   if(petX===null||S.reduced||Math.hypot(petX-x,petY-y)>95){petX=x;petY=y}
+   const k=1-Math.exp(-7*dt);
+   petX+=(x-petX)*k;petY+=(y-petY)*k;
+   Raven.draw(c,petX,petY+2*sin(3*t),t,{dir:r.dir,scale:.7,pet:true,low:S.low,reduced:S.reduced})
+ }
  function draw(r,dt){
    follow(r,dt);
    const t=S.reduced?3:r.time;
@@ -631,6 +645,15 @@ const View=(()=>{
    Terrain.draw(c,r,cam);Monuments.draw(c,r,cam,t);
    destination(r,t);
    const heading=r.travel?pathlight(r,t):0;
+   const bird=Contracts.bird(r);
+   if(bird){
+     const {x,y,dir}=bird;
+     shadow(x,y,14);
+     c.save();c.translate(x,y);c.scale(1,.52);
+     circle(0,0,26,'#ffc03520','#ffdf77b3',1.8);
+     c.restore();
+     Raven.draw(c,x,y-20,t,{dir,low:S.low,reduced:S.reduced})
+   }
    const loot=r.practice?[]:World.chests(r);
    for(let i=0;i<loot.length;i++)chest(loot[i].x,loot[i].y,r.found&(1<<i),t);
    if(w>h){
@@ -700,6 +723,7 @@ const View=(()=>{
        if(a.type==='boss'&&a.state==='rest')circle(x-cos(a.face)*20,y-sin(a.face)*18-21,6+sin(r.time*12),'#ffe464b8','#fffbcf',2)
      }
    }
+   companion(r,t,dt);
    if(r.stars)for(const p of r.stars)comet(c,p,t,r.stats.blade);
    for(let b of r.bullets){circle(b.x,b.y-4,6,'#8e35e0','#341249');circle(b.x,b.y-5,4,'#e198fe');circle(b.x,b.y-6,2,'#fffada')}
    for(let i=fx.length-1;i>=0;i--){
@@ -751,5 +775,5 @@ const View=(()=>{
    let a=$('avatar').getContext('2d');a.clearRect(0,0,32,32);a.save();a.scale(1.31,1.31);
    Sprites.hero(a,12,r.stars?37:34,0,{dir:PI/2,hero:r.loadout.hero,blue:Profile.data.blue,blade:r.stats.blade,attack:-1});a.restore()
  }
- return {draw,layout,comet,embers,flash,cue,avatar,stone,cam,get nav(){return nav},set nav(p){nav=p},clear(){ready=false;nav=null;chain=pulse=null;fx.length=0;shake=0;$('notice').textContent='';lastText=''}}
+ return {draw,drawChest,layout,comet,embers,flash,cue,avatar,stone,cam,get nav(){return nav},set nav(p){nav=p},clear(){petX=null;ready=false;nav=null;chain=pulse=null;fx.length=0;shake=0;$('notice').textContent='';lastText=''}}
 })();

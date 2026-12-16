@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const source=name=>fs.readFileSync(path.join(__dirname,'../src',name+'.js'),'utf8');
 const {C,G,L,V}=vm.runInThisContext('(()=>{'+
-  ['world','shards','loot','rpg','voyage','compare'].map(source).join('\n')+
+  ['world','shards','loot','contracts','rpg','voyage','compare'].map(source).join('\n')+
   '\nreturn {C:Compare,G:RPG,L:Loot,V:Voyage}})()');
 const fixed=(id,level=0)=>({id,level,locked:false});
 const entry=o=>G.generated(o)?[o.id,o.level,o]:[o.id,o.level];

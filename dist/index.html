@@ -935,6 +935,137 @@ i{display:inline-flex;align-items:center;justify-content:center;flex:none;font-s
  .wardSlot{font-size:.77em}
  .wardLine .balance{font-size:.8em}
 }
+
+/* Le parchemin reste dans la ligne des étapes pour ne pas recouvrir l’arène. */
+#contractsHome{right:auto;left:var(--l);bottom:calc(var(--b) + 60px);color:#ffdc94}
+#progress{pointer-events:auto;gap:2px;min-height:44px;padding:4px 12px}
+#progress:active:not(:disabled){transform:translate(-50%,1px)}
+.stepsLine,#contractsHud{display:flex;align-items:center}
+.stepsLine{gap:10px}
+#progress .steps{margin:0;gap:8px}
+#contractsHud{gap:3px;border-left:1px solid #fef1bc5c;padding-left:9px;color:#ffda8d;font-size:.81rem}
+#contractsHud svg{width:16px;height:16px}
+#contractsHud.allDone{color:#7dffe3}
+@media(orientation:portrait){
+ #contractsHome{top:calc(43.5% + clamp(54px,7vh,70px) + 80px);height:46px;bottom:auto;left:50%;transform:translateX(-50%);width:calc(.90 * clamp(200px,57vw,322px));font-size:1.05rem}
+ #contractsHome:active:not(:disabled){transform:translate(-50%,2px)}
+ #progress:active:not(:disabled){transform:translateY(1px)}
+ #progress{padding:3px;gap:4px}
+}
+@media(orientation:portrait) and (max-height:870px){
+ #contractsHome,#port{width:min(43vw,175px);font-size:clamp(.89rem,4.35vw,1.05rem);padding:0 6px;gap:6px}
+ #port{right:calc(min(21.5vw,87.5px) + 7px)}
+ #contractsHome{left:calc(50% + 7px);top:calc(43.5% + clamp(54px,7vh,70px) + 17px);transform:none}
+ #contractsHome:active:not(:disabled){transform:translateY(1px)}
+}
+@media(orientation:portrait) and (max-height:680px){
+ #contractsHome{top:calc(45% + 63px);height:42px}
+}
+@media(orientation:landscape) and (max-width:680px){
+ #progress{font-size:.8rem;padding:3px 7px}
+ #contractsHome{bottom:calc(var(--b) + 53px)}
+}
+
+/* Table des contrats */
+.sheet.contracts{width:min(94vw,480px);padding:19px 18px 22px;background:radial-gradient(ellipse at 50% -23%,#893b53aa,transparent 58%),linear-gradient(155deg,#331b2d,#1b1020 61%,#16101f)}
+.sheet.contracts .close{position:absolute;top:6px;right:5px;margin:0;float:none;background:none}
+.sheet.contracts .over{margin:0 28px;color:#f8bf91;font-size:.72rem;letter-spacing:.18em}
+.sheet.contracts h2{color:#ffe7b0;font-size:1.72em;margin:5px 17px 12px}
+.qSummary{display:flex;align-items:center;justify-content:space-between;font-size:.9em;color:#ffe4b2;padding:0 4px;margin-bottom:8px}
+.qSummary span,.qHead span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.qSummary svg.art,.qHead svg.art{width:1.15em;height:1.15em}
+.qSummary span+span{color:#b6fff1}
+.questList{display:grid;grid-template-columns:1fr;gap:8px}
+.quest,.familiar{position:relative;display:grid;align-items:center;grid-template-columns:56px 1fr;column-gap:9px;row-gap:4px;text-align:left;background:linear-gradient(108deg,#39243b,#211623 72%);border:1px solid #aa7456a8;border-radius:6px;padding:10px 12px 9px 7px;box-shadow:inset 0 1px #fff3bb0e}
+.quest canvas,.familiar canvas{grid-row:1/4;image-rendering:pixelated;width:100%;background:radial-gradient(circle,#ce98613d,transparent 66%)}
+.quest:nth-child(2) canvas{background:radial-gradient(circle,#ffb94728,transparent 70%);mask-image:radial-gradient(ellipse,#000 58%,transparent 73%)}
+.qHead{display:flex;align-items:center;justify-content:space-between;gap:5px;line-height:1.1}
+.qHead strong,.familiar strong{font:700 1.12em/1.1 Georgia,serif;color:#ffdfa9}
+.qHead span{color:#c3ffef;font-size:.92em;gap:2px}
+.qText,.familiar>div>div{color:#f0dde0;line-height:1.27;font-size:.88em}
+.qBar{display:flex;gap:3px;align-items:center}
+.qBar i{flex:1;height:6px;background:#100b15;border:1px solid #855b56a6;border-radius:2px}
+.qBar i.lit{background:linear-gradient(#fff0ac,#e88e38);border-color:#d09242}
+.qBar b{font-size:.79em;margin-left:5px;color:#ffd69a;line-height:1.2}
+.quest.fulfilled{background:linear-gradient(118deg,#113e43,#15172a);border-color:#48b5af96}
+.fulfilled .qHead strong,.fulfilled .qBar b{color:#91ffdf}
+.fulfilled .qBar i{background:#7cedd4;border-color:#5bd1c4}
+.quest button{grid-column:1/-1;width:100%;min-height:41px;border-radius:5px;border:1px solid #e6b06694;color:#ffdda0;font-size:.9em;background:#150d19b0;margin:3px 0 0 2px}
+.familiar{grid-template-columns:56px 1fr auto;margin-top:12px;background:radial-gradient(ellipse at -5% 30%,#15657475,transparent 65%),linear-gradient(110deg,#17263e,#1b152c);border-color:#5eb3b688;padding:10px 9px}
+.familiar canvas{grid-row:auto;background:radial-gradient(circle,#3afacf28,transparent 70%)}
+.familiar strong{display:block;color:#89f7ef;margin-bottom:4px}
+.familiar>div>div{color:#c9e6ef}
+.familiar button{min-width:0;font-size:.83em;padding:8px}
+.sheet.contracts .hint{font-size:.82em;margin:11px 0 0}
+.sheet.contracts .row{margin-top:12px}
+.sheet.contracts .gold{min-width:56%}
+@media(max-width:390px){
+ .sheet.contracts{padding:16px 13px 19px;font-size:.94rem}
+ .sheet.contracts h2{font-size:1.46em;margin-inline:7px}
+ .sheet.contracts .over{font-size:.65rem}
+ .quest{grid-template-columns:48px 1fr;padding:9px 8px 8px 4px;gap:4px 7px}
+ .familiar{grid-template-columns:48px 1fr auto;gap:6px;padding:9px 6px}
+ .sheet.contracts .hint{font-size:.83em}
+}
+@media(orientation:portrait) and (max-height:700px){
+ .sheet.contracts{padding:13px 11px 16px}
+ .sheet.contracts h2{margin-bottom:7px}
+ .questList{gap:6px}
+ .quest{padding-block:7px;row-gap:3px}
+ .sheet.contracts .hint,.sheet.contracts .row,.familiar{margin-top:8px}
+}
+@media(orientation:landscape) and (min-width:530px){
+ .sheet.contracts{width:min(95vw,830px);padding:17px}
+ .questList{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ .quest{display:flex;flex-direction:column;align-items:stretch;gap:7px;padding:10px 12px}
+ .quest canvas{align-self:center;width:68px}
+ .qText{flex:1}
+ .qBar{margin-top:auto}
+ .quest button{margin:0}
+ .familiar{padding-block:6px}
+ .sheet.contracts .gold{min-width:32%}
+}
+@media(orientation:landscape) and (max-height:510px) and (min-width:530px){
+ .sheet.contracts{padding:10px 14px 14px;font-size:.88rem}
+ .sheet.contracts .over{display:none}
+ .sheet.contracts h2{text-align:left;font-size:1.4em;margin:3px 0 11px}
+ .qSummary{position:absolute;right:54px;top:16px;gap:14px}
+ .questList{gap:6px}
+ .quest{padding:6px 9px;gap:4px}
+ .quest canvas{width:43px}
+ .qHead strong{font-size:1.06em}
+ .familiar{padding:5px 9px;grid-template-columns:46px 1fr auto;margin-top:8px}
+ .sheet.contracts .row{margin:0}
+ .sheet.contracts .hint{margin:7px 0}
+ .sheet.contracts .gold{padding:5px 16px;min-height:40px}
+ .quest button{gap:4px;font-size:.89em}
+ .contracts:has(.quest button) .hint{display:none}
+ .contracts:has(.quest button) .row{margin-top:8px}
+ .contracts:has(.quest button) .quest canvas{width:37px}
+}
+@media(orientation:landscape) and (max-width:695px){
+ .sheet.contracts{padding:9px 11px 13px;font-size:.8rem}
+ .sheet.contracts h2{font-size:1.35em}
+ .quest{padding:6px}
+ .quest canvas{width:36px}
+ .qHead strong{font-size:1em}
+ .qSummary{right:47px}
+ .quest button .art{display:none}
+ .contracts:has(.quest button) .quest canvas{width:30px}
+ .contracts:has(.quest button) .familiar{grid-template-columns:34px 1fr auto;margin-top:5px;padding:4px 6px}
+ .contracts:has(.quest button) .familiar strong{display:inline;margin-right:5px}
+ .contracts:has(.quest button) .familiar>div>div{display:inline}
+ .familiar{grid-template-columns:40px 1fr auto}
+}
+@media(orientation:landscape) and (max-height:345px){
+ .sheet.contracts h2{margin-bottom:7px}
+ .contracts .quest{padding-block:4px;gap:3px}
+ .contracts .quest button{min-height:38px}
+ .contracts .row{margin-top:5px}
+ .contracts .familiar{margin-top:5px;padding-block:4px}
+ .sheet.contracts .gold{min-height:38px}
+ .contracts:has(.quest button) .row{margin-top:5px}
+}
 </style></head>
 <body>
 <main id="game">
@@ -980,6 +1111,7 @@ i{display:inline-flex;align-items:center;justify-content:center;flex:none;font-s
 <button id="play" class="play" data-do="play"><span>Jouer</span></button>
 <button class="navy" id="port" data-do="port"><i data-icon="castle"></i>Sanctuaire<b id="dot" hidden></b></button>
 </div>
+<button id="contractsHome" class="guide" data-do="contracts"><i data-icon="scroll"></i>Contrats</button>
 <button class="guide map" data-do="map"><i data-icon="map"></i>Campagne</button>
 <button class="guide" data-do="help"><i data-icon="book"></i>Grimoire</button>
 </section>
@@ -988,7 +1120,7 @@ i{display:inline-flex;align-items:center;justify-content:center;flex:none;font-s
 <button id="minimap" data-do="atlas" aria-label="Carte du secteur"><canvas id="mini" width="224" height="126" aria-hidden="true"></canvas><i data-icon="map"></i></button>
 <div class="hud">
 <div id="player"><div class="portrait"><canvas width="32" height="32" id="avatar"></canvas></div><div class="vitals"><div id="hpText"></div><div class="bar"><div id="hp"></div></div></div></div>
-<div id="progress"><div id="where"></div><div class="steps" id="steps"></div></div>
+<button id="progress" data-do="contracts" aria-label="Contrats de Vesper"><span id="where"></span><span class="stepsLine"><span class="steps" id="steps"></span><span id="contractsHud"><i data-icon="scroll"></i><b id="met">0/3</b></span></span></button>
 <div id="endhud"><button id="satchel" data-do="finds" aria-label="Butin" hidden><i data-icon="bag"></i><b id="findCount"></b></button><div class="total" id="wallet"><i data-icon="gem"></i><span id="cash">0</span></div><span id="duelClock" hidden></span><button class="round" data-icon="pause" data-do="pause" id="pause" aria-label="Pause"></button></div>
 </div>
 <div id="boss" hidden><span id="bossName">Le Veilleur</span><div class="bar"><div></div></div></div>
@@ -3392,7 +3524,7 @@ const Scenery = (() => {
 })();
 
 /*
- * Yunz 0.6 — Les Cendres de Vesper
+ * Yunz 0.7 — Les Cendres de Vesper
  * Partition et synthèse originales, sans échantillons externes.
  * Les temps de la partition sont en croches, les hauteurs en notes MIDI.
  */
@@ -3692,7 +3824,7 @@ const Sound = (() => {
   }
   // Les cristaux suivent l'accord audible, en tenant compte des croches
   // déjà programmées. Les rafales progressent dans un seul arpège.
-  const minInterval={hit:.048,drop:.13,pickup:.086,magnet:.5};
+  const minInterval={hit:.048,drop:.13,pickup:.086,magnet:.5,raven:.32,contract:.35,familiar:.94};
   const arpeggio=[0,1,2,3,4,3,2,1];
   let step=0;
   function harmony(t){
@@ -3749,12 +3881,35 @@ const Sound = (() => {
       }
     }
   }
+  // Deux battements qui s'éloignent, suivis du tintement de la plume d'or.
+  // Le familier reprend ce geste et répond en quinte au carillon du bilan.
+  function flight(t,familiar){
+    play(effects,'hiss',t,1960,280,.124,.168,.026,0,-.18);
+    play(effects,'hiss',t+.092,2450,530,.138,.136,.028,0,.16);
+    const f=hz(familiar?76:harmony(t)[4]+12);
+    play(effects,'shiver',t+.118,f*.81,f,.143,.073,.018,.024,.19);
+    if(familiar){
+      note(effects,'choir',64,t+.169,.65,.051,-.2);
+      bell(effects,83,t+.335,.068,.62);
+    }
+  }
+  function contract(t){
+    // Laisser passer les ailes ou les notes rapides du coffre, même si
+    // la mission et la collecte sont annoncées dans le même pas de jeu.
+    const at=Math.max(t+.038,(last.raven??-1)+.264,(last.chest??-1)+.56);
+    const chord=harmony(at);
+    note(effects,'quill',chord[2],at,.34,.094,-.17);
+    note(effects,'quill',chord[4],at+.054,.31,.083,.17);
+    bell(effects,chord[5]+12,at+.124,.079,.53);
+  }
   function sfx(key,combo=1){
     if(!ac||unavailable||asleep||levels[1]<.001)return;
     const t=ac.currentTime+.006;
     const gap=t-(last[key]??-1);
     if(gap<(minInterval[key]??.075))return;
     last[key]=t;
+    if(key==='raven'||key==='familiar')return flight(t,key==='familiar');
+    if(key==='contract')return contract(t);
     if(key==='star'||key==='starEcho')return star(t,combo,key==='starEcho');
     if(key==='drop'||key==='pickup'||key==='magnet')return crystal(key,t,gap);
     if(/^gear[0-4]$/.test(key))return findGear(+key[4],t);
@@ -4005,7 +4160,7 @@ const Profile = (() => {
   }
   const data = {
     rank: 0, shards: 0, shells: 0, blue: false, unlockedBlue: false,
-    wins: 0, attempts: 0, run: null, lastTrio: [], settings: {...defaults},
+    wins: 0, attempts: 0, companion: 'locked', run: null, lastTrio: [], settings: {...defaults},
     ...initialEquipment(0)
   };
   // Chaque ressource a sa propre réserve en millisecondes. Lorsque l'une
@@ -4084,6 +4239,8 @@ const Profile = (() => {
       if (!obj(file) || ![1,2,3,VERSION].includes(file.version) || !uint(file.savedAt) ||
           !uint(file.revision) || !obj(file.data) || !obj(file.cargo)) return null;
       const d = file.data, c = file.cargo;
+      if (!own(d,'companion')) d.companion='locked';
+      if (!['locked','on','off'].includes(d.companion)) return null;
       if (!uint(d.rank, COSTS.length) || !uint(d.shards) || !uint(d.shells) ||
           !uint(d.wins) || !uint(d.attempts) || typeof d.blue !== 'boolean' ||
           typeof d.unlockedBlue !== 'boolean' || (d.blue && !d.unlockedBlue) ||
@@ -4349,6 +4506,10 @@ const World=(()=>{
  function guide(r,index=null){
    // Les coffres sont numérotés de 0 à 5. Les pièces ont un identifiant
    // supérieur ou égal à 15 et un point de chute fixé dès leur apparition.
+   if(index===6){
+     const end=Contracts.anchor(r);
+     return end?{...end,raven:true,via:bypass(r,[],end)}:null
+   }
    if(index>=15){
      const q=Loot.target(r,index);
      if(!q)return null;
@@ -6384,6 +6545,12 @@ const Atlas=(()=>{
     }
     map.chests.forEach((v,i)=>chest(c,v,(r.found&(1<<i))!==0,mini));
     map.places.forEach((v,i)=>site(c,v,i,r,mini,p));
+    const raven=Contracts.anchor(r);
+    if(raven){
+      const {x,y}=project(raven);
+      circle(c,x,y,mini?20:19,'#35192d','#ffdd75',mini?5:2);
+      Raven.draw(c,x,y,0,{scale:.87,reduced:true,low:true})
+    }
     for(const e of r.enemies){
       const q=project(e);circle(c,q.x,q.y,mini?9:5,'#ff4245','#4f0e24',mini?3:2)
     }
@@ -6420,6 +6587,83 @@ const Atlas=(()=>{
     c.restore()
   }
   return {draw}
+})();
+
+/* Contrats de Vesper. Deux compteurs suffisent : les coffres sont déjà
+   suivis par le monde. Le vol des corbeaux ne consomme aucun tirage du jeu. */
+const Contracts=(()=>{
+ 'use strict';
+ const bonuses=[12,8,10];
+ const mastery=[
+   ['Écho de Néri','Frappe puis esquive. Ton Écho doit toucher 4 fois.',4],
+   ['Garde d’Orin','Bloque une attaque ou réussis une esquive parfaite, 2 fois.',2],
+   ['Salve de Lyra','Touche deux ennemis avec la salve du 3ᵉ tir. Réussis deux salves.',2]
+ ];
+ const goal=r=>mastery[r.loadout.hero??0][2];
+ function begin(r){
+   if(!r.practice&&r.contracts===undefined)r.contracts={mastery:0,ravens:0};
+   return r
+ }
+ function birds(mask){return (mask&1)+(mask>>1&1)+(mask>>2&1)+(mask>>3&1)}
+ function valid(r){
+   const c=r.contracts;
+   return !!c&&typeof c==='object'&&!Array.isArray(c)&&Object.keys(c).length===2&&
+     Number.isSafeInteger(c.mastery)&&c.mastery>=0&&c.mastery<=goal(r)&&
+     Number.isSafeInteger(c.ravens)&&c.ravens>=0&&c.ravens<(1<<(r.room-1))&&birds(c.ravens)<=2
+ }
+ function list(r){
+   const [name,desc,n]=mastery[r.loadout.hero??0],c=r.contracts;
+   return [
+     {name,desc,value:c.mastery,goal:n,bonus:bonuses[0]},
+     {name:'Trésors cachés',desc:'Ouvre deux coffres sur les sentiers de Vesper.',value:Math.min(2,World.count(r)),goal:2,bonus:bonuses[1]},
+     {name:'Ailes d’or',desc:'Approche deux corbeaux dorés. Il y en a un par trajet.',value:birds(c.ravens),goal:2,bonus:bonuses[2]}
+   ]
+ }
+ const count=r=>!r.contracts?0:list(r).filter(o=>o.value>=o.goal).length;
+ // Appelé aussi à chaque image pour la bourse.
+ function reward(r){
+   const c=r.contracts;
+   if(!c||r.practice)return 0;
+   return (c.mastery>=goal(r)?bonuses[0]:0)+(World.count(r)>=2?bonuses[1]:0)+(birds(c.ravens)>=2?bonuses[2]:0)
+ }
+ function master(r,say){
+   const c=r.contracts;
+   if(!c||c.mastery>=goal(r))return;
+   c.mastery++;
+   if(c.mastery===goal(r))say('contract',r,0)
+ }
+ // On place chaque oiseau sur le détour vers un coffre, à distance du seuil du combat.
+ function anchor(r){
+   const c=r.contracts,i=r.room-2;
+   if(!r.travel||!c||i<0||i>3||birds(c.ravens)>=2||c.ravens&(1<<i))return null;
+   const junction=World.paths(r)[i*2][1],dist=p=>Math.hypot(p.x-junction.x,p.y-junction.y);
+   const p=World.chests(r).reduce((a,b)=>dist(a)<dist(b)?a:b),k=106/dist(p);
+   return {x:junction.x+(p.x-junction.x)*k,y:junction.y+(p.y-junction.y)*k}
+ }
+ function bird(r){
+   const a=anchor(r);
+   if(!a)return null;
+   const phi=r.time*1.6+r.room;
+   return {x:a.x+14*Math.cos(phi),y:a.y+9*Math.sin(phi),dir:Math.sin(phi)>0?Math.PI:0}
+ }
+ function catchBird(r,say){
+   const b=bird(r);
+   if(!b||Math.hypot(r.x-b.x,r.y-b.y)>26)return;
+   r.contracts.ravens|=1<<(r.room-2);
+   if(r.guide===6)delete r.guide;
+   const n=birds(r.contracts.ravens);
+   say('raven',b,n);
+   if(n===2)say('contract',r,2)
+ }
+ function nearestChest(r){
+   let best=null,near=Infinity;
+   World.chests(r).forEach((p,i)=>{
+     const d=Math.hypot(p.x-r.x,p.y-r.y);
+     if(!(r.found&(1<<i))&&d<near){best=i;near=d}
+   });
+   return best
+ }
+ return {begin,valid,count,reward,list,master,anchor,bird,catchBird,nearestChest}
 })();
 
 /* Le sanctuaire. Les identifiants sont stables, même si les noms changent. */
@@ -6575,7 +6819,10 @@ const RPG=(()=>{
      d.wins++;d.stars[area]++;
      if(reward.fresh&&area+1<sectors.length)d.sector=area+1
    }
-   d.run=null;d.shards+=Shards.total(r)+reward.extra;return reward
+   reward.contracts=Contracts.reward(r);
+   reward.familiar=Contracts.count(r)===3&&(!d.companion||d.companion==='locked');
+   if(reward.familiar)d.companion='on';
+   d.run=null;d.shards+=Shards.total(r)+reward.contracts+reward.extra;return reward
  }
  return {recycleList,generated,find,gearItem,canWear,equipFind,restoreGear,sectors,heroes,isHero,hero,items,lyraTraits,slots,quality,forgeCosts,salvage,progression,stats,snapshot,valid,sector,unlocked,change,label,upgradeText,finish}
 })();
@@ -6638,6 +6885,7 @@ const Voyage = (()=>{
  }
  function migrate(r){
    if(!r||typeof r!=='object')return r;
+   Contracts.begin(r);
    if(r.loadout){World.migrate(r);Shards.init(r);return r}
    // Une partie de la version 0.1 garde ses PV, ses tirages et sa salle en cours.
    r.loadout={area:0,hero:0,level:1,gear:[[0,0],[1,0],[2,0]],skill:'burst'};
@@ -6648,7 +6896,7 @@ const Voyage = (()=>{
  function random(r){r.rng=(Math.imul(r.rng,1664525)+1013904223)>>>0;return r.rng/4294967296}
  function prep(r,n){
    const site=World.places(r)[n-1];
-   if(n===1){Shards.init(r);r.x=site.x-12;r.y=site.y+8;r.dir=0;r.found=0}
+   if(n===1){Contracts.begin(r);Shards.init(r);r.x=site.x-12;r.y=site.y+8;r.dir=0;r.found=0}
    Object.assign(r,{room:n,travel:n>1,moving:false,stage:'combat',age:0,
      enemies:[],bullets:[],rings:[],echoes:[],wave:0,delay:.35,completed:false,lock:0,combo:0,atk:0,atkDur:0,
      dash:0,ifr:.8,hit:0,cd:0,wd:0,cdHeal:0,last:null,target:0,clearing:0,phase:1,hitStop:0,
@@ -6667,7 +6915,7 @@ const Voyage = (()=>{
  // Le duel utilise son propre équipement et ne peut pas être repris en campagne.
  function practice(hero=0){
    const r=start(505,4,[],{area:3,hero:RPG.isHero(hero)?hero:0,level:10,gear:[[9,1],[10,1],[11,1]],skill:'burst'});
-   prep(r,5);
+   prep(r,5);delete r.contracts;
    const p=World.goal(r);
    return Object.assign(r,{practice:true,travel:false,reroll:false,route:'calm',powers:[0,1],x:p.x-72,y:p.y+8})
  }
@@ -6833,6 +7081,7 @@ const Voyage = (()=>{
      if(combo===3&&power(1))e.mark=3;
      if(knock&&!boss&&e.type!=='king'){e.kx=-cos(a)*knock;e.ky=-sin(a)*knock}
      say('damage',e,n,kind);
+     if(kind==='echo'&&!(r.loadout.hero??0))Contracts.master(r,say);
      if(boss&&['hit','echo'].includes(kind)){
        if(e.pair>0&&e.pairType!==kind&&e.gate<=0&&arc(a,e.pairDir)>PI*.56){
          set(e,'stun',1.8);e.gate=8;e.pair=0;say('stun',e);
@@ -6889,6 +7138,7 @@ const Voyage = (()=>{
          const source={x:p.ox,y:p.oy};
          const dmg=starPower(p.combo,r.rank)*p.mul*(p.wing ? .75 : 1);
          harm(first,dmg,source,p.kind,p.combo===3?66:8,p.combo);
+         if(p.combo===3&&p.skip.length===1)Contracts.master(r,say);
          impact(first,p.kind,p.combo);say('stardust',first,p.combo,p.kind);
          p.remaining=0;
          if(p.combo===3)for(const other of r.stars){
@@ -6924,12 +7174,14 @@ const Voyage = (()=>{
    }
    if(r.dash>0){r.x+=cos(r.dashDir)*dt*(r.travel?330:195);r.y+=sin(r.dashDir)*dt*(r.travel?330:195)}
    limit(r);
+   if(r.travel)Contracts.catchBird(r,say);
    const treasure=World.chests(r);
    for(let j=0;!r.practice&&j<treasure.length;j++)if(!(r.found&(1<<j))&&dist(r,treasure[j])<=27){
      r.found|=1<<j;
      if(r.guide===j)delete r.guide;
      const gain=min(12,r.maxHP-r.hp);r.hp+=gain;
-     say('chest',treasure[j],j,gain)
+     say('chest',treasure[j],j,gain);
+     if(World.count(r)===2)say('contract',r,1)
    }
    if(input.wave&&r.wd<=0&&!r.dash){
      const t=target(170);if(t&&aim)r.dir=angle(r,t);
@@ -6981,12 +7233,13 @@ const Voyage = (()=>{
      if(r.ifr>0){
        if(r.dash>.044&&!r.perfect){
          r.perfect=true;r.perfects++;say('perfect',r);
+         if(r.loadout.hero===1)Contracts.master(r,say);
          let ghost=r.echoes.at(-1);if(ghost&&ghost.age<.2)ghost.perfect=true;
          if(power(3)&&r.cdHeal<=0){r.hp=min(r.maxHP,r.hp+4);r.cdHeal=5;say('heal',r,4)}
        }return
      }
      // Une esquive parfaite est prioritaire et ne consomme pas la garde.
-     if(r.loadout.hero===1&&r.guard>0){r.guard=0;say('block',r);return}
+     if(r.loadout.hero===1&&r.guard>0){r.guard=0;say('block',r);Contracts.master(r,say);return}
      n=max(1,n-r.stats.armor);r.hp=max(0,r.hp-n);r.ifr=.57;r.hit=.2;say('hurt',r,n)
    }
    function ring(e,delay,gap){
@@ -7118,6 +7371,7 @@ const Voyage = (()=>{
    }
    r.stats=RPG.stats(r.loadout);
    if(!Number.isInteger(r.room)||r.room<1||r.room>5||!['combat','power','route'].includes(r.stage))return false;
+   if(!Contracts.valid(r))return false;
    const ref=start(1),fields=(o,keys)=>o&&keys.split(' ').every(k=>Number.isFinite(o[k])&&Math.abs(o[k])<1e8);
    const item=k=>Number.isInteger(k)&&k>=0&&k<powers.length;
    const hit=o=>fields(o,'dir time dmg range combo')&&[1,2,3].includes(o.combo)&&
@@ -7134,7 +7388,8 @@ const Voyage = (()=>{
    }else if(r.stars!==undefined)return false;
    if(r.guide!==undefined){
      if(!Number.isSafeInteger(r.guide))return false;
-     if(r.guide>=15){if(!Loot.target(r,r.guide))return false}
+     if(r.guide===6){if(!Contracts.anchor(r))return false}
+     else if(r.guide>=15){if(!Loot.target(r,r.guide))return false}
      else if(!r.travel||r.guide< -1||r.guide>5||(r.guide>=0&&r.found&(1<<r.guide)))return false
    }
    if(r.stage!=='combat'&&!r.completed)return false;
@@ -7486,6 +7741,164 @@ const ItemArt=(()=>{
  return {icon:o=>art(o).svg,draw}
 })();
 
+/* Le corbeau des contrats. Le plumage se dessine sur une grille de 48 px.
+   La dernière rémige suit le poignet avec un léger retard. */
+const Raven=(()=>{
+ const {sin,cos,round,abs}=Math,N=48,H=N/2,TAU=2*Math.PI;
+ const palette={
+   k:'100d20',i:'201a39',v:'362b59',l:'5c569b',p:'9d9dde',
+   r:'743b32',b:'c47029',g:'ffb837',s:'ffe474',f:'fffcc6',
+   t:'117389',u:'2de3dd',a:'b6ffff',W:'ffffff'
+ };
+ const colors=Object.fromEntries(Object.entries(palette).map(([k,v])=>[k,v.match(/../g).map(n=>parseInt(n,16))]));
+ const tail=[
+   '...gssggblvvii..',
+   '....bgslppvlii..',
+   '....rfglvvlvvii.',
+   '..sgglllviilvvi.',
+   '...bsppiilllvvi.',
+   '...gbvillvviik..',
+   '.gslllviikkk....',
+   '.sfgviikk.......',
+   'ggbikk..........'
+ ];
+ const body=[
+   '.........lvvvvlv....',
+   '......vlpppllliivl..',
+   '....vlllvvviivlllvv.',
+   '..vivviiivvvvkkvilvi',
+   '.vllvkkvvkkivilikivi',
+   'ilviivlvillikvvviivi',
+   '..iiivkkiiivliiiivik',
+   '....iiiiiikvvikkvil.',
+   '.....krbiikkkiviik..',
+   '....bgrbirikkkii....',
+   '....r.brk...kk......'
+ ];
+ const head=[
+   '.....lppplv......',
+   '...ilppvvllv.....',
+   '.vipllvviivli....',
+   'vllvvkiggggii....',
+   '..vviifsgkkkgbb..',
+   '.lvvikkaWukigssgb',
+   'vlvivikuuikrkbbgs',
+   '.vivilvkkviiikrr.',
+   '..iivivvlvik.....',
+   '.ibriivilvi......',
+   '..bgsrvivki......',
+   '...kgsbivk.......',
+   '.....rbgi........',
+   '.......r.........'
+ ];
+ // Rémiges, couvertures, puis l'épaule. L'or dessine un second chevron
+ // dans le tiers supérieur de chaque aile.
+ const wing=[
+   '......s..............',
+   '......fg.............',
+   '...g...fsg...........',
+   '...sb..bfsb..........',
+   '...gsg..bgsgb........',
+   '.g..gsgr.vssgb.......',
+   '.sgr.ggsrvplgsgb.....',
+   '..gsbgigglvlvbgsg....',
+   'g..bsggvilpviiigsg...',
+   'gsgrbllgvilvvglplsg..',
+   '.bggglvlivvlssbvlvsb.',
+   '...gblviivsgrviglivg.',
+   '.gbglivvgbvlvbllivvg.',
+   '..bgllggiivigpvigllv.',
+   '...bsgvivvlsslvlpiivi',
+   '..bggvvvgbviivvviiiv.',
+   '...rlilviillpvvkiii..',
+   '....vvviivvviikii....',
+   '......viikii.........'
+ ];
+ const far={f:'s',s:'g',g:'b',b:'r',r:'i',p:'l',l:'v',v:'i',i:'k'};
+ const trims={r:'t',b:'t',g:'u',s:'a',f:'W'};
+ const poses=[],halos=[];
+ function canvas(ctx,n){
+   const el=typeof document==='undefined'?new ctx.canvas.constructor(n,n):document.createElement('canvas');
+   el.width=el.height=n;return el
+ }
+ function pose(ctx,frame,pet){
+   const key=frame+(pet?16:0);
+   if(poses[key])return poses[key];
+   const tile=canvas(ctx,N),c=tile.getContext('2d'),img=c.createImageData(N,N),grid=new Array(N*N);
+   const dot=(x,y,k)=>{if(k!=='.')grid[(H+y)*N+H+x]=k};
+   const stamp=(x,y,rows)=>rows.forEach((s,j)=>{for(let i=0;i<s.length;i++)dot(x+i,y+j,s[i])});
+   const phase=frame*TAU/16,up=cos(phase),lift=round(1.3*sin(phase-.65));
+   function feathers(back){
+     const beat=cos(phase-.16),fold=Math.max(0,-sin(phase)),amp=beat*(1-.2*fold);
+     const span=round((back?-3:1)-amp*(back?16:21)),base=back?-2:1;
+     const height=Math.max(3,abs(span-base)),direction=span<base?-1:1;
+     const width=round((back?14:21)*(1-.18*fold-.21*(1-abs(up))));
+     const reach=back?1:11*abs(beat)-5+Math.max(0,-beat)*4;
+     for(let j=0;j<=height;j++){
+       const u=j/height;
+       const row=wing[height<=4?7+round((1-u)*7):round((1-u)*(wing.length-1))];
+       const sway=round(u*(reach-fold*3)+sin(u*Math.PI)*sin(phase)*2);
+       const right=back?5+round(13*u):4;
+       for(let i=0;i<width;i++){
+         const k=row[Math.min(row.length-1,Math.floor(i*row.length/width))];
+         const x=right-width+i+sway,y=base+direction*j;
+         dot(x,y,back?(far[k]||k):pet&&j<=3?(trims[k]||k):k)
+       }
+     }
+   }
+   feathers(true);
+   stamp(-19,-1+round(sin(phase+.3)),tail);
+   stamp(-10,-3,body);
+   feathers(false);
+   stamp(2,-8,head);
+   const jewel=pet?'u':'g';
+   stamp(6,3,['.b.','b'+jewel+'b',jewel+'W'+jewel,'.'+jewel+'.','.r.']);
+   if(pet){
+     stamp(4,-8,['...g...','..sag..','.gsugs.','s.k.ki.']);
+     stamp(6,3,['.u.','uaW','tWu','.u.','.t.','.a.'])
+   }
+   for(let i=0;i<grid.length;i++){
+     const k=grid[i]||(grid[i-1]||grid[i+1]||grid[i+N]||grid[i-N]?'k':null);
+     if(!k)continue;
+     const [r,g,b]=colors[k],n=i*4;
+     img.data[n]=r;img.data[n+1]=g;img.data[n+2]=b;img.data[n+3]=255
+   }
+   c.putImageData(img,0,0);
+   return poses[key]={tile,lift}
+ }
+ function halo(ctx,pet){
+   const i=+pet;
+   if(halos[i])return halos[i];
+   const tile=canvas(ctx,56),c=tile.getContext('2d'),light=c.createRadialGradient(28,28,2,28,28,28);
+   light.addColorStop(0,pet?'#a0ffed':'#fff696');
+   light.addColorStop(.4,pet?'#42eaf082':'#ffb42996');
+   light.addColorStop(1,pet?'#23dbff00':'#ff8b1000');
+   c.fillStyle=light;c.fillRect(0,0,56,56);
+   return halos[i]=tile
+ }
+ function draw(ctx,x,y,t,{dir=0,scale=1,pet=false,reduced=false,low=false}={}){
+   const time=reduced?0:Math.max(0,t),frame=low?Math.floor(time*15)%8*2:Math.floor(time*30)%16;
+   const sprite=pose(ctx,frame,pet);
+   ctx.save();ctx.imageSmoothingEnabled=false;
+   ctx.translate(round(x),round(y));ctx.scale(cos(dir)<0?-scale:scale,scale);
+   const opacity=ctx.globalAlpha;
+   ctx.globalAlpha=opacity*(.82+.14*cos(time*6));
+   ctx.drawImage(halo(ctx,pet),-28,-28);
+   ctx.globalAlpha=opacity;
+   ctx.drawImage(sprite.tile,-H,-H+sprite.lift);
+   if(!low)for(let i=0;i<6;i++){
+     const u=(time*.85+i*.382)%1,px=round(-21+3*sin(i*10+u*5)+i*6),py=round((i%2?17:-9)-u*10);
+     const size=sin(Math.PI*u);
+     ctx.globalAlpha=opacity*size;
+     ctx.fillStyle=pet?'#73ffee':'#ffde61';
+     if(size>.75&&i%3!==2){ctx.fillRect(px-1,py,3,1);ctx.fillRect(px,py-2,1,5)}
+     ctx.fillStyle='#fffee2';ctx.fillRect(px,py,1,1)
+   }
+   ctx.restore()
+ }
+ return {draw}
+})();
+
 /* Tout le rendu se fait dans le repère du monde, sans changer l'état des combats. */
 const View=(()=>{
  const $=s=>document.getElementById(s),c=$('arena').getContext('2d',{alpha:false}),fx=[],S=Profile.data.settings;
@@ -7542,7 +7955,7 @@ const View=(()=>{
  function txt(s,x,y,col,sz=11){
    c.font='900 '+sz+'px Nunito, sans-serif';c.textAlign='center';c.lineJoin='round';c.lineWidth=2.8;c.strokeStyle='#09162e';c.strokeText(s,round(x),round(y));c.fillStyle=col;c.fillText(s,round(x),round(y))
  }
- function shadow(x,y,r){c.fillStyle='#19213758';c.beginPath();c.ellipse(x,y-1,r,r*.37,0,0,TAU);c.fill()}
+ function shadow(x,y,r,ctx=c){ctx.fillStyle='#19213758';ctx.beginPath();ctx.ellipse(x,y-1,r,r*.37,0,0,TAU);ctx.fill()}
  function flash(text,sec=1.35){lastText=text;lastTime=performance.now()+sec*1000;$('notice').textContent=text;$('notice').style.opacity=1}
  function burst(x,y,col,n=10){
    if(S.reduced)n=3;
@@ -7738,6 +8151,8 @@ const View=(()=>{
      if(!S.reduced)burst(x,y,Loot.colors[v.tier],k==='gearDrop'?5+v.tier*2:8)
    }else if(k==='pickup')chain={t:0,value:v+(chain&&chain.t<.38?chain.value:0)};
    else if(k==='magnet')pulse={t:0,radius:v};
+   else if(k==='contract'&&v===0){burst(x,y-16,'#87ffe6',12)}
+   else if(k==='raven'){burst(x,y-20,'#ffd366',22);pop(v+' / 2','#ffec93')}
    else if(k==='chest'){burst(x,y,'#ffdc62',26);pop('+10','#fff295');flash('Coffre · +10 fragments'+(b?' · +'+b+' PV':''),1.75)}
    else if(k==='damage'){
      let col=({echo:'#69fff7',hit:'#fff9cf',zap:'#ffea55',wave:'#ffbf52'})[b]||'#fff';
@@ -8011,9 +8426,12 @@ const View=(()=>{
  }
  function chest(x,y,used,t){
    if(x<cam.x-32||y<cam.y-36||x>cam.x+cam.w+32||y>cam.y+cam.h+55)return;
+   drawChest(c,x,y,used,t)
+ }
+ function drawChest(c,x,y,used,t){
    c.save();c.translate(x,y);
    const rect=(x,y,w,h,tone)=>{c.fillStyle=tone;c.fillRect(x,y,w,h)};
-   shadow(0,1,16);
+   shadow(0,1,16,c);
    if(!used){
      const glow=c.createRadialGradient(0,-11,0,0,-11,29);
      glow.addColorStop(0,'#ffd265a8');glow.addColorStop(1,'#ffb32000');
@@ -8111,6 +8529,15 @@ const View=(()=>{
    // La distance reste du même côté du trajet en passant par l'horizontale.
    if(d>75)txt(Math.ceil(d/10)+' m',px-25*sin(a),py+20*cos(a)+4,'#fff4b6',11)
  }
+ let petX=null,petY;
+ function companion(r,t,dt){
+   if(r.practice||Profile.data.companion!=='on'){petX=null;return}
+   const x=r.x-29*cos(r.dir),y=r.y-49-5*sin(r.dir);
+   if(petX===null||S.reduced||Math.hypot(petX-x,petY-y)>95){petX=x;petY=y}
+   const k=1-Math.exp(-7*dt);
+   petX+=(x-petX)*k;petY+=(y-petY)*k;
+   Raven.draw(c,petX,petY+2*sin(3*t),t,{dir:r.dir,scale:.7,pet:true,low:S.low,reduced:S.reduced})
+ }
  function draw(r,dt){
    follow(r,dt);
    const t=S.reduced?3:r.time;
@@ -8119,6 +8546,15 @@ const View=(()=>{
    Terrain.draw(c,r,cam);Monuments.draw(c,r,cam,t);
    destination(r,t);
    const heading=r.travel?pathlight(r,t):0;
+   const bird=Contracts.bird(r);
+   if(bird){
+     const {x,y,dir}=bird;
+     shadow(x,y,14);
+     c.save();c.translate(x,y);c.scale(1,.52);
+     circle(0,0,26,'#ffc03520','#ffdf77b3',1.8);
+     c.restore();
+     Raven.draw(c,x,y-20,t,{dir,low:S.low,reduced:S.reduced})
+   }
    const loot=r.practice?[]:World.chests(r);
    for(let i=0;i<loot.length;i++)chest(loot[i].x,loot[i].y,r.found&(1<<i),t);
    if(w>h){
@@ -8188,6 +8624,7 @@ const View=(()=>{
        if(a.type==='boss'&&a.state==='rest')circle(x-cos(a.face)*20,y-sin(a.face)*18-21,6+sin(r.time*12),'#ffe464b8','#fffbcf',2)
      }
    }
+   companion(r,t,dt);
    if(r.stars)for(const p of r.stars)comet(c,p,t,r.stats.blade);
    for(let b of r.bullets){circle(b.x,b.y-4,6,'#8e35e0','#341249');circle(b.x,b.y-5,4,'#e198fe');circle(b.x,b.y-6,2,'#fffada')}
    for(let i=fx.length-1;i>=0;i--){
@@ -8239,7 +8676,7 @@ const View=(()=>{
    let a=$('avatar').getContext('2d');a.clearRect(0,0,32,32);a.save();a.scale(1.31,1.31);
    Sprites.hero(a,12,r.stars?37:34,0,{dir:PI/2,hero:r.loadout.hero,blue:Profile.data.blue,blade:r.stats.blade,attack:-1});a.restore()
  }
- return {draw,layout,comet,embers,flash,cue,avatar,stone,cam,get nav(){return nav},set nav(p){nav=p},clear(){ready=false;nav=null;chain=pulse=null;fx.length=0;shake=0;$('notice').textContent='';lastText=''}}
+ return {draw,drawChest,layout,comet,embers,flash,cue,avatar,stone,cam,get nav(){return nav},set nav(p){nav=p},clear(){petX=null;ready=false;nav=null;chain=pulse=null;fx.length=0;shake=0;$('notice').textContent='';lastText=''}}
 })();
 
 /* Même lecture des pièces au sanctuaire et en expédition. Les commandes de
@@ -8490,6 +8927,7 @@ const Armory=({$,data,panel,icon,btn,hint,row,art,tone,quality,properties,mode})
 const UI=(()=>{
  const $=s=>document.getElementById(s),data=Profile.data,prefs=data.settings;
  const paths={
+ scroll:'<path fill="currentColor" fill-opacity=".12" d="M5 3h14c3 0 3 5 1 5h-3v10q0 3-3 3H5q-3 0-3-5h11q0 5 3 4M5 16V6q0-3 3-3m9 5V6q0-3 2-3M8 8h6m-6 4h4"/>',
  bag:'<path d="M8 6V4q0-2 2-2h4q2 0 2 2v2"/><rect x="3" y="6" width="18" height="15" rx="3" fill="currentColor" fill-opacity=".12"/><path d="M4 10q8 6 16 0M8 18h8"/><path d="m12 10 2 3-2 3-2-3Z" fill="#ffe090"/>',
  compass:'<circle cx="12" cy="12" r="10"/><path fill="currentColor" fill-opacity=".4" d="m18 6-4 8-8 4 4-8Z"/><path fill="currentColor" d="m18 6-4 8-4-4Z"/>',
  skull:'<path d="M7 16Q2 15 3 10q0-8 9-8t9 8q1 5-4 6v5H7ZM10 18v3m4-3v3"/><circle cx="8" cy="11" r="2"/><circle cx="16" cy="11" r="2"/>',
@@ -8600,7 +9038,9 @@ const UI=(()=>{
    const win=r.stage==='won',dur=Math.floor(r.time),{area,xp,extra,loot,level,prev,fresh}=prize,s=RPG.sectors[area];
    const gained=[...prize.finds,...loot].map(id=>RPG.find(data,id)).filter(Boolean);
    panel('result',s.name+' · '+Math.floor(dur/60)+' min '+String(dur%60).padStart(2,'0')+' s',win?(area===RPG.sectors.length-1?'Vesper libérée':'Gardien vaincu'):'Retour au sanctuaire',
-    '<div class="figures"><i>'+icon('gem')+' +'+(Shards.total(r)+extra)+' fragments</i><i>'+icon('sword')+r.kills+' vaincus</i><i>+'+xp+' XP</i></div>'+
+    '<div class="figures"><i>'+icon('gem')+' +'+(Shards.total(r)+prize.contracts+extra)+' fragments</i><i>'+icon('sword')+r.kills+' vaincus</i><i>+'+xp+' XP</i></div>'+
+    hint('Contrats · '+Contracts.count(r)+' / 3 · +'+prize.contracts+' fragments inclus')+
+    (prize.familiar?'<div class="familiar"><canvas id="newPet" width="56" height="56" aria-hidden="true"></canvas><div><strong>Corvin débloqué !</strong><div>Il t’accompagnera dès ta prochaine expédition.</div></div></div>':'')+
     (prize.collected?hint('Dont '+prize.collected+(prize.collected===1?' fragment issu des cristaux':' fragments issus des cristaux')):'')+
     (level>prev?'<h3>'+nameOf(r)+' atteint le niveau '+level+'</h3>':'')+
     (win?p('<em>'+s.end+'</em>'):hint('Tu conserves ton expérience et le butin ramassé. Après la troisième frappe, esquive pour faire apparaître ton double.'))+
@@ -8611,7 +9051,8 @@ const UI=(()=>{
     (prize.scrap?hint('Sac plein · +'+prize.scrap+' fragments issus du surplus recyclé.'):'')+
     (fresh&&area+1<RPG.sectors.length?p('Nouvelle destination · '+RPG.sectors[area+1].name):'')+
     row(btn('port','Sanctuaire'),btn('map','Campagne'),btn('new',fresh&&area+1<RPG.sectors.length?'Poursuivre':'Rejouer',true))+
-    (Profile.available?'':hint('Sauvegarde locale indisponible. Exporte ta partie dans les réglages.')))
+    (Profile.available?'':hint('Sauvegarde locale indisponible. Exporte ta partie dans les réglages.')));
+   if(prize.familiar)Raven.draw($('newPet').getContext('2d'),28,28,.2,{pet:true})
  }
  function map(){
    const i=data.sector,site=RPG.sectors[i];
@@ -8840,9 +9281,43 @@ const UI=(()=>{
    ])+hint('Les deux sorts doublent la portée de l’aimant pendant 1,5 s.')+nextRun()+row(btn('port','Sanctuaire'),btn('play',data.run?'Reprendre':'Jouer',true)),'port',true);
    if(data.rank<4)$('dialog').querySelector('[data-do="nova"]').disabled=true
  }
+ function contracts(from='home'){
+   const r=data.run||Contracts.begin({loadout:{hero:data.hero},found:0});
+   const n=Contracts.count(r),locked=data.companion==='locked',on=data.companion==='on';
+   const quest=Contracts.list(r).map(({name,desc,value,goal,bonus},i)=>{
+     const done=value>=goal,guideTo=r.travel&&!done&&(i===1?'trackChest':i===2&&Contracts.anchor(r)?'trackBird':'');
+     const bars=Array.from({length:goal},(_,j)=>'<i class="'+(j<value?'lit':'')+'"></i>').join('');
+     const target=guideTo&&(i===1?World.chests(r)[Contracts.nearestChest(r)]:Contracts.anchor(r));
+     const action=target?'<button data-do="'+guideTo+'">'+icon('compass')+(i===1?'Rejoindre le coffre':'Rejoindre le corbeau')+'<span>· '+Math.ceil(Voyage.dist(r,target)/10)+'&nbsp;m</span></button>':'';
+     return '<section class="quest'+(done?' fulfilled':'')+'">'+
+       '<canvas id="quest'+i+'" width="56" height="56" aria-hidden="true"></canvas>'+
+       '<div class="qHead"><strong>'+name+'</strong><span>+'+bonus+icon('gem')+'</span></div>'+
+       '<div class="qText">'+desc+'</div><div class="qBar">'+bars+'<b>'+(done?'✓ ': '')+value+' / '+goal+'</b></div>'+action+'</section>'
+   }).join('');
+   const pet=locked?(n===3?'Il te rejoindra à la fin de cette expédition.':'Accomplis les 3 contrats en une expédition pour débloquer ce familier.'):'Familier décoratif · '+(on?'Il vole à tes côtés.':'Il reste au sanctuaire.');
+   const info=r.travel&&n<3?'Le stick interrompt le guidage.':'Les primes sont versées même en cas de défaite.';
+   panel('contracts',data.run?'Expédition en cours':'Prochaine expédition','Contrats de Vesper',
+     '<div class="qSummary"><span>'+n+' / 3 contrats</span><span>'+icon('gem')+Contracts.reward(r)+' / 30 fragments</span></div>'+
+     '<div class="questList">'+quest+'</div>'+
+     '<div class="familiar"><canvas id="corvin" width="56" height="56" aria-hidden="true"></canvas><div><strong>Corvin'+(locked&&n===3?' · Débloqué !':'')+'</strong><div>'+pet+'</div></div>'+
+     (locked?'':'<button class="minor" data-do="companion">'+(on?'Masquer':'Afficher')+'</button>')+'</div>'+
+     hint(info)+row(btn(from==='home'?'play':'resume',data.run?'Reprendre':'Jouer',true)),from,true);
+   const hero=$('quest0').getContext('2d'),chest=$('quest1').getContext('2d');
+   Sprites.hero(hero,26,47,.3,{hero:r.loadout.hero??0,blue:data.blue,blade:r.stats?.blade||RPG.stats(RPG.snapshot(data)).blade,dir:1.55,attack:-1});
+   chest.scale(1.5,1.5);View.drawChest(chest,19,29,false,0);
+   animateContracts(0)
+ }
+ function animateContracts(t){
+   for(const id of ['quest2','corvin']){
+     const c=$(id).getContext('2d');
+     c.clearRect(0,0,56,56);
+     Raven.draw(c,28,29,t+(id==='corvin'?.17:0),{pet:id==='corvin',low:prefs.low,reduced:prefs.reduced,scale:1.14})
+   }
+ }
  function atlas(fromPause=false,r=data.run){
    const where=Voyage.name(r),s=RPG.sectors[r.loadout.area];
-   const chestHint=r.travel?'Touche un coffre pour y aller. Déplace le stick pour reprendre la main.':'Élimine les hordes pour ouvrir la route du prochain lieu.';
+   const raven=Contracts.anchor(r);
+   const chestHint=r.travel?(raven?'Touche le corbeau ou un coffre pour le rejoindre.':'Touche un coffre pour y aller. Déplace le stick pour reprendre la main.'):'Élimine les hordes pour ouvrir la route du prochain lieu.';
    const ground=(r.ground||[]).filter(Loot.waiting).sort((a,b)=>Voyage.dist(r,a)-Voyage.dist(r,b));
    const trail=ground.map(q=>{
      const o=q.item,walk=Loot.target(r,o.id);
@@ -8858,10 +9333,10 @@ const UI=(()=>{
       (trail?'<h3>Équipement au sol</h3>'+hint(r.travel?'Touche une pièce pour marcher jusqu’à elle.':'Approche-toi des étoiles de couleur pour récupérer les pièces.')+'<div class="trailLoot">'+trail+'</div>':''),
       fromPause?'pause-panel':'resume',true);
    Atlas.draw($('bigAtlas'),r,false,View.cam);
-   if(r.travel)World.chests(r).forEach(({x,y},i)=>{
+   if(r.travel)[...World.chests(r),...(raven?[raven]:[])].forEach(({x,y},i)=>{
      if(r.found&(1<<i))return;
-     const b=document.createElement('button');b.dataset.do='treasure'+i;b.className='pin';
-     b.style.left=(x/World.W*100)+'%';b.style.top=(y/World.H*100)+'%';b.setAttribute('aria-label','Rejoindre le coffre '+(i+1));
+     const b=document.createElement('button');b.dataset.do=i===6?'trackBird':'treasure'+i;b.className='pin';
+     b.style.left=(x/World.W*100)+'%';b.style.top=(y/World.H*100)+'%';b.setAttribute('aria-label',i===6?'Rejoindre le corbeau doré':'Rejoindre le coffre '+(i+1));
      $('bigAtlas').parentNode.appendChild(b)
    })
  }
@@ -8878,9 +9353,10 @@ const UI=(()=>{
        row(btn('duel','Changer de héros'),btn('home','Quitter le duel')),'resume');
      return
    }
+   const balance=Shards.total(r)+Contracts.reward(r);
    panel('pause',Voyage.name(r)+' · '+r.room+' / 5','Pause',
-     (r.powers.length?p(listPowers(r)):'')+hint(nameOf(r)+' · '+r.hp+' / '+r.maxHP+' PV · '+Shards.total(r)+(Shards.total(r)>1?' fragments gagnés':' fragment gagné'))+
-     row(btn('resume','Reprendre',true),btn('finds','Butin · '+(r.finds?.length||0)),btn('atlas','Carte'),btn('help','Guide'),btn('settings','Réglages'))+
+     (r.powers.length?p(listPowers(r)):'')+hint(nameOf(r)+' · '+r.hp+' / '+r.maxHP+' PV · '+balance+(balance>1?' fragments gagnés':' fragment gagné'))+
+     row(btn('resume','Reprendre',true),btn('finds','Butin · '+(r.finds?.length||0)),btn('atlas','Carte'),btn('contracts','Contrats · '+Contracts.count(r)+'/3'),btn('help','Guide'),btn('settings','Réglages'))+
      row(btn('home','Sauver et quitter'),r.completed?(Loot.waiting(Loot.guardian(r))?btn('depart','Terminer sans le butin'):''):btn('leave','Abandonner'))+(Profile.available?'':hint('Stockage local indisponible. Exporte ta partie avant de fermer.')),'resume')
  }
  let origin='home',folio=0,scene=null;
@@ -8932,19 +9408,20 @@ const UI=(()=>{
      '<div class="block"><h3>6. Choisis en chemin</h3>Après les lieux 2 et 4, touche le pouvoir affiché pour en choisir un autre. Avant le lieu 3, tu peux aussi remplacer le soin par le défi de l’Autel du sang. Sans intervention, les choix affichés s’appliquent à l’arrivée.</div>'+
      '<div class="block"><h3>7. Change de héros</h3>Touche le portrait en haut à gauche de l’accueil. L’Écho de Néri frappe plus fort. Celui d’Orin bloque aussi un coup pendant 1,2 s, toutes les 3,6 s. Lyra tire trois étoiles au troisième coup. Les bonus de lame améliorent ses tirs. Essaie les trois héros en duel dans Campagne.</div>'+
      '<div class="block"><h3>8. Suis les lueurs</h3>La couleur et les losanges indiquent la rareté des pièces. Entre dans le rayon de ton Aimant d’âme pour les attirer. Entre deux lieux, ouvre la carte et touche une pièce pour la rejoindre. Le bilan ne conserve que le butin ramassé.</div>'+
-     hint('Clavier · ZQSD, WASD ou flèches pour marcher. J pour frapper, Espace pour esquiver, K pour le sort, B pour le butin, M pour la carte, G pour le guidage, P pour le pouvoir, R pour la voie, Échap pour la pause.')+
+     '<div class="block"><h3>9. Remplis les contrats</h3>Touche le parchemin en haut de l’écran ou ouvre Contrats depuis le menu Pause. Entre les combats, tu peux rejoindre un coffre ou un corbeau doré. Termine les trois contrats en une expédition pour débloquer Corvin. Il volera à tes côtés dès le prochain départ.</div>'+
+     hint('Clavier · ZQSD, WASD ou flèches pour marcher. J pour frapper, Espace pour esquiver, K pour le sort, B pour le butin, C pour les contrats, M pour la carte, G pour le guidage, P pour le pouvoir, R pour la voie, Échap pour la pause.')+
      row(btn('book','Bestiaire'),btn('odds','Rareté du butin'),...(returnTo==='home'?[btn('compareDemo','Comparer deux pièces')]:[]),btn('back','Compris',true)),returnTo)
  }
  function settings(returnTo){
    const check=(k,s)=>'<label class="setting">'+s+'<input type="checkbox" data-pref="'+k+'" '+(prefs[k]?'checked':'')+'></label>';
    const range=(k,s)=>'<label class="setting">'+s+'<input type="range" min="0" max="1" step=".05" data-pref="'+k+'" value="'+prefs[k]+'"></label>';
-   panel('settings','Yunz  ·  0.6.3','Réglages',check('muted','Couper le son')+range('music','Musique')+range('effects','Effets sonores')+range('ambient','Ambiance')+check('aim','Visée assistée')+check('left','Commandes gaucher')+check('reduced','Réduire les mouvements')+check('large','Texte agrandi')+check('low','Limiter à 30 images/s')+('vibrate' in navigator?check('vibe','Vibrations'):'')+
+   panel('settings','Yunz  ·  0.7.0','Réglages',check('muted','Couper le son')+range('music','Musique')+range('effects','Effets sonores')+range('ambient','Ambiance')+check('aim','Visée assistée')+check('left','Commandes gaucher')+check('reduced','Réduire les mouvements')+check('large','Texte agrandi')+check('low','Limiter à 30 images/s')+('vibrate' in navigator?check('vibe','Vibrations'):'')+
    hint(Profile.available?'Sauvegarde automatique dans ce navigateur.':'Stockage indisponible ou autre onglet actif. Exporte ta sauvegarde.')+
    row(btn('export','Exporter'),btn('import','Importer'))+row(btn('back','Terminé',true)),returnTo)
  }
- function leave(){panel('leave','Expédition','Quitter la partie ?',p('Tu garderas les '+Shards.total(data.run)+' fragments et les pièces déjà ramassées. Les pouvoirs temporaires seront perdus.')+row(btn('resume','Continuer',true),btn('abandon','Abandonner')),'pause-panel')}
+ function leave(){panel('leave','Expédition','Quitter la partie ?',p('Tu garderas les '+(Shards.total(data.run)+Contracts.reward(data.run))+' fragments et les pièces déjà ramassées. Les pouvoirs temporaires seront perdus.')+row(btn('resume','Continuer',true),btn('abandon','Abandonner')),'pause-panel')}
  function confirmImport(){prev=back;panel('confirm','Sauvegarde','Restaurer la partie ?',p('Le fichier remplacera ta progression actuelle sur cet appareil.')+row(btn('accept','Restaurer',true),btn('cancel','Annuler')),'cancel')}
- return {...armory,lyra,animateLyra,depart,showDrop,bulk,odds,home,port,heroes,duel,duelResult,clock,magnet,recycle,map,atlas,spells,icon,help,bestiary,animateBook,settings,toast,hide,reward,result,pause,leave,sound,confirmImport,get mode(){return mode},get back(){return back},get prev(){return prev}}
+ return {...armory,contracts,animateContracts,lyra,animateLyra,depart,showDrop,bulk,odds,home,port,heroes,duel,duelResult,clock,magnet,recycle,map,atlas,spells,icon,help,bestiary,animateBook,settings,toast,hide,reward,result,pause,leave,sound,confirmImport,get mode(){return mode},get back(){return back},get prev(){return prev}}
 })();
 
 /* Adaptateurs du navigateur. Les entrées sont lues une fois par pas du jeu. */
@@ -8968,7 +9445,7 @@ const UI=(()=>{
  function stop(){active=false;release();acc=0}
  function restoreGuide(){
    if(run.guide===undefined){View.nav=null;return}
-   if(run.guide>=15){View.nav=World.guide(run,run.guide);return}
+   if(run.guide===6||run.guide>=15){View.nav=World.guide(run,run.guide);return}
    if(!run.travel){View.nav=null;return}
    const chest=run.guide===-1?null:run.guide;
    if(!View.nav||View.nav.chest!==chest)View.nav=World.guide(run,chest)
@@ -9019,9 +9496,13 @@ const UI=(()=>{
    if(run!==data.run)return;stop();if(giveUp)run.stage='lost';
    const prize=RPG.finish(data,run);
    Profile.save();Sound.scene(run.stage==='won'?'win':'lose');
-   if(giveUp)home();else{
+   if(prize.familiar)Sound.sfx('familiar');
+   if(giveUp){
+     home();
+     if(prize.familiar)UI.toast('Corvin t’accompagnera dès la prochaine expédition.')
+   }else{
      lastResult=prize;UI.result(run,prize);
-     if(prize.prev<prize.level)Sound.sfx('level');else if(prize.loot.length)Sound.sfx('chest')
+     if(!prize.familiar){if(prize.prev<prize.level)Sound.sfx('level');else if(prize.loot.length)Sound.sfx('chest')}
    }
  }
  function choose(id){
@@ -9106,6 +9587,25 @@ const UI=(()=>{
      case 'book':UI.bestiary();break;
      case 'guide':UI.help();break;
      case 'map':UI.map();break;
+     case 'contracts':{
+       if(run?.practice)break;
+       const back=active?'resume':UI.mode==='pause'?'pause-panel':'home';
+       if(active){stop();Sound.scene('quiet');Profile.save()}
+       UI.contracts(back);break}
+     case 'companion':
+       if(UI.mode==='contracts'&&data.companion!=='locked'){
+         data.companion=data.companion==='on'?'off':'on';
+         if(data.companion==='on')Sound.sfx('raven');
+         Profile.save();UI.contracts(UI.back)
+       }
+       break;
+     case 'trackBird':case 'trackChest':{
+       const r=data.run;
+       if(!r?.travel||!['atlas','contracts'].includes(UI.mode))break;
+       const id=key==='trackBird'?(Contracts.anchor(r)?6:null):Contracts.nearestChest(r);
+       if(id===null)break;
+       if(!run)play();
+       guide(id);resume();View.flash((id===6?'Corbeau':'Coffre')+' · Stick pour annuler');break}
      case 'atlas':{
        if(!run||run.practice||run.stage!=='combat')return;
        const fromPause=UI.mode==='pause';if(active){stop();Sound.scene('quiet');Profile.save()}
@@ -9201,6 +9701,9 @@ const UI=(()=>{
  document.addEventListener('contextmenu',e=>e.preventDefault());
  document.addEventListener('keydown',e=>{
    if(e.altKey||e.ctrlKey||e.metaKey)return;
+   if(e.code==='KeyC'&&!e.repeat&&(UI.mode==='contracts'||run&&!run.practice&&(active||UI.mode==='pause'))){
+     e.preventDefault();command(UI.mode==='contracts'?'back':'contracts');return
+   }
    if(e.code==='KeyB'&&!e.repeat&&run&&!run.practice&&(active||UI.mode==='finds'||UI.mode==='found')){
      e.preventDefault();command(active?'finds':'resume');return
    }
@@ -9252,7 +9755,7 @@ const UI=(()=>{
    const a={x:jx+down('KeyD','ArrowRight')-down('KeyA','KeyQ','ArrowLeft'),y:jy+down('KeyS','ArrowDown')-down('KeyW','KeyZ','ArrowUp'),
     attack:tap||keys.has('KeyJ')||[...pointers.values()].includes('attack'),dash,wave,aim:sets.aim};
    if(View.nav){
-     if(View.nav.gear&&run.guide!==View.nav.gear)View.nav=null;
+     if((View.nav.gear&&run.guide!==View.nav.gear)||(View.nav.raven&&run.guide!==6))View.nav=null;
      else if((!run.travel&&!run.completed)||Math.hypot(a.x,a.y)>.12)guide();
      else{
        let p=World.aim(View.nav,run),d=Voyage.dist(run,p);
@@ -9281,6 +9784,16 @@ const UI=(()=>{
    }
    if(tag==='arrive'){
      View.nav=null;View.flash(b?'Pouvoir · '+b:Voyage.name(run));music();Profile.save()
+   }
+   if(tag==='raven'){
+     if(View.nav?.raven)View.nav=null;
+     Sound.sfx('raven');View.flash('Corbeau doré · '+n+' / 2');saveFind=true
+   }
+   if(tag==='contract'){
+     const task=Contracts.list(run)[n];
+     Sound.sfx('contract');
+     View.flash(task.name+' · +'+task.bonus+' fragments',1.85);
+     saveFind=true
    }
    if(tag==='chest'){
      if(View.nav?.chest===n)View.nav=null;
@@ -9321,8 +9834,9 @@ const UI=(()=>{
    $('advance').classList.toggle('guided',guided);
    const target=View.nav||(atEnd?prize:World.goal(r));
    setText('walkDistance',Math.ceil(Voyage.dist(r,target)/10)+' m');
-   setText('walkLabel',guided?(View.nav.gear?'Butin · Arrêter':View.nav.chest!=null?'Coffre · Arrêter':'Arrêter'):atEnd?'Rejoindre le butin':'Rejoindre')
+   setText('walkLabel',guided?(View.nav.raven?'Corbeau · Arrêter':View.nav.gear?'Butin · Arrêter':View.nav.chest!=null?'Coffre · Arrêter':'Arrêter'):atEnd?'Rejoindre le butin':'Rejoindre')
  }
+ let lastBonus=-1;
  function sync(){
    const r=run;
    const amount=r.finds?.length||0;
@@ -9338,7 +9852,17 @@ const UI=(()=>{
    if(r.completed&&!r.practice){
      $('boss').hidden=true;$('progress').hidden=false;setText('where','Gardien vaincu')
    }
-   setText('hpText',r.hp+' / '+r.maxHP+' PV');$('hp').style.width=r.hp/r.maxHP*100+'%';if(r.practice)setText('duelClock',UI.clock(r.time));else setText('cash',Shards.total(r));
+   setText('hpText',r.hp+' / '+r.maxHP+' PV');$('hp').style.width=r.hp/r.maxHP*100+'%';if(r.practice)setText('duelClock',UI.clock(r.time));else{
+     const bonus=Contracts.reward(r);
+     setText('cash',Shards.total(r)+bonus);
+     if(lastBonus!==bonus){
+       lastBonus=bonus;
+       const n=Contracts.count(r);
+       setText('met',n+'/3');
+       $('progress').setAttribute('aria-label','Contrats de Vesper · '+n+' sur 3');
+       $('contractsHud').classList.toggle('allDone',n===3)
+     }
+   }
    if(r.room===5)$('boss').querySelector('.bar div').style.width=(r.enemies.length?r.enemies[0].hp/r.enemies[0].max*100:r.wave?0:100)+'%';
    updateSkill('roll',r.cd,r.travel?.56:r.stats.dash);updateSkill('cast',r.wd,Voyage.cooldown(r));
    travelHud(r);
@@ -9378,6 +9902,10 @@ const UI=(()=>{
      if(!sets.low||now-drawAt>=31||!active){
        sync();View.draw(run,Math.min(.08,(now-drawAt)/1000));drawAt=now
      }
+   }else if(UI.mode==='contracts'){
+     if(!sets.reduced&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&now-drawAt>(sets.low?65:33)){
+       UI.animateContracts(now/1000);drawAt=now
+     }
    }else if(UI.mode==='lyra'){
      if(!sets.reduced&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&now-drawAt>(sets.low?65:33)){
        UI.animateLyra(now/1000);drawAt=now
@@ -9397,6 +9925,7 @@ const UI=(()=>{
  $('full').hidden=!document.fullscreenEnabled;
  if(data.run&&!Voyage.valid(data.run)){data.run=null;UI.toast('La progression du sanctuaire a été conservée.')}
  UI.sound();UI.home();View.layout();
+ if(location.hash==='#contrats')UI.contracts();
  if(location.hash==='#lyra')UI.lyra();
  if(location.hash==='#duel')UI.duel();
  if(location.hash==='#butin')UI.odds(2,'home');

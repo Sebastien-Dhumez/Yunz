@@ -1,11 +1,11 @@
-# Yunz 0.6.3 · Les Cendres de Vesper
+# Yunz 0.7.0 · Les Cendres de Vesper
 
 ## Première partie
 
 Ouvrir `dist/index.html` dans un navigateur moderne, ou jouer depuis le site sur téléphone. Tous les décors, les personnages, la police et la bande-son sont intégrés au document. Le premier geste lance l’audio si le navigateur l’autorise. Après le chargement, l’expédition fonctionne sans requête réseau. Pour une ouverture à froid sans réseau, conserver le fichier HTML et l’ouvrir dans un navigateur qui exécute les fichiers locaux.
 
 - Diriger le héros avec le stick. Maintenir le bouton rouge pour les frappes de Néri et d’Orin ou le bouton turquoise à l’étoile pour les tirs de Lyra. Le bouton violet sert à esquiver et le bouton orange à lancer le sort.
-- Au clavier, utiliser les flèches, ZQSD ou WASD, puis J pour attaquer, Espace pour esquiver, K pour le sort et M pour la carte. Échap ouvre la pause.
+- Au clavier, utiliser les flèches, ZQSD ou WASD, puis J pour attaquer, Espace pour esquiver, K pour le sort, M pour la carte et C pour les contrats. Échap ouvre la pause.
 - Esquiver dans les 1,2 seconde après une attaque pour laisser un double à l’emplacement de départ. Le troisième coup est le plus puissant. Une esquive parfaite renforce l’Écho. Attaquer le gardien de deux côtés avec le héros et son Écho pour l’étourdir.
 - Le bouton Grimoire ouvre le guide et le bestiaire animé. En pleine expédition, les mêmes pages sont accessibles via Pause puis Guide.
 
@@ -24,6 +24,24 @@ Ajouter `#lyra` à l’adresse au lancement pour ouvrir sa fiche. On peut l’es
 Maintenir **l’étoile turquoise** ou **J**. Au troisième tir, Lyra lance trois étoiles à la fois. Avec l’assistance, les deux étoiles latérales cherchent d’autres cibles. À défaut, elles partent en éventail. Chaque ennemi ne peut subir qu’un impact par salve. Esquiver juste après ce tir pour que l’Écho répète la salve.
 
 Les bonus de dégâts de lame et de vitesse de frappe renforcent les tirs. **Lame sépulcrale** porte le troisième tir et son Écho à 23,8 m. Brasier et Nova funèbre restent des sorts distincts.
+
+## Les Contrats de Vesper
+
+Sur chacune des quatre cartes, trois contrats facultatifs démarrent automatiquement à chaque expédition. Consulter **Accueil → Contrats** ou ajouter `#contrats` à l’adresse au lancement. En partie, toucher le parchemin près du nom du lieu, ouvrir **Pause → Contrats** ou appuyer sur **C**.
+
+| Contrat | Objectif en une expédition | Prime |
+| --- | --- | ---: |
+| Maîtrise du héros | Réussir le défi propre à son héros | 12 fragments |
+| Coffres | Ouvrir 2 coffres | 8 fragments |
+| Corbeaux dorés | S’approcher de 2 corbeaux dorés | 10 fragments |
+
+- **Néri** doit infliger 4 impacts avec son Écho.
+- **Orin** doit réussir 2 blocages ou esquives parfaites au total. Un de chaque suffit.
+- **Lyra** doit réussir 2 salves du troisième tir. Chacune doit toucher au moins 2 adversaires différents. Les salves de son Écho comptent aussi.
+
+Un corbeau doré apparaît sur chaque trajet entre deux lieux jusqu’à la deuxième rencontre. Pendant le trajet, ouvrir **Contrats** pour se faire guider vers le corbeau ou le coffre fermé le plus proche. Bouger le stick pour reprendre la main.
+
+Chaque contrat réussi rapporte sa prime une seule fois au bilan, même en cas de défaite. Les duels ne rapportent aucune prime. Réussir les trois au cours de la même expédition rapporte **30 fragments** et débloque définitivement **Corvin**. Ce familier suit le héros sans modifier ses capacités. On peut l’activer ou le désactiver dans **Contrats**.
 
 ## Comparer deux pièces
 
@@ -101,7 +119,7 @@ Le reliquaire s’ouvre après la première salle. Il recueille un fragment par 
 
 ## Sauvegarde
 
-La progression est locale à chaque navigateur et adresse. Pour changer d’appareil ou passer du fichier HTML au site, choisir **Réglages → Exporter** dans la version de départ, puis **Réglages → Importer** dans la nouvelle. Vérifier le fichier avant de confirmer le remplacement. Les sauvegardes des versions 0.1 à 0.6.2 restent utilisables. Les étoiles de Lyra en vol poursuivent leur trajectoire à la reprise sans toucher une seconde fois les mêmes adversaires. Les équipements déjà ramassés dans une partie en cours restent dans le sac. Un combat suspendu conserve ses vagues. Les nouvelles hordes arrivent au lieu suivant. La reprise conserve aussi les cristaux et les équipements au sol ou en vol et les cartes déjà tirées, même depuis un ancien écran de choix. Les versions antérieures à la 0.6.3 ne reconnaissent pas Lyra. Certains navigateurs refusent le stockage des fichiers locaux. Utiliser alors l’export manuel avant de fermer.
+La progression est locale à chaque navigateur et adresse. Pour changer d’appareil ou passer du fichier HTML au site, choisir **Réglages → Exporter** dans la version de départ, puis **Réglages → Importer** dans la nouvelle. Vérifier le fichier avant de confirmer le remplacement. Les sauvegardes des versions 0.1 à 0.6.3 restent utilisables. Les données des contrats et de Corvin sont facultatives dans le schéma 4. Les étoiles de Lyra en vol poursuivent leur trajectoire à la reprise sans toucher une seconde fois les mêmes adversaires. Les équipements déjà ramassés dans une partie en cours restent dans le sac. Un combat suspendu conserve ses vagues. Les nouvelles hordes arrivent au lieu suivant. La reprise conserve aussi les cristaux et les équipements au sol ou en vol et les cartes déjà tirées, même depuis un ancien écran de choix. Les versions antérieures à la 0.6.3 ne reconnaissent pas Lyra. Certains navigateurs refusent le stockage des fichiers locaux. Utiliser alors l’export manuel avant de fermer.
 
 ## Déploiement automatique sur Vercel
 
@@ -125,7 +143,7 @@ Utiliser Node.js 20 ou plus récent. Aucun paquet à télécharger. Depuis la ra
 sh tools/check.sh
 ```
 
-Sous Windows, exécuter les commandes Node du script une par une, dont `node tests/lyra.cjs`, `node tests/compare.cjs`, `node tests/armory.cjs`, `node tests/loot.cjs`, `node tests/drops.cjs`, `node tests/forge.cjs`, `node tests/shards.cjs`, `node tests/transitions.cjs` et `node tests/guide.cjs`. Pour une simple reconstruction, `node tools/build.mjs` suffit. Le script historique `python3 tools/build.py` reproduit également le document. Le résultat est `dist/index.html`. Pour examiner les tailles d’écran, copier ce fichier sous le nom `tests/play.html` puis ouvrir `tests/mobile.html`. Le simulateur facultatif `tests/economie.html` est indépendant. Il ne modifie aucun profil et ne déclenche aucun achat.
+Sous Windows, exécuter les commandes Node du script une par une, dont `node tests/contracts.cjs`, `node tests/lyra.cjs`, `node tests/compare.cjs`, `node tests/armory.cjs`, `node tests/loot.cjs`, `node tests/drops.cjs`, `node tests/forge.cjs`, `node tests/shards.cjs`, `node tests/transitions.cjs` et `node tests/guide.cjs`. Pour une simple reconstruction, `node tools/build.mjs` suffit. Le script historique `python3 tools/build.py` reproduit également le document. Le résultat est `dist/index.html`. Pour examiner les tailles d’écran, copier ce fichier sous le nom `tests/play.html` puis ouvrir `tests/mobile.html`. Le simulateur facultatif `tests/economie.html` est indépendant. Il ne modifie aucun profil et ne déclenche aucun achat.
 
 - `src/world.js` décrit les lieux et les trajets. `src/terrain.js`, `src/monuments.js` et `src/atlas.js` dessinent le paysage et les cartes.
 - `src/voyage.js` gère les combats, les tirages par graine et les choix de salle à 60 pas par seconde.
@@ -134,6 +152,7 @@ Sous Windows, exécuter les commandes Node du script une par une, dont `node tes
 - `src/compare.js` calcule les écarts et les effets. `src/armory.js` et `src/armory.css` présentent le sac et les comparaisons.
 - `src/rpg.js` définit campagne, caractéristiques, butin, progression et forge.
 - `src/scenery.js`, `src/sprites.js` et `src/effects.js` dessinent en mémoire les arènes, les personnages et les effets.
+- `src/raven.js` dessine les corbeaux dorés et Corvin.
 - `src/audio.js` synthétise musique, ambiances et bruitages via Web Audio.
 - `src/main.js` traite les commandes, les écrans et le rendu. `src/ui.js` contient les menus et le bestiaire.
 - `src/profile.js` gère le reliquaire et la sauvegarde locale de schéma 4 sous la clé historique `yunz.profile.v1`, avec copie de secours.

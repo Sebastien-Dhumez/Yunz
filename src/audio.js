@@ -1,5 +1,5 @@
 /*
- * Yunz 0.6 — Les Cendres de Vesper
+ * Yunz 0.7 — Les Cendres de Vesper
  * Partition et synthèse originales, sans échantillons externes.
  * Les temps de la partition sont en croches, les hauteurs en notes MIDI.
  */
@@ -299,7 +299,7 @@ const Sound = (() => {
   }
   // Les cristaux suivent l'accord audible, en tenant compte des croches
   // déjà programmées. Les rafales progressent dans un seul arpège.
-  const minInterval={hit:.048,drop:.13,pickup:.086,magnet:.5};
+  const minInterval={hit:.048,drop:.13,pickup:.086,magnet:.5,raven:.32,contract:.35,familiar:.94};
   const arpeggio=[0,1,2,3,4,3,2,1];
   let step=0;
   function harmony(t){
@@ -356,12 +356,35 @@ const Sound = (() => {
       }
     }
   }
+  // Deux battements qui s'éloignent, suivis du tintement de la plume d'or.
+  // Le familier reprend ce geste et répond en quinte au carillon du bilan.
+  function flight(t,familiar){
+    play(effects,'hiss',t,1960,280,.124,.168,.026,0,-.18);
+    play(effects,'hiss',t+.092,2450,530,.138,.136,.028,0,.16);
+    const f=hz(familiar?76:harmony(t)[4]+12);
+    play(effects,'shiver',t+.118,f*.81,f,.143,.073,.018,.024,.19);
+    if(familiar){
+      note(effects,'choir',64,t+.169,.65,.051,-.2);
+      bell(effects,83,t+.335,.068,.62);
+    }
+  }
+  function contract(t){
+    // Laisser passer les ailes ou les notes rapides du coffre, même si
+    // la mission et la collecte sont annoncées dans le même pas de jeu.
+    const at=Math.max(t+.038,(last.raven??-1)+.264,(last.chest??-1)+.56);
+    const chord=harmony(at);
+    note(effects,'quill',chord[2],at,.34,.094,-.17);
+    note(effects,'quill',chord[4],at+.054,.31,.083,.17);
+    bell(effects,chord[5]+12,at+.124,.079,.53);
+  }
   function sfx(key,combo=1){
     if(!ac||unavailable||asleep||levels[1]<.001)return;
     const t=ac.currentTime+.006;
     const gap=t-(last[key]??-1);
     if(gap<(minInterval[key]??.075))return;
     last[key]=t;
+    if(key==='raven'||key==='familiar')return flight(t,key==='familiar');
+    if(key==='contract')return contract(t);
     if(key==='star'||key==='starEcho')return star(t,combo,key==='starEcho');
     if(key==='drop'||key==='pickup'||key==='magnet')return crystal(key,t,gap);
     if(/^gear[0-4]$/.test(key))return findGear(+key[4],t);

@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const src=f=>fs.readFileSync(path.resolve(__dirname,'../src',f+'.js'),'utf8');
 const load=vm.runInThisContext('localStorage=>{const globalThis={localStorage};'+
-  ['loot','profile','world','shards','rpg','voyage'].map(src).join('\n')+
+  ['loot','profile','world','shards','contracts','rpg','voyage'].map(src).join('\n')+
   '\nreturn {V:Voyage,G:RPG,P:Profile,L:Loot,W:World,S:Shards}}');
 const {V,G,L,W,S}=load();
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -75,7 +75,7 @@ function lose(d){
   V.step(r,idle);
   assert.equal(r.stage,'lost');
   const funds=d.shards,reward=G.finish(d,r);
-  assert.equal(d.shards,funds+S.total(r)+reward.extra);
+  assert.equal(d.shards,funds+S.total(r)+reward.extra+reward.contracts);
   const credited=clone(d);
   assert.equal(G.finish(d,r),null);
   assert.deepEqual(d,credited,'Le bilan ne crédite les objets qu’une fois');

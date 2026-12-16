@@ -19,7 +19,7 @@
  function stop(){active=false;release();acc=0}
  function restoreGuide(){
    if(run.guide===undefined){View.nav=null;return}
-   if(run.guide>=15){View.nav=World.guide(run,run.guide);return}
+   if(run.guide===6||run.guide>=15){View.nav=World.guide(run,run.guide);return}
    if(!run.travel){View.nav=null;return}
    const chest=run.guide===-1?null:run.guide;
    if(!View.nav||View.nav.chest!==chest)View.nav=World.guide(run,chest)
@@ -70,9 +70,13 @@
    if(run!==data.run)return;stop();if(giveUp)run.stage='lost';
    const prize=RPG.finish(data,run);
    Profile.save();Sound.scene(run.stage==='won'?'win':'lose');
-   if(giveUp)home();else{
+   if(prize.familiar)Sound.sfx('familiar');
+   if(giveUp){
+     home();
+     if(prize.familiar)UI.toast('Corvin t’accompagnera dès la prochaine expédition.')
+   }else{
      lastResult=prize;UI.result(run,prize);
-     if(prize.prev<prize.level)Sound.sfx('level');else if(prize.loot.length)Sound.sfx('chest')
+     if(!prize.familiar){if(prize.prev<prize.level)Sound.sfx('level');else if(prize.loot.length)Sound.sfx('chest')}
    }
  }
  function choose(id){
@@ -157,6 +161,25 @@
      case 'book':UI.bestiary();break;
      case 'guide':UI.help();break;
      case 'map':UI.map();break;
+     case 'contracts':{
+       if(run?.practice)break;
+       const back=active?'resume':UI.mode==='pause'?'pause-panel':'home';
+       if(active){stop();Sound.scene('quiet');Profile.save()}
+       UI.contracts(back);break}
+     case 'companion':
+       if(UI.mode==='contracts'&&data.companion!=='locked'){
+         data.companion=data.companion==='on'?'off':'on';
+         if(data.companion==='on')Sound.sfx('raven');
+         Profile.save();UI.contracts(UI.back)
+       }
+       break;
+     case 'trackBird':case 'trackChest':{
+       const r=data.run;
+       if(!r?.travel||!['atlas','contracts'].includes(UI.mode))break;
+       const id=key==='trackBird'?(Contracts.anchor(r)?6:null):Contracts.nearestChest(r);
+       if(id===null)break;
+       if(!run)play();
+       guide(id);resume();View.flash((id===6?'Corbeau':'Coffre')+' · Stick pour annuler');break}
      case 'atlas':{
        if(!run||run.practice||run.stage!=='combat')return;
        const fromPause=UI.mode==='pause';if(active){stop();Sound.scene('quiet');Profile.save()}
@@ -252,6 +275,9 @@
  document.addEventListener('contextmenu',e=>e.preventDefault());
  document.addEventListener('keydown',e=>{
    if(e.altKey||e.ctrlKey||e.metaKey)return;
+   if(e.code==='KeyC'&&!e.repeat&&(UI.mode==='contracts'||run&&!run.practice&&(active||UI.mode==='pause'))){
+     e.preventDefault();command(UI.mode==='contracts'?'back':'contracts');return
+   }
    if(e.code==='KeyB'&&!e.repeat&&run&&!run.practice&&(active||UI.mode==='finds'||UI.mode==='found')){
      e.preventDefault();command(active?'finds':'resume');return
    }
@@ -303,7 +329,7 @@
    const a={x:jx+down('KeyD','ArrowRight')-down('KeyA','KeyQ','ArrowLeft'),y:jy+down('KeyS','ArrowDown')-down('KeyW','KeyZ','ArrowUp'),
     attack:tap||keys.has('KeyJ')||[...pointers.values()].includes('attack'),dash,wave,aim:sets.aim};
    if(View.nav){
-     if(View.nav.gear&&run.guide!==View.nav.gear)View.nav=null;
+     if((View.nav.gear&&run.guide!==View.nav.gear)||(View.nav.raven&&run.guide!==6))View.nav=null;
      else if((!run.travel&&!run.completed)||Math.hypot(a.x,a.y)>.12)guide();
      else{
        let p=World.aim(View.nav,run),d=Voyage.dist(run,p);
@@ -332,6 +358,16 @@
    }
    if(tag==='arrive'){
      View.nav=null;View.flash(b?'Pouvoir · '+b:Voyage.name(run));music();Profile.save()
+   }
+   if(tag==='raven'){
+     if(View.nav?.raven)View.nav=null;
+     Sound.sfx('raven');View.flash('Corbeau doré · '+n+' / 2');saveFind=true
+   }
+   if(tag==='contract'){
+     const task=Contracts.list(run)[n];
+     Sound.sfx('contract');
+     View.flash(task.name+' · +'+task.bonus+' fragments',1.85);
+     saveFind=true
    }
    if(tag==='chest'){
      if(View.nav?.chest===n)View.nav=null;
@@ -372,8 +408,9 @@
    $('advance').classList.toggle('guided',guided);
    const target=View.nav||(atEnd?prize:World.goal(r));
    setText('walkDistance',Math.ceil(Voyage.dist(r,target)/10)+' m');
-   setText('walkLabel',guided?(View.nav.gear?'Butin · Arrêter':View.nav.chest!=null?'Coffre · Arrêter':'Arrêter'):atEnd?'Rejoindre le butin':'Rejoindre')
+   setText('walkLabel',guided?(View.nav.raven?'Corbeau · Arrêter':View.nav.gear?'Butin · Arrêter':View.nav.chest!=null?'Coffre · Arrêter':'Arrêter'):atEnd?'Rejoindre le butin':'Rejoindre')
  }
+ let lastBonus=-1;
  function sync(){
    const r=run;
    const amount=r.finds?.length||0;
@@ -389,7 +426,17 @@
    if(r.completed&&!r.practice){
      $('boss').hidden=true;$('progress').hidden=false;setText('where','Gardien vaincu')
    }
-   setText('hpText',r.hp+' / '+r.maxHP+' PV');$('hp').style.width=r.hp/r.maxHP*100+'%';if(r.practice)setText('duelClock',UI.clock(r.time));else setText('cash',Shards.total(r));
+   setText('hpText',r.hp+' / '+r.maxHP+' PV');$('hp').style.width=r.hp/r.maxHP*100+'%';if(r.practice)setText('duelClock',UI.clock(r.time));else{
+     const bonus=Contracts.reward(r);
+     setText('cash',Shards.total(r)+bonus);
+     if(lastBonus!==bonus){
+       lastBonus=bonus;
+       const n=Contracts.count(r);
+       setText('met',n+'/3');
+       $('progress').setAttribute('aria-label','Contrats de Vesper · '+n+' sur 3');
+       $('contractsHud').classList.toggle('allDone',n===3)
+     }
+   }
    if(r.room===5)$('boss').querySelector('.bar div').style.width=(r.enemies.length?r.enemies[0].hp/r.enemies[0].max*100:r.wave?0:100)+'%';
    updateSkill('roll',r.cd,r.travel?.56:r.stats.dash);updateSkill('cast',r.wd,Voyage.cooldown(r));
    travelHud(r);
@@ -429,6 +476,10 @@
      if(!sets.low||now-drawAt>=31||!active){
        sync();View.draw(run,Math.min(.08,(now-drawAt)/1000));drawAt=now
      }
+   }else if(UI.mode==='contracts'){
+     if(!sets.reduced&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&now-drawAt>(sets.low?65:33)){
+       UI.animateContracts(now/1000);drawAt=now
+     }
    }else if(UI.mode==='lyra'){
      if(!sets.reduced&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&now-drawAt>(sets.low?65:33)){
        UI.animateLyra(now/1000);drawAt=now
@@ -448,6 +499,7 @@
  $('full').hidden=!document.fullscreenEnabled;
  if(data.run&&!Voyage.valid(data.run)){data.run=null;UI.toast('La progression du sanctuaire a été conservée.')}
  UI.sound();UI.home();View.layout();
+ if(location.hash==='#contrats')UI.contracts();
  if(location.hash==='#lyra')UI.lyra();
  if(location.hash==='#duel')UI.duel();
  if(location.hash==='#butin')UI.odds(2,'home');

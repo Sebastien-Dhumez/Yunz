@@ -16,4 +16,4 @@ if(!count||page.includes('@@')||!page.includes('id="arena"'))throw Error('Docume
 new Script(page.match(/<script>([\s\S]*?)<\/script>/)[1],{filename:'yunz.js'});
 mkdirSync(at('dist/'),{recursive:true});
 writeFileSync(at('dist/index.html'),page);
-console.log('Yunz 0.6.3 · '+count+' ressources · '+Buffer.byteLength(page)+' octets');
+console.log('Yunz 0.7.0 · '+count+' ressources · '+Buffer.byteLength(page)+' octets');

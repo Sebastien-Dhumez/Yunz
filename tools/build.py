@@ -15,4 +15,4 @@ page=re.sub(r'@@([.\w-]+)@@',insert,(src/'index.html').read_text('utf-8'))
 page+="\n<!-- "+(root/"assets"/"Nunito-OFL.txt").read_text("utf-8").replace("--","—")+" -->\n"
 assert '@@' not in page
 (out/'index.html').write_text(page,'utf-8')
-print('Yunz 0.6.3 ·',len(page.encode('utf8')),'octets')
+print('Yunz 0.7.0 ·',len(page.encode('utf8')),'octets')

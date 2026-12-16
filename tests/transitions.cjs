@@ -3,7 +3,7 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const assert=require('node:assert/strict');
 const src=f=>fs.readFileSync(path.resolve(__dirname,'../src',f+'.js'),'utf8');
-const {V,W,S}=vm.runInThisContext('(()=>{'+['loot','world','shards','rpg','voyage'].map(src).join('\n')+
+const {V,W,S}=vm.runInThisContext('(()=>{'+['loot','world','shards','contracts','rpg','voyage'].map(src).join('\n')+
  '\nreturn {V:Voyage,W:World,S:Shards}})()');
 const clone=o=>JSON.parse(JSON.stringify(o));
 const idle={x:0,y:0,attack:false,dash:false,wave:false,aim:true};
@@ -82,7 +82,7 @@ for(let area=0;area<4;area++){
     assert.equal(r.earned,balance);assert.equal(S.total(r),balance+r.collected);
     const first=r.cards[0],hp=r.hp,count=r.powers.length;
     r.guide=-1;r=restore(r);assert.equal(r.guide,-1);
-    assert(!V.valid({...r,guide:6}));assert(!V.valid({...r,found:1,guide:0}));
+    assert(V.valid({...r,guide:6}));assert(!V.valid({...r,guide:7}));assert(!V.valid({...r,found:1,guide:0}));
     if(first!==undefined)assert(!V.valid({...r,cards:[first,first,first]}));
     const auto=arrived(r);
     assert.equal(auto,first===undefined?'':V.powers[first][0]);

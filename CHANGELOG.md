@@ -1,3 +1,9 @@
+# Yunz 0.7.0 · Les Contrats de Vesper
+
+- Chaque expédition propose trois contrats facultatifs. La maîtrise du héros, deux coffres et deux corbeaux dorés rapportent jusqu’à 30 fragments au bilan, même en cas de défaite. Les duels restent hors contrat.
+- Le tableau accessible depuis l’accueil, `#contrats` ou la pause (**C** en partie) permet de rejoindre un corbeau ou un coffre entre deux combats. Le stick interrompt le guidage.
+- Réussir les trois contrats en une expédition débloque définitivement Corvin, un familier cosmétique activable dans le tableau. Les nouvelles données sont facultatives dans le schéma 4.
+
 # Yunz 0.6.3 · Lyra, mage des astres
 
 - Lyra rejoint Néri et Orin dès le début. Sa fiche accessible via `#lyra` permet de l’essayer en duel ou de la choisir pour la prochaine expédition.

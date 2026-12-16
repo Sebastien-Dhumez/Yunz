@@ -267,6 +267,12 @@ const Atlas=(()=>{
     }
     map.chests.forEach((v,i)=>chest(c,v,(r.found&(1<<i))!==0,mini));
     map.places.forEach((v,i)=>site(c,v,i,r,mini,p));
+    const raven=Contracts.anchor(r);
+    if(raven){
+      const {x,y}=project(raven);
+      circle(c,x,y,mini?20:19,'#35192d','#ffdd75',mini?5:2);
+      Raven.draw(c,x,y,0,{scale:.87,reduced:true,low:true})
+    }
     for(const e of r.enemies){
       const q=project(e);circle(c,q.x,q.y,mini?9:5,'#ff4245','#4f0e24',mini?3:2)
     }

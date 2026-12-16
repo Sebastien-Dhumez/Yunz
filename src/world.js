@@ -76,6 +76,10 @@ const World=(()=>{
  function guide(r,index=null){
    // Les coffres sont numérotés de 0 à 5. Les pièces ont un identifiant
    // supérieur ou égal à 15 et un point de chute fixé dès leur apparition.
+   if(index===6){
+     const end=Contracts.anchor(r);
+     return end?{...end,raven:true,via:bypass(r,[],end)}:null
+   }
    if(index>=15){
      const q=Loot.target(r,index);
      if(!q)return null;

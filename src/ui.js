@@ -2,6 +2,7 @@
 const UI=(()=>{
  const $=s=>document.getElementById(s),data=Profile.data,prefs=data.settings;
  const paths={
+ scroll:'<path fill="currentColor" fill-opacity=".12" d="M5 3h14c3 0 3 5 1 5h-3v10q0 3-3 3H5q-3 0-3-5h11q0 5 3 4M5 16V6q0-3 3-3m9 5V6q0-3 2-3M8 8h6m-6 4h4"/>',
  bag:'<path d="M8 6V4q0-2 2-2h4q2 0 2 2v2"/><rect x="3" y="6" width="18" height="15" rx="3" fill="currentColor" fill-opacity=".12"/><path d="M4 10q8 6 16 0M8 18h8"/><path d="m12 10 2 3-2 3-2-3Z" fill="#ffe090"/>',
  compass:'<circle cx="12" cy="12" r="10"/><path fill="currentColor" fill-opacity=".4" d="m18 6-4 8-8 4 4-8Z"/><path fill="currentColor" d="m18 6-4 8-4-4Z"/>',
  skull:'<path d="M7 16Q2 15 3 10q0-8 9-8t9 8q1 5-4 6v5H7ZM10 18v3m4-3v3"/><circle cx="8" cy="11" r="2"/><circle cx="16" cy="11" r="2"/>',
@@ -112,7 +113,9 @@ const UI=(()=>{
    const win=r.stage==='won',dur=Math.floor(r.time),{area,xp,extra,loot,level,prev,fresh}=prize,s=RPG.sectors[area];
    const gained=[...prize.finds,...loot].map(id=>RPG.find(data,id)).filter(Boolean);
    panel('result',s.name+' · '+Math.floor(dur/60)+' min '+String(dur%60).padStart(2,'0')+' s',win?(area===RPG.sectors.length-1?'Vesper libérée':'Gardien vaincu'):'Retour au sanctuaire',
-    '<div class="figures"><i>'+icon('gem')+' +'+(Shards.total(r)+extra)+' fragments</i><i>'+icon('sword')+r.kills+' vaincus</i><i>+'+xp+' XP</i></div>'+
+    '<div class="figures"><i>'+icon('gem')+' +'+(Shards.total(r)+prize.contracts+extra)+' fragments</i><i>'+icon('sword')+r.kills+' vaincus</i><i>+'+xp+' XP</i></div>'+
+    hint('Contrats · '+Contracts.count(r)+' / 3 · +'+prize.contracts+' fragments inclus')+
+    (prize.familiar?'<div class="familiar"><canvas id="newPet" width="56" height="56" aria-hidden="true"></canvas><div><strong>Corvin débloqué !</strong><div>Il t’accompagnera dès ta prochaine expédition.</div></div></div>':'')+
     (prize.collected?hint('Dont '+prize.collected+(prize.collected===1?' fragment issu des cristaux':' fragments issus des cristaux')):'')+
     (level>prev?'<h3>'+nameOf(r)+' atteint le niveau '+level+'</h3>':'')+
     (win?p('<em>'+s.end+'</em>'):hint('Tu conserves ton expérience et le butin ramassé. Après la troisième frappe, esquive pour faire apparaître ton double.'))+
@@ -123,7 +126,8 @@ const UI=(()=>{
     (prize.scrap?hint('Sac plein · +'+prize.scrap+' fragments issus du surplus recyclé.'):'')+
     (fresh&&area+1<RPG.sectors.length?p('Nouvelle destination · '+RPG.sectors[area+1].name):'')+
     row(btn('port','Sanctuaire'),btn('map','Campagne'),btn('new',fresh&&area+1<RPG.sectors.length?'Poursuivre':'Rejouer',true))+
-    (Profile.available?'':hint('Sauvegarde locale indisponible. Exporte ta partie dans les réglages.')))
+    (Profile.available?'':hint('Sauvegarde locale indisponible. Exporte ta partie dans les réglages.')));
+   if(prize.familiar)Raven.draw($('newPet').getContext('2d'),28,28,.2,{pet:true})
  }
  function map(){
    const i=data.sector,site=RPG.sectors[i];
@@ -352,9 +356,43 @@ const UI=(()=>{
    ])+hint('Les deux sorts doublent la portée de l’aimant pendant 1,5 s.')+nextRun()+row(btn('port','Sanctuaire'),btn('play',data.run?'Reprendre':'Jouer',true)),'port',true);
    if(data.rank<4)$('dialog').querySelector('[data-do="nova"]').disabled=true
  }
+ function contracts(from='home'){
+   const r=data.run||Contracts.begin({loadout:{hero:data.hero},found:0});
+   const n=Contracts.count(r),locked=data.companion==='locked',on=data.companion==='on';
+   const quest=Contracts.list(r).map(({name,desc,value,goal,bonus},i)=>{
+     const done=value>=goal,guideTo=r.travel&&!done&&(i===1?'trackChest':i===2&&Contracts.anchor(r)?'trackBird':'');
+     const bars=Array.from({length:goal},(_,j)=>'<i class="'+(j<value?'lit':'')+'"></i>').join('');
+     const target=guideTo&&(i===1?World.chests(r)[Contracts.nearestChest(r)]:Contracts.anchor(r));
+     const action=target?'<button data-do="'+guideTo+'">'+icon('compass')+(i===1?'Rejoindre le coffre':'Rejoindre le corbeau')+'<span>· '+Math.ceil(Voyage.dist(r,target)/10)+'&nbsp;m</span></button>':'';
+     return '<section class="quest'+(done?' fulfilled':'')+'">'+
+       '<canvas id="quest'+i+'" width="56" height="56" aria-hidden="true"></canvas>'+
+       '<div class="qHead"><strong>'+name+'</strong><span>+'+bonus+icon('gem')+'</span></div>'+
+       '<div class="qText">'+desc+'</div><div class="qBar">'+bars+'<b>'+(done?'✓ ': '')+value+' / '+goal+'</b></div>'+action+'</section>'
+   }).join('');
+   const pet=locked?(n===3?'Il te rejoindra à la fin de cette expédition.':'Accomplis les 3 contrats en une expédition pour débloquer ce familier.'):'Familier décoratif · '+(on?'Il vole à tes côtés.':'Il reste au sanctuaire.');
+   const info=r.travel&&n<3?'Le stick interrompt le guidage.':'Les primes sont versées même en cas de défaite.';
+   panel('contracts',data.run?'Expédition en cours':'Prochaine expédition','Contrats de Vesper',
+     '<div class="qSummary"><span>'+n+' / 3 contrats</span><span>'+icon('gem')+Contracts.reward(r)+' / 30 fragments</span></div>'+
+     '<div class="questList">'+quest+'</div>'+
+     '<div class="familiar"><canvas id="corvin" width="56" height="56" aria-hidden="true"></canvas><div><strong>Corvin'+(locked&&n===3?' · Débloqué !':'')+'</strong><div>'+pet+'</div></div>'+
+     (locked?'':'<button class="minor" data-do="companion">'+(on?'Masquer':'Afficher')+'</button>')+'</div>'+
+     hint(info)+row(btn(from==='home'?'play':'resume',data.run?'Reprendre':'Jouer',true)),from,true);
+   const hero=$('quest0').getContext('2d'),chest=$('quest1').getContext('2d');
+   Sprites.hero(hero,26,47,.3,{hero:r.loadout.hero??0,blue:data.blue,blade:r.stats?.blade||RPG.stats(RPG.snapshot(data)).blade,dir:1.55,attack:-1});
+   chest.scale(1.5,1.5);View.drawChest(chest,19,29,false,0);
+   animateContracts(0)
+ }
+ function animateContracts(t){
+   for(const id of ['quest2','corvin']){
+     const c=$(id).getContext('2d');
+     c.clearRect(0,0,56,56);
+     Raven.draw(c,28,29,t+(id==='corvin'?.17:0),{pet:id==='corvin',low:prefs.low,reduced:prefs.reduced,scale:1.14})
+   }
+ }
  function atlas(fromPause=false,r=data.run){
    const where=Voyage.name(r),s=RPG.sectors[r.loadout.area];
-   const chestHint=r.travel?'Touche un coffre pour y aller. Déplace le stick pour reprendre la main.':'Élimine les hordes pour ouvrir la route du prochain lieu.';
+   const raven=Contracts.anchor(r);
+   const chestHint=r.travel?(raven?'Touche le corbeau ou un coffre pour le rejoindre.':'Touche un coffre pour y aller. Déplace le stick pour reprendre la main.'):'Élimine les hordes pour ouvrir la route du prochain lieu.';
    const ground=(r.ground||[]).filter(Loot.waiting).sort((a,b)=>Voyage.dist(r,a)-Voyage.dist(r,b));
    const trail=ground.map(q=>{
      const o=q.item,walk=Loot.target(r,o.id);
@@ -370,10 +408,10 @@ const UI=(()=>{
       (trail?'<h3>Équipement au sol</h3>'+hint(r.travel?'Touche une pièce pour marcher jusqu’à elle.':'Approche-toi des étoiles de couleur pour récupérer les pièces.')+'<div class="trailLoot">'+trail+'</div>':''),
       fromPause?'pause-panel':'resume',true);
    Atlas.draw($('bigAtlas'),r,false,View.cam);
-   if(r.travel)World.chests(r).forEach(({x,y},i)=>{
+   if(r.travel)[...World.chests(r),...(raven?[raven]:[])].forEach(({x,y},i)=>{
      if(r.found&(1<<i))return;
-     const b=document.createElement('button');b.dataset.do='treasure'+i;b.className='pin';
-     b.style.left=(x/World.W*100)+'%';b.style.top=(y/World.H*100)+'%';b.setAttribute('aria-label','Rejoindre le coffre '+(i+1));
+     const b=document.createElement('button');b.dataset.do=i===6?'trackBird':'treasure'+i;b.className='pin';
+     b.style.left=(x/World.W*100)+'%';b.style.top=(y/World.H*100)+'%';b.setAttribute('aria-label',i===6?'Rejoindre le corbeau doré':'Rejoindre le coffre '+(i+1));
      $('bigAtlas').parentNode.appendChild(b)
    })
  }
@@ -390,9 +428,10 @@ const UI=(()=>{
        row(btn('duel','Changer de héros'),btn('home','Quitter le duel')),'resume');
      return
    }
+   const balance=Shards.total(r)+Contracts.reward(r);
    panel('pause',Voyage.name(r)+' · '+r.room+' / 5','Pause',
-     (r.powers.length?p(listPowers(r)):'')+hint(nameOf(r)+' · '+r.hp+' / '+r.maxHP+' PV · '+Shards.total(r)+(Shards.total(r)>1?' fragments gagnés':' fragment gagné'))+
-     row(btn('resume','Reprendre',true),btn('finds','Butin · '+(r.finds?.length||0)),btn('atlas','Carte'),btn('help','Guide'),btn('settings','Réglages'))+
+     (r.powers.length?p(listPowers(r)):'')+hint(nameOf(r)+' · '+r.hp+' / '+r.maxHP+' PV · '+balance+(balance>1?' fragments gagnés':' fragment gagné'))+
+     row(btn('resume','Reprendre',true),btn('finds','Butin · '+(r.finds?.length||0)),btn('atlas','Carte'),btn('contracts','Contrats · '+Contracts.count(r)+'/3'),btn('help','Guide'),btn('settings','Réglages'))+
      row(btn('home','Sauver et quitter'),r.completed?(Loot.waiting(Loot.guardian(r))?btn('depart','Terminer sans le butin'):''):btn('leave','Abandonner'))+(Profile.available?'':hint('Stockage local indisponible. Exporte ta partie avant de fermer.')),'resume')
  }
  let origin='home',folio=0,scene=null;
@@ -444,17 +483,18 @@ const UI=(()=>{
      '<div class="block"><h3>6. Choisis en chemin</h3>Après les lieux 2 et 4, touche le pouvoir affiché pour en choisir un autre. Avant le lieu 3, tu peux aussi remplacer le soin par le défi de l’Autel du sang. Sans intervention, les choix affichés s’appliquent à l’arrivée.</div>'+
      '<div class="block"><h3>7. Change de héros</h3>Touche le portrait en haut à gauche de l’accueil. L’Écho de Néri frappe plus fort. Celui d’Orin bloque aussi un coup pendant 1,2 s, toutes les 3,6 s. Lyra tire trois étoiles au troisième coup. Les bonus de lame améliorent ses tirs. Essaie les trois héros en duel dans Campagne.</div>'+
      '<div class="block"><h3>8. Suis les lueurs</h3>La couleur et les losanges indiquent la rareté des pièces. Entre dans le rayon de ton Aimant d’âme pour les attirer. Entre deux lieux, ouvre la carte et touche une pièce pour la rejoindre. Le bilan ne conserve que le butin ramassé.</div>'+
-     hint('Clavier · ZQSD, WASD ou flèches pour marcher. J pour frapper, Espace pour esquiver, K pour le sort, B pour le butin, M pour la carte, G pour le guidage, P pour le pouvoir, R pour la voie, Échap pour la pause.')+
+     '<div class="block"><h3>9. Remplis les contrats</h3>Touche le parchemin en haut de l’écran ou ouvre Contrats depuis le menu Pause. Entre les combats, tu peux rejoindre un coffre ou un corbeau doré. Termine les trois contrats en une expédition pour débloquer Corvin. Il volera à tes côtés dès le prochain départ.</div>'+
+     hint('Clavier · ZQSD, WASD ou flèches pour marcher. J pour frapper, Espace pour esquiver, K pour le sort, B pour le butin, C pour les contrats, M pour la carte, G pour le guidage, P pour le pouvoir, R pour la voie, Échap pour la pause.')+
      row(btn('book','Bestiaire'),btn('odds','Rareté du butin'),...(returnTo==='home'?[btn('compareDemo','Comparer deux pièces')]:[]),btn('back','Compris',true)),returnTo)
  }
  function settings(returnTo){
    const check=(k,s)=>'<label class="setting">'+s+'<input type="checkbox" data-pref="'+k+'" '+(prefs[k]?'checked':'')+'></label>';
    const range=(k,s)=>'<label class="setting">'+s+'<input type="range" min="0" max="1" step=".05" data-pref="'+k+'" value="'+prefs[k]+'"></label>';
-   panel('settings','Yunz  ·  0.6.3','Réglages',check('muted','Couper le son')+range('music','Musique')+range('effects','Effets sonores')+range('ambient','Ambiance')+check('aim','Visée assistée')+check('left','Commandes gaucher')+check('reduced','Réduire les mouvements')+check('large','Texte agrandi')+check('low','Limiter à 30 images/s')+('vibrate' in navigator?check('vibe','Vibrations'):'')+
+   panel('settings','Yunz  ·  0.7.0','Réglages',check('muted','Couper le son')+range('music','Musique')+range('effects','Effets sonores')+range('ambient','Ambiance')+check('aim','Visée assistée')+check('left','Commandes gaucher')+check('reduced','Réduire les mouvements')+check('large','Texte agrandi')+check('low','Limiter à 30 images/s')+('vibrate' in navigator?check('vibe','Vibrations'):'')+
    hint(Profile.available?'Sauvegarde automatique dans ce navigateur.':'Stockage indisponible ou autre onglet actif. Exporte ta sauvegarde.')+
    row(btn('export','Exporter'),btn('import','Importer'))+row(btn('back','Terminé',true)),returnTo)
  }
- function leave(){panel('leave','Expédition','Quitter la partie ?',p('Tu garderas les '+Shards.total(data.run)+' fragments et les pièces déjà ramassées. Les pouvoirs temporaires seront perdus.')+row(btn('resume','Continuer',true),btn('abandon','Abandonner')),'pause-panel')}
+ function leave(){panel('leave','Expédition','Quitter la partie ?',p('Tu garderas les '+(Shards.total(data.run)+Contracts.reward(data.run))+' fragments et les pièces déjà ramassées. Les pouvoirs temporaires seront perdus.')+row(btn('resume','Continuer',true),btn('abandon','Abandonner')),'pause-panel')}
  function confirmImport(){prev=back;panel('confirm','Sauvegarde','Restaurer la partie ?',p('Le fichier remplacera ta progression actuelle sur cet appareil.')+row(btn('accept','Restaurer',true),btn('cancel','Annuler')),'cancel')}
- return {...armory,lyra,animateLyra,depart,showDrop,bulk,odds,home,port,heroes,duel,duelResult,clock,magnet,recycle,map,atlas,spells,icon,help,bestiary,animateBook,settings,toast,hide,reward,result,pause,leave,sound,confirmImport,get mode(){return mode},get back(){return back},get prev(){return prev}}
+ return {...armory,contracts,animateContracts,lyra,animateLyra,depart,showDrop,bulk,odds,home,port,heroes,duel,duelResult,clock,magnet,recycle,map,atlas,spells,icon,help,bestiary,animateBook,settings,toast,hide,reward,result,pause,leave,sound,confirmImport,get mode(){return mode},get back(){return back},get prev(){return prev}}
 })();

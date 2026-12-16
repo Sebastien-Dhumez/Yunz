@@ -19,3 +19,5 @@ Depuis la version 0.6.1, distinguer les pièces au sol ou en vol (`ground`) des 
 Depuis la version 0.6.2, comparer les pièces avec les valeurs du combat, en distinguant le prochain départ de l’expédition en cours. Vérifier les écarts, la forge et les réductions de durée avec `node tests/compare.cjs`. Contrôler les filtres, la réserve pleine, le retour à la pièce de départ et les exemples sans modification du profil avec `node tests/armory.cjs`.
 
 Depuis la version 0.6.3, garder les identifiants de Néri (0), d’Orin (1) et de Lyra (2). Vérifier les deux modes de visée, les salves, les Échos et la reprise des étoiles en vol (`run.stars`) avec `node tests/lyra.cjs`. Une salve ne doit toucher chaque ennemi qu’une fois, même après import.
+
+Depuis la version 0.7.0, conserver le schéma 4 et accepter les profils sans données de contrats ni de familier. Vérifier les trois maîtrises, les coffres, les corbeaux, la reprise et le déblocage de Corvin avec `node tests/contracts.cjs`. Créditer chaque prime une seule fois au bilan, même en cas de défaite. Exclure les duels. Maintenir le guidage facultatif et son annulation au stick.

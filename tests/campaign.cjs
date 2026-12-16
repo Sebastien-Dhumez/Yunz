@@ -4,7 +4,7 @@
 const fs = require('node:fs'), path = require('node:path');
 const vm = require('node:vm'), assert = require('node:assert/strict');
 const src = f => fs.readFileSync(path.resolve(__dirname, '../src',f+'.js'),'utf8');
-const {G,V,World,Shards,Loot} = vm.runInThisContext('(()=>{'+['world','shards','loot','rpg','voyage'].map(src).join('\n')+'\nreturn {G:RPG,V:Voyage,World,Shards,Loot}})()');
+const {G,V,World,Shards,Loot} = vm.runInThisContext('(()=>{'+['world','shards','loot','contracts','rpg','voyage'].map(src).join('\n')+'\nreturn {G:RPG,V:Voyage,World,Shards,Loot}})()');
 const loadProfile=vm.runInThisContext('((localStorage,Date,globalThis)=>{'+src('loot')+'\n'+src('profile')+'\nreturn Profile})');
 const clone = o=>JSON.parse(JSON.stringify(o));
 
@@ -146,7 +146,7 @@ function play(user,seed,route='storm',stop=6){
   assert.equal(d.xp,before.xp+xp);
   assert.equal(reward.treasure,World.bonus(r));
   assert.equal(reward.collected,collected);
-  const balance=before.shards+r.earned+reward.extra+reward.treasure+collected;
+  const balance=before.shards+r.earned+reward.extra+reward.treasure+reward.contracts+collected;
   assert.equal(d.shards,balance);
   assert.equal(reward.level,G.progression(d.xp).level);
   assert.equal(d.wins,before.wins+Number(win));
@@ -183,7 +183,7 @@ for(let sector=0;sector<4;sector++){
   assert.equal(r.stage,'won');
   assert.equal(r.kills,[74,75,88,92][sector]);
   assert.ok(r.collected>0);
-  crystalBalance+=r.collected;
+  crystalBalance+=r.collected+reward.contracts;
   assert.equal(stages.size,5);
   assert.equal(reward.fresh,true);
   assert.deepEqual(reward.loot.slice().sort((a,b)=>a-b),[3,4,5].map(i=>i+sector*3));
@@ -340,7 +340,7 @@ for(const [stop,amount] of [[3,1],[4,2]]){
   assert.equal(r.stage,'lost');
   assert.equal(reward.loot.length,amount);
   assert.ok(reward.finds.length,'La défaite conserve les trouvailles des monstres');
-  assert.equal(failed.P.data.shards,(stop-1)*20+r.collected);
+  assert.equal(failed.P.data.shards,(stop-1)*20+r.collected+reward.contracts);
   assert.deepEqual(failed.P.data.stars,[0,0,0,0]);
   assert.equal(G.sector(failed.P.data,1),false);
 }
@@ -377,7 +377,7 @@ for(const [stop,amount] of [[3,1],[4,2]]){
   const lost=play(user,1,'storm',2);
   assert.equal(lost.r.stage,'lost');
   assert.equal(lost.reward.treasure,10);
-  assert.equal(user.P.data.shards,30+lost.r.collected);
+  assert.equal(user.P.data.shards,30+lost.r.collected+lost.reward.contracts);
 }
 
 // Les acteurs, les avertissements au sol et les tirs d’une ancienne partie
@@ -436,7 +436,7 @@ migrated.reload();
 const result=play(migrated,legacy.data.run.seed);
 assert.equal(result.r.stage,'won');
 assert.equal(result.reward.fresh,false);
-assert.equal(migrated.P.data.shards,148+result.r.collected);
+assert.equal(migrated.P.data.shards,148+result.r.collected+result.reward.contracts);
 assert.equal(migrated.P.data.wins,3);
 assert.deepEqual(migrated.P.data.stars,[3,0,0,0]);
 assert.equal(migrated.P.data.xp,result.reward.xp);
@@ -454,7 +454,7 @@ assert.deepEqual(imported.P.data,restored.P.data);
 restored.reload();
 const king=play(restored,legacyV2.data.run.seed);
 assert.equal(king.r.stage,'won');
-assert.equal(restored.P.data.shards,100+king.r.collected);
+assert.equal(restored.P.data.shards,100+king.r.collected+king.reward.contracts);
 assert.deepEqual(restored.P.data.stars,[1,1,1,0]);
 assert.equal(restored.P.data.sector,3);
 // La migration 0.3 conserve la vague en cours sans créer de cristaux rétroactifs.
@@ -463,7 +463,7 @@ assert.equal(restored.P.data.sector,3);
   const old=legacyV3.data.run,user=account(legacyV3),run=user.P.data.run;
   assert.equal(user.P.data.magnet,0);
   assert.ok(V.valid(run));
-  assert.deepEqual(run,{...old,loadout:{...old.loadout,magnet:0},crystals:[],collected:0,magnetTime:0});
+  assert.deepEqual(run,{...old,loadout:{...old.loadout,magnet:0},contracts:{mastery:0,ravens:0},crystals:[],collected:0,magnetTime:0});
   const manual=account();
   assert.ok(manual.P.importJSON(JSON.stringify(legacyV3),V.valid));
   assert.deepEqual(manual.P.data,user.P.data);
@@ -482,7 +482,8 @@ assert.equal(restored.P.data.sector,3);
 {
   const user=account(legacyV41),d=user.P.data,manual=account();
   assert.ok(V.valid(d.run));
-  assert.deepEqual(d,{...legacyV41.data,hero:0,stars:[1,1,1,0],stash:[]});
+  const migratedRun={...legacyV41.data.run,contracts:{mastery:0,ravens:0}};
+  assert.deepEqual(d,{...legacyV41.data,hero:0,stars:[1,1,1,0],stash:[],companion:'locked',run:migratedRun});
   assert.ok(manual.P.importJSON(JSON.stringify(legacyV41),V.valid));
   assert.deepEqual(manual.P.data,d);
   assert.ok(G.unlocked(d,3));
@@ -490,7 +491,7 @@ assert.equal(restored.P.data.sector,3);
   assert.ok(G.hero(d,1));
   user.reload();
   const resumed=user.P.data.run;
-  assert.deepEqual(resumed,legacyV41.data.run,'Changer de héros préserve la partie en cours');
+  assert.deepEqual(resumed,migratedRun,'Changer de héros préserve la partie en cours');
   assert.equal(V.pending(resumed),'power');
   for(let i=0;i<60;i++)V.step(resumed,pilot(resumed));
   assert.equal(resumed.collected,28,'Le cristal cyan a rejoint Néri');
@@ -505,7 +506,7 @@ assert.equal(restored.P.data.sector,3);
 // en cours. Les premières trouvailles proviennent des prochains adversaires.
 {
   const user=account(legacyV50),manual=account();
-  const expected={...legacyV50.data,stash:[]};
+  const expected={...legacyV50.data,stash:[],companion:'locked',run:{...legacyV50.data.run,contracts:{mastery:0,ravens:0}}};
   assert.ok(V.valid(user.P.data.run));
   assert.deepEqual(user.P.data,expected);
   assert.ok(manual.P.importJSON(JSON.stringify(legacyV50),V.valid));

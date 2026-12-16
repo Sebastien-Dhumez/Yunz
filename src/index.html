@@ -5,7 +5,8 @@
 <meta name="description" content="Guide Néri, Orin ou Lyra à travers le royaume maudit de Vesper. Une aventure en pixel art à jouer au toucher ou au clavier.">
 <style>@font-face{font-family:Nunito;src:url('@@nunito.ttf@@')}#coast{background-image:url('@@vesper.webp@@')}@media(orientation:portrait){#coast{background-image:url('@@vesper-mobile.webp@@')}}
 @@style.css@@
-@@armory.css@@</style></head>
+@@armory.css@@
+@@contracts.css@@</style></head>
 <body>
 <main id="game">
 <section id="title" aria-label="Yunz">
@@ -20,6 +21,7 @@
 <button id="play" class="play" data-do="play"><span>Jouer</span></button>
 <button class="navy" id="port" data-do="port"><i data-icon="castle"></i>Sanctuaire<b id="dot" hidden></b></button>
 </div>
+<button id="contractsHome" class="guide" data-do="contracts"><i data-icon="scroll"></i>Contrats</button>
 <button class="guide map" data-do="map"><i data-icon="map"></i>Campagne</button>
 <button class="guide" data-do="help"><i data-icon="book"></i>Grimoire</button>
 </section>
@@ -28,7 +30,7 @@
 <button id="minimap" data-do="atlas" aria-label="Carte du secteur"><canvas id="mini" width="224" height="126" aria-hidden="true"></canvas><i data-icon="map"></i></button>
 <div class="hud">
 <div id="player"><div class="portrait"><canvas width="32" height="32" id="avatar"></canvas></div><div class="vitals"><div id="hpText"></div><div class="bar"><div id="hp"></div></div></div></div>
-<div id="progress"><div id="where"></div><div class="steps" id="steps"></div></div>
+<button id="progress" data-do="contracts" aria-label="Contrats de Vesper"><span id="where"></span><span class="stepsLine"><span class="steps" id="steps"></span><span id="contractsHud"><i data-icon="scroll"></i><b id="met">0/3</b></span></span></button>
 <div id="endhud"><button id="satchel" data-do="finds" aria-label="Butin" hidden><i data-icon="bag"></i><b id="findCount"></b></button><div class="total" id="wallet"><i data-icon="gem"></i><span id="cash">0</span></div><span id="duelClock" hidden></span><button class="round" data-icon="pause" data-do="pause" id="pause" aria-label="Pause"></button></div>
 </div>
 <div id="boss" hidden><span id="bossName">Le Veilleur</span><div class="bar"><div></div></div></div>
@@ -60,10 +62,12 @@
 @@terrain.js@@
 @@monuments.js@@
 @@atlas.js@@
+@@contracts.js@@
 @@rpg.js@@
 @@voyage.js@@
 @@compare.js@@
 @@itemart.js@@
+@@raven.js@@
 @@effects.js@@
 @@armory.js@@
 @@ui.js@@

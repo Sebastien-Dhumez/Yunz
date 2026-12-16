@@ -151,7 +151,10 @@ const RPG=(()=>{
      d.wins++;d.stars[area]++;
      if(reward.fresh&&area+1<sectors.length)d.sector=area+1
    }
-   d.run=null;d.shards+=Shards.total(r)+reward.extra;return reward
+   reward.contracts=Contracts.reward(r);
+   reward.familiar=Contracts.count(r)===3&&(!d.companion||d.companion==='locked');
+   if(reward.familiar)d.companion='on';
+   d.run=null;d.shards+=Shards.total(r)+reward.contracts+reward.extra;return reward
  }
  return {recycleList,generated,find,gearItem,canWear,equipFind,restoreGear,sectors,heroes,isHero,hero,items,lyraTraits,slots,quality,forgeCosts,salvage,progression,stats,snapshot,valid,sector,unlocked,change,label,upgradeText,finish}
 })();

@@ -3,7 +3,7 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const assert=require('node:assert/strict');
 const src=f=>fs.readFileSync(path.resolve(__dirname,'../src',f+'.js'),'utf8');
-const {V,G}=vm.runInThisContext('(()=>{'+['loot','world','shards','rpg','voyage'].map(src).join('\n')+'\nreturn {V:Voyage,G:RPG}})()');
+const {V,G}=vm.runInThisContext('(()=>{'+['loot','world','shards','contracts','rpg','voyage'].map(src).join('\n')+'\nreturn {V:Voyage,G:RPG}})()');
 const clone=o=>JSON.parse(JSON.stringify(o));
 const idle={x:0,y:0};
 const tick=(r,n,emit)=>{for(let i=0;i<n;i++)V.step(r,idle,emit)};

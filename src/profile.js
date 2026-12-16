@@ -22,7 +22,7 @@ const Profile = (() => {
   }
   const data = {
     rank: 0, shards: 0, shells: 0, blue: false, unlockedBlue: false,
-    wins: 0, attempts: 0, run: null, lastTrio: [], settings: {...defaults},
+    wins: 0, attempts: 0, companion: 'locked', run: null, lastTrio: [], settings: {...defaults},
     ...initialEquipment(0)
   };
   // Chaque ressource a sa propre réserve en millisecondes. Lorsque l'une
@@ -101,6 +101,8 @@ const Profile = (() => {
       if (!obj(file) || ![1,2,3,VERSION].includes(file.version) || !uint(file.savedAt) ||
           !uint(file.revision) || !obj(file.data) || !obj(file.cargo)) return null;
       const d = file.data, c = file.cargo;
+      if (!own(d,'companion')) d.companion='locked';
+      if (!['locked','on','off'].includes(d.companion)) return null;
       if (!uint(d.rank, COSTS.length) || !uint(d.shards) || !uint(d.shells) ||
           !uint(d.wins) || !uint(d.attempts) || typeof d.blue !== 'boolean' ||
           typeof d.unlockedBlue !== 'boolean' || (d.blue && !d.unlockedBlue) ||

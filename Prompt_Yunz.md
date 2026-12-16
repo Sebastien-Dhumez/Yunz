@@ -1,6 +1,6 @@
 # Yunz · Les Cendres de Vesper
 
-**Brief de développement à partir de la version 0.6.3**
+**Brief de développement à partir de la version 0.7.0**
 
 Tu poursuis un hack’n’slash roguelite jouable sur navigateur mobile. Lis le README, lance les tests, puis repars des sources existantes. Prends en charge la conception, la programmation, les graphismes, les animations, les effets visuels, les bruitages, la composition musicale, l’interface et l’équilibrage. Travaille en français. Préserve les profils et les expéditions en cours. L’objectif à terme est une sortie sur Google Play et l’App Store. Attends une demande explicite pour engager une publication sur les stores ou activer des transactions.
 
@@ -14,7 +14,7 @@ Néri franchit les grilles de Vesper pour arracher son nom au registre. Elle por
 
 Un appui sur Jouer doit suffire pour se retrouver dans l’arène. Les conseils apparaissent pendant l’action. Vise quelques minutes par expédition. Chaque secteur se joue en cinq salles, avec un choix de pouvoir après les salles 2 et 4. La troisième propose une voie de soin ou le défi de l’Autel du sang. La cinquième accueille un gardien en deux phases. Une victoire déverrouille le secteur suivant. Laisse les lieux déjà vaincus accessibles pour compléter la collection.
 
-Une défaite conserve les fragments des salles terminées, des coffres et des cristaux récupérés, le butin acquis et l’expérience. Affiche le temps, les gains et les pièces reçues. Permets de les comparer et de les équiper depuis le bilan. Propose un retour au sanctuaire ou un départ immédiat.
+Une défaite conserve les fragments des salles terminées, des coffres et des cristaux récupérés, les primes des contrats réussis, le butin acquis et l’expérience. Affiche le temps, les gains et les pièces reçues. Permets de les comparer et de les équiper depuis le bilan. Propose un retour au sanctuaire ou un départ immédiat.
 
 ### Continuité du monde depuis la 0.3
 
@@ -85,6 +85,14 @@ Les rangs de l’autel coûtent 20, 30, 50 puis 100 fragments. Ils apportent suc
 
 Le reliquaire se déverrouille après la première salle. Accorder un fragment par heure d’absence et une rune toutes les six heures, avec une réserve de douze heures. Afficher les montants et le délai du prochain gain. Préserver les fractions après collecte. Les deux premières runes permettent de choisir une autre couleur d’écharpe.
 
+### Les Contrats de Vesper depuis la 0.7.0
+
+Sur chaque carte, suis automatiquement trois contrats facultatifs par expédition. La maîtrise rapporte 12 fragments pour 4 impacts de l’Écho de Néri, 2 blocages ou esquives parfaites d’Orin au total, ou 2 salves du troisième tir de Lyra touchant chacune au moins 2 adversaires différents, Écho compris. Ouvrir 2 coffres ajoute 8 fragments. Approcher 2 corbeaux dorés en ajoute 10.
+
+Fais apparaître un corbeau par trajet entre deux lieux jusqu’à la deuxième rencontre. Rends le tableau accessible depuis l’accueil, `#contrats` et la pause, ou avec **C** en partie. Entre deux lieux, propose un guidage vers le corbeau ou le coffre fermé le plus proche. Rends la main dès que le joueur bouge le stick.
+
+Crédite chaque prime une seule fois au bilan, même après une défaite. Exclus les duels. Les trois réussites dans la même expédition débloquent définitivement Corvin. Ce familier suit le héros sans effet sur le combat. Permets de l’activer ou de le désactiver dans **Contrats**. Conserve le schéma 4 et accepte les profils sans ces nouveaux champs.
+
 ## 7. Publicités récompensées et boutique
 
 Le modèle économique visé est un jeu gratuit avec une progression initiale généreuse puis des paliers plus longs. Propose deux moyens explicites de réduire le nombre de parties nécessaires. Le parcours gratuit doit rester intéressant et permettre de terminer la campagne.
@@ -97,7 +105,7 @@ Le modèle économique visé est un jeu gratuit avec une progression initiale g�
 
 Commence à présenter les accélérateurs après les trois premiers rangs. Les deux bonus s’additionnent sur le gain de base. Aucun multiplicateur sur le reliquaire. Garde **Continuer** et **Rejouer** immédiatement accessibles au bilan. Si une publicité est annulée, indisponible ou interrompue, conserve les gains de base.
 
-**Simulation d’un futur rang à 600 fragments**, en partant de zéro, hors reliquaire, coffres et cristaux, sur une même journée, avec tous les bonus disponibles au départ.
+**Simulation d’un futur rang à 600 fragments**, en partant de zéro, hors reliquaire, coffres, cristaux et contrats, sur une même journée, avec tous les bonus disponibles au départ.
 
 | Stratégie | Victoires nécessaires | Calcul |
 | --- | ---: | --- |
@@ -177,6 +185,7 @@ Lors du passage dans Codex, commence par reproduire le lancement, exécuter les 
 | 0.6.1 · Les lueurs de Vesper | Lueurs, ramassage à proximité, repères et retour au butin | Une pièce reste au sol à distance, rejoint le héros à portée et reste unique après reprise |
 | 0.6.2 · L’armurerie de Vesper | Sac par type, filtres et comparaison avant/après | Les gains et pertes reflètent les calculs du combat et la consultation préserve le profil |
 | 0.6.3 · Lyra, mage des astres | Troisième héros, visée indépendante du déplacement et salve à trois étoiles | Les tirs déjà lancés reprennent leur vol sans doubler les impacts |
+| 0.7.0 · Les Contrats de Vesper | Trois contrats par expédition, guidage et familier cosmétique | La reprise conserve les objectifs sans doubler les primes. Un duel ne rapporte rien. |
 | Alpha mobile | Commandes peaufinées, synchronisation, progression étendue, premiers paquets Android et iOS | Tests de reprise, de stabilité, de consommation et d’accessibilité sur appareils réels |
 | Bêta | Campagne complète, équilibrage, localisation, économie et intégrations en environnement de test | Les achats, les refus, les interruptions et les restaurations ont été éprouvés |
 | 1.0 | Versions candidates, pages de présentation, assistance et suivi des incidents | Validation humaine des versions et des informations de publication avant envoi |
@@ -197,7 +206,8 @@ Exécute les tests disponibles et indique le résultat réel. En l’absence d�
 | Écho | Une frappe de Néri à 26 rejouée à 70 % donne 18 dégâts après arrondi, une esquive parfaite donne 26. Aucun Écho ne s’engendre lui-même. |
 | Pouvoirs | Les 15 paires possibles des six pouvoirs s’exécutent sans boucle infinie. Une relance ne propose pas de carte déjà acquise. |
 | Génération | Sur 100 graines de test, sortie et boss sont accessibles. Les deux routes peuvent être prises. |
-| Victoire et défaite | La victoire rapporte 100 fragments de base, la défaite après deux salles en rapporte 40, hors coffres et cristaux. Une relance efface les bonus temporaires. |
+| Victoire et défaite | La victoire rapporte 100 fragments de base, la défaite après deux salles en rapporte 40, hors coffres, cristaux et contrats. Une relance efface les bonus temporaires. |
+| Contrats | Vérifie les trois héros, la reprise, les primes et Corvin avec `node tests/contracts.cjs`. Contrôle aussi le guidage et son annulation au stick sur les quatre cartes. |
 | Cristaux | Vérifie avec `node tests/shards.cjs` les portées, les deux sorts et la reprise en plein vol sans double gain. |
 | Comparaison | Vérifie les écarts avec `node tests/compare.cjs` et les parcours du sac au sanctuaire et en expédition avec `node tests/armory.cjs`. |
 | Sanctuaire | Les rangs 1 à 3 coûtent ensemble 100 fragments. L’achat est enregistré une seule fois, même après un double appui. |

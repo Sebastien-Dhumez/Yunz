@@ -56,6 +56,7 @@ const Voyage = (()=>{
  }
  function migrate(r){
    if(!r||typeof r!=='object')return r;
+   Contracts.begin(r);
    if(r.loadout){World.migrate(r);Shards.init(r);return r}
    // Une partie de la version 0.1 garde ses PV, ses tirages et sa salle en cours.
    r.loadout={area:0,hero:0,level:1,gear:[[0,0],[1,0],[2,0]],skill:'burst'};
@@ -66,7 +67,7 @@ const Voyage = (()=>{
  function random(r){r.rng=(Math.imul(r.rng,1664525)+1013904223)>>>0;return r.rng/4294967296}
  function prep(r,n){
    const site=World.places(r)[n-1];
-   if(n===1){Shards.init(r);r.x=site.x-12;r.y=site.y+8;r.dir=0;r.found=0}
+   if(n===1){Contracts.begin(r);Shards.init(r);r.x=site.x-12;r.y=site.y+8;r.dir=0;r.found=0}
    Object.assign(r,{room:n,travel:n>1,moving:false,stage:'combat',age:0,
      enemies:[],bullets:[],rings:[],echoes:[],wave:0,delay:.35,completed:false,lock:0,combo:0,atk:0,atkDur:0,
      dash:0,ifr:.8,hit:0,cd:0,wd:0,cdHeal:0,last:null,target:0,clearing:0,phase:1,hitStop:0,
@@ -85,7 +86,7 @@ const Voyage = (()=>{
  // Le duel utilise son propre équipement et ne peut pas être repris en campagne.
  function practice(hero=0){
    const r=start(505,4,[],{area:3,hero:RPG.isHero(hero)?hero:0,level:10,gear:[[9,1],[10,1],[11,1]],skill:'burst'});
-   prep(r,5);
+   prep(r,5);delete r.contracts;
    const p=World.goal(r);
    return Object.assign(r,{practice:true,travel:false,reroll:false,route:'calm',powers:[0,1],x:p.x-72,y:p.y+8})
  }
@@ -251,6 +252,7 @@ const Voyage = (()=>{
      if(combo===3&&power(1))e.mark=3;
      if(knock&&!boss&&e.type!=='king'){e.kx=-cos(a)*knock;e.ky=-sin(a)*knock}
      say('damage',e,n,kind);
+     if(kind==='echo'&&!(r.loadout.hero??0))Contracts.master(r,say);
      if(boss&&['hit','echo'].includes(kind)){
        if(e.pair>0&&e.pairType!==kind&&e.gate<=0&&arc(a,e.pairDir)>PI*.56){
          set(e,'stun',1.8);e.gate=8;e.pair=0;say('stun',e);
@@ -307,6 +309,7 @@ const Voyage = (()=>{
          const source={x:p.ox,y:p.oy};
          const dmg=starPower(p.combo,r.rank)*p.mul*(p.wing ? .75 : 1);
          harm(first,dmg,source,p.kind,p.combo===3?66:8,p.combo);
+         if(p.combo===3&&p.skip.length===1)Contracts.master(r,say);
          impact(first,p.kind,p.combo);say('stardust',first,p.combo,p.kind);
          p.remaining=0;
          if(p.combo===3)for(const other of r.stars){
@@ -342,12 +345,14 @@ const Voyage = (()=>{
    }
    if(r.dash>0){r.x+=cos(r.dashDir)*dt*(r.travel?330:195);r.y+=sin(r.dashDir)*dt*(r.travel?330:195)}
    limit(r);
+   if(r.travel)Contracts.catchBird(r,say);
    const treasure=World.chests(r);
    for(let j=0;!r.practice&&j<treasure.length;j++)if(!(r.found&(1<<j))&&dist(r,treasure[j])<=27){
      r.found|=1<<j;
      if(r.guide===j)delete r.guide;
      const gain=min(12,r.maxHP-r.hp);r.hp+=gain;
-     say('chest',treasure[j],j,gain)
+     say('chest',treasure[j],j,gain);
+     if(World.count(r)===2)say('contract',r,1)
    }
    if(input.wave&&r.wd<=0&&!r.dash){
      const t=target(170);if(t&&aim)r.dir=angle(r,t);
@@ -399,12 +404,13 @@ const Voyage = (()=>{
      if(r.ifr>0){
        if(r.dash>.044&&!r.perfect){
          r.perfect=true;r.perfects++;say('perfect',r);
+         if(r.loadout.hero===1)Contracts.master(r,say);
          let ghost=r.echoes.at(-1);if(ghost&&ghost.age<.2)ghost.perfect=true;
          if(power(3)&&r.cdHeal<=0){r.hp=min(r.maxHP,r.hp+4);r.cdHeal=5;say('heal',r,4)}
        }return
      }
      // Une esquive parfaite est prioritaire et ne consomme pas la garde.
-     if(r.loadout.hero===1&&r.guard>0){r.guard=0;say('block',r);return}
+     if(r.loadout.hero===1&&r.guard>0){r.guard=0;say('block',r);Contracts.master(r,say);return}
      n=max(1,n-r.stats.armor);r.hp=max(0,r.hp-n);r.ifr=.57;r.hit=.2;say('hurt',r,n)
    }
    function ring(e,delay,gap){
@@ -536,6 +542,7 @@ const Voyage = (()=>{
    }
    r.stats=RPG.stats(r.loadout);
    if(!Number.isInteger(r.room)||r.room<1||r.room>5||!['combat','power','route'].includes(r.stage))return false;
+   if(!Contracts.valid(r))return false;
    const ref=start(1),fields=(o,keys)=>o&&keys.split(' ').every(k=>Number.isFinite(o[k])&&Math.abs(o[k])<1e8);
    const item=k=>Number.isInteger(k)&&k>=0&&k<powers.length;
    const hit=o=>fields(o,'dir time dmg range combo')&&[1,2,3].includes(o.combo)&&
@@ -552,7 +559,8 @@ const Voyage = (()=>{
    }else if(r.stars!==undefined)return false;
    if(r.guide!==undefined){
      if(!Number.isSafeInteger(r.guide))return false;
-     if(r.guide>=15){if(!Loot.target(r,r.guide))return false}
+     if(r.guide===6){if(!Contracts.anchor(r))return false}
+     else if(r.guide>=15){if(!Loot.target(r,r.guide))return false}
      else if(!r.travel||r.guide< -1||r.guide>5||(r.guide>=0&&r.found&(1<<r.guide)))return false
    }
    if(r.stage!=='combat'&&!r.completed)return false;

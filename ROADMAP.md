@@ -1,13 +1,13 @@
 # Prochains jalons envisagés
 
-## 0.7 · Contrats de Vesper
+## Suite de la campagne après les Forges
 
-Proposer de petites missions facultatives sur les quatre cartes. Par exemple, libérer un lieu avec un Écho, ouvrir deux coffres avant le gardien ou bloquer une chaîne avec Orin. Garder les duels hors des récompenses de campagne. Vérifier la reprise après une interruption et le crédit unique des gains. Préserver la durée des expéditions, le parcours gratuit et les profils de la 0.1 à la 0.6.
+Prototyper un cinquième secteur et un nouveau gardien. Vérifier que chacun des trois héros peut terminer l’expédition et ses trois contrats en quelques minutes. Préserver le parcours gratuit et la reprise des profils de la 0.1 à la 0.7.0.
 
 ## Validation mobile
 
-Mesurer la latence des commandes, le temps du premier choix, les durées, les défaites et les progressions sur téléphones physiques. Contrôler les changements d’orientation, la mise en veille, le retour audio, les encoches et le mode gaucher. Comparer les solutions de distribution Android et iOS sur la même scène.
+Mesurer la latence des commandes, le temps du premier choix, les durées, les défaites et les progressions sur téléphones physiques. Contrôler les changements d’orientation, la mise en veille, le retour audio, les encoches et le mode gaucher. Tester le guidage vers un corbeau ou un coffre, son annulation au stick et la reprise sans double prime. Comparer les solutions de distribution Android et iOS sur la même scène.
 
 ## Avant diffusion
 
-Prototyper les contrats puis enrichir la campagne. Valider la sauvegarde synchronisée et les intégrations économiques séparément en environnement de test. Vérifier le nom, les licences, la confidentialité et les exigences des plateformes avant de préparer les fiches des stores. Aucune soumission réalisée à ce stade.
+Valider la sauvegarde synchronisée et les intégrations économiques séparément en environnement de test. Vérifier le nom, les licences, la confidentialité et les exigences des plateformes avant de préparer les fiches des stores. Aucune soumission réalisée à ce stade.
