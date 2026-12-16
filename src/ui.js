@@ -2,6 +2,7 @@
 const UI=(()=>{
  const $=s=>document.getElementById(s),data=Profile.data,prefs=data.settings;
  const paths={
+ smith:'<path d="M2 9h20l-3 5h-3l1 5h2v2H6v-2h2l1-5H7l-5-4Z" fill="#dc8458" fill-opacity=".4"/><path d="m13 7 3-5 3 2-1 3M5 4l2 2m3-4v3"/>',
  spire:'<path d="M4 22h16M6 22l1-8-2-2v-2h14v2l-2 2 1 8M8 10l4-8 4 8M7 14h10m-7 8v-3a2 2 0 0 1 4 0v3" fill="currentColor" fill-opacity=".12"/><path stroke="#ffe0a2" d="M3 5v3M1.5 6.5h3M21 2v3m-1.5-1.5h3"/>',
  spokes:'<path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7"/><circle cx="12" cy="12" r="3" fill="#ffe696"/>',
  annulus:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="7.5" stroke-width="4" opacity=".32"/>',
@@ -163,6 +164,7 @@ const UI=(()=>{
     '<button class="loadout" data-do="bag"><i class="sigil">'+icon('armor')+'</i><span><strong>Équipement</strong><small>'+(100+(data.rank?10:0)+stats.hp)+' PV · '+(data.hero===2?'Tir':'Lame')+' '+stats.attack+' %</small></span></button>'+
     '<button class="loadout" data-do="spells"><i class="sigil">'+icon(data.skill==='nova'?'nova':'fire')+'</i><span><strong>Sort actif</strong><small>'+(data.skill==='nova'?'Nova funèbre':'Brasier')+'</small></span></button>'+
     '<button class="loadout" data-do="magnet"><i class="sigil">'+icon('gem')+'</i><span><strong>Aimant d’âme</strong><small>Rayon '+Shards.radii[data.magnet]/10+' m</small></span></button></div>'+
+    '<button data-do="smithy" class="smithEntry">'+icon('smith')+'<strong>Forge</strong><span>'+(data.stash.length?'Retoucher un effet':'Essai gratuit')+'</span></button>'+
     '<div class="workshop"><div class="block"><h3>Autel · Rang '+data.rank+'</h3>'+
     (desc?p(desc)+row(btn('upgrade','Rang '+(data.rank+1)+' · '+co+' fragments',true,data.shards<co)):p('Les quatre bénédictions sont actives. Change de sort avant le combat.'))+'</div>'+
     '<div class="block"><h3>Reliquaire</h3>'+
@@ -483,6 +485,11 @@ const UI=(()=>{
  }
  function pause(r=data.run){
    if(r.tower){tower.pause(r);return}
+   if(r.testForge){
+     panel('pause','Forge des braises · '+clock(r.time),'Essai en pause',p(nameOf(r)+' · '+r.hp+' / '+r.maxHP+' PV')+
+       row(btn('resume','Reprendre',true),btn('smithReturn','Retour à la forge')),'resume');
+     return
+   }
    if(r.practice){
      panel('pause',RPG.sectors[r.loadout.area].name+' · '+clock(r.time),'Duel en pause',
        p(nameOf(r)+' · '+r.hp+' / '+r.maxHP+' PV')+hint(r.loadout.area===4?'Évite les rayons et la bande rouge de l’anneau.':'Place-toi entre les chaînes avant l’impact.')+
@@ -554,12 +561,13 @@ const UI=(()=>{
  function settings(returnTo){
    const check=(k,s)=>'<label class="setting">'+s+'<input type="checkbox" data-pref="'+k+'" '+(prefs[k]?'checked':'')+'></label>';
    const range=(k,s)=>'<label class="setting">'+s+'<input type="range" min="0" max="1" step=".05" data-pref="'+k+'" value="'+prefs[k]+'"></label>';
-   panel('settings','Yunz  ·  0.9.0','Réglages',check('muted','Couper le son')+range('music','Musique')+range('effects','Effets sonores')+range('ambient','Ambiance')+check('aim','Visée assistée')+check('left','Commandes gaucher')+check('reduced','Réduire les mouvements')+check('large','Texte agrandi')+check('low','Limiter à 30 images/s')+('vibrate' in navigator?check('vibe','Vibrations'):'')+
+   panel('settings','Yunz  ·  0.10.0','Réglages',check('muted','Couper le son')+range('music','Musique')+range('effects','Effets sonores')+range('ambient','Ambiance')+check('aim','Visée assistée')+check('left','Commandes gaucher')+check('reduced','Réduire les mouvements')+check('large','Texte agrandi')+check('low','Limiter à 30 images/s')+('vibrate' in navigator?check('vibe','Vibrations'):'')+
    hint(Profile.available?'Sauvegarde automatique dans ce navigateur.':'Stockage indisponible ou autre onglet actif. Exporte ta sauvegarde.')+
    row(btn('export','Exporter'),btn('import','Importer'))+row(btn('back','Terminé',true)),returnTo)
  }
  function leave(){panel('leave','Expédition','Quitter la partie ?',p('Tu garderas les '+(Shards.total(data.run)+Contracts.reward(data.run))+' fragments et les pièces déjà ramassées. Les pouvoirs temporaires seront perdus.')+row(btn('resume','Continuer',true),btn('abandon','Abandonner')),'pause-panel')}
  function confirmImport(){prev=back;panel('confirm','Sauvegarde','Restaurer la partie ?',p('Le fichier remplacera ta progression actuelle sur cet appareil.')+row(btn('accept','Restaurer',true),btn('cancel','Annuler')),'cancel')}
  const tower=TowerUI({panel,icon,clock,btn,row,p,hint,drawHeroes});
- return {tower,...armory,animateDuel,get duelArea(){return duelArea},contracts,animateContracts,lyra,animateLyra,depart,showDrop,bulk,odds,home,port,heroes,duel,duelResult,clock,magnet,recycle,map,atlas,spells,icon,help,bestiary,animateBook,settings,toast,hide,reward,result,pause,leave,sound,confirmImport,get mode(){return mode},get back(){return back},get prev(){return prev}}
+ const forge=ForgeUI({$,data,panel,icon,art,tone,btn,row,p,hint,clock,mode:()=>mode});
+ return {forge,tower,...armory,animateDuel,get duelArea(){return duelArea},contracts,animateContracts,lyra,animateLyra,depart,showDrop,bulk,odds,home,port,heroes,duel,duelResult,clock,magnet,recycle,map,atlas,spells,icon,help,bestiary,animateBook,settings,toast,hide,reward,result,pause,leave,sound,confirmImport,get mode(){return mode},get back(){return back},get prev(){return prev}}
 })();

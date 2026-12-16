@@ -148,5 +148,7 @@ const Loot=(()=>{
    }
    return stats
  }
- return {CAP,FIRST,ordinal,tiers,colors,title,describe,valid,roll,drop,step,guardian,waiting,target,sample,apply,salvage,odds}
+ const pool=slot=>pools[slot].slice();
+ const range=(key,tier)=>[bands[key][tier],bands[key][tier+1]-1];
+ return {CAP,FIRST,ordinal,tiers,colors,title,describe,valid,roll,drop,step,guardian,waiting,target,sample,apply,salvage,odds,pool,range}
 })();

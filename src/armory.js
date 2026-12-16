@@ -161,7 +161,7 @@ const Armory=({$,data,panel,icon,btn,hint,row,art,tone,quality,properties,mode})
    const worn=c.set.gear[o.id%3][0]===o.id,cost=RPG.forgeCosts[o.level];
    const forge=cost?'<div class="wardForge"><small>Forge · Rang '+o.level+' / 3</small><strong>Prochain rang · '+RPG.upgradeText(o,o.level+1,c.set.hero)+'</strong>'+
      btn('forge'+o.id,'Renforcer · '+cost+' fragments',true,data.shards<cost)+(data.shards<cost?hint('Il manque '+(cost-data.shards)+' fragments.'):'')+'</div>':hint('Forge au rang maximal');
-   const tools=c.field?'':forge+row(btn('lock'+o.id,o.locked?'Déverrouiller':'Protéger'),o.id>=3?btn('recycle'+o.id,'Recycler · +'+RPG.salvage(o),false,worn||o.locked):'');
+   const tools=c.field?'':(RPG.generated(o)?btn('etch'+o.id,icon('smith')+'Retoucher un effet'):'')+forge+row(btn('lock'+o.id,o.locked?'Déverrouiller':'Protéger'),o.id>=3?btn('recycle'+o.id,'Recycler · +'+RPG.salvage(o),false,worn||o.locked):'');
    const body='<div class="wardScroll wardTools">'+properties(o,worn?'Équipé':RPG.slots[o.id%3],c.set.hero)+tools+'</div>';
    const action=worn?btn(c.field?'resume':'play',c.field||data.run?'Reprendre':'Jouer',true):btn('equip'+o.id,'Équiper',true);
    shell(c.field?'found':'manage',title(worn?'Pièce portée':'Gérer la pièce',c.hero+' · '+RPG.slots[o.id%3],c.field?'':badge(data.shards),'Retour')+body+
@@ -176,7 +176,7 @@ const Armory=({$,data,panel,icon,btn,hint,row,art,tone,quality,properties,mode})
    if(data.worn[id%3]===id){manage(c,o,returnTo);return}
    const list=returnTo==='bag'?choices(c).filtered.map(v=>v.o):[o];
    focus={c,o,back:returnTo,list,view:'Stats'};
-   if(origin==='manage'||origin==='recycle')manage(c,o,'compareBack');
+   if(origin==='manage'||origin==='recycle'||origin==='smithy')manage(c,o,'compareBack');
    else preview()
  }
  function found(id){

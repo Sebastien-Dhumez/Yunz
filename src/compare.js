@@ -87,5 +87,5 @@ const Compare=(()=>{
    const left=effectMap(a,hero),right=effectMap(b,hero);
    return fields.map(([key])=>[left[key],right[key]]).filter(([x,y])=>x||y)
  }
- return {rows,effects,pairedEffects}
+ return {rows,effects,pairedEffects,replace}
 })();

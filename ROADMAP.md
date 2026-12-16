@@ -1,10 +1,10 @@
 # Prochains jalons envisagés
 
-## Piste de jeu · La forge du sanctuaire
+## Piste de jeu · Le bestiaire de Vesper
 
-Prototyper la possibilité de retravailler un seul effet d’une pièce trouvée en campagne. Présenter le coût en fragments et les écarts sur le héros avant validation. Laisser le joueur conserver sa pièce intacte en annulant.
+Explorer deux nouveaux adversaires pour varier les hordes. Une gargouille pourrait fondre sur son ombre après un bref survol. Un sonneur pourrait ranimer une sentinelle si le héros le laisse sonner sa cloche.
 
-Vérifier qu’un double appui ne débite qu’une fois le prix. Conserver la rareté, les autres effets, la protection de la pièce et le matériel de prêt de la Tour. Tester la reprise des profils de 0.1 à 0.9.0, y compris avec une campagne et une ascension suspendues en même temps.
+Avant de les intégrer aux vagues, essayer chaque rencontre dans le bestiaire animé. Vérifier que les trois héros peuvent reconnaître et interrompre ou esquiver la menace sur petit écran, même avec les mouvements réduits.
 
 ## Validation mobile
 

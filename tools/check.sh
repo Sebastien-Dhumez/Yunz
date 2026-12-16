@@ -7,6 +7,7 @@ node tests/profile.cjs
 node tests/drops.cjs
 node tests/compare.cjs
 node tests/armory.cjs
+node tests/reforge.cjs
 node tests/shards.cjs
 node tests/forge.cjs
 node tests/observatory.cjs

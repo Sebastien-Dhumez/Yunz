@@ -1,6 +1,6 @@
 # Yunz · Les Cendres de Vesper
 
-**Brief de développement à partir de la version 0.9.0**
+**Brief de développement à partir de la version 0.10.0**
 
 Tu poursuis un hack’n’slash roguelite jouable sur navigateur mobile. Lis le README, lance les tests, puis repars des sources existantes. Prends en charge la conception, la programmation, les graphismes, les animations, les effets visuels, les bruitages, la composition musicale, l’interface et l’équilibrage. Travaille en français. Préserve les profils et les expéditions en cours. L’objectif à terme est une sortie sur Google Play et l’App Store. Attends une demande explicite pour engager une publication sur les stores ou activer des transactions.
 
@@ -78,7 +78,7 @@ Pour la Tisseuse, fige les marques rouges au début de l’attaque. Utilise la m
 
 Le Brasier agit devant le héros. La Nova funèbre touche les ennemis dans toutes les directions. Six pouvoirs modifient ces combats. Double spectral rejoue le coup une seconde fois, Marque impie amplifie les dégâts suivants, Foudre noire relie les ennemis proches, Pacte vermeil soigne une esquive parfaite, Lame sépulcrale allonge la troisième frappe et Poigne du vide rapproche les cibles. Suggère les synergies au deuxième choix. L’Autel du sang donne une horde supplémentaire, un tirage d’équipement et la Griffe du spectre qui renforce les Échos de 15 %.
 
-Une arme, une armure et un talisman composent l’équipement. Trois pièces communes sont fournies au départ. Chaque secteur ajoute trois pièces à trouver. Garantir un tirage dès la fin de la deuxième salle, un autre à la victoire, et convertir les doublons en fragments quand la collection du secteur est complète. La forge coûte successivement 15, 35 et 70 fragments par pièce. Le joueur peut protéger ses pièces. Exclure les objets équipés, protégés ou initiaux du recyclage.
+Une arme, une armure et un talisman composent l’équipement. Trois pièces communes sont fournies au départ. Chaque secteur ajoute trois pièces à trouver. Garantir un tirage dès la fin de la deuxième salle, un autre à la victoire, et convertir les doublons en fragments quand la collection du secteur est complète. Le renforcement coûte successivement 15, 35 et 70 fragments par pièce. Le joueur peut protéger ses pièces. Exclure les objets équipés, protégés ou initiaux du recyclage.
 
 ### Équipements aléatoires depuis la 0.6.0
 
@@ -93,6 +93,12 @@ Afficher le butin sans interrompre le joueur. Permettre de comparer les pièces,
 ### Comparaison depuis la 0.6.2
 
 Séparer la pièce portée des autres objets du même type. Afficher le nombre de gains et de pertes. Le filtre **Sans perte** exige au moins un gain et aucune perte. Dans **Sur le héros**, ne montrer que les caractéristiques modifiées, avec les valeurs avant, après et l’écart. Une durée réduite est un gain. Dans **Effets des pièces**, inclure la forge. Garder les exemples de `#comparaison` indépendants du profil et l’accès direct au sac par `#equipement`.
+
+### La Forge des braises depuis la 0.10.0
+
+Ouvrir l’atelier depuis **Sanctuaire → Forge**, **Gérer → Retoucher un effet** ou `#forge`. Réserver les retouches au butin généré déjà en réserve. Proposer des exemples gratuits si elle est vide. **Graver** remplace un seul effet par une propriété compatible et absente de la pièce. Prendre le milieu de la plage de cette rareté et arrondir à l’entier inférieur. **Polir** maximise l’effet choisi s’il reste une marge.
+
+Afficher le prix du README et comparer le héros portant la même pièce avant et après retouche. **Essayer** prête une copie de l’équipement du prochain départ avec la modification proposée pour un duel sans récompense contre le Veilleur. Attendre la confirmation avant de débiter les fragments. Préserver les autres effets, la rareté, le rang et la protection.
 
 ## 6. Progression
 
@@ -207,6 +213,7 @@ Lors du passage dans Codex, commence par reproduire le lancement, exécuter les 
 | 0.7.0 · Les Contrats de Vesper | Trois contrats par expédition, guidage et familier cosmétique | La reprise conserve les objectifs sans doubler les primes. Un duel ne rapporte rien. |
 | 0.8.0 · L’Observatoire de minuit | Cinquième secteur, Tisseuse d’astres, trois pièces et choix du duel | Les trois héros peuvent vaincre la Tisseuse. La reprise préserve les attaques annoncées et les anciennes trouvailles. |
 | 0.9.0 · La Tour des Échos | Ascension sans fin, règles par étage, records et Nimbe | Chaque héros peut jouer le même défi. La reprise conserve les deux parties sans doubler les gains. |
+| 0.10.0 · La Forge des braises | Gravure, polissage et essai contre le Veilleur | Le duel laisse les deux parties intactes. Seule la confirmation applique la retouche. |
 | Alpha mobile | Commandes peaufinées, synchronisation, progression étendue, premiers paquets Android et iOS | Tests de reprise, de stabilité, de consommation et d’accessibilité sur appareils réels |
 | Bêta | Campagne complète, équilibrage, localisation, économie et intégrations en environnement de test | Les achats, les refus, les interruptions et les restaurations ont été éprouvés |
 | 1.0 | Versions candidates, pages de présentation, assistance et suivi des incidents | Validation humaine des versions et des informations de publication avant envoi |
@@ -233,6 +240,7 @@ Exécute les tests disponibles et indique le résultat réel. En l’absence d�
 | Tour des Échos | Lance `node tests/towerbattle.cjs` et `node tests/tower.cjs`. Vérifie la reprise en pleine vague et au choix de pouvoir. Contrôle les records et le déblocage du Nimbe. |
 | Cristaux | Vérifie avec `node tests/shards.cjs` les portées, les deux sorts et la reprise en plein vol sans double gain. |
 | Comparaison | Vérifie les écarts avec `node tests/compare.cjs` et les parcours du sac au sanctuaire et en expédition avec `node tests/armory.cjs`. |
+| Forge des braises | Lancer `node tests/reforge.cjs`. Vérifier les cinq raretés, le double appui et l’import des pièces retouchées au schéma 6. |
 | Sanctuaire | Les rangs 1 à 3 coûtent ensemble 100 fragments. L’achat est enregistré une seule fois, même après un double appui. |
 | Absence | Vérifie 0 min, 90 min, 8 h et 36 h, l’horloge reculée, deux collectes rapprochées et la reprise après fermeture. |
 | Affichage et son | Teste notamment 360 × 800 et 844 × 390 en pixels CSS. Aucun bouton essentiel masqué, aucun son doublé après trois mises en pause. |

@@ -8,7 +8,8 @@
 @@armory.css@@
 @@contracts.css@@
 @@observatory.css@@
-@@tower.css@@</style></head>
+@@tower.css@@
+@@forge.css@@</style></head>
 <body>
 <main id="game">
 <section id="title" aria-label="Yunz">
@@ -34,7 +35,7 @@
 <div class="hud">
 <div id="player"><div class="portrait"><canvas width="32" height="32" id="avatar"></canvas></div><div class="vitals"><div id="hpText"></div><div class="bar"><div id="hp"></div></div></div></div>
 <button id="progress" data-do="contracts" aria-label="Contrats de Vesper"><span id="where"></span><span class="stepsLine"><span class="steps" id="steps"></span><span id="contractsHud"><i data-icon="scroll"></i><b id="met">0/3</b></span></span></button>
-<div id="endhud"><button id="satchel" data-do="finds" aria-label="Butin" hidden><i data-icon="bag"></i><b id="findCount"></b></button><div class="total" id="wallet"><i data-icon="gem"></i><span id="cash">0</span></div><span id="duelClock" hidden></span><button class="round" data-icon="pause" data-do="pause" id="pause" aria-label="Pause"></button></div>
+<div id="endhud"><button id="satchel" data-do="finds" aria-label="Butin" hidden><i data-icon="bag"></i><b id="findCount"></b></button><div class="total" id="wallet"><i data-icon="gem"></i><span id="cash">0</span></div><button id="leaveTest" data-do="smithReturn" aria-label="Retour à la forge" hidden>Forge</button><span id="duelClock" hidden></span><button class="round" data-icon="pause" data-do="pause" id="pause" aria-label="Pause"></button></div>
 </div>
 <button id="towerHud" data-do="pause" aria-label="Détails de l’étage" hidden><span id="floorName"></span><span id="floorInfo"></span></button>
 <div id="boss" hidden><span id="bossName">Le Veilleur</span><div class="bar"><div></div></div></div>
@@ -71,12 +72,15 @@
 @@rpg.js@@
 @@voyage.js@@
 @@compare.js@@
+@@reforge.js@@
 @@itemart.js@@
+@@forgeart.js@@
 @@raven.js@@
 @@effects.js@@
 @@armory.js@@
 @@towerart.js@@
 @@towerui.js@@
+@@forgeui.js@@
 @@ui.js@@
 @@main.js@@
 </script></body></html>

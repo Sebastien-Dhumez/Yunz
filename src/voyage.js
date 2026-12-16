@@ -100,6 +100,13 @@ const Voyage = (()=>{
    const p=World.goal(r);
    return Object.assign(r,{practice:true,travel:false,reroll:false,route:'calm',powers:[0,1],x:p.x-72,y:p.y+8})
  }
+ // L'essai de forge emprunte le héros et ses pièces, sans pouvoirs de manche.
+ function sparring(loadout,rank){
+   const r=start(1001,rank,[],{...loadout,area:0});
+   prep(r,5);delete r.contracts;
+   const p=World.goal(r);
+   return Object.assign(r,{practice:true,testForge:true,travel:false,reroll:false,route:'calm',x:p.x-72,y:p.y+8})
+ }
  // Un étage a son propre tirage, son équipement de prêt et une seule place.
  // Les PV restants et les pouvoirs sont fournis par la montée en cours.
  function floor(n,hero,life=null,selected=[]){
@@ -729,5 +736,5 @@ const Voyage = (()=>{
    if(ok&&r.stage!=='combat')depart(r);
    return ok
  }
- return {start,practice,floor,starAim,starRange,chains,astral,migrate,health,cooldown,pending,choose,step,name,powers,valid,DT,GUARD,GUARD_CD,RADIUS,clamp,dist,angle,arc}
+ return {start,practice,sparring,floor,starAim,starRange,chains,astral,migrate,health,cooldown,pending,choose,step,name,powers,valid,DT,GUARD,GUARD_CD,RADIUS,clamp,dist,angle,arc}
 })();

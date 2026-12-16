@@ -1373,6 +1373,106 @@ i{display:inline-flex;align-items:center;justify-content:center;flex:none;font-s
  .sheet.spireEnd .spireTake{margin:2px}
  .newHalo{font-size:.77rem}
 }
+
+/* L'atelier s'empile en portrait et se divise autour de l'enclume en paysage. */
+.smithEntry,.wardTools>button[data-do^="etch"]{width:100%;margin:0 auto 10px;padding:4px 11px;background:linear-gradient(110deg,#632938,#341827 60%,#241320);border:1px solid #d89c65;border-radius:5px;color:#ffdd9c}
+.smithEntry strong{font:700 1.15em Georgia,serif}
+.smithEntry span{margin-left:auto;font-size:.88em;color:#ffdec3}
+.wardTools>button[data-do^="etch"]{margin-bottom:0}
+.sheet.smithy{width:min(100%,474px);padding:16px 15px 19px;background:radial-gradient(ellipse at 70% 0%,#67203770,transparent 58%),linear-gradient(160deg,#321d2b,#1d131f 55%,#140c17);--trim:#c18c648a;line-height:1.24}
+.sheet.smithy .close{position:absolute;float:none;top:3px;right:4px;margin:0;background:transparent}
+.sheet.smithy .over{margin:0 32px;color:#ffba8d;font-size:.75em;display:flex;align-items:center;justify-content:center;letter-spacing:.13em;gap:6px;min-height:17px}
+.smithy .over .art,.smithy .gold .art{width:1.28em;height:1.28em}
+.sheet.smithy h2{margin:3px 20px 11px;font-size:clamp(1.38em,6.1vw,1.8em)}
+.smithSource,.smithBench{min-width:0}
+#hearth{width:100%;height:auto;display:block;image-rendering:pixelated;border-radius:6px 6px 0 0;border:1px solid var(--trim);box-shadow:0 0 0 2px #100817}
+.smithItem,.smithMod{position:relative;display:flex;align-items:center;gap:11px;text-align:left;background:#120d18db;padding:8px 11px;border:1px solid var(--trim);border-radius:5px;line-height:1.3}
+.smithItem{border-top:0;border-radius:0 0 5px 5px;padding:8px 10px}
+.smithMod{margin-top:9px;min-height:54px;background:linear-gradient(110deg,#3b2130,#241622)}
+.smithItem strong{color:var(--ore);font:700 1.13em/1.26 Georgia,serif}
+.smithItem small,.smithMod small{color:#d8bfb6;display:block;font-size:.82em}
+.smithItem .jewel,.smithItem .itemArt{width:38px;height:38px}
+.smithItem>b,.smithMod>b{margin-left:auto;margin-top:-8px;color:#ffcf80;font:700 1.35em Georgia,serif}
+.smithy select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;touch-action:manipulation;font:16px Nunito,system-ui}
+.smithItem:focus-within,.smithMod:focus-within{border-color:#ffda8b}
+.smithLabel{color:#ffcb8a;display:flex;gap:10px;justify-content:center;align-items:center;font:700 1em Georgia,serif;margin:13px 0 9px}
+.smithLabel:before,.smithLabel:after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,#ce925b)}
+.smithLabel:after{transform:rotate(180deg)}
+.smithChoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.smithChoices button{border:1px solid #916363aa;background:#140e19b8;border-radius:5px;justify-content:start;padding:5px 9px;gap:6px;font-size:.9em;text-align:left}
+.smithChoices button:last-child:nth-child(odd){grid-column:span 2}
+.smithChoices button[aria-pressed=true]{color:#fff3cb;background:linear-gradient(130deg,#804029,#491a24);border-color:#ffcf7e;box-shadow:inset 0 0 0 2px #291323}
+.smithChoices button b{margin-left:auto;white-space:nowrap;color:#ffe1a1}
+.smithChoices .art{color:#e7ac87;width:1.25em;height:1.25em;flex:none}
+.smithChoices [aria-pressed=true] .art{color:#ffde86}
+.smithStat{display:grid;grid-template-columns:1fr auto 18px minmax(61px,auto);align-items:center;text-align:right;font-size:.92em;gap:6px;padding:4px 1px;font-variant-numeric:tabular-nums}
+.smithStat span:first-child{text-align:left}
+.smithStat span:nth-child(2){color:#e8c9c4}
+.smithStat i{font-style:normal;text-align:center;color:#c89973}
+.smithStat .gain,.smithReview strong{color:#92f2c5}
+.smithStat .loss{color:#ff9e97}
+.smithReview{color:#ddc8c0}
+.smithReview strong{display:block;font-size:1.04em;margin:4px auto}
+.smithReview .smithLabel{font-size:1.2em}
+.smithNote{color:#dbbfba;font-size:.84em;line-height:1.33;margin:10px auto}
+.sheet.smithy .row{flex-wrap:nowrap;gap:10px;margin:9px 0 0}
+.sheet.smithy .row button{min-width:0;padding:7px 5px;gap:5px;flex:1;font-size:1em}
+.sheet.smithy .row .gold{flex:1.44}
+#leaveTest{color:#ffe7b0;border:1px solid #e3b483cc;border-radius:5px;font-size:.88rem;background:#23131dea;padding:0 9px}
+@media (max-width:400px){
+ .sheet.smithy{padding:13px 11px 15px;font-size:.95rem}
+ .smithChoices button{font-size:.865em;gap:4px;padding:4px 6px}
+ .smithChoices .art{width:1.1em}
+ .smithLabel{margin:10px 0 7px}
+ .smithStat{gap:4px}
+}
+@media (max-width:339px){
+ .smithChoices .art{display:none}
+ .sheet.smithy{font-size:.89rem}
+}
+@media (orientation:landscape) and (min-width:555px),(min-width:860px){
+ .sheet.smithy{width:min(100%,870px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.07fr);grid-template-rows:auto auto 1fr;column-gap:20px;padding:21px 23px}
+ .sheet.smithy .over,.sheet.smithy h2,.smithSource{grid-column:1}
+ .smithBench{grid-row:1/4;grid-column:2;align-self:center}
+ .smithBench>.smithLabel,.smithBench>.smithReview .smithLabel{margin:0 30px 11px}
+ .smithSource{align-self:start}
+}
+@media (orientation:landscape) and (max-height:520px){
+ .sheet.smithy{padding:11px 14px 14px;column-gap:16px;font-size:.94rem}
+ .sheet.smithy h2{font-size:1.48em;margin:1px 5px 8px}
+ .smithItem,.smithMod{padding:5px 9px;min-height:44px}
+ .smithMod{margin-top:7px}
+ .smithItem .jewel,.smithItem .itemArt{width:34px;height:34px}
+ .smithLabel{margin:9px 0 6px}
+ .smithBench>.smithLabel{margin-bottom:7px}
+ .smithChoices{gap:5px}
+ .smithChoices button{padding:4px 6px;min-height:40px}
+ .smithStat{padding-block:2px}
+ .smithNote{margin:7px 0}
+ .sheet.smithy .row{margin-top:6px}
+ .sheet.smithy .close{width:37px;min-height:38px;top:2px;right:3px}
+}
+@media (orientation:landscape) and (max-width:710px){
+ .sheet.smithy{font-size:.83rem;padding:10px 11px 12px;column-gap:11px}
+ .smithChoices .art{display:none}
+ .smithChoices button{gap:3px;padding-inline:5px}
+ .smithBench>.smithLabel{margin-bottom:5px}
+ .smithLabel{margin:6px 0 5px;gap:5px}
+ .smithNote{margin:5px auto;font-size:.88em}
+ .sheet.smithy .row button{min-height:39px}
+}
+.big .sheet.smithy{font-size:1.06rem}
+@media (max-height:680px) and (orientation:portrait){
+ .sheet.smithy{padding-block:10px 12px}
+ .sheet.smithy h2{margin-block:2px 6px}
+ .smithItem,.smithMod{padding-block:4px;min-height:44px}
+ .smithMod{margin-top:5px}
+ .smithChoices{gap:4px}
+ .smithChoices button{min-height:38px}
+ .smithLabel{margin:6px 0}
+ .smithNote,.sheet.smithy .row{margin:5px 0 0}
+ .smithStat{padding-block:2px}
+}
 </style></head>
 <body>
 <main id="game">
@@ -1429,7 +1529,7 @@ i{display:inline-flex;align-items:center;justify-content:center;flex:none;font-s
 <div class="hud">
 <div id="player"><div class="portrait"><canvas width="32" height="32" id="avatar"></canvas></div><div class="vitals"><div id="hpText"></div><div class="bar"><div id="hp"></div></div></div></div>
 <button id="progress" data-do="contracts" aria-label="Contrats de Vesper"><span id="where"></span><span class="stepsLine"><span class="steps" id="steps"></span><span id="contractsHud"><i data-icon="scroll"></i><b id="met">0/3</b></span></span></button>
-<div id="endhud"><button id="satchel" data-do="finds" aria-label="Butin" hidden><i data-icon="bag"></i><b id="findCount"></b></button><div class="total" id="wallet"><i data-icon="gem"></i><span id="cash">0</span></div><span id="duelClock" hidden></span><button class="round" data-icon="pause" data-do="pause" id="pause" aria-label="Pause"></button></div>
+<div id="endhud"><button id="satchel" data-do="finds" aria-label="Butin" hidden><i data-icon="bag"></i><b id="findCount"></b></button><div class="total" id="wallet"><i data-icon="gem"></i><span id="cash">0</span></div><button id="leaveTest" data-do="smithReturn" aria-label="Retour à la forge" hidden>Forge</button><span id="duelClock" hidden></span><button class="round" data-icon="pause" data-do="pause" id="pause" aria-label="Pause"></button></div>
 </div>
 <button id="towerHud" data-do="pause" aria-label="Détails de l’étage" hidden><span id="floorName"></span><span id="floorInfo"></span></button>
 <div id="boss" hidden><span id="bossName">Le Veilleur</span><div class="bar"><div></div></div></div>
@@ -4071,7 +4171,7 @@ const Scenery = (() => {
 })();
 
 /*
- * Yunz 0.9 — Les Cendres de Vesper
+ * Yunz 0.10 — Les Cendres de Vesper
  * Partition et synthèse originales, sans échantillons externes.
  * Les temps de la partition sont en croches, les hauteurs en notes MIDI.
  */
@@ -4248,6 +4348,18 @@ const Sound = (() => {
       ['e',83,-1,79,76,-1,71],['a',72,-1,69,76,-1,72],
       ['h',69,72,69,66,-1,64],['b',63,-1,-1,71,-1,75]
     ],
+    // « Le chant des braises ». Le motif mi–si–sol revient une octave
+    // plus haut. Une demi-mesure de silence laisse entendre le foyer.
+    smithy:[
+      ['e',64,-1,71,67,-1,-1],['c',64,-1,-1,0,62,64],
+      ['a',69,-1,67,64,-1,60],['b',63,-1,-1,0,0,0],
+      ['e',64,-1,71,67,-1,69],['g',71,-1,-1,74,-1,71],
+      ['a',72,-1,71,69,-1,64],['b',66,-1,-1,0,0,0],
+      ['c',76,-1,83,79,-1,-1],['g',74,-1,-1,71,-1,74],
+      ['a',76,-1,74,72,-1,69],['e',71,-1,-1,0,0,0],
+      ['f',69,-1,72,65,-1,-1],['a',64,-1,60,69,-1,67],
+      ['b',66,-1,63,59,-1,63],['e',64,-1,-1,0,0,0]
+    ],
     // « Les soufflets ». Le fa naturel tombe d'un demi-ton sur la
     // pédale de mi, puis la réponse monte vers le do au deuxième passage.
     forge:[
@@ -4318,6 +4430,23 @@ const Sound = (() => {
     const score=maps[m],bar=Math.floor(idx/6)%score.length,s=idx%6,alt=Math.floor(idx/(score.length*6))%2;
     const line=score[bar],c=chords[line[0]],pitch=line[s+1];
     const n=(kind,key,len,level,pan=0,delay=0)=>note(b,kind,key,t+delay,len*d,level,pan);
+    if(m==='smithy'){
+      const side=alt?-.23:.23,rest=bar%4===3;
+      if(!s){
+        n('cello',c[0],rest?3:5.7,.089);
+        n('choir',c[2]-.035,rest?3:6.2,.042,-side);
+      }
+      if(s===1||s===4&&!rest)n('quill',c[s===1?1:alt?4:2],2.1,.045,-side);
+      if(pitch>0){
+        let len=1;while(line[s+1+len]===-1)len++;
+        // Une lame pincée, puis la réponse de la viole à la reprise.
+        const f=hz(pitch);
+        play(b,'triangle',t,f,f,(len+1.6)*d,.091,.006,.054,side);
+        play(b,'sine',t,f*3.98,f*3.96,.14,.019,.003,0,-side);
+        if(alt&&len>=2)n('viol',pitch-12,len,.042,-side,.036);
+      }
+      return;
+    }
     if(m==='tower'){
       const bells=bar>=8&&bar<16,climb=bar>=20&&bar<30;
       const side=alt?-.26:.26;
@@ -4414,7 +4543,14 @@ const Sound = (() => {
     if(danger||s%3===2)play(b,'hiss',t,5700,3110,.123,.041,.004,0,.26);
     if(fury&&bar%4===3&&s===5)play(b,'cello',t+d/2,112,68,.21,.13);
   }
-  const eighth=()=>20/(sceneName==='port'?59:sceneName==='forge'?84:sceneName==='observatory'?78:sceneName==='tower'?92:96);
+  // Tempo à la noire pointée, niveaux du vent et des braises.
+  const mixes={
+    port:[59,.46,.48],smithy:[54,.08,.61],forge:[84,.25,.71],
+    observatory:[78,.38,0],tower:[92,.25,0],quiet:[96,0,0],
+    default:[96,.25,.31]
+  };
+  const mix=()=>mixes[sceneName]||mixes.default;
+  const eighth=()=>20/mix()[0];
   function schedule(){
     if(asleep||!ac||!phraseBus||ending)return;
     const time=ac.currentTime;
@@ -4435,8 +4571,9 @@ const Sound = (() => {
     }
     ending=!maps[sceneName];
     phraseBus=amp(music,1);
-    atLevel(breeze,sceneName==='quiet'?0:sceneName==='port'?.46:sceneName==='observatory'?.38:.25,.4);
-    atLevel(embers,sceneName==='quiet'||sceneName==='observatory'||sceneName==='tower'?0:sceneName==='port'?.48:sceneName==='forge'?.71:.31,.3);
+    const [,air,fire]=mix();
+    atLevel(breeze,air,.4);
+    atLevel(embers,fire,.3);
     if(ending){
       clearInterval(timer);timer=null;
       if(sceneName==='win'||sceneName==='lose'){
@@ -4542,12 +4679,18 @@ const Sound = (() => {
   }
   function sfx(key,combo=1){
     if(!ac||unavailable||asleep||levels[1]<.001)return;
-    const t=ac.currentTime+.006;
+    const t=ac.currentTime+(key==='temper'?0:.006);
     const gap=t-(last[key]??-1);
     if(gap<(minInterval[key]??.075))return;
     last[key]=t;
     if(key==='raven'||key==='familiar')return flight(t,key==='familiar');
     if(key==='contract')return contract(t);
+    if(key==='rune'){
+      const c=harmony(t);
+      note(effects,'quill',c[4],t,.18,.082,-.16);
+      note(effects,'shiver',c[3]+12,t+.052,.16,.054,.16);
+      return;
+    }
     if(key==='ascent'){
       const c=harmony(t);
       play(effects,'hiss',t,385,2760,.29,.145,.15);
@@ -4647,6 +4790,18 @@ const Sound = (() => {
         fx('hiss',3720,934,.113,.159,.08);break;
       case 'forge':metal(782,.132,.79);fx('cello',192,61,.19,.175);metal(1113,.094,.62,.175);
         fx('hiss',5100,2570,.66,.146,.192,.032);break;
+      case 'temper':{
+        // Soufflet, puis les deux frappes de l'animation de l'atelier.
+        fx('hiss',310,2380,.32,.115,0,.202);
+        metal(614,.096,.37,.28);fx('cello',184,61,.19,.145,.28);
+        metal(915,.116,.62,.70);fx('cello',205,58,.23,.166,.70);
+        const tier=Math.max(0,Math.min(4,combo|0)),c=harmony(t+.78);
+        const keys=[c[3],c[4],c[5],c[3]+12,c[4]+12];
+        for(let i=0;i<=tier;i++){
+          note(effects,'shiver',keys[i]+12,t+.78+i*.072,i===tier?.46:.19,.074-.006*i,i%2?-.18:.18);
+        }
+        break;
+      }
       case 'chest':fx('quill',147,77,.259,.196);fx('viol',148,307,.281,.074,.12,.02);
         metal(582,.091,.53,.213);
         [64,71,76,79,83].forEach((n,i)=>note(effects,'quill',n,t+.275+i*.059,.726,.089));break;
@@ -4808,7 +4963,9 @@ const Loot=(()=>{
    }
    return stats
  }
- return {CAP,FIRST,ordinal,tiers,colors,title,describe,valid,roll,drop,step,guardian,waiting,target,sample,apply,salvage,odds}
+ const pool=slot=>pools[slot].slice();
+ const range=(key,tier)=>[bands[key][tier],bands[key][tier+1]-1];
+ return {CAP,FIRST,ordinal,tiers,colors,title,describe,valid,roll,drop,step,guardian,waiting,target,sample,apply,salvage,odds,pool,range}
 })();
 
 /* La Tour des Échos. Un seul étage est simulé à la fois. La suite des
@@ -8057,6 +8214,13 @@ const Voyage = (()=>{
    const p=World.goal(r);
    return Object.assign(r,{practice:true,travel:false,reroll:false,route:'calm',powers:[0,1],x:p.x-72,y:p.y+8})
  }
+ // L'essai de forge emprunte le héros et ses pièces, sans pouvoirs de manche.
+ function sparring(loadout,rank){
+   const r=start(1001,rank,[],{...loadout,area:0});
+   prep(r,5);delete r.contracts;
+   const p=World.goal(r);
+   return Object.assign(r,{practice:true,testForge:true,travel:false,reroll:false,route:'calm',x:p.x-72,y:p.y+8})
+ }
  // Un étage a son propre tirage, son équipement de prêt et une seule place.
  // Les PV restants et les pouvoirs sont fournis par la montée en cours.
  function floor(n,hero,life=null,selected=[]){
@@ -8686,7 +8850,7 @@ const Voyage = (()=>{
    if(ok&&r.stage!=='combat')depart(r);
    return ok
  }
- return {start,practice,floor,starAim,starRange,chains,astral,migrate,health,cooldown,pending,choose,step,name,powers,valid,DT,GUARD,GUARD_CD,RADIUS,clamp,dist,angle,arc}
+ return {start,practice,sparring,floor,starAim,starRange,chains,astral,migrate,health,cooldown,pending,choose,step,name,powers,valid,DT,GUARD,GUARD_CD,RADIUS,clamp,dist,angle,arc}
 })();
 
 /* Comparaison en lecture seule. La forge, la collection et les tirages
@@ -8778,7 +8942,57 @@ const Compare=(()=>{
    const left=effectMap(a,hero),right=effectMap(b,hero);
    return fields.map(([key])=>[left[key],right[key]]).filter(([x,y])=>x||y)
  }
- return {rows,effects,pairedEffects}
+ return {rows,effects,pairedEffects,replace}
+})();
+
+/* La forge travaille sur une copie de la pièce. Aucun tirage de butin,
+   aucune écriture dans les équipements figés au départ d'une partie. */
+const Reforge=(()=>{
+ const engrave=[8,14,24,40,65],polish=[5,9,16,26,42];
+ const quotes=new WeakMap();
+ const copy=o=>({...o,mods:o.mods.map(pair=>pair.slice())});
+ function options(item,index){
+   if(!Loot.valid(item)||!Number.isInteger(index)||!item.mods[index])return [];
+   const {mods,tier}=item,[old,v]=mods[index],result=[];
+   const max=Loot.range(old,tier)[1];
+   if(v<max)result.push({key:old,value:max,cost:polish[tier],polish:true});
+   for(const key of Loot.pool(item.id%3)){
+     if(mods.some(([k])=>k===key))continue;
+     const [lo,hi]=Loot.range(key,tier);
+     result.push({key,value:Math.floor((lo+hi)/2),cost:engrave[tier],polish:false})
+   }
+   return result
+ }
+ const context=(d,item)=>JSON.stringify([item,d.rank,d.xp,RPG.snapshot(d)]);
+ function preview(d,item,index,key){
+   const option=options(item,index).find(o=>o.key===key);
+   if(!option)return null;
+   const before=copy(item),after=copy(item);
+   after.mods[index]=[key,option.value];
+   const rows=Compare.rows(Compare.replace(RPG.snapshot(d),before),after,d.rank);
+   const q={before,after,index,key,rows,cost:option.cost,polish:option.polish};
+   quotes.set(q,{d,item,real:d.stash.includes(item),state:context(d,item),shown:JSON.stringify(q)});
+   return q
+ }
+ // Les exemples peuvent partager un numéro avec le butin. Seule l'instance
+ // originale de la réserve peut être modifiée par son devis encore valable.
+ function current(d,q){
+   const ref=quotes.get(q);
+   return ref&&ref.d===d&&ref.state===context(d,ref.item)&&ref.shown===JSON.stringify(q)&&
+     (!ref.real||d.stash.includes(ref.item))?ref:null
+ }
+ function commit(d,q){
+   const ref=current(d,q);
+   if(!ref?.real||!Number.isSafeInteger(d.shards)||d.shards<q.cost)return false;
+   quotes.delete(q);
+   ref.item.mods[q.index]=q.after.mods[q.index].slice();
+   d.shards-=q.cost;
+   return true
+ }
+ function trial(d,q){
+   return current(d,q)?Voyage.sparring(Compare.replace(RPG.snapshot(d),copy(q.after)),d.rank):null
+ }
+ return {options,preview,commit,trial}
 })();
 
 /* Vesper · miniatures sur une grille de 28 pixels. La fiche de la pièce et
@@ -9005,6 +9219,386 @@ const ItemArt=(()=>{
    ctx.drawImage(a.canvas,Math.round(x),Math.round(y))
  }
  return {icon:o=>art(o).svg,draw}
+})();
+
+/* Forge des braises · miniature de 400 × 136 points. Le foyer, la verrière
+   et le mobilier restent en cache. Les coups du forgeron suivent le temps
+   de l'animation de succès sans modifier les tirages de l'équipement. */
+const ForgeArt=(()=>{
+ 'use strict';
+ const {round,floor,cos,sin,abs,sqrt,max,min,PI}=Math,T=2*PI,W=400,H=136;
+ const k='#100b1b',iron='#42394e',red='#b04026',amber='#ff9940',gold='#ffd97a',ice='#97c4ef',white='#fff7c0';
+ let c,room,mallet,seed;
+ const rand=n=>floor((seed= Math.imul(seed,1664525)+1013904223>>>0)*n/4294967296);
+ function rect(x,y,w,h,t){
+   c.fillStyle=t;c.fillRect(round(x),round(y),round(w),round(h))
+ }
+ function line(x,y,a,b,t,s=1){
+   const n=max(1,round(max(abs(x-a),abs(y-b))));
+   c.fillStyle=t;
+   for(let i=0;i<=n;i++)c.fillRect(round(x+(a-x)*i/n),round(y+(b-y)*i/n),s,s)
+ }
+ function oval(x,y,w,h,t){
+   for(let j=-h;j<=h;j++){
+     const a=round(w*sqrt(1-(j/(h+.15))**2));rect(x-a,y+j,2*a+1,1,t)
+   }
+ }
+ function hoop(x,y,r,t){
+   for(let i=0;i<r*8;i++)rect(x+cos(i*T/(r*8))*r,y+sin(i*T/(r*8))*r,1,1,t)
+ }
+ function radial(x,y,w,h,color,alpha){
+   c.save();c.translate(x,y);c.scale(w,h);c.globalAlpha*=alpha;
+   const g=c.createRadialGradient(0,0,0,0,0,1);
+   g.addColorStop(0,color);g.addColorStop(.51,color+'65');g.addColorStop(1,color+'00');
+   c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore()
+ }
+ function glint(x,y,r,t){
+   rect(x-r,y,r*2+1,1,t);rect(x,y-r-1,1,2*r+3,t);rect(x,y,1,1,white)
+ }
+ function arch(x,y,w,h,top,color){
+   for(let j=0;j<=h;j++){
+     const r=round(w*(j<top?1-(1-j/top)**2:1));
+     rect(x-r,y+j,r*2+1,1,color)
+   }
+ }
+ function chain(x,y,l){
+   for(let j=0;j<l;j++,y+=7){
+     rect(x-2,y,5,6,k);rect(x-1,y+1,3,4,iron);rect(x,y+1,1,4,k);
+     rect(x-1,y+1,1,2,'#b17f65');rect(x-1,y+4,3,5,k);rect(x,y+4,1,4,'#62586c')
+   }
+ }
+ function column(x,b){
+   rect(x-11,-1,23,105,k);rect(x-8,0,15,104,'#211832');
+   for(let y=-7;y<100;y+=12){
+     rect(x-8,y,15,11,'#30243e');rect(x+b*7,y,2,10,'#91605c');
+     rect(x+b*3,y,2,11,'#4d394b');rect(x-2,y,3,11,'#20162e');
+     rect(x-b*5,y,2,10,'#171225')
+   }
+   for(const y of [6,11,45,87,97]){
+     rect(x-10,y-1,21,6,k);rect(x-10,y,21,3,'#554053');
+     rect(x-8,y,11,1,'#856460');rect(x+b*7,y,3,2,'#d68956')
+   }
+ }
+ function glass(){
+   const x=298;
+   arch(x,-7,44,103,41,k);arch(x,-5,41,98,40,'#675673');
+   arch(x,-4,39,95,40,'#251935');arch(x,-2,36,89,39,'#7590cc');
+   arch(x,0,35,86,39,k);
+   for(const j of [-22,0,22]){
+     const a=x+j,v=j?30:14;
+     arch(a,v,10,84-v,16,'#6560ad');arch(a,v+1,9,83-v,16,'#383883');
+     for(let i=0;i<7;i++)rect(a-9,48+i*4,19,4,['#4760af','#506bb6','#597bbc','#6998d2','#89b5e3','#a2d4ef','#9ae3fa'][i]);
+     for(let i=0;i<18;i++)rect(a+rand(14)-7,v+11+rand(31),1,1,'#c7daff');
+     for(let i=0;i<3;i++){
+       const y=v+18+i*19;
+       line(a-9,y,a+9,y+19,'#262254');line(a+9,y,a-9,y+19,'#262254')
+     }
+     rect(a-10,63,21,2,'#282448')
+   }
+   oval(x,30,8,8,ice);oval(x+3,28,7,7,'#414595');
+   for(const s of [-1,1]){
+     const a=x+14*s;hoop(a,25,5,'#554d8e');hoop(a,25,3,ice);glint(x+22*s,44,2,'#93f7ff')
+   }
+   radial(x,49,81,69,'#3b81fc',.28)
+ }
+ function furnace(){
+   arch(88,2,49,91,36,k);arch(88,5,47,85,32,'#754047');arch(88,6,46,83,32,'#402334');
+   for(const side of [-1,1]){
+     for(let i=0;i<=7;i++){
+       const t=i/7;
+       line(88+side*47*(1-t*t),39-33*t,88+side*36*(1-t*t),48-28*t,k,2)
+     }
+     for(let y=43;y<90;y+=11){
+       const x=side<0?41:123;
+       rect(x,y,13,10,'#67312f');rect(x+1,y,11,1,'#ad5530');rect(x+(side<0?11:0),y+1,2,9,'#f87223')
+     }
+     rect(side<0?38:123,39,16,5,k);rect(side<0?38:123,40,16,2,'#ac5434')
+   }
+   arch(88,17,37,69,29,'#210f1b');arch(88,19,34,65,28,'#b9371c');arch(88,21,33,63,27,'#430f1a');
+   for(let j=0;j<=7;j++){
+     const w=round(34*(j<4?1-(1-j/4)**2:1));
+     rect(88-w,25+j*8,2*w,7,'#54121a');
+     for(let x=88-w+j%2*8;x<88+w-11;x+=15)rect(x,26+j*8,13,6,'#62181b')
+   }
+   radial(88,72,48,44,'#ff4407',.96);radial(85,71,81,76,'#fc4e0b',.42);
+   for(let i=0;i<110;i++)rect(56+rand(65),78+rand(8),1+rand(5),1+rand(2),[amber,'#ff4111','#ffd550',red][i%4]);
+   rect(39,85,100,21,k);rect(37,86,101,6,'#57252b');rect(38,86,99,2,'#ff7327');
+   for(let x=40;x<=126;x+=15){
+     rect(x,89,13,4,'#8e3b2b');rect(x,88,11,1,'#c05627');
+     rect(x,95,11,7,'#582b37');rect(x,95,10,1,'#8c4334')
+   }
+   // Pierre de clef et écusson doré du four.
+   rect(82,5,13,13,k);rect(83,6,11,10,'#803228');
+   for(let i=0;i<3;i++)oval(88,11,4-i,6-i,[k,'#d06a27','#ffb627'][i]);
+   rect(88,8,1,5,white)
+ }
+ function wood(x,y,w,h){
+   rect(x,y,w,h,k);rect(x+1,y+1,w-2,h-2,'#613038');rect(x+2,y+2,w-4,2,'#ab5032');
+   for(let j=0;j<w*h/22;j++)rect(x+2+rand(w-11),y+3+rand(h-4),1+rand(8),1,['#773730','#361d28','#461d28'][rand(3)])
+ }
+ function desk(){
+   wood(313,90,90,34);wood(310,86,90,9);
+   for(let i=0;i<3;i++){
+     rect(315+i*33,89,5,32,k);rect(316+i*33,91,3,19,'#494159');rect(317+i*33,92,2,2,ice)
+   }
+   for(let i=0;i<4;i++){
+     let x=353+rand(5),y=80-i*5;
+     rect(x,y,27,6,k);rect(x+1,y+1,25,4,['#b74929','#373b76','#3b6d6c','#A14a51'][i]);rect(x+7,y+2,18,2,'#dc9c65')
+   }
+   for(const [x,y,t] of [[342,79,'#199fb5'],[327,79,'#ae2561'],[391,82,'#e56723']]){
+     rect(x-2,y-14,6,10,k);rect(x-1,y-12,4,8,'#514764');rect(x-3,y-14,8,3,'#8b583e');
+     oval(x,y,7,6,k);oval(x,y,6,5,'#514764');oval(x,y+1,5,4,t);
+     rect(x-4,y-2,2,3,ice);rect(x-2,y+3,5,1,'#ffcc9966')
+   }
+   wood(352,20,45,8);
+   for(let x=358;x<399;x+=11){
+     const y=34+rand(11);
+     rect(x-2,24,5,y-7,k);rect(x-1,30,2,y-15,'#a75b43');
+     rect(x-3,27,8,11,k);rect(x-2,28,6,8,'#534963');rect(x-2,28,5,1,ice);rect(x-2,29,1,6,'#8394a6')
+   }
+ }
+ function bellows(){
+   const x=13;
+   for(let j=0;j<43;j++)rect(12+j,63+j*.35,1,29-j*.65,j%7===0?'#472132':'#652b26');
+   for(let i=0;i<4;i++){
+     const y=65+i*7;
+     line(x,y,54,78,k,4);line(x,y,54,78,['#a74523','#bd6930','#692e24','#a94924'][i],2)
+   }
+   line(7,61,55,77,k,4);line(7,61,55,77,'#ef953c',2);
+   line(7,91,55,80,k,5);line(7,91,55,80,'#904537',3);
+   rect(51,75,8,8,k);rect(53,76,6,6,'#674153');rect(54,76,5,1,amber);
+   wood(-5,94,58,8);wood(2,101,37,29);
+   for(const a of [9,31]){
+     rect(a,99,5,30,k);rect(a+1,100,3,28,iron);
+     for(const y of [102,124])rect(a+2,y,2,2,'#b48460')
+   }
+ }
+ function ore(){
+   oval(114,125,30,6,'#12091abf');
+   // Les lingots reflètent la lumière du foyer.
+   for(const [x,y] of [[85,116],[108,116],[98,109]]){
+     for(let j=0;j<9;j++){
+       const a=floor(j*.42);
+       rect(x-a,y+j,18+2*a,1,k);
+       if(j>0&&j<8){
+         rect(x+1-a,y+j,16+2*a,1,j<3?'#fb9644':'#994437');
+         rect(x+13-a,y+j,4+2*a,1,j<3?'#da612e':'#542735')
+       }
+     }
+     rect(x+1,y+1,9,1,gold);rect(x+1,y+3,4,1,'#e68239')
+   }
+   oval(341,128,30,6,'#100a19bf');
+   // Seau de charbon et améthystes brutes sur le devant de l'établi.
+   rect(323,110,33,18,k);wood(324,111,31,17);
+   for(let x=328;x<356;x+=7)rect(x,111,1,16,k);
+   oval(339,110,18,4,k);
+   for(let j=0;j<12;j++){
+     const x=325+rand(27),y=106+rand(5);
+     oval(x,y,4,3,k);rect(x-2,y-2,4,2,iron);rect(x-2,y-2,2,1,'#777998')
+   }
+   for(const [x,y,h] of [[332,98,12],[340,92,18],[346,100,9]]){
+     for(let j=0;j<h;j++){
+       const a=min(3,j);
+       rect(x-a,y+j,2*a+1,1,'#6948b2');rect(x-a,y+j,a,1,'#db82fa');rect(x-a,y+j,1,1,ice)
+     }
+   }
+   radial(338,101,19,21,'#b855ee',.3);
+   for(const y of [112,123]){
+     rect(322,y,35,5,k);rect(323,y+1,33,3,iron);rect(323,y+1,17,1,'#806977');
+     for(const x of [326,337,348])rect(x,y+1,2,2,'#b4a0ac')
+   }
+ }
+ function anvil(){
+   oval(201,125,77,11,'#0a0815c0');
+   wood(161,110,78,17);
+   for(let i=0;i<6;i++)rect(166+i*13,113,2,12,'#271424');
+   rect(160,115,80,7,k);rect(160,116,80,4,'#453044');rect(161,116,78,1,'#87554e');
+   for(let i=0;i<7;i++)rect(163+i*11,117,2,2,'#d99b59');
+   rect(172,105,58,8,k);rect(173,106,56,4,iron);
+   for(let j=0;j<=15;j++){
+     const w=15+round(.17*(j-7)**2);
+     rect(200-w,90+j,2*w+1,1,k);
+     rect(202-w,90+j,2*w-3,1,j<4?'#252037':'#3e2e43');
+     rect(202-w,90+j,4,1,'#965043');rect(202-w,90+j,1,1,amber);
+     rect(197+w,90+j,2,1,'#796987')
+   }
+   // Table polie, bec en biseau et chant riveté.
+   for(let j=0;j<=12;j++){
+     const u=140+round(j*3),v=240-round(.11*j*j);
+     rect(u,79+j,v-u,1,k);
+     if(j>0&&j<12){
+       rect(u+3,79+j,v-u-5,1,j<4?'#816980':iron);
+       rect(u+4,79+j,24-j*2,1,'#ae5843');rect(u+1,79+j,5,1,'#fb924a');
+       rect(v-3,79+j,2,1,'#7ba3d2')
+     }
+   }
+   rect(167,76,75,9,k);rect(168,77,73,4,'#bfa5a4');rect(168,77,72,1,'#fff5cc');
+   rect(168,78,21,2,'#feae61');rect(172,78,8,2,'#ffd77c');rect(216,78,23,3,'#a1bbe4');
+   rect(140,79,29,1,'#ffd68a');rect(169,81,71,2,'#73607d');
+   for(let x=177;x<=224;x+=9){rect(x,85,3,3,k);rect(x,85,2,1,ice)}
+   for(let j=0;j<=8;j++){
+     const w=abs(4-j);
+     rect(196+w,93+j,9-2*w,1,'#c56b37');
+     if(w<3)rect(198+w,93+j,5-2*w,1,gold)
+   }
+ }
+ function smith(){
+   oval(276,115,41,7,'#0e0716d5');
+   const palette={
+     '#':k,'~':'#271533','a':'#692138','b':'#ab3436','c':'#ea5325','o':amber,'y':gold,
+     'w':'#fff4c4','i':'#d7c3ba','s':'#8d7a8d','d':'#4a3955','n':'#f97739','m':'#b7432c',
+     'p':'#4a2538','r':'#7b3731','f':'#9cdcff','v':'#5466a6'
+   };
+   const rows=[
+   '          #######',
+   '        ##ocbbbba##',
+   '       #ocbbaaabbav##',
+   '     ##ocbaaaabbbbaav##',
+   '    #ocbabbbbaaaaabaaa#',
+   '   #ocbbccccbbbbaaaaa~v#',
+   '  #occcocbbaacccbbaaa~~#',
+   ' #oyyyo#####baabcbaa~~v#',
+   ' #oc###~~~~~##babcbaa~~#',
+   ' ###~~~~~~~~~~##abcbaa~#',
+   '  #~~##~~~~##~~~#abbbav#',
+   '  #~#yw#~~#yw#~~#aba~~v#',
+   ' ##~#oo#mm#oo#~~#a~~~~#',
+   ' #wi#~nnonm~~~##baa~#vv#',
+   ' #iwyinmnmmiwi#cbba#vsvv#',
+   '  #siwiwwwiwwi#cba#v##aav#',
+   '  #siwiiiwwiis#ba#foy#bbav#',
+   ' ##siwiisiiisd#a#v#no#raa~#',
+   ' #ossiiisdsisd###br##pbba~#',
+   ' ##ysiisisdss#~#rrppp##av#',
+   ' #r#ssiiisss#~#rrppp#sssvf#',
+   ' #rr#siisssd#oy#rppp#iiivf#',
+   ' #or#ssisd#r#no#pppp#sssv#',
+   ' #rrr#ssd#rrr##ppppp#ppdp#',
+   '  ###p#d#rrrpprrpppp#rrp~#',
+   '    #~#######oyoo####rrp~#',
+   '   ##dssssssdoppo~d~#pp~~#',
+   '   #rp#######oooo#######~#',
+   '  #orrrrppppppppppprrp~##',
+   '  #orppppppppppppppprp~#',
+   '  #rppppp~~~~~ppppppp~~#',
+   '   #####~~~~###~~~~####',
+   '   #pppp###~# #~###~pv#',
+   '  #orrrpp~~~# #~prrrpp#',
+   ' #orrrppp~~#   #ppprrpp#',
+   ' #ppppp~~~#    #~pppppp#',
+   ' #########     #########'
+   ];
+   rows.forEach((s,j)=>[...s].forEach((a,i)=>{if(palette[a])rect(253+i*2,42+j*2,2,2,palette[a])}))
+ }
+ function backdrop(canvas){
+   room=typeof document==='undefined'?new canvas.constructor(W,H):document.createElement('canvas');
+   room.width=W;room.height=H;c=room.getContext('2d');seed=237;
+   rect(0,0,W,H,k);
+   for(let j=0;j<14;j++){
+     const y=j*10;
+     for(let i=0;i<20;i++){
+       const x=i*23-(j%2)*11;
+       rect(x,y,22,9,['#21192e','#21172b','#281c31','#181126'][rand(4)]);
+       rect(x+1,y,19,1,j>=10?'#543449':'#30223b');
+       for(let d=0;d<6;d++)rect(x+rand(18),y+rand(7),1+rand(3),1,'#51395548')
+     }
+   }
+   radial(82,104,121,45,'#f05313',.58);radial(320,106,65,21,'#386fde',.33);
+   for(let j=0;j<60;j++)rect(35+rand(94),102+rand(30),2+rand(14),1,'#ff934048');
+   glass();column(252,-1);column(344,-1);column(148,-1);column(28,1);
+   furnace();desk();bellows();
+   for(const [x,n] of [[48,6],[129,5],[161,6],[239,3],[327,5],[369,3],[7,8]])chain(x,-3,n);
+   for(let i=0;i<3;i++)hoop(200,40,33+i*3,['#3f2438','#713938','#382338'][i]);
+   for(let i=0;i<16;i++){
+     const a=i*T/16;rect(199+36*cos(a),39+36*sin(a),2,2,'#da7c3e')
+   }
+   ore();anvil();smith();
+   radial(109,79,80,74,'#fa4a0b',.18);
+   const shadow=c.createLinearGradient(0,0,W,0);
+   shadow.addColorStop(0,'#090719a6');shadow.addColorStop(.18,'#09071900');
+   shadow.addColorStop(.8,'#09071900');shadow.addColorStop(1,'#090719a6');
+   c.fillStyle=shadow;c.fillRect(0,0,W,H);
+   mallet=typeof document==='undefined'?new canvas.constructor(30,52):document.createElement('canvas');
+   mallet.width=30;mallet.height=52;c=mallet.getContext('2d');c.translate(15,39);
+   hammerSprite()
+ }
+ function fire(t){
+   c.save();c.globalCompositeOperation='lighter';
+   radial(87,67,86,67,'#ff4c06',.26+.04*sin(t*19));c.restore();
+   for(let i=0;i<10;i++){
+     const a=2.51*i+t*8,h=round(13+(i>1&&i<8?13:3)+7*sin(a)+5*cos(a*.8));
+     for(let j=0;j<h;j+=2){
+       const u=j/h,w=round(6*(1-u)+.7);
+       const x=61+i*6+sin(t*5+u*5+i)*3*u;
+       rect(x-w,79-j,2*w,2,u<.55?'#ffb620':'#ff6110');
+       if(w>2)rect(x-w+2,79-j,2*w-3,2,u<.45?'#fff092':'#ffc938')
+     }
+   }
+   for(let i=0;i<28;i++){
+     const u=(t*.63+i*.618)%1;
+     rect(60+(i*19)%56+sin(t*4+i)*3,77-u*49,1+(i%3===0),2,u>.78?amber:white)
+   }
+   radial(88,76,45,19,'#fff886',.59+.07*cos(t*16));
+ }
+ function hammerSprite(){
+   rect(-3,-34,6,46,k);rect(-2,-32,4,42,'#883625');rect(-2,-31,1,39,amber);
+   rect(-12,-37,24,16,k);rect(-10,-35,20,12,iron);rect(-10,-35,20,3,'#9b8cb1');
+   for(const a of [-12,7]){
+     rect(a-1,-38,7,18,k);rect(a,-37,5,16,'#7f83a2');
+     rect(a,-36,3,14,a<0?'#d06946':ice);rect(a,-37,5,2,white)
+   }
+   rect(-4,-37,8,16,k);rect(-3,-36,6,14,'#b6693f');
+   rect(-2,-35,4,12,'#632f36');rect(-1,-33,2,8,gold);rect(-3,-30,6,2,gold);
+ }
+ function hammer(t,e){
+   const wind=a=>a<-.21||a>.24?0:a<-.09?-(a+.21)*2.8:a<0?1+14.84*a:((1-a/.24)**3);
+   const v=wind(e-.28)+wind(e-.70),x=249-3*v,y=80+round(1.3*sin(t*3))-9*v;
+   line(x-3,y-3,261,84,k,9);line(x-1,y-2,261,85,'#823734',6);
+   line(x+6,y-2,263,83,'#d58b63',3);
+   c.save();c.translate(round(x),round(y));c.rotate(-.16-1.21*v);
+   c.drawImage(mallet,-15,-39);
+   c.restore();
+   oval(x,y,7,7,k);oval(x,y,6,5,'#782933');
+   for(let j=0;j<3;j++){rect(x-5,y-5+j*3,8,2,'#b94823');rect(x-5,y-5+j*3,3,2,amber)}
+   rect(x+1,y-5,4,6,'#eb702c')
+ }
+ function burst(a,tint){
+   if(a<0||a>=.74)return;
+   const v=1-a/.74;
+   c.save();c.globalAlpha=v*v;c.globalCompositeOperation='lighter';
+   radial(216,76,106,65,'#ff912a',.82);
+   radial(200,40,52,55,tint,.64);
+   hoop(200,40,round(16+112*a),tint);c.restore();
+   for(let i=0;i<43;i++){
+     const w=2.8+(i*.618%1)*3.9,u=60+i*77%136;
+     const x=216+a*cos(w)*u,y=76+a*sin(w)*u+120*a*a;
+     if(y>120)continue;
+     line(x,y,x-cos(w)*6*v,y-sin(w)*6*v,[white,amber,tint][i%3],v>.57&&i%3===0?2:1)
+   }
+   if(a<.21)glint(216,76,round((.21-a)*95),white)
+ }
+ function draw(canvas,item,t,reduced=false,elapsed=-1){
+   if(!room)backdrop(canvas);
+   if(canvas.width!==W)canvas.width=W;
+   if(canvas.height!==H)canvas.height=H;
+   if(reduced){t=0;elapsed=-1}
+   c=canvas.getContext('2d');c.save();c.imageSmoothingEnabled=false;c.drawImage(room,0,0);
+   fire(t);hammer(t,elapsed);
+   const tint=item&&Loot.colors[item.tier]||gold;
+   const y=40+round(2.4*sin(t*3));
+   radial(200,y,49,51,tint,.61+.07*sin(3*t));
+   radial(200,77,32,8,tint,.7);
+   for(let i=0;i<12;i++){
+     const a=T*i/12+t*.3,r=29+3*cos(t*3+i);
+     glint(200+cos(a)*r,40+sin(a)*r,round(1+cos(3*a+3*t)),i%3?tint:white)
+   }
+   if(item){
+     c.save();c.translate(200,y);c.scale(2,2);
+     ItemArt.draw(c,item,-14,-14);c.restore()
+   }
+   burst(elapsed-.28,tint);burst(elapsed-.70,tint);c.restore()
+ }
+ return {draw}
 })();
 
 /* Le corbeau des contrats. Le plumage se dessine sur une grille de 48 px.
@@ -10315,7 +10909,7 @@ const Armory=({$,data,panel,icon,btn,hint,row,art,tone,quality,properties,mode})
    const worn=c.set.gear[o.id%3][0]===o.id,cost=RPG.forgeCosts[o.level];
    const forge=cost?'<div class="wardForge"><small>Forge · Rang '+o.level+' / 3</small><strong>Prochain rang · '+RPG.upgradeText(o,o.level+1,c.set.hero)+'</strong>'+
      btn('forge'+o.id,'Renforcer · '+cost+' fragments',true,data.shards<cost)+(data.shards<cost?hint('Il manque '+(cost-data.shards)+' fragments.'):'')+'</div>':hint('Forge au rang maximal');
-   const tools=c.field?'':forge+row(btn('lock'+o.id,o.locked?'Déverrouiller':'Protéger'),o.id>=3?btn('recycle'+o.id,'Recycler · +'+RPG.salvage(o),false,worn||o.locked):'');
+   const tools=c.field?'':(RPG.generated(o)?btn('etch'+o.id,icon('smith')+'Retoucher un effet'):'')+forge+row(btn('lock'+o.id,o.locked?'Déverrouiller':'Protéger'),o.id>=3?btn('recycle'+o.id,'Recycler · +'+RPG.salvage(o),false,worn||o.locked):'');
    const body='<div class="wardScroll wardTools">'+properties(o,worn?'Équipé':RPG.slots[o.id%3],c.set.hero)+tools+'</div>';
    const action=worn?btn(c.field?'resume':'play',c.field||data.run?'Reprendre':'Jouer',true):btn('equip'+o.id,'Équiper',true);
    shell(c.field?'found':'manage',title(worn?'Pièce portée':'Gérer la pièce',c.hero+' · '+RPG.slots[o.id%3],c.field?'':badge(data.shards),'Retour')+body+
@@ -10330,7 +10924,7 @@ const Armory=({$,data,panel,icon,btn,hint,row,art,tone,quality,properties,mode})
    if(data.worn[id%3]===id){manage(c,o,returnTo);return}
    const list=returnTo==='bag'?choices(c).filtered.map(v=>v.o):[o];
    focus={c,o,back:returnTo,list,view:'Stats'};
-   if(origin==='manage'||origin==='recycle')manage(c,o,'compareBack');
+   if(origin==='manage'||origin==='recycle'||origin==='smithy')manage(c,o,'compareBack');
    else preview()
  }
  function found(id){
@@ -10926,10 +11520,165 @@ function TowerUI({panel,icon,clock,btn,row,p,hint,drawHeroes}){
  return {lobby,guide,rest,pause,result,confirm,animate}
 }
 
+/* Le panier de la forge est local à l'atelier. Un essai ne fait que
+   suspendre l'édition, sans confirmer le devis ni vider les exemples. */
+const ForgeUI=({$,data,panel,icon,art,tone,btn,row,p,hint,clock,mode})=>{
+ let original=null,examples=[],pieces=[],item,index,q,page,struck=-1,saved=true;
+ const demo=()=>examples.includes(item);
+ const worn=o=>!examples.includes(o)&&data.worn.includes(o.id);
+ const text=mod=>Loot.describe(...mod,data.hero);
+ const amount=n=>icon('gem')+' '+n;
+ const order=o=>Number(worn(o))*100+o.tier*10+o.level;
+ const names=()=>({attack:data.hero===2?'Tir':'Lame',speed:data.hero===2?'Durée du tir':'Durée de frappe',
+   echo:'Échos',hp:'PV max.',heal:'PV / 5 ennemis',cd:'Recharge du sort',dash:'Délai esquive',spell:'Sort'});
+ const glyphs={attack:'sword',speed:'zap',echo:'echo',hp:'heart',heal:'heart',cd:'vortex',dash:'dash',spell:'fire'};
+ function open(id=null){
+   original=id;struck=-1;
+   examples=[36,163,276].map(seed=>Loot.roll({seed,kills:6,loadout:{area:0}},{id:6,type:'crab'}));
+   const stash=data.stash.slice().sort((a,b)=>order(b)-order(a)||b.id-a.id);
+   pieces=stash.concat(examples);
+   item=stash.find(o=>o.id===id)||pieces[0];
+   Sound.scene('smithy');choose(0)
+ }
+ function exit(){
+   const id=original;
+   examples=[];pieces=[];item=q=null;
+   Sound.scene('port',data.wins>0);
+   return id
+ }
+ function choose(i,key){
+   const options=Reforge.options(item,i);
+   if(!options.length)return;
+   index=i;
+   q=Reforge.preview(data,item,index,key??options[0].key);
+   if(q)show('edit')
+ }
+ function change(control,value){
+   if(mode()!=='smithy'||page!=='edit')return;
+   if(control==='forgePiece'&&pieces[value]){item=pieces[value];choose(0)}
+   else if(control==='forgeEffect'&&item.mods[value])choose(+value);
+   else return;
+   Sound.sfx('rune');$(control).focus({preventScroll:true})
+ }
+ function piecePicker(){
+   const choice=(o,i)=>'<option value="'+i+'"'+(item===o?' selected':'')+'>'+RPG.label(o)+' · '+Loot.tiers[o.tier]+
+     (worn(o)?' · Équipé':'')+(o.locked?' · Protégé':'')+(examples.includes(o)?'':' · № '+Loot.ordinal(o.id))+'</option>';
+   const n=pieces.length-examples.length;
+   return '<select id="forgePiece" aria-label="Pièce à retoucher">'+
+     (n?'<optgroup label="Réserve">'+pieces.slice(0,n).map(choice).join('')+'</optgroup>':'')+
+     '<optgroup label="Exemples gratuits">'+examples.map((o,i)=>choice(o,n+i)).join('')+'</optgroup></select>'
+ }
+ function source(){
+   const editable=page==='edit';
+   const tags=[Loot.tiers[item.tier],RPG.slots[item.id%3],worn(item)?'Équipé':'',item.locked?'Protégé':''].filter(Boolean).join(' · ');
+   const piece='<div class="smithItem" style="--ore:'+tone(item)+'">'+art(item)+'<div><strong>'+RPG.label(item)+'</strong><small>'+tags+'</small></div>'+
+     (editable?'<b>⌄</b>'+piecePicker():'')+'</div>';
+   const effect='<div class="smithMod"><div><small>Effet à modifier · '+(index+1)+' / '+item.mods.length+'</small><strong>'+text(item.mods[index])+'</strong></div>'+
+     (item.mods.length>1?'<b>⌄</b><select id="forgeEffect" aria-label="Effet à modifier">'+item.mods.map((mod,i)=>
+       '<option value="'+i+'"'+(i===index?' selected':'')+'>'+text(mod)+'</option>').join('')+'</select>':'')+'</div>';
+   return '<div class="smithSource"><canvas id="hearth" width="400" height="136" aria-label="Le forgeron de Vesper à son enclume"></canvas>'+piece+(editable?effect:'')+'</div>'
+ }
+ function choices(){
+   const labels=names();
+   return '<div class="smithLabel">Choisis la retouche</div><div class="smithChoices">'+Reforge.options(item,index).map(({key,value,polish})=>{
+     const title=polish?'Polir':labels[key],unit=['hp','heal'].includes(key)?'':' %';
+     const sign=['cd','dash','speed'].includes(key)?'−':'+';
+     const label=(polish?'Polir':'Graver')+' · '+text([key,value]);
+     return '<button data-do="rune-'+key+'" aria-label="'+label+'" aria-pressed="'+(q.key===key)+'">'+
+       icon(polish?'star':glyphs[key])+'<span>'+title+'</span><b>'+sign+value+unit+'</b></button>'
+   }).join('')+'</div>'
+ }
+ function impact(){
+   return '<div class="smithStats" aria-live="polite"><div class="smithLabel">'+RPG.heroes[data.hero]+' · Si la pièce est portée</div>'+
+     q.rows.map(r=>'<div class="smithStat"><span>'+r.label+'</span><span>'+r.before+'</span><i>→</i><b class="'+(r.good?'gain':'loss')+'">'+r.after+'</b></div>').join('')+'</div>'
+ }
+ function review(done){
+   return '<div class="smithReview"><div class="smithLabel">'+(done?(demo()?'Simulation terminée':q.polish?'Effet poli':'Effet gravé'):q.polish?'Polir au maximum ?':'Graver cet effet ?')+'</div>'+
+     '<div>'+text(q.before.mods[index])+'</div><strong>→ '+text(q.after.mods[index])+'</strong></div>'
+ }
+ function actions(done){
+   const missing=q.cost-data.shards;
+   let note,buttons;
+   if(page==='edit'){
+     note=demo()?'Exemple gratuit · Le butin rejoint la réserve en fin de partie.':
+       missing>0?'Il manque '+missing+' fragment'+(missing>1?'s':'')+'. L’essai reste gratuit.':'Essai gratuit contre le Veilleur · Prix en fragments';
+     buttons=btn('smithTry','Essayer')+btn('smithReview',(q.polish?'Polir':'Graver')+(demo()?' · Gratuit':' · '+amount(q.cost)),true,!demo()&&missing>0)
+   }else if(!done){
+     note=demo()?'Simulation gratuite · Une vraie retouche coûterait '+q.cost+' fragments.':
+       'Retouche définitive · Il te restera '+(data.shards-q.cost)+' fragment'+(data.shards-q.cost>1?'s':'')+'.';
+     buttons=btn('smithCancel','Annuler')+btn('smithAccept',demo()?'Simuler':'Confirmer · '+amount(q.cost),true)
+   }else{
+     note=demo()?'Seul l’exemple a changé. Ta réserve reste intacte.':
+       !saved?'Sauvegarde locale indisponible. Exporte ta partie dans les réglages.':
+       worn(item)?'Pièce prête pour la prochaine expédition.':'La pièce est en réserve. Équipe-la avant de repartir.';
+     buttons=btn('smithMore','Retoucher')+btn('smithExit','Terminé',true)
+   }
+   return '<div class="smithNote">'+note+'</div>'+row(buttons)
+ }
+ function show(step){
+   const scroll=(mode()==='smithy'&&page==='edit'&&step==='edit')?$('dialog').scrollTop:0;
+   page=step;
+   const done=step==='done';
+   const balance=demo()?'Démonstration':amount(data.shards)+' fragments';
+   panel('smithy',balance,'Forge des braises',source()+'<div class="smithBench">'+(step==='edit'?choices():review(done))+impact()+actions(done)+'</div>',
+     step==='review'?'smithCancel':'smithExit',true);
+   $('dialog').scrollTop=scroll;
+   // Une deuxième pression au même endroit ne doit pas valider le prix.
+   if(step==='review'){
+     const confirm=$('dialog').querySelector('[data-do=smithAccept]');
+     confirm.disabled=true;
+     setTimeout(()=>{confirm.disabled=false},400)
+   }
+   animate(performance.now()/1000);
+   for(const id of ['forgePiece','forgeEffect']){
+     const select=$(id);
+     if(select)select.onchange=()=>change(id,select.value)
+   }
+ }
+ function restore(){
+   Sound.scene('smithy');show('edit')
+ }
+ function command(key){
+   if(mode()!=='smithy')return;
+   if(page==='edit'){
+     if(key.startsWith('rune-')){
+       const name=key.slice(5);
+       if(!Reforge.options(item,index).some(o=>o.key===name))return;
+       Sound.sfx('rune');choose(index,name);
+       $('dialog').querySelector('[aria-pressed=true]').focus({preventScroll:true})
+     }else if(key==='smithReview'&&(demo()||data.shards>=q.cost))show('review')
+   }else if(page==='review'){
+     if(key==='smithCancel')show('edit');
+     if(key!=='smithAccept')return;
+     if(demo())item.mods[index]=q.after.mods[index].slice();
+     else if(Reforge.commit(data,q))saved=Profile.save();
+     else{open(original);return}
+     struck=performance.now()/1000;
+     Sound.sfx('temper',item.tier);show('done')
+   }else if(key==='smithMore'){struck=-1;choose(index)}
+ }
+ function animate(now){
+   const reduced=data.settings.reduced||matchMedia('(prefers-reduced-motion: reduce)').matches;
+   const elapsed=now-struck;
+   ForgeArt.draw($('hearth'),item,now,reduced,!reduced&&page==='done'&&elapsed>=0&&elapsed<1.6?elapsed:-1)
+ }
+ function verdict(r){
+   panel('smithResult','Essai · '+clock(r.time),r.stage==='won'?'Veilleur vaincu':'Essai terminé',
+     p(RPG.heroes[r.loadout.hero]+' · '+RPG.label(item))+p(text(q.after.mods[index]))+
+     hint('Aucune dépense, aucun gain. La retouche reste à confirmer.')+
+     row(btn('smithTry','Réessayer'),btn('smithReturn','Retour à la forge',true)),'smithReturn')
+ }
+ function trial(){
+   return (mode()==='smithy'&&page==='edit'||mode()==='smithResult')?Reforge.trial(data,q):null
+ }
+ return {open,exit,command,trial,verdict,restore,animate}
+};
+
 /* Icônes de navigation et panneaux de jeu en français. */
 const UI=(()=>{
  const $=s=>document.getElementById(s),data=Profile.data,prefs=data.settings;
  const paths={
+ smith:'<path d="M2 9h20l-3 5h-3l1 5h2v2H6v-2h2l1-5H7l-5-4Z" fill="#dc8458" fill-opacity=".4"/><path d="m13 7 3-5 3 2-1 3M5 4l2 2m3-4v3"/>',
  spire:'<path d="M4 22h16M6 22l1-8-2-2v-2h14v2l-2 2 1 8M8 10l4-8 4 8M7 14h10m-7 8v-3a2 2 0 0 1 4 0v3" fill="currentColor" fill-opacity=".12"/><path stroke="#ffe0a2" d="M3 5v3M1.5 6.5h3M21 2v3m-1.5-1.5h3"/>',
  spokes:'<path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7"/><circle cx="12" cy="12" r="3" fill="#ffe696"/>',
  annulus:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="7.5" stroke-width="4" opacity=".32"/>',
@@ -11091,6 +11840,7 @@ const UI=(()=>{
     '<button class="loadout" data-do="bag"><i class="sigil">'+icon('armor')+'</i><span><strong>Équipement</strong><small>'+(100+(data.rank?10:0)+stats.hp)+' PV · '+(data.hero===2?'Tir':'Lame')+' '+stats.attack+' %</small></span></button>'+
     '<button class="loadout" data-do="spells"><i class="sigil">'+icon(data.skill==='nova'?'nova':'fire')+'</i><span><strong>Sort actif</strong><small>'+(data.skill==='nova'?'Nova funèbre':'Brasier')+'</small></span></button>'+
     '<button class="loadout" data-do="magnet"><i class="sigil">'+icon('gem')+'</i><span><strong>Aimant d’âme</strong><small>Rayon '+Shards.radii[data.magnet]/10+' m</small></span></button></div>'+
+    '<button data-do="smithy" class="smithEntry">'+icon('smith')+'<strong>Forge</strong><span>'+(data.stash.length?'Retoucher un effet':'Essai gratuit')+'</span></button>'+
     '<div class="workshop"><div class="block"><h3>Autel · Rang '+data.rank+'</h3>'+
     (desc?p(desc)+row(btn('upgrade','Rang '+(data.rank+1)+' · '+co+' fragments',true,data.shards<co)):p('Les quatre bénédictions sont actives. Change de sort avant le combat.'))+'</div>'+
     '<div class="block"><h3>Reliquaire</h3>'+
@@ -11411,6 +12161,11 @@ const UI=(()=>{
  }
  function pause(r=data.run){
    if(r.tower){tower.pause(r);return}
+   if(r.testForge){
+     panel('pause','Forge des braises · '+clock(r.time),'Essai en pause',p(nameOf(r)+' · '+r.hp+' / '+r.maxHP+' PV')+
+       row(btn('resume','Reprendre',true),btn('smithReturn','Retour à la forge')),'resume');
+     return
+   }
    if(r.practice){
      panel('pause',RPG.sectors[r.loadout.area].name+' · '+clock(r.time),'Duel en pause',
        p(nameOf(r)+' · '+r.hp+' / '+r.maxHP+' PV')+hint(r.loadout.area===4?'Évite les rayons et la bande rouge de l’anneau.':'Place-toi entre les chaînes avant l’impact.')+
@@ -11482,19 +12237,21 @@ const UI=(()=>{
  function settings(returnTo){
    const check=(k,s)=>'<label class="setting">'+s+'<input type="checkbox" data-pref="'+k+'" '+(prefs[k]?'checked':'')+'></label>';
    const range=(k,s)=>'<label class="setting">'+s+'<input type="range" min="0" max="1" step=".05" data-pref="'+k+'" value="'+prefs[k]+'"></label>';
-   panel('settings','Yunz  ·  0.9.0','Réglages',check('muted','Couper le son')+range('music','Musique')+range('effects','Effets sonores')+range('ambient','Ambiance')+check('aim','Visée assistée')+check('left','Commandes gaucher')+check('reduced','Réduire les mouvements')+check('large','Texte agrandi')+check('low','Limiter à 30 images/s')+('vibrate' in navigator?check('vibe','Vibrations'):'')+
+   panel('settings','Yunz  ·  0.10.0','Réglages',check('muted','Couper le son')+range('music','Musique')+range('effects','Effets sonores')+range('ambient','Ambiance')+check('aim','Visée assistée')+check('left','Commandes gaucher')+check('reduced','Réduire les mouvements')+check('large','Texte agrandi')+check('low','Limiter à 30 images/s')+('vibrate' in navigator?check('vibe','Vibrations'):'')+
    hint(Profile.available?'Sauvegarde automatique dans ce navigateur.':'Stockage indisponible ou autre onglet actif. Exporte ta sauvegarde.')+
    row(btn('export','Exporter'),btn('import','Importer'))+row(btn('back','Terminé',true)),returnTo)
  }
  function leave(){panel('leave','Expédition','Quitter la partie ?',p('Tu garderas les '+(Shards.total(data.run)+Contracts.reward(data.run))+' fragments et les pièces déjà ramassées. Les pouvoirs temporaires seront perdus.')+row(btn('resume','Continuer',true),btn('abandon','Abandonner')),'pause-panel')}
  function confirmImport(){prev=back;panel('confirm','Sauvegarde','Restaurer la partie ?',p('Le fichier remplacera ta progression actuelle sur cet appareil.')+row(btn('accept','Restaurer',true),btn('cancel','Annuler')),'cancel')}
  const tower=TowerUI({panel,icon,clock,btn,row,p,hint,drawHeroes});
- return {tower,...armory,animateDuel,get duelArea(){return duelArea},contracts,animateContracts,lyra,animateLyra,depart,showDrop,bulk,odds,home,port,heroes,duel,duelResult,clock,magnet,recycle,map,atlas,spells,icon,help,bestiary,animateBook,settings,toast,hide,reward,result,pause,leave,sound,confirmImport,get mode(){return mode},get back(){return back},get prev(){return prev}}
+ const forge=ForgeUI({$,data,panel,icon,art,tone,btn,row,p,hint,clock,mode:()=>mode});
+ return {forge,tower,...armory,animateDuel,get duelArea(){return duelArea},contracts,animateContracts,lyra,animateLyra,depart,showDrop,bulk,odds,home,port,heroes,duel,duelResult,clock,magnet,recycle,map,atlas,spells,icon,help,bestiary,animateBook,settings,toast,hide,reward,result,pause,leave,sound,confirmImport,get mode(){return mode},get back(){return back},get prev(){return prev}}
 })();
 
 /* Adaptateurs du navigateur. Les entrées sont lues une fois par pas du jeu. */
 (()=>{
  const $=s=>document.getElementById(s),data=Profile.data,sets=data.settings;
+ let forgeOriginRun=null;
  let heroReturn='home',lastResult=null,saveFind=false,bannerUntil=0,ending=false;
  let lastAttune=-Infinity,run=null,pendingImport='',pointers=new Map(),keys=new Set(),stick=null,jx=0,jy=0,
    tap=false,dash=false,wave=false,active=false,t0=0,acc=0,drawAt=0,seenRoom=0,wasTravel=false;
@@ -11528,16 +12285,16 @@ const UI=(()=>{
    if(run.room===3&&run.cards.length)data.lastTrio=run.cards.slice()
  }
  function music(){Sound.scene(run.completed?'quiet':run.tower?'tower':run.room===5&&!run.travel?(run.phase===2?'rage':'boss'):run.loadout.area===4?'observatory':run.loadout.area===3?'forge':'sea')}
- function play(trialHero=null,trialArea=3,ascent=null){
+ function play(trialHero=null,trialArea=3,ascent=null,test=null){
    stop();UI.hide();
    // Le duel ne devient jamais data.run. Les sauvegardes périodiques et la
    // reprise après mise en veille restent celles de la campagne.
-   const duel=trialHero!==null;
+   const duel=trialHero!==null||!!test;
    if(!duel&&!ascent&&!data.run){
      let a=new Uint32Array(1);if(globalThis.crypto?.getRandomValues)crypto.getRandomValues(a);else a[0]=Date.now()>>>0;
      data.run=Voyage.start(a[0],data.rank,data.lastTrio,RPG.snapshot(data));data.attempts++;
    }
-   run=ascent||(duel?Voyage.practice(trialHero,trialArea):data.run);
+   run=test||ascent||(duel?Voyage.practice(trialHero,trialArea):data.run);
    $('battle').classList.toggle('ascending',!!ascent);
    $('towerHud').hidden=!ascent||run.room===5;
    lastBonus=-1;
@@ -11546,7 +12303,7 @@ const UI=(()=>{
    $('battle').classList.toggle('mage',mage);
    $('swing').querySelector('i').innerHTML=UI.icon(mage?'astral':'sword');
    $('swing').setAttribute('aria-label',mage?'Tirer une étoile':'Frapper');
-   $('minimap').hidden=duel||!!ascent;$('wallet').hidden=duel;$('duelClock').hidden=!duel;
+   $('minimap').hidden=duel||!!ascent;$('wallet').hidden=duel;$('duelClock').hidden=!duel||!!test;$('leaveTest').hidden=!test;
    ending=false;bannerUntil=0;$('lootBanner').hidden=true;
    $('satchel').style.removeProperty('--tone');
    seenRoom=0;$('title').hidden=true;$('battle').hidden=false;
@@ -11576,7 +12333,7 @@ const UI=(()=>{
      return
    }
    if(run.practice){
-     stop();Sound.scene(run.stage==='won'?'win':'lose');UI.duelResult(run);return
+     stop();Sound.scene(run.stage==='won'?'win':'lose');if(run.testForge)UI.forge.verdict(run);else UI.duelResult(run);return
    }
    if(run!==data.run)return;stop();if(giveUp)run.stage='lost';
    const prize=RPG.finish(data,run);
@@ -11599,6 +12356,29 @@ const UI=(()=>{
  }
  function command(key){
    if(key==='back'){if(UI.back)command(UI.back);return}
+   if(key==='smithy'&&UI.mode==='port'){UI.forge.open();return}
+   if(/^etch[0-9]+$/.test(key)&&UI.mode==='manage'){
+     const id=Number(key.slice(4));
+     if(data.stash.some(o=>o.id===id))UI.forge.open(id);
+     return
+   }
+   if(key==='smithTry'){
+     const test=UI.forge.trial();
+     if(!test)return;
+     if(!run?.testForge)forgeOriginRun=run;
+     play(null,3,null,test);return
+   }
+   if(key==='smithReturn'&&run?.testForge){
+     stop();run=forgeOriginRun;forgeOriginRun=null;
+     UI.home();View.layout();UI.forge.restore();return
+   }
+   if(UI.mode==='smithy'){
+     if(key==='smithExit'){
+       const id=UI.forge.exit();
+       if(id===null)UI.port();else UI.detail(id)
+     }else UI.forge.command(key);
+     return
+   }
    if(UI.gearCommand(key))return;
    const climb=key.match(/^(climb|retryClimb|bless)([0-2])$/);
    if(climb){
@@ -12034,6 +12814,10 @@ const UI=(()=>{
      if(!sets.low||now-drawAt>=31||!active){
        sync();View.draw(run,Math.min(.08,(now-drawAt)/1000));drawAt=now
      }
+   }else if(UI.mode==='smithy'){
+     if(!sets.reduced&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&now-drawAt>(sets.low?83:33)){
+       UI.forge.animate(now/1000);drawAt=now
+     }
    }else if(UI.mode==='spire'||UI.mode==='spireEnd'){
      if(!sets.reduced&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&now-drawAt>(sets.low?100:55)){
        UI.tower.animate(now/1000);drawAt=now
@@ -12068,6 +12852,7 @@ const UI=(()=>{
    data.tower=null;Profile.save();UI.toast('Ascension invalide. Tes gains et tes records sont conservés.')
  }
  UI.sound();UI.home();View.layout();
+ if(location.hash==='#forge')UI.forge.open();
  if(location.hash==='#tour')UI.tower.lobby();
  if(location.hash==='#contrats')UI.contracts();
  if(location.hash==='#lyra')UI.lyra();

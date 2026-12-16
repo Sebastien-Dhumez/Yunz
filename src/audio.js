@@ -1,5 +1,5 @@
 /*
- * Yunz 0.9 — Les Cendres de Vesper
+ * Yunz 0.10 — Les Cendres de Vesper
  * Partition et synthèse originales, sans échantillons externes.
  * Les temps de la partition sont en croches, les hauteurs en notes MIDI.
  */
@@ -176,6 +176,18 @@ const Sound = (() => {
       ['e',83,-1,79,76,-1,71],['a',72,-1,69,76,-1,72],
       ['h',69,72,69,66,-1,64],['b',63,-1,-1,71,-1,75]
     ],
+    // « Le chant des braises ». Le motif mi–si–sol revient une octave
+    // plus haut. Une demi-mesure de silence laisse entendre le foyer.
+    smithy:[
+      ['e',64,-1,71,67,-1,-1],['c',64,-1,-1,0,62,64],
+      ['a',69,-1,67,64,-1,60],['b',63,-1,-1,0,0,0],
+      ['e',64,-1,71,67,-1,69],['g',71,-1,-1,74,-1,71],
+      ['a',72,-1,71,69,-1,64],['b',66,-1,-1,0,0,0],
+      ['c',76,-1,83,79,-1,-1],['g',74,-1,-1,71,-1,74],
+      ['a',76,-1,74,72,-1,69],['e',71,-1,-1,0,0,0],
+      ['f',69,-1,72,65,-1,-1],['a',64,-1,60,69,-1,67],
+      ['b',66,-1,63,59,-1,63],['e',64,-1,-1,0,0,0]
+    ],
     // « Les soufflets ». Le fa naturel tombe d'un demi-ton sur la
     // pédale de mi, puis la réponse monte vers le do au deuxième passage.
     forge:[
@@ -246,6 +258,23 @@ const Sound = (() => {
     const score=maps[m],bar=Math.floor(idx/6)%score.length,s=idx%6,alt=Math.floor(idx/(score.length*6))%2;
     const line=score[bar],c=chords[line[0]],pitch=line[s+1];
     const n=(kind,key,len,level,pan=0,delay=0)=>note(b,kind,key,t+delay,len*d,level,pan);
+    if(m==='smithy'){
+      const side=alt?-.23:.23,rest=bar%4===3;
+      if(!s){
+        n('cello',c[0],rest?3:5.7,.089);
+        n('choir',c[2]-.035,rest?3:6.2,.042,-side);
+      }
+      if(s===1||s===4&&!rest)n('quill',c[s===1?1:alt?4:2],2.1,.045,-side);
+      if(pitch>0){
+        let len=1;while(line[s+1+len]===-1)len++;
+        // Une lame pincée, puis la réponse de la viole à la reprise.
+        const f=hz(pitch);
+        play(b,'triangle',t,f,f,(len+1.6)*d,.091,.006,.054,side);
+        play(b,'sine',t,f*3.98,f*3.96,.14,.019,.003,0,-side);
+        if(alt&&len>=2)n('viol',pitch-12,len,.042,-side,.036);
+      }
+      return;
+    }
     if(m==='tower'){
       const bells=bar>=8&&bar<16,climb=bar>=20&&bar<30;
       const side=alt?-.26:.26;
@@ -342,7 +371,14 @@ const Sound = (() => {
     if(danger||s%3===2)play(b,'hiss',t,5700,3110,.123,.041,.004,0,.26);
     if(fury&&bar%4===3&&s===5)play(b,'cello',t+d/2,112,68,.21,.13);
   }
-  const eighth=()=>20/(sceneName==='port'?59:sceneName==='forge'?84:sceneName==='observatory'?78:sceneName==='tower'?92:96);
+  // Tempo à la noire pointée, niveaux du vent et des braises.
+  const mixes={
+    port:[59,.46,.48],smithy:[54,.08,.61],forge:[84,.25,.71],
+    observatory:[78,.38,0],tower:[92,.25,0],quiet:[96,0,0],
+    default:[96,.25,.31]
+  };
+  const mix=()=>mixes[sceneName]||mixes.default;
+  const eighth=()=>20/mix()[0];
   function schedule(){
     if(asleep||!ac||!phraseBus||ending)return;
     const time=ac.currentTime;
@@ -363,8 +399,9 @@ const Sound = (() => {
     }
     ending=!maps[sceneName];
     phraseBus=amp(music,1);
-    atLevel(breeze,sceneName==='quiet'?0:sceneName==='port'?.46:sceneName==='observatory'?.38:.25,.4);
-    atLevel(embers,sceneName==='quiet'||sceneName==='observatory'||sceneName==='tower'?0:sceneName==='port'?.48:sceneName==='forge'?.71:.31,.3);
+    const [,air,fire]=mix();
+    atLevel(breeze,air,.4);
+    atLevel(embers,fire,.3);
     if(ending){
       clearInterval(timer);timer=null;
       if(sceneName==='win'||sceneName==='lose'){
@@ -470,12 +507,18 @@ const Sound = (() => {
   }
   function sfx(key,combo=1){
     if(!ac||unavailable||asleep||levels[1]<.001)return;
-    const t=ac.currentTime+.006;
+    const t=ac.currentTime+(key==='temper'?0:.006);
     const gap=t-(last[key]??-1);
     if(gap<(minInterval[key]??.075))return;
     last[key]=t;
     if(key==='raven'||key==='familiar')return flight(t,key==='familiar');
     if(key==='contract')return contract(t);
+    if(key==='rune'){
+      const c=harmony(t);
+      note(effects,'quill',c[4],t,.18,.082,-.16);
+      note(effects,'shiver',c[3]+12,t+.052,.16,.054,.16);
+      return;
+    }
     if(key==='ascent'){
       const c=harmony(t);
       play(effects,'hiss',t,385,2760,.29,.145,.15);
@@ -575,6 +618,18 @@ const Sound = (() => {
         fx('hiss',3720,934,.113,.159,.08);break;
       case 'forge':metal(782,.132,.79);fx('cello',192,61,.19,.175);metal(1113,.094,.62,.175);
         fx('hiss',5100,2570,.66,.146,.192,.032);break;
+      case 'temper':{
+        // Soufflet, puis les deux frappes de l'animation de l'atelier.
+        fx('hiss',310,2380,.32,.115,0,.202);
+        metal(614,.096,.37,.28);fx('cello',184,61,.19,.145,.28);
+        metal(915,.116,.62,.70);fx('cello',205,58,.23,.166,.70);
+        const tier=Math.max(0,Math.min(4,combo|0)),c=harmony(t+.78);
+        const keys=[c[3],c[4],c[5],c[3]+12,c[4]+12];
+        for(let i=0;i<=tier;i++){
+          note(effects,'shiver',keys[i]+12,t+.78+i*.072,i===tier?.46:.19,.074-.006*i,i%2?-.18:.18);
+        }
+        break;
+      }
       case 'chest':fx('quill',147,77,.259,.196);fx('viol',148,307,.281,.074,.12,.02);
         metal(582,.091,.53,.213);
         [64,71,76,79,83].forEach((n,i)=>note(effects,'quill',n,t+.275+i*.059,.726,.089));break;

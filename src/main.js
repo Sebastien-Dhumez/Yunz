@@ -1,6 +1,7 @@
 /* Adaptateurs du navigateur. Les entrées sont lues une fois par pas du jeu. */
 (()=>{
  const $=s=>document.getElementById(s),data=Profile.data,sets=data.settings;
+ let forgeOriginRun=null;
  let heroReturn='home',lastResult=null,saveFind=false,bannerUntil=0,ending=false;
  let lastAttune=-Infinity,run=null,pendingImport='',pointers=new Map(),keys=new Set(),stick=null,jx=0,jy=0,
    tap=false,dash=false,wave=false,active=false,t0=0,acc=0,drawAt=0,seenRoom=0,wasTravel=false;
@@ -34,16 +35,16 @@
    if(run.room===3&&run.cards.length)data.lastTrio=run.cards.slice()
  }
  function music(){Sound.scene(run.completed?'quiet':run.tower?'tower':run.room===5&&!run.travel?(run.phase===2?'rage':'boss'):run.loadout.area===4?'observatory':run.loadout.area===3?'forge':'sea')}
- function play(trialHero=null,trialArea=3,ascent=null){
+ function play(trialHero=null,trialArea=3,ascent=null,test=null){
    stop();UI.hide();
    // Le duel ne devient jamais data.run. Les sauvegardes périodiques et la
    // reprise après mise en veille restent celles de la campagne.
-   const duel=trialHero!==null;
+   const duel=trialHero!==null||!!test;
    if(!duel&&!ascent&&!data.run){
      let a=new Uint32Array(1);if(globalThis.crypto?.getRandomValues)crypto.getRandomValues(a);else a[0]=Date.now()>>>0;
      data.run=Voyage.start(a[0],data.rank,data.lastTrio,RPG.snapshot(data));data.attempts++;
    }
-   run=ascent||(duel?Voyage.practice(trialHero,trialArea):data.run);
+   run=test||ascent||(duel?Voyage.practice(trialHero,trialArea):data.run);
    $('battle').classList.toggle('ascending',!!ascent);
    $('towerHud').hidden=!ascent||run.room===5;
    lastBonus=-1;
@@ -52,7 +53,7 @@
    $('battle').classList.toggle('mage',mage);
    $('swing').querySelector('i').innerHTML=UI.icon(mage?'astral':'sword');
    $('swing').setAttribute('aria-label',mage?'Tirer une étoile':'Frapper');
-   $('minimap').hidden=duel||!!ascent;$('wallet').hidden=duel;$('duelClock').hidden=!duel;
+   $('minimap').hidden=duel||!!ascent;$('wallet').hidden=duel;$('duelClock').hidden=!duel||!!test;$('leaveTest').hidden=!test;
    ending=false;bannerUntil=0;$('lootBanner').hidden=true;
    $('satchel').style.removeProperty('--tone');
    seenRoom=0;$('title').hidden=true;$('battle').hidden=false;
@@ -82,7 +83,7 @@
      return
    }
    if(run.practice){
-     stop();Sound.scene(run.stage==='won'?'win':'lose');UI.duelResult(run);return
+     stop();Sound.scene(run.stage==='won'?'win':'lose');if(run.testForge)UI.forge.verdict(run);else UI.duelResult(run);return
    }
    if(run!==data.run)return;stop();if(giveUp)run.stage='lost';
    const prize=RPG.finish(data,run);
@@ -105,6 +106,29 @@
  }
  function command(key){
    if(key==='back'){if(UI.back)command(UI.back);return}
+   if(key==='smithy'&&UI.mode==='port'){UI.forge.open();return}
+   if(/^etch[0-9]+$/.test(key)&&UI.mode==='manage'){
+     const id=Number(key.slice(4));
+     if(data.stash.some(o=>o.id===id))UI.forge.open(id);
+     return
+   }
+   if(key==='smithTry'){
+     const test=UI.forge.trial();
+     if(!test)return;
+     if(!run?.testForge)forgeOriginRun=run;
+     play(null,3,null,test);return
+   }
+   if(key==='smithReturn'&&run?.testForge){
+     stop();run=forgeOriginRun;forgeOriginRun=null;
+     UI.home();View.layout();UI.forge.restore();return
+   }
+   if(UI.mode==='smithy'){
+     if(key==='smithExit'){
+       const id=UI.forge.exit();
+       if(id===null)UI.port();else UI.detail(id)
+     }else UI.forge.command(key);
+     return
+   }
    if(UI.gearCommand(key))return;
    const climb=key.match(/^(climb|retryClimb|bless)([0-2])$/);
    if(climb){
@@ -540,6 +564,10 @@
      if(!sets.low||now-drawAt>=31||!active){
        sync();View.draw(run,Math.min(.08,(now-drawAt)/1000));drawAt=now
      }
+   }else if(UI.mode==='smithy'){
+     if(!sets.reduced&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&now-drawAt>(sets.low?83:33)){
+       UI.forge.animate(now/1000);drawAt=now
+     }
    }else if(UI.mode==='spire'||UI.mode==='spireEnd'){
      if(!sets.reduced&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&now-drawAt>(sets.low?100:55)){
        UI.tower.animate(now/1000);drawAt=now
@@ -574,6 +602,7 @@
    data.tower=null;Profile.save();UI.toast('Ascension invalide. Tes gains et tes records sont conservés.')
  }
  UI.sound();UI.home();View.layout();
+ if(location.hash==='#forge')UI.forge.open();
  if(location.hash==='#tour')UI.tower.lobby();
  if(location.hash==='#contrats')UI.contracts();
  if(location.hash==='#lyra')UI.lyra();

@@ -1,3 +1,10 @@
+# Yunz 0.10.0 · La Forge des braises
+
+- **Sanctuaire → Forge** et `#forge` ouvrent l’atelier animé sur le thème musical *Le chant des braises*. Une réserve vide donne accès à des exemples gratuits.
+- Sur une pièce de butin en réserve, **Graver** remplace un effet et **Polir** le porte au maximum de sa rareté. La comparaison et le prix en fragments précèdent la confirmation.
+- **Essayer** permet de combattre le Veilleur avec la retouche proposée, sans gain ni dépense. La campagne et la Tour restent intactes.
+- Le schéma 6 est conservé. Les profils de 0.1 à 0.9.0 restent compatibles.
+
 # Yunz 0.9.0 · La Tour des Échos
 
 - L’accueil et `#tour` ouvrent une ascension sans fin dans les cinq secteurs. Une nouvelle illustration animée et un thème musical accompagnent ce mode.

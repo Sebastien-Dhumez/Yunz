@@ -1,4 +1,22 @@
-# Yunz 0.9.0 · Les Cendres de Vesper
+# Yunz 0.10.0 · Les Cendres de Vesper
+
+## La Forge des braises
+
+Ouvrir **Sanctuaire → Forge** ou ajouter `#forge` à l’adresse du jeu. Depuis la fiche d’une pièce en réserve, choisir **Gérer → Retoucher un effet**. Seules les trouvailles de campagne déjà en réserve peuvent être retouchées. Les pièces de collection sont exclues. Si la réserve est vide, l’atelier propose des exemples gratuits.
+
+1. Choisir la pièce et l’effet à modifier. **Graver** le remplace par un autre effet compatible et absent de la pièce. Sa valeur est la moyenne du minimum et du maximum pour cette rareté, arrondie à l’entier inférieur. **Polir** porte l’effet actuel au maximum de sa rareté s’il ne l’a pas déjà atteint.
+2. Comparer les caractéristiques du héros avant et après la retouche, comme s’il portait la pièce dans les deux cas. **Essayer** lance un duel gratuit contre le Veilleur avec une copie de l’équipement du prochain départ et la retouche proposée. Le duel ne rapporte rien et laisse la campagne et la Tour intactes.
+3. Vérifier le prix en fragments et confirmer pour appliquer la retouche. Annuler ne coûte rien. La pièce conserve ses autres effets, son rang, sa rareté et sa protection.
+
+| Rareté | Graver | Polir |
+| --- | ---: | ---: |
+| Normal | 8 | 5 |
+| Magique | 14 | 9 |
+| Rare | 24 | 16 |
+| Légendaire | 40 | 26 |
+| Mythique | 65 | 42 |
+
+Sur une arme rare, les dégâts de lame varient de +9 % à +12 %. Graver ce bonus donne +10 % pour 24 fragments. Le polir ensuite le porte à +12 % pour 16 fragments supplémentaires.
 
 ## La Tour des Échos
 
@@ -156,7 +174,7 @@ Chaque secteur relie cinq lieux de combat sur une seule carte. Vaincre son gardi
 
 Les salles franchies rapportent chacune 20 fragments. La deuxième garantit un tirage d’équipement et la victoire en ajoute un. Une fois les trois pièces du secteur obtenues, les récompenses suivantes donnent des fragments. Le bilan crédite aussi les gains de la partie en cas de défaite. Le niveau des héros monte jusqu’à 20.
 
-La forge du sanctuaire permet de renforcer chaque pièce jusqu’à +3. L’autel débloque quatre rangs de bénédictions. Au rang 4, choisir entre Brasier et Nova funèbre dans Sort actif. Au sanctuaire, les modifications d’équipement, de rang, de sort et d’aimant s’appliquent à l’expédition suivante.
+Le renforcement permet de monter chaque pièce jusqu’à +3, indépendamment des retouches. L’autel débloque quatre rangs de bénédictions. Au rang 4, choisir entre Brasier et Nova funèbre dans Sort actif. Au sanctuaire, les modifications d’équipement, de rang, de sort et d’aimant s’appliquent à l’expédition suivante.
 
 Le reliquaire s’ouvre après la première salle. Il recueille un fragment par heure d’absence et une rune toutes les six heures, dans la limite de douze heures. Revenir au sanctuaire pour les récupérer. Deux runes débloquent une écharpe bleue.
 
@@ -164,7 +182,7 @@ Le reliquaire s’ouvre après la première salle. Il recueille un fragment par 
 
 La progression est locale à chaque navigateur et adresse. Pour changer d’appareil ou passer du fichier HTML au site, choisir **Réglages → Exporter** dans la version de départ, puis **Réglages → Importer** dans la nouvelle. Vérifier le fichier avant de confirmer le remplacement.
 
-La version 0.9.0 reprend les sauvegardes des versions 0.1 à 0.8.0. Le schéma 6 ajoute une place pour l’ascension en cours, les records de chaque héros et le choix d’afficher le Nimbe. Il préserve les victoires de campagne, les contrats, Corvin et les identifiants du butin.
+La version 0.10.0 reprend les sauvegardes des versions 0.1 à 0.9.0. Les retouches sont enregistrées sur les pièces dans le schéma 6 existant. Celui-ci conserve la campagne, les contrats, Corvin, les identifiants du butin, l’ascension en cours, les records de chaque héros et le choix d’afficher le Nimbe.
 
 Les étoiles de Lyra en vol poursuivent leur trajectoire à la reprise sans toucher une seconde fois les mêmes adversaires. Les équipements déjà ramassés dans une partie en cours restent dans le sac. Un combat suspendu conserve ses vagues. Les nouvelles hordes arrivent au lieu suivant. La reprise conserve aussi les cristaux et les équipements au sol ou en vol et les cartes déjà tirées, même depuis un ancien écran de choix. Les versions antérieures à la 0.6.3 ne reconnaissent pas Lyra. Certains navigateurs refusent le stockage des fichiers locaux. Utiliser alors l’export manuel avant de fermer.
 
@@ -190,7 +208,7 @@ Utiliser Node.js 20 ou plus récent. Aucun paquet à télécharger. Depuis la ra
 sh tools/check.sh
 ```
 
-Sous Windows, exécuter les commandes Node de `tools/check.sh` une par une. Pour tester uniquement la Tour, lancer `node tests/towerbattle.cjs` puis `node tests/tower.cjs`. Pour une simple reconstruction, `node tools/build.mjs` suffit. Le script historique `python3 tools/build.py` reproduit également le document. Le résultat est `dist/index.html`. Pour examiner les tailles d’écran, copier ce fichier sous le nom `tests/play.html` puis ouvrir `tests/mobile.html`. Le simulateur facultatif `tests/economie.html` est indépendant. Il ne modifie aucun profil et ne déclenche aucun achat.
+Sous Windows, exécuter les commandes Node de `tools/check.sh` une par une. Pour tester la Forge des braises, lancer `node tests/reforge.cjs`. Pour la Tour, lancer `node tests/towerbattle.cjs` puis `node tests/tower.cjs`. Pour une simple reconstruction, `node tools/build.mjs` suffit. Le script historique `python3 tools/build.py` reproduit également le document. Le résultat est `dist/index.html`. Pour examiner les tailles d’écran, copier ce fichier sous le nom `tests/play.html` puis ouvrir `tests/mobile.html`. Le simulateur facultatif `tests/economie.html` est indépendant. Il ne modifie aucun profil et ne déclenche aucun achat.
 
 - `src/world.js` décrit les lieux et les trajets. `src/terrain.js`, `src/monuments.js` et `src/atlas.js` dessinent le paysage et les cartes.
 - `src/voyage.js` gère les combats, les tirages par graine et les choix de salle à 60 pas par seconde.
@@ -198,7 +216,8 @@ Sous Windows, exécuter les commandes Node de `tools/check.sh` une par une. Pour
 - `src/shards.js` gère les cristaux et la trajectoire d’attraction commune aux cristaux et aux équipements.
 - `src/loot.js` tire les équipements, leurs raretés et leurs bonus, puis gère leur présence au sol et leur ramassage. `src/itemart.js` dessine leurs icônes.
 - `src/compare.js` calcule les écarts et les effets. `src/armory.js` et `src/armory.css` présentent le sac et les comparaisons.
-- `src/rpg.js` définit campagne, caractéristiques, butin, progression et forge.
+- `src/rpg.js` définit campagne, caractéristiques, butin, progression et renforcement.
+- `src/reforge.js` gère les retouches. `src/forgeui.js`, `src/forgeart.js` et `src/forge.css` présentent l’atelier animé.
 - `src/scenery.js`, `src/sprites.js` et `src/effects.js` dessinent en mémoire les arènes, les personnages et les effets.
 - `src/raven.js` dessine les corbeaux dorés et Corvin.
 - `src/audio.js` synthétise musique, ambiances et bruitages via Web Audio.
