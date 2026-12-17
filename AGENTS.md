@@ -39,3 +39,7 @@ Depuis la version 0.12.0, vérifier les sept emplacements avec `node tests/gear.
 Le schéma 7 reprend les schémas 1 à 6. Les anciens talismans deviennent des amulettes. Ajouter quatre cases vides au profil et aux équipements de campagne, y compris les pièces de départ d’une expédition suspendue. Garder les trois pièces de prêt de la Tour. Utiliser `Loot.kind(o)` pour le type. Les casques, bottes et anneaux portent respectivement `o.kind` égal à 3, 4 ou 5. Les deux emplacements d’anneau acceptent le type 5.
 
 Vérifier sur les trois héros la tenue dans le sac (`#equipement`), l’essayage (`#tenues`), les déplacements, les attaques et les esquives. Le rendu en combat suit `run.loadout.gear`. Un essayage ne modifie ni le profil ni une expédition suspendue.
+
+Depuis la 0.14.0, vérifier les onze entraînements des trois héros, le piqué et la résurrection avec `node tests/bestiary.cjs`. Préserver les anciennes vagues jusqu’au lieu suivant. Une sentinelle ranimée ne donne aucune seconde récompense. Garder la campagne et la Tour indépendantes des entraînements.
+
+Tester les médailles avec `node tests/medals.cjs`. Le champ facultatif `data.hunts[hero][index]` du schéma 7 conserve le meilleur résultat, 0 sans victoire, 1 pour l’argent et 2 pour l’or. Garder les indices 0 à 8 des adversaires historiques, 9 pour la Gargouille et 10 pour le Sonneur.

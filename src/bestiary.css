@@ -1,0 +1,119 @@
+/* Le bestiaire place les deux planches à portée de pouce en portrait.
+   Le même choix détermine à la fois le portrait et le combat d'essai. */
+#veil:has(.creatures){padding:max(9px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+.sheet.creatures{
+ --space:11px;
+ width:min(100%,436px);max-height:100%;padding:17px;
+ display:grid;grid-template-columns:minmax(0,1fr);
+ grid-template-areas:'eyebrow' 'name' 'scene' 'advice' 'foes' 'start';
+ line-height:1.26;align-items:center;
+ background:radial-gradient(ellipse at 42% -22%,#86405b8c,transparent 65%),linear-gradient(160deg,#2c1a2c,#190f20 67%,#150c17);
+}
+.sheet.creatures .close,.huntBook{position:absolute;top:6px;right:5px;width:42px;height:42px;float:none;margin:0;background:none;color:#fce5b5}
+.huntBook{left:5px;right:auto}
+.huntBook .art{width:1.3em;height:1.3em}
+.sheet.creatures .over{grid-area:eyebrow;margin:0 32px;letter-spacing:.115em;color:#efad9a;font-size:.81em}
+#huntCount{white-space:nowrap;font-size:.94em;letter-spacing:.025em;color:#dcc3bb;text-transform:none;font-variant-numeric:tabular-nums}
+.sheet.creatures h2{grid-area:name;margin:4px 24px var(--space);font-size:clamp(1.33em,6.6vw,1.98em);letter-spacing:.005em}
+.huntArt{
+ grid-area:scene;width:100%;aspect-ratio:1.9;overflow:hidden;border:1px solid #c69369;border-radius:5px;
+ box-shadow:0 0 0 2px #160918,0 6px 20px #11051380;position:relative;
+}
+.huntArt canvas,.beasts canvas,.huntPick canvas{display:block;width:100%;image-rendering:pixelated}
+.huntArt canvas{position:absolute;inset:0;height:100%;object-fit:cover}
+.huntArt:after{content:'';position:absolute;inset:3px;box-shadow:inset 0 0 0 1px #eac99452;pointer-events:none}
+.huntArt span{
+ position:absolute;display:flex;align-items:center;gap:4px;left:8px;top:8px;
+ border:1px solid #dfb49461;border-radius:4px;background:#1a0d1eea;padding:3px 6px;
+ color:#fff1d3;font-size:.86em;font-weight:800
+}
+.huntArt .art{width:1.12em;height:1.12em;color:#ffc8ac}
+.huntTip{grid-area:advice;padding:var(--space) 2px 0}
+.creatures .huntTip h3{margin:0;color:#ffdd9e;font-size:1.2em}
+.sheet.creatures .huntTip p{margin:5px 0;font-size:.96em;text-wrap:pretty;line-height:1.32}
+.huntTip .elPair{margin:7px 0 0;font-size:.88em;gap:4%}
+.huntList{grid-area:foes;display:grid;gap:var(--space);margin:var(--space) 0}
+.beasts h3{display:flex;align-items:center;gap:6px;font:700 .88em/1.1 Nunito,system-ui,sans-serif;letter-spacing:.04em;margin:0 0 5px;color:#e6c6b3}
+.beasts .art{width:1.23em;height:1.23em;color:#e9a98c}
+.beasts>div{display:grid;grid-template-columns:repeat(var(--count),minmax(0,1fr));gap:5px}
+.beasts button{
+ min-width:0;min-height:44px;overflow:hidden;border:1px solid #c4846970;border-radius:5px;
+ background:radial-gradient(ellipse at 50% 80%,#56364b,#251728 66%,#160d1e)
+}
+.beasts canvas{max-height:68px;object-fit:contain}
+.beasts button[aria-pressed=true]{
+ border-color:#ffdc94;box-shadow:0 0 0 1px #f7b98488,0 0 12px #fa644638;
+ background:radial-gradient(ellipse at 50% 80%,#c66352,#60253a 65%,#321528)
+}
+.huntMark{position:absolute;bottom:2px;right:2px;width:14px;height:16px;overflow:hidden;font-size:0;filter:drop-shadow(0 1px 2px #0e0511)}
+.huntMark[data-rank="0"]{visibility:hidden}
+.huntMark:before,.huntMark:after{content:'';position:absolute}
+.huntMark:before{bottom:0;width:10px;height:9px;background:#ed4a38;clip-path:polygon(0 0,100% 0,100% 100%,50% 66%,0 100%)}
+.huntMark:after{top:0;width:11px;height:11px;border:1px solid #fff4bf;background:linear-gradient(145deg,#fff8c7,#ffc649 46%,#c26416);border-radius:50%;box-shadow:inset 0 0 0 2px #b4642691}
+.huntMark[data-rank="1"]:before{background:#386eab}
+.huntMark[data-rank="1"]:after{border-color:#f1eeff;background:linear-gradient(145deg,#eeeeff,#cbd6f0 46%,#7986a4);box-shadow:inset 0 0 0 2px #53628490}
+.huntPlay{grid-area:start;min-width:0}
+.huntControls{display:grid;grid-template-columns:1fr 1.28fr;gap:10px}
+.huntPick{position:relative;display:flex;align-items:center;justify-content:center;gap:5px;font-weight:700;color:#fff0c1;border:1px solid #bf876a85;background:#110d18;border-radius:5px;min-height:44px}
+.huntPick canvas{width:42px;height:42px}
+.huntPick:after{content:'';width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 3px 4px 6px}
+.huntPick select{position:absolute;inset:0;cursor:pointer;width:100%;height:100%;font-size:1rem;opacity:0}
+.huntControls .gold{min-width:0;padding:6px;border-radius:5px;font-weight:700;font-size:1.04em}
+.huntPick:focus-within,.creatures button:focus-visible{outline:2px solid #ffefd5;outline-offset:1px}
+#huntStatus{color:#e2cbc0;margin-top:8px;font-size:.825em}
+@media (max-width:380px),(max-height:750px){
+ .sheet.creatures{--space:8px;padding:13px;font-size:.94rem}
+ .beasts>div{gap:4px}
+ .beasts canvas{max-height:57px}
+}
+@media (max-height:685px) and (orientation:portrait){
+ .sheet.creatures{padding:10px;--space:6px;font-size:.89rem}
+ .sheet.creatures .over{margin-inline:24px}
+ .sheet.creatures h2{font-size:1.45em;margin-top:2px}
+ .sheet.creatures .close,.huntBook{top:0}
+ .huntArt{aspect-ratio:2.23}
+ .beasts canvas{max-height:44px}
+ .beasts h3{margin-bottom:3px}
+ .beasts>div{gap:3px}
+ .sheet.creatures .huntTip p,.huntTip .elPair{margin:4px 0}
+ .huntTip .elPair{gap:2%;font-size:.865em}
+ #huntStatus{margin-top:5px}
+}
+@media (orientation:landscape) and (min-width:536px),(min-width:870px){
+ .sheet.creatures{
+   width:min(100%,868px);grid-template-columns:1.12fr 1fr;column-gap:22px;
+   grid-template-areas:'eyebrow foes' 'name foes' 'scene foes' 'advice start';grid-template-rows:auto auto 1fr auto
+ }
+ .sheet.creatures .over,.sheet.creatures h2{margin-inline:30px}
+ .sheet.creatures h2{font-size:1.86em}
+ .huntList{margin:0;align-self:stretch;align-content:space-evenly}
+ .huntArt{align-self:stretch;aspect-ratio:auto;min-height:200px}
+ .huntTip{text-align:left}
+ .huntTip .elPair{justify-content:flex-start}
+ .huntPlay{align-self:center}
+}
+@media (orientation:landscape) and (max-height:485px){
+ .sheet.creatures{--space:7px;font-size:.91rem;column-gap:15px}
+ .sheet.creatures .close,.huntBook{top:2px}
+ .sheet.creatures h2{font-size:1.55em}
+ .huntArt{min-height:clamp(108px,41vh,178px)}
+ .huntArt canvas{object-position:50% 78%}
+ .huntTip .elPair{margin-top:4px}
+ .sheet.creatures .huntTip p{margin:3px 0;line-height:1.25}
+ .beasts canvas{max-height:55px}
+}
+@media (orientation:landscape) and (min-width:536px) and (max-width:690px),(orientation:landscape) and (min-width:536px) and (max-height:360px){
+ .sheet.creatures{grid-template-columns:1fr 1.05fr;--space:5px;padding:10px;column-gap:10px;font-size:.865rem}
+ .sheet.creatures .over,.sheet.creatures h2{margin-inline:25px}
+ .sheet.creatures .close,.huntBook{top:1px;width:34px;min-height:37px;height:37px}
+ .sheet.creatures h2{font-size:1.4em;margin-top:1px}
+ .huntArt{min-height:clamp(104px,37vh,141px)}
+ .beasts>div{gap:2px}
+ .beasts canvas{max-height:43px}
+ .huntTip .elPair{gap:3%;font-size:.86em}
+ .huntPick canvas{width:33px;height:33px}
+ .huntControls{gap:6px}
+ .huntPick{gap:2px}
+ .huntPick:after{margin-left:4px}
+}
+.big .sheet.creatures{font-size:1.09rem}

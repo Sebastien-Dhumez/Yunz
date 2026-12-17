@@ -1,6 +1,6 @@
 # Yunz · Les Cendres de Vesper
 
-**Brief de développement à partir de la version 0.13.0**
+**Brief de développement à partir de la version 0.14.0**
 
 Tu poursuis un hack’n’slash roguelite jouable sur navigateur mobile. Lis le README, lance les tests, puis repars des sources existantes. Prends en charge la conception, la programmation, les graphismes, les animations, les effets visuels, les bruitages, la composition musicale, l’interface et l’équilibrage. Travaille en français. Préserve les profils et les expéditions en cours. L’objectif à terme est une sortie sur Google Play et l’App Store. Attends une demande explicite pour engager une publication sur les stores ou activer des transactions.
 
@@ -62,7 +62,11 @@ La portée de base est de 17 m. Le troisième tir lance trois étoiles simultan�
 
 ## 4. Adversaires
 
-La sentinelle d’os charge en ligne droite, le vampire ailé tire en reculant, l’acolyte du néant lance un cercle et le chevalier noir enchaîne deux charges. Limite le nombre de menaces simultanées. Préserve la lisibilité de l’anticipation, du contact et de la récupération. Le bestiaire animé du grimoire et de la pause permet de reconnaître les neuf adversaires.
+La sentinelle d’os charge en ligne droite, le vampire ailé tire en reculant, l’acolyte du néant lance un cercle et le chevalier noir enchaîne deux charges. Limite le nombre de menaces simultanées. Préserve la lisibilité de l’anticipation, du contact et de la récupération. Le bestiaire animé présente les six créatures et les cinq gardiens.
+
+Depuis la 0.14.0, la Gargouille remplace une sentinelle dans la première vague des lieux 2 et 4. Le Sonneur remplace un acolyte dans la deuxième vague des lieux 3 et 4. Garde la cible du piqué fixe pendant 1,22 s. Distingue l’onde de la cloche du lien doré de résurrection. Le Sonneur peut ranimer une seule sentinelle à mi-vie après 1,8 s, sans nouvelle élimination ni second gain. Le troisième coup, son Écho ou un sort direct peut interrompre chaque attaque pendant sa préparation.
+
+Depuis **Grimoire → Bestiaire** ou `#bestiaire`, laisse les trois héros s’entraîner gratuitement avec la tenue du prochain départ. Garde les fiches accessibles en pause. Conserve la meilleure médaille par héros et par adversaire, l’argent pour une victoire et l’or si aucun PV n’a été perdu. Préserve les ressources, la campagne et la Tour.
 
 | Secteur | Gardien | Attaques ennemies | Faiblesse | Enjeu |
 | --- | --- | --- | --- | --- |
@@ -240,6 +244,7 @@ Lors du passage dans Codex, commence par reproduire le lancement, exécuter les 
 | 0.12.0 · Les sept emplacements | Nouveaux objets, deux anneaux, équipement animé et essayage | Les sept pièces restent distinctes après reprise et suivent les mouvements de chaque héros. |
 | 0.12.1 · Caméra de Lyra | Cadrage indépendant des cibles et commandes translucides en bord de carte | Une salve ou l’arrivée du gardien laisse Lyra immobile au même endroit à l’écran. |
 | 0.13.0 · Le grimoire des effets | 39 effets supplémentaires, essai gratuit et forge par famille | Les plafonds affichés correspondent au combat. Tester une combinaison préserve le profil et les deux parties suspendues. |
+| 0.14.0 · Le bestiaire de Vesper | Gargouille, Sonneur et onze entraînements | Les médailles sont propres à chaque héros. La reprise conserve les menaces annoncées. |
 | Alpha mobile | Commandes peaufinées, synchronisation, progression étendue, premiers paquets Android et iOS | Tests de reprise, de stabilité, de consommation et d’accessibilité sur appareils réels |
 | Bêta | Campagne complète, équilibrage, localisation, économie et intégrations en environnement de test | Les achats, les refus, les interruptions et les restaurations ont été éprouvés |
 | 1.0 | Versions candidates, pages de présentation, assistance et suivi des incidents | Validation humaine des versions et des informations de publication avant envoi |
@@ -262,6 +267,7 @@ Exécute les tests disponibles et indique le résultat réel. En l’absence d�
 | Pouvoirs | Les 15 paires possibles des six pouvoirs s’exécutent sans boucle infinie. Une relance ne propose pas de carte déjà acquise. |
 | Génération | Sur 100 graines de test, sortie et boss sont accessibles. Les deux routes peuvent être prises. |
 | Victoire et défaite | La victoire rapporte 100 fragments de base, la défaite après deux salles en rapporte 40, hors coffres, cristaux et contrats. Une relance efface les bonus temporaires. |
+| Bestiaire | Lance `node tests/bestiary.cjs` et `node tests/medals.cjs`. Vérifie les interruptions, la résurrection unique et la reprise des médailles. |
 | Contrats | Vérifie les trois héros, la reprise, les primes et Corvin avec `node tests/contracts.cjs`. Contrôle aussi le guidage et son annulation au stick sur les cinq cartes. |
 | Observatoire | Vérifie les deux phases, la géométrie des impacts et la reprise avec `node tests/observatory.cjs`. Contrôle les deux duels sans modifier la campagne. |
 | Tour des Échos | Lance `node tests/towerbattle.cjs` et `node tests/tower.cjs`. Vérifie la reprise en pleine vague et au choix de pouvoir. Contrôle les records et le déblocage du Nimbe. |

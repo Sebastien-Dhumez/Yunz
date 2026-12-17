@@ -4,7 +4,7 @@ const Voyage = (()=>{
  const PI=Math.PI, TAU=2*PI, {sin,cos,hypot,atan2,round,max,min,abs}=Math;
  const clamp=(v,l,h)=>max(l,min(h,v)), dist=(a,b)=>hypot(a.x-b.x,a.y-b.y),
   angle=(a,b)=>atan2(b.y-a.y,b.x-a.x), arc=(a,b)=>abs(atan2(sin(a-b),cos(a-b)));
- const DT=1/60,GUARD=1.2,GUARD_CD=3.6,RADIUS=205;
+ const DT=1/60,GUARD=1.2,GUARD_CD=3.6,RADIUS=205,DIVE=35;
  const STAR_RANGE=170,STAR_SPEED=330,STAR_SPREAD=.34;
  const reach=(range,s)=>range*(1+(s?.reach||0)/100);
  const starRange=(combo,long,s)=>reach(combo===3&&long?STAR_RANGE*1.4:STAR_RANGE,s);
@@ -27,10 +27,12 @@ const Voyage = (()=>{
  }
  const foes={
    crab:[38,8,34,11,.67],ray:[30,7,28,12,.87],toad:[72,12,25,14,.91],
+   gargoyle:[78,11,41,15,1.22],ringer:[94,10,31,15,1.15],
    king:[210,14,39,19,.78],boss:[2000,15,28,31,.96]
  };
  const health=(type,area)=>round(foes[type][0]*(1+area*(type==='boss'?.17:.12)));
- const enemyType={c:'crab',r:'ray',t:'toad',k:'king',b:'boss'};
+ const enemyType={c:'crab',r:'ray',t:'toad',k:'king',b:'boss',g:'gargoyle',s:'ringer'};
+ const herald=e=>e.type==='gargoyle'||e.type==='ringer';
  function attributes(type,area,plan){
    const [,base,pace,rad]=foes[type];
    return {max:max(1,round(health(type,area)*(plan?.hp??1))),
@@ -61,9 +63,26 @@ const Voyage = (()=>{
    [[],['rctc','kccrc','kcctctc'],['kctcc','tcrcc','ckrkcc','ktccr'],['kccrc','tcctcc','kkcrcc','rtcckt'],['tckrcc','kctrcc','kcckct','krckctc'],['b']],
    [[],['crctc','kccrtc','rtccctc'],['kcrcc','tcctcr','crkcrc','ktcctc'],['rctccr','tckccr','kctkcc','rcctctc'],['kctcrc','tcrkcc','crkctcc','kctckcr'],['b']]
  ];
- function lineup(area,n,route,old=false){
-   const list=(old?archived:waves)[area][n];
-   return n===3&&route==='storm'?[...list,old?'tcrr':'tccrcr']:[...list]
+ // Les deux rencontres remplacent des ennemis, sans allonger les hordes.
+ // Une salle enregistrée conserve sa composition jusqu'au prochain trajet.
+ function lineup(area,n,route,edition='current'){
+   const old=edition==='legacy';
+   const list=[...(old?archived:waves)[area][n]];
+   if(edition==='current'){
+     if(n===2)list[0]=list[0].replace('c','g');
+     if(n===3)list[1]=list[1].replace('t','s');
+     if(n===4){
+       list[0]=list[0].replace('c','g');
+       list[1]=list[1].replace('t','s')
+     }
+   }
+   if(n===3&&route==='storm')list.push(old?'tcrr':'tccrcr');
+   return list
+ }
+ function matchesQueue(r,edition){
+   if(edition==='legacy'&&!archived[r.loadout.area])return false;
+   const expected=lineup(r.loadout.area,r.room,r.route,edition);
+   return r.queue.length===expected.length&&r.queue.every((s,i)=>s===expected[i])
  }
  function migrate(r){
    if(!r||typeof r!=='object'||r.tower)return r;
@@ -77,6 +96,7 @@ const Voyage = (()=>{
  const {cooldown,energy}=Arcana;
  function random(r){r.rng=(Math.imul(r.rng,1664525)+1013904223)>>>0;return r.rng/4294967296}
  function prep(r,n){
+   delete r.grave;
    const site=World.places(r)[n-1];
    if(n===1){Contracts.begin(r);Shards.init(r);r.x=site.x-12;r.y=site.y+8;r.dir=0;r.found=0}
    Object.assign(r,{room:n,travel:n>1,moving:false,stage:'combat',age:0,
@@ -103,6 +123,18 @@ const Voyage = (()=>{
    prep(r,5);delete r.contracts;
    const p=World.goal(r);
    return Object.assign(r,{practice:true,travel:false,reroll:false,route:'calm',powers:[0,1],x:p.x-72,y:p.y+8})
+ }
+ // Le bestiaire emprunte la tenue du prochain départ. Aucune référence
+ // à la campagne active, aucun gain ni dépense de ressource.
+ function hunt(hero,index,snapshot=RPG.snapshot(Profile.data),rank=0){
+   if(!RPG.isHero(hero)||!Number.isInteger(index)||index<0||index>10||
+      !RPG.valid(snapshot)||!Number.isInteger(rank)||rank<0||rank>4)return null;
+   const boss=index>=4&&index<=8,area=boss?index-4:snapshot.area;
+   const kit={...snapshot,hero,area};
+   const r=boss?sparring(kit,rank,area):start(7140+index,rank,[],kit);
+   delete r.contracts;
+   const group=['c','r','t','k','b','b','b','b','b','g','cs'][index];
+   return Object.assign(r,{hunt:index,untouched:true,practice:true,testForge:true,reroll:false,queue:[group]})
  }
  // L'essai de forge emprunte le héros et ses pièces, sans pouvoirs de manche.
  function sparring(loadout,rank,area=0){
@@ -189,7 +221,9 @@ const Voyage = (()=>{
  function choose(r,id){
    if(r.stage!=='combat'||!r.travel)return false;
    if(r.room===3&&!r.route&&['storm','calm'].includes(id)){
-     r.route=id;r.queue=lineup(r.loadout.area,3,id);
+     // Un trajet repris peut déjà avoir enregistré les vagues d'une ancienne version.
+     const edition=matchesQueue(r,'legacy')?'legacy':matchesQueue(r,'prior')?'prior':'current';
+     r.route=id;r.queue=lineup(r.loadout.area,3,id,edition);
      if(id==='calm')r.hp=min(r.maxHP,r.hp+25);
      return true
    }
@@ -250,21 +284,26 @@ const Voyage = (()=>{
      if(r.enemies.every(e=>hypot(e.x-x,e.y-y)>43))return {x,y}
    }
  }
+ function monster(r,type,x,y,delay,plan){
+   const {max:hp,dmg,speed,rad}=attributes(type,r.loadout.area,plan);
+   return {id:++r.uid,type,hp,max:hp,dmg,speed,rad,x,y,dir:angle({x,y},r),state:'walk',timer:0,total:1,delay,
+     hit:0,mark:0,cycle:0,stun:0,gate:0,face:0,pair:0,pairDir:0,kx:0,ky:0,kind:'',second:false,born:.32}
+ }
  function spawn(r){
+   delete r.grave;
    const group=r.queue[r.wave++],heading=random(r)*TAU,plan=r.tower?Tower.plan(r.tower):null;
    [...group].forEach((letter,i)=>{
-     const type=enemyType[letter],{max:hp,dmg,speed,rad}=attributes(type,r.loadout.area,plan);
+     const type=enemyType[letter];
      let x,y;
      if(type==='boss'&&plan){
        const a=angle(r,World.goal(r));x=r.x+cos(a)*144;y=r.y+sin(a)*144
      }else if(type==='boss'){x=r.x+(r.x>World.W-263?-1:1)*144;y=r.y-16}
      else ({x,y}=arrival(r,heading+(i+random(r)*.33)*TAU/group.length));
-     const e={id:++r.uid,type,hp,max:hp,dmg,speed,rad,x,y,dir:0,state:'walk',timer:0,total:1,delay:.55+i*.29,
-       hit:0,mark:0,cycle:0,stun:0,gate:0,face:0,pair:0,pairDir:0,kx:0,ky:0,kind:'',second:false,born:.32};
+     const e=monster(r,type,x,y,.55+i*.29,plan);
      if(r.runeTrial&&type==='boss')e.max=e.hp=720;
-     e.dir=angle(e,r);r.enemies.push(e)
+     r.enemies.push(e)
    });
-   if(r.runeTrial)r.waveHP=r.enemies.reduce((n,e)=>n+e.max,0)
+   if(r.runeTrial||r.hunt!==undefined)r.waveHP=r.enemies.reduce((n,e)=>n+e.max,0)
  }
  function set(e,state,t){e.state=state;e.timer=t;e.total=t}
  function step(r,input,emit=()=>{}){
@@ -336,6 +375,11 @@ const Voyage = (()=>{
        if(s<score){score=s;best=e}
      }return best
    }
+   function interrupt(e){
+     set(e,'stun',.86);
+     e.kx=e.ky=0;
+     say('interrupt',e,e.id)
+   }
    function harm(e,n,source,kind,knock=0,combo=0){
      if(e.hp<=0)return;
      let boss=e.type==='boss',a=angle(e,source);
@@ -359,7 +403,10 @@ const Voyage = (()=>{
      if(kind==='thorns')say('affix',e,'thorns',n);
      else say(dot?'dot':crit?'crit':'damage',e,n,kind);
      Arcana.siphon(r,kind,dealt,say);
-     if(direct&&e.hp>0)Arcana.inflict(r,e,n,say);
+     if(direct&&e.hp>0){
+       Arcana.inflict(r,e,n,say);
+       if(herald(e)&&e.state==='wind'&&(combo===3||kind==='wave'))interrupt(e)
+     }
      if(kind==='echo'&&!(r.loadout.hero??0))Contracts.master(r,say);
      if(boss&&['hit','echo'].includes(kind)){
        if(e.pair>0&&e.pairType!==kind&&e.gate<=0&&arc(a,e.pairDir)>PI*.56){
@@ -369,7 +416,15 @@ const Voyage = (()=>{
      if(boss&&e.hp<=e.max*.5&&r.phase===1){
        r.phase=2;set(e,'rest',1.45);e.cycle=2;say('phase',e)
      }
-     if(e.hp<=0){r.kills++;say('death',e,e.type);
+     if(e.hp<=0){
+       say(e.raised?'banish':'death',e,e.type,e.id);
+       // Une sentinelle ressuscitée a déjà donné son butin et son expérience.
+       if(e.raised)return;
+       if(e.type==='ringer')delete r.grave;
+       if(e.type==='crab'&&!r.grave&&r.enemies.some(a=>a.type==='ringer'&&a.hp>0&&!a.raisedOnce)){
+         r.grave={x:e.x,y:e.y}
+       }
+       r.kills++;
        const drops=!r.practice&&Shards.drop(r,e);if(drops)say('drop',e,drops);
        const piece=!r.practice&&!r.tower&&Loot.roll(r,e);
        if(piece){
@@ -521,13 +576,25 @@ const Voyage = (()=>{
      }
      // Une esquive parfaite est prioritaire et ne consomme pas la garde.
      if(r.loadout.hero===1&&r.guard>0){r.guard=0;say('block',r);Contracts.master(r,say);return}
-     Arcana.defend(r,source,n,magic,heavy,say,harm)
+     const before=r.hp;
+     Arcana.defend(r,source,n,magic,heavy,say,harm);
+     if(r.hunt!==undefined&&r.hp<before)r.untouched=false
    }
    function ring(e,delay,gap){
      r.rings.push({owner:e.id,x:e.x,y:e.y,speed:e.type==='boss'?103:72,dmg:e.dmg,rad:-delay*103,limit:e.type==='boss'?208:107,gap,done:false})
    }
    function plan(e){
      const b=e.type==='boss',a=angle(e,r);
+     if(herald(e)){
+       const revive=e.type==='ringer'&&r.grave&&!e.raisedOnce;
+       const target=revive?r.grave:r;
+       e.kind=revive?'revive':e.type==='ringer'?'toll':'dive';
+       e.dir=e.face=angle(e,target);
+       e.tx=target.x;e.ty=target.y;e.kx=e.ky=0;
+       set(e,'wind',revive?1.8:foes[e.type][4]);
+       say('wind',e,e.kind,e.id);
+       return
+     }
      if(b&&r.loadout.area===4){
        const pattern=constellations[r.phase-1];
        e.kind=pattern[e.cycle++%pattern.length]
@@ -559,6 +626,9 @@ const Voyage = (()=>{
      const d=dist(r,e),b=e.type==='boss',to=angle(e,r);
      // Une interruption annule aussi le signal au sol. Une attaque déjà
      // partie, comme un projectile, continue son trajet indépendamment.
+     // Un contrôle coupe le rituel. L'immobilisation bloque aussi le plongeon.
+     const pinned=e.type==='gargoyle'&&h?.root;
+     if(herald(e)&&e.state==='wind'&&(h?.stun||h?.fear||h?.charm||h?.silence||pinned))interrupt(e);
      if(h?.stun||h?.fear||h?.charm){
        if(e.state==='wind'||e.state==='attack'){set(e,'walk',0);e.second=false;e.delay=.22}
        if(!h.stun&&h.charm){
@@ -581,13 +651,14 @@ const Voyage = (()=>{
      if(e.state==='walk'){
        if(r.arcana?.stealth)continue;
        e.dir=to;
-       const goal=b?62:e.type==='ray'?142:e.type==='toad'?75:67;
+       const goal=b?62:e.type==='ray'?142:e.type==='toad'?75:e.type==='gargoyle'?112:e.type==='ringer'?78:67;
        let move=d>goal?1:(e.type==='ray'&&d<76?-.65:0);
        // Les retardataires réduisent la distance sans se téléporter.
        let pace=e.speed+clamp((d-165)*.67,0,124);
        if(e.delay<=.55&&!h?.root){e.x+=cos(to)*pace*dt*move*slow;e.y+=sin(to)*pace*dt*move*slow}
-       const reach=b&&r.loadout.area===4?132:goal+12;
-       if(!e.delay&&d<=reach&&(!h?.silence||simple)&&r.wait<=0&&r.enemies.filter(a=>a.state==='wind').length<2){
+       const reach=b&&r.loadout.area===4?132:e.type==='gargoyle'?152:goal+12;
+       const canRaise=e.type==='ringer'&&r.grave&&!e.raisedOnce;
+       if(!e.delay&&!pinned&&(canRaise||d<=reach)&&(!h?.silence||simple)&&r.wait<=0&&r.enemies.filter(a=>a.state==='wind').length<2){
          plan(e);r.wait=.37
        }
      }else if(e.state==='wind'&&e.timer<=0){
@@ -599,6 +670,19 @@ const Voyage = (()=>{
          for(let j=-count;j<=count;j++)r.bullets.push({owner:e.id,x:e.x,y:e.y,vx:cos(e.dir+j*.34)*86,vy:sin(e.dir+j*.34)*86,life:4.2})
        }
        if(k==='toad')ring(e,0,null);
+       if(k==='dive'){
+         const from={x:e.x,y:e.y};
+         e.x=e.tx;e.y=e.ty;e.kx=e.ky=0;
+         say('dive',e,e.id,from);
+         if(dist(e,r)<=DIVE)hurt(e.dmg,e,false)
+       }
+       if(k==='toll'){ring(e,0,null);say('toll',e,e.id)}
+       if(k==='revive'&&r.grave&&!e.raisedOnce){
+         const ally=monster(r,'crab',r.grave.x,r.grave.y,.85);
+         ally.raised=true;ally.max=ally.hp=round(ally.hp/2);
+         e.raisedOnce=true;delete r.grave;
+         r.enemies.push(ally);say('revive',ally,ally.id,e.id)
+       }
        if(k==='bells'){let gap=to+1.02;ring(e,0,gap);ring(e,.78,gap-.55)}
        if(k==='slam'){if(hypot(e.tx-r.x,e.ty-r.y)<38)hurt(e.dmg,e,false,true);emit('slam',e.tx,e.ty)}
        if(k==='chains'){
@@ -660,7 +744,7 @@ const Voyage = (()=>{
    if(count&&!r.enemies.length){
      r.bullets=[];r.rings=[];if(ranged)r.stars=[];
      if(r.wave<r.queue.length)r.delay=.70;
-     else if(r.tower||r.runeTrial)liberated();
+     else if(r.tower||r.runeTrial||r.hunt!==undefined)liberated();
      else if(r.room===5)r.delay=.16;
      else {liberated();next()}
    }
@@ -700,7 +784,7 @@ const Voyage = (()=>{
      r.collected+r.crystals.reduce((sum,q)=>sum+q.value,0)===drops.crystals.reduce((sum,q)=>sum+q.value,0)
  }
  function valid(r,tower=false){
-   if(!r||typeof r!=='object'||r.practice||r.runeTrial||r.testForge||r.fitting)return false;
+   if(!r||typeof r!=='object'||r.practice||r.runeTrial||r.testForge||r.fitting||r.hunt!==undefined)return false;
    if(tower===true){
      if(!Number.isSafeInteger(r.tower)||r.tower<1||!RPG.isHero(r.loadout?.hero))return false
    }else{
@@ -777,11 +861,6 @@ const Voyage = (()=>{
    if(r.stage==='combat'&&r.cards.length&&(!r.travel||![3,5].includes(r.room)||r.cards.length!==3||
      new Set(r.cards).size!==3||r.cards.some(id=>r.powers.includes(id))||r.powers.length!==(r.room===3?0:1)))return false;
    if(r.completed&&(r.enemies.length||r.wave!==r.queue.length))return false;
-   const matches=old=>{
-     if(old&&!archived[r.loadout.area])return false;
-     const expected=lineup(r.loadout.area,r.room,r.route,old);
-     return r.queue.length===expected.length&&r.queue.every((s,i)=>s===expected[i])
-   };
    const validAstral=e=>{
      if(!stellar(e.kind))return true;
      if(r.loadout.area!==4||r.room!==5||e.type!=='boss'||e.kx||e.ky)return false;
@@ -792,7 +871,34 @@ const Voyage = (()=>{
      return e.timer>0&&e.timer<=duration&&e.total===duration&&
        (e.kind==='orbit'||e.spokes===(r.phase===1?6:8))
    };
-   const ok=(r.tower?validFloor(r,ref):matches(false)||matches(true))&&
+   // Le tombeau appartient uniquement à sa vague. Un second chargement
+   // pendant la sonnerie ne peut ni dupliquer le mort ni oublier la cible.
+   const group=r.queue[r.wave-1];
+   const validNewFoes=()=>{
+     if(r.grave===undefined&&!r.enemies.some(e=>herald(e)||e.raised!==undefined||e.raisedOnce!==undefined||
+       ['dive','toll','revive'].includes(e.kind)))return true;
+     if(r.travel||r.tower||r.completed||typeof group!=='string')return false;
+     const bells=r.enemies.filter(e=>e.type==='ringer');
+     if(bells.length>1||r.enemies.filter(e=>e.type==='gargoyle').length>1)return false;
+     if(r.grave!==undefined&&(!fields(r.grave,'x y')||!World.contains(r.grave)||!bells.length||bells[0].raisedOnce))return false;
+     const raised=r.enemies.filter(e=>e.raised);
+     if(raised.length>1||raised.length&&(!group.includes('s')||bells.length&&!bells[0].raisedOnce))return false;
+     return r.enemies.every(e=>{
+       if(e.raised!==undefined&&(e.raised!==true||e.type!=='crab'||e.max!==round(health('crab',r.loadout.area)/2)))return false;
+       if(e.raisedOnce!==undefined&&(e.raisedOnce!==true||e.type!=='ringer'))return false;
+       if(!herald(e))return !['revive','toll','dive'].includes(e.kind);
+       const flyer=e.type==='gargoyle';
+       if(!group.includes(flyer?'g':'s')||!World.contains(e)||e.hp<=0||e.hp>e.max||
+          e.max!==health(e.type,r.loadout.area))return false;
+       if(!e.kind)return e.state==='walk';
+       if(flyer?e.kind!=='dive':!['revive','toll'].includes(e.kind))return false;
+       if(e.state!=='wind')return true;
+       const raise=e.kind==='revive',duration=raise?1.8:foes[e.type][4];
+       return fields(e,'tx ty')&&World.contains({x:e.tx,y:e.ty})&&e.total===duration&&e.timer>0&&e.timer<=duration&&
+         (!raise||!!r.grave&&r.grave.x===e.tx&&r.grave.y===e.ty)
+     })
+   };
+   const ok=(r.tower?validFloor(r,ref):matchesQueue(r)||matchesQueue(r,'prior')||matchesQueue(r,'legacy'))&&validNewFoes()&&
      Number.isInteger(r.wave)&&r.wave>=0&&r.wave<=r.queue.length&&
      [0,1,2,3,4].includes(r.rank)&&[1,2].includes(r.phase)&&r.maxHP===(r.rank?110:100)+r.stats.hp&&
      r.hp>0&&r.hp<=r.maxHP&&(r.tower||r.earned===20*(r.room-(r.completed?0:1)))&&r.cards.every(item)&&
@@ -808,5 +914,5 @@ const Voyage = (()=>{
    if(ok&&r.stage!=='combat')depart(r);
    return ok
  }
- return {start,practice,sparring,runeTrial,floor,starAim,starRange,starRadius,swingArc,energy,chains,astral,migrate,health,cooldown,pending,choose,step,name,powers,valid,DT,GUARD,GUARD_CD,RADIUS,clamp,dist,angle,arc}
+ return {start,practice,sparring,runeTrial,hunt,DIVE,floor,starAim,starRange,starRadius,swingArc,energy,chains,astral,migrate,health,cooldown,pending,choose,step,name,powers,valid,DT,GUARD,GUARD_CD,RADIUS,clamp,dist,angle,arc}
 })();

@@ -12,6 +12,8 @@ node tests/reforge.cjs
 node tests/forgeui.cjs
 node tests/arcana.cjs
 node tests/runeui.cjs
+node tests/bestiary.cjs
+node tests/medals.cjs
 node tests/elements.cjs
 node tests/shards.cjs
 node tests/forge.cjs

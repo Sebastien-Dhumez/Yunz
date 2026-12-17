@@ -2035,28 +2035,242 @@ const Sprites = (() => {
     line(hx,top-7,hx,top,'H');
     star(hx,top-6,risen?4:3);gem(hx,top+3,stun?'4':risen?'F':'I')
   }
+  // Même altitude pour le dessin, la barre de vie et le tracé du piqué.
+  const windStep=p=>Math.max(0,Math.min(7,Math.floor(p*8)));
+  function rise(state,progress=0,reduced=false){
+    return state==='wind'?round((reduced?5:17)*sin(windStep(progress)*Math.PI/14)):0
+  }
+  function gargoyle(ph,up,land,stun,gaze,rest,reduced){
+    const soaring=up/(reduced?5:17),beat=sin(ph),squat=land||stun||rest;
+    const flap=(reduced ? .18 : 1)*(squat ? .25 : 1);
+    const y=-15-up+round(flap*2*beat+3*squat);
+    const spread=round(27+soaring*7-10*squat+cos(ph)*flap*2);
+    // Trois nervures de basalte tendent une membrane de vitrail.
+    pair(side=>{
+      const joint=round(spread*.68),top=y-18-round(5*soaring+7*flap*cos(ph))+round(7*squat);
+      const tip=top+8+round(6*flap*sin(ph));
+      for(let x=6;x<=spread;x++){
+        const a=x<=joint?(x-6)/(joint-6):(x-joint)/(spread-joint);
+        const h=round(x<=joint?y-5+(top-y+5)*a:top+(tip-top)*a);
+        const r=(x-6)/(spread-6),scallop=r*3%1;
+        const b=round(y+5+(tip-y-5)*r**3-3*sin(scallop*Math.PI));
+        const size=Math.max(2,b-h);
+        rect(x,h,1,size+1,'1');
+        if(size>4){
+          rect(x,h+2,1,size-2,'V');
+          rect(x,h+3,1,Math.ceil((size-4)*.52),up?'X':'P');
+          if(size>8&&scallop>.48)rect(x,h+3,1,up?4:3,up?'I':'U');
+          if(size>7&&scallop<.5)dot(x,b-1,'X')
+        }
+        dot(x,h,side<0?'6':'5');dot(x,h+1,'3');
+        if(x%4===0)dot(x,h+2,'4')
+      }
+      for(let n=1;n<3;n++){
+        const x=round(6+(spread-6)*n/3),b=round(y+5+(tip-y-5)*(n/3)**3);
+        line(joint,top+2,x,b+2,'1',1);line(joint,top+2,x,b+2,'4');
+        line(joint,top+2,x,round((top+b)/2),side<0?'6':'5');
+        line(x,b,x,b+2,'6')
+      }
+      line(joint-3,top+3,joint+1,top-3,'2',1);
+      line(joint-3,top+2,joint+1,top-4,'6');dot(joint+1,top-4,'7');
+      line(joint,top,spread,tip,'4');line(joint,top-1,spread-2,tip-2,'6');
+      // Jarrets repliés et serres qui s'ouvrent à la réception.
+      const foot=5+round(3*squat),fy=-4-up+round(2*flap*side*cos(ph)+3*squat);
+      line(5,y+4,foot+1,fy-3,'1',2);line(6,y+4,foot+1,fy-3,'4',1);
+      tile(foot-3,fy-5,['.55543.','4634332','5322211','.21113.','2654543','6141315'])
+    });
+    tile(-7,y-7,[
+      '..3456666543...',
+      '.5312233421234.',
+      '6412XZ222ZX1235',
+      '5332P05550P2334',
+      '32211Y464Y11223',
+      '255432X7X234542',
+      '1655421X1245431',
+      '.2443211123322.',
+      '..53443223342..',
+      '..23565225532..',
+      '...322444222...',
+      '...243323342...',
+      '....2322232....',
+      '.....24242.....'
+    ]);
+    gem(0,y+1,up?'S':'U');
+    const hx=gaze+(land?1:0),hy=y-9+round(land*2+stun*2+soaring);
+    pair(side=>{
+      const x=hx*side;
+      // Cornes recourbées, oreilles dentelées et museau sculpté.
+      tile(x+4,hy-12,[
+        '......6.', '.....63.', '....643.', '...5431.', '..5432..', '.64322..',
+        '53321...', '2122..65', '1233653.', '145YV3..','14332...','2211....'
+      ]);
+      tile(x,hy-8,[
+        '6.......', '754..5..', '5455544.', '33543453','22432134',
+        '64323543','15456532','21V11123','42100035','44211354',
+        '34645332','5624331.', '520111..', '02061...', '5224....','3442....','232.....'
+      ]);
+      if(!stun){
+        line(x+2,hy,x+5,hy-1,'P',1);line(x+2,hy,x+5,hy-1,'I');
+        dot(x+3,hy,'W');dot(x+4,hy-1,'S');dot(x+5,hy-1,'T')
+      }
+      const palm=10+round(3*squat+soaring*2),py=y+4+round(2*flap*cos(ph))-round(4*soaring);
+      line(7,y-4,palm,py,'1',2);line(8,y-5,palm+1,py,'3',1);
+      line(8,y-6,palm+1,py-2,'5');
+      tile(palm-3,py-2,['..6664.', '.544432','4332211','2215143','516.514','6.7.6..'])
+    });
+    dot(hx,hy-5,'S');line(hx,hy-4,hx,hy-3,'X');
+    if(land||up>9)tile(hx-3,hy+4,['6011106','70PXP07','.61316.'])
+  }
+  // Trois cisaillements entiers font pivoter le bronze autour du manche.
+  // Chaque pixel du motif reste distinct, y compris au sommet du balancement.
+  const bellMetal=[
+    '......QOM......',
+    '......ONM......',
+    '......NOM......',
+    '.....MNNNM.....',
+    '....QKKJOHG....',
+    '...OKLJHHHGM...',
+    '...GHHGGGMGM...',
+    '..OKWLJHNMGHG..',
+    '..JLKJJHGMNHG..',
+    '..KLKJHHOHGGM..',
+    '.NJKOHHQKHGGGM.',
+    '.QJOHHHHHGGNGM.',
+    'QKLLKKKKKJJJJHG',
+    'ONNGHHHHHGGGGMG',
+    '.1M000000000M1.',
+    '..GGMMMMMMMG...'
+  ];
+  function tollBell(x,y,angle,chime,bright){
+    const k=Math.tan(angle/2),s=sin(angle);
+    const turn=(i,j,c)=>{
+      i+=round(k*j);j-=round(i*s);i+=round(k*j);
+      dot(x+i,y+j,c)
+    };
+    for(let j=0;j<bellMetal.length;j++){
+      const row=bellMetal[j];
+      for(let i=0;i<row.length;i++){
+        const c=row[i];
+        if(c!=='.')turn(i-7,j,bright&&(j===12||j===4)&&c==='K'?'W':c)
+      }
+    }
+    const offset=round(chime*3);
+    turn(round(offset/2),14,'G');
+    for(let i=-1;i<=1;i++){
+      turn(offset+i,15,'H');turn(offset+i,16,i<0?'L':'J')
+    }
+    turn(offset,17,'G')
+  }
+  function ringer(ph,raise,ring,stun,gaze,rest,revive,reduced){
+    const sway=reduced ? .25 : 1,step=raise||ring||rest||stun?0:sway;
+    const y=-17+round(sin(ph*2)*step+(stun+rest)*2),x=round(sin(ph)*step);
+    const lift=raise?Math.min(1,raise*1.7):ring;
+    pair(side=>{
+      let fx=4+round(sin(ph)*step*2),fy=-1-round(Math.max(0,cos(ph)*side*step*3));
+      tile(fx-2,fy-4,['.343.','4322.','1111.','NONMM','21111'])
+    });
+    // Les pans de velours et les bandes brodées ont un léger retard sur le pas.
+    for(let i=0;i<17;i++){
+      const w=6+round(i*.28),m=x+round(sin(ph-i*.32)*i*.12*sway);
+      const h=y+i-3;
+      rect(m-w,h,w*2+1,1,'z');rect(m-w+1,h,w-2,1,'R');rect(m+2,h,w-3,1,'R');
+      pair(side=>{
+        const q=m*side;
+        rect(q+2+round(i*.14),h,2,1,side<0?'r':'d');
+        dot(q+w-1,h,i%6===0?'O':'G');
+        if(i>12)line(q+3,h,q+w-1,h,i===14?'N':i===15?'R':'1')
+      });
+      rect(m-1,h,3,1,'1');dot(m-2,h,'N');dot(m+2,h,'M');
+      if(i%4===0)dot(m,h,'J')
+    }
+    const sx=x-12,sy=y+4-round(10*lift+cos(ph)*sway);
+    const ax=x+11+round(6*lift),ay=y-3-round(16*lift+cos(ph)*sway);
+    for(const [a,b,d] of [[sx,sy,-1],[ax,ay,1]]){
+      const m=x+d*7;
+      line(m,y-4,a,b,'1',3);line(m,y-5,a,b,'R',2);line(m,y-6,a,b-1,'r',1);
+      line(m,y-7,a,b-3,'s');line(a-d*2,b-2,a-d*2,b+2,'N');
+      tile(a-2,b-2,['.QON.','M4432','26331','.111.'])
+    }
+    pair(side=>tile(x*side,y-7,[
+      '...4432.....','..3224434...','11113455543.',
+      '3211112NOOON','33211NOHGGG.','1OOOONRrrz..',
+      '21111Rssrz..','RzRrsssrz...','zrRRRRz.....','OOHHGM......'
+    ]));
+    // Capuche à cimier replié, masque de bronze sous la visière.
+    const hx=x+gaze,hy=y-7+stun;
+    tile(hx-9,hy-14,[
+      '....rrrz...........',
+      '...srrRRrrR........',
+      '..rrRRRrrsrrR......',
+      '..rRzrssssrrrR.....',
+      '....rssrrrRRrrz....',
+      '...rsrrrONOrrrrz...',
+      '..rssrrOJQHNrRrrR..',
+      '.rsrrrONR1RMNrRRrR.',
+      '.rsrRONz1011zMNzRR.',
+      '.rrRON13332321GMRz.',
+      'rrRNN1111211111NMzR',
+      'rRzO100000000001NzR',
+      'rRN1100000000011MMz',
+      'RzM11111111111111Mz',
+      'z1M213NOHNHON3111Mz',
+      '11zN112MNJNM2111NMz',
+      '.1RzO121GOG1211MMz.',
+      '..1RzO121M1211MMz..',
+      '...RRzO112111MMz...',
+      '.....RzOOHHHGM.....'
+    ]);
+    if(!stun)pair(side=>{
+      const a=hx*side;
+      line(a+2,hy-2,a+4,hy-3,'G',1);line(a+2,hy-2,a+4,hy-3,'K');dot(a+3,hy-2,'W');dot(a+4,hy-3,'L')
+    });
+    gem(hx,hy-8,revive?'a':'J');gem(x,y+1,'J');
+    // La main gauche désigne les os lorsque le Sonneur rappelle un allié.
+    const spell=revive&&lift;
+    line(sx+1,sy,sx-1,sy-2,'N');dot(sx-2,sy-3,'O');dot(sx-3,sy-1,'Q');
+    if(spell){
+      const g=sy-6+round(sway*sin(ph));
+      oval(sx-2,g,3,3,'g');oval(sx-2,g,2,2,'e');shine(sx-2,g,'y')
+    }else{
+      const px=sx+round(2*sin(ph)*sway);
+      line(sx,sy+1,px,sy+4,'N');gem(px,sy+5,'J')
+    }
+    const swing=sin(ph+.7)*sway;
+    const angle=.04+.29*lift+(.2+.31*lift)*swing;
+    tollBell(ax,ay,angle,cos(ph)*sway,!!lift);
+    tile(ax-1,ay-2,['.NO.','N542','O531','221.']);
+    if(lift>.6)shine(ax+3,ay-3,spell?'a':'K')
+  }
+  // Le piqué se termine au sol dès l'impact, la cloche redescend plus lentement.
+  const strikeFrames=[.31,.69,1,.92,.72],landingFrames=[1,.9,.65,.82,1],bellFrames=[1,.93,.7,.38,.15];
   function enemy(ctx,x,y,t,o={}){
     x=round(x);y=round(y);
-    let kind=o.type||'crab',phase=o.phase||1,ang=o.dir??1.57;
+    const kind=o.type||'crab',phase=kind==='boss'?(o.phase||1):1,ang=o.dir??1.57;
     const sector=kind==='boss'?Math.max(0,Math.min(4,o.sector|0)):0;
-    let frame=Math.floor(t*(kind==='boss'?7:kind==='ray'?13:9)*(o.state==='rest'||o.state==='stun' ? .5 : 1))%8,ph=frame*TAU/8;
-    let progress=Math.min(1,Math.max(0,o.progress||0));
-    let state=o.state||'walk',stun=+(state==='stun');
-    let lift=state==='wind'?(.25+Math.floor(progress*3.99)*.25):0;
-    let rush=state==='attack'?1:0;
-    // Trois poses d'accélération puis deux poses de reprise.
-    if(rush&&kind!=='ray'&&kind!=='toad')rush=[.31,.69,1,.92,.72][Math.min(4,Math.floor(progress*5))];
-    let gaze=Math.abs(cos(ang))>.51?1:0,flip=cos(ang)<-.51;
+    const special=kind==='gargoyle'||kind==='ringer',reduced=special&&!!o.reduced;
+    const progress=Math.min(1,Math.max(0,o.progress||0));
+    const state=o.state||'walk',stun=+(state==='stun'),rest=+(state==='rest');
+    const rate=(kind==='boss'?7:kind==='ray'?13:9)*(rest||stun ? .5 : 1);
+    const frame=reduced?0:Math.floor(t*rate)%8,ph=frame*TAU/8;
+    const up=kind==='gargoyle'?rise(state,progress,reduced):0;
+    const lift=state!=='wind'?0:kind==='ringer'?(windStep(progress)+1)/8:(.25+Math.floor(progress*3.99)*.25);
+    const frames=kind==='ringer'?bellFrames:kind==='gargoyle'?landingFrames:strikeFrames;
+    const rush=state!=='attack'?0:kind==='ray'||kind==='toad'?1:frames[Math.min(4,Math.floor(progress*5))];
+    const revive=kind==='ringer'&&o.kind==='revive'&&!!(lift||rush);
+    const gaze=Math.abs(cos(ang))>.51?1:0,flip=cos(ang)<-.51;
     let key=kind+sector+phase+frame+':'+lift+':'+rush+':'+stun+gaze;
     if(sector>=3&&(lift||rush))key+=':'+o.kind;
-    if(lift>=.75)x+=frame%2;
-    draw(ctx,x,y,key,kind==='boss'?128:kind==='king'?88:64,flip,o.hit,false,()=>{
+    if(special)key+=':'+up+':'+rest+':'+Number(reduced)+':'+Number(revive);
+    else if(lift>=.75)x+=frame%2;
+    draw(ctx,x,y,key,kind==='boss'?128:(kind==='king'||special)?88:64,flip,o.hit,false,()=>{
       switch(kind){
         case 'boss':
           if(sector===4)weaver(ph,lift,rush,stun,gaze,phase,o.kind);
           else if(sector===3)colossus(ph,lift,rush,stun,gaze,phase,o.kind);
           else lord(ph,lift,rush,stun,gaze,phase,sector);
           break;
+        case 'gargoyle':gargoyle(ph,up,rush,stun,gaze,rest,reduced);break;
+        case 'ringer':ringer(ph,lift,rush,stun,gaze,rest,revive,reduced);break;
         case 'ray':vampire(ph,lift,rush,stun,gaze);break;
         case 'toad':cultist(ph,lift,rush,stun,gaze);break;
         case 'king':blackKnight(ph,lift,rush,stun,gaze);break;
@@ -2065,7 +2279,7 @@ const Sprites = (() => {
     });
     if(stun){
       ctx.save();
-      let h=({crab:33,king:49,ray:33,toad:38,boss:69})[kind]||30;
+      let h=({crab:33,king:49,gargoyle:43,ringer:42,ray:33,toad:38,boss:69})[kind]||30;
       for(let i=0;i<3;i++){
         let a=ph*2+TAU*i/3;
         let px=round(x+cos(a)*(kind==='boss'?15:9)),py=round(y-h+sin(a)*2);
@@ -2075,5 +2289,5 @@ const Sprites = (() => {
       ctx.restore()
     }
   }
-  return {hero,enemy};
+  return {hero,enemy,rise};
 })();

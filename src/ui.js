@@ -495,8 +495,8 @@ const UI=(()=>{
  function pause(r=data.run){
    if(r.tower){tower.pause(r);return}
    if(r.testForge){
-     panel('pause',(r.runeTrial?'Grimoire des effets · ':r.fitting?'Essayage · ':'Forge des braises · ')+clock(r.time),'Essai en pause',p(nameOf(r)+' · '+r.hp+' / '+r.maxHP+' PV')+
-       elements.affinities(r.loadout.area,true)+row(btn('resume','Reprendre',true),btn('smithReturn',r.runeTrial?'Retour aux effets':r.fitting?'Retour aux tenues':'Retour à la forge')),'resume');
+     panel('pause',(r.hunt!==undefined?'Bestiaire · ':r.runeTrial?'Grimoire des effets · ':r.fitting?'Essayage · ':'Forge des braises · ')+clock(r.time),'Essai en pause',p(nameOf(r)+' · '+r.hp+' / '+r.maxHP+' PV')+
+       elements.affinities(r.loadout.area,true)+row(btn('resume','Reprendre',true),btn('smithReturn',r.hunt!==undefined?'Retour au bestiaire':r.runeTrial?'Retour aux effets':r.fitting?'Retour aux tenues':'Retour à la forge')),'resume');
      return
    }
    if(r.practice){
@@ -512,49 +512,137 @@ const UI=(()=>{
      elements.affinities(r.loadout.area,true)+row(btn('resume','Reprendre',true),btn('finds','Butin · '+(r.finds?.length||0)),btn('atlas','Carte'),btn('contracts','Contrats · '+Contracts.count(r)+'/3'),btn('help','Guide'),btn('settings','Réglages'))+
      row(btn('home','Sauver et quitter'),r.completed?(Loot.waiting(Loot.guardian(r))?btn('depart','Terminer sans le butin'):''):btn('leave','Abandonner'))+(Profile.available?'':hint('Stockage local indisponible. Exporte ta partie avant de fermer.')),'resume')
  }
- let origin='home',folio=0,scene=null;
+ // Les index des neuf premiers portraits sont aussi les points de retour
+ // des anciens duels. L'ordre des deux planches est indépendant de ces index.
+ let origin='home',folio=9,scene=null,huntHero,bookBack='guide',bookStart=0;
+ const creatures=[9,10,0,1,2,3],guardians=[4,5,6,7,8];
  const entries=[
-   ['crab','Sentinelle d’os','Charge','Elle baisse la tête et fonce en ligne droite. Fais un pas de côté, puis frappe quand elle se retourne.'],
-   ['ray','Vampire ailé','Tir à distance','Il recule quand tu approches. Décale-toi dès que le trait apparaît, puis coince-le contre un mur.'],
-   ['toad','Acolyte du néant','Onde circulaire','Son cercle grandit autour de lui. Traverse la ligne en esquivant vers le centre pour arriver à son contact.'],
+   ['crab','Sentinelle d’os','Charge','Quand elle baisse la tête, fais un pas de côté. Frappe pendant qu’elle se retourne.'],
+   ['ray','Vampire ailé','Tir à distance','Décale-toi dès que le trait apparaît. Pousse le vampire contre un mur pour l’empêcher de reculer.'],
+   ['toad','Acolyte du néant','Onde circulaire','Esquive à travers l’onde en direction de l’acolyte. Frappe dès que tu arrives à son contact.'],
    ['king','Chevalier noir','Double charge','Il se retourne après la première charge. Attends la seconde avant de lancer ton enchaînement.'],
-   ['boss',RPG.sectors[0].boss,'Gardien des faubourgs','Quitte la zone rouge. Quand il se repose, frappe dans son dos pour infliger 40 % de dégâts en plus.'],
-   ['boss',RPG.sectors[1].boss,'Gardien de la nécropole','Ses projectiles se déploient en éventail. Prends de la distance pour te glisser dans un intervalle.'],
-   ['boss',RPG.sectors[2].boss,'Gardien de la cathédrale','Le sceau reste là où tu te trouvais. Sors-en à pied et garde ton esquive pour sa prochaine onde.'],
-   ['boss',RPG.sectors[3].boss,'Gardien des forges','Les chaînes frappent sur les bandes lumineuses. Glisse-toi entre elles. À mi-vie, cinq chaînes tombent à la fois.'],
-   ['boss',RPG.sectors[4].boss,'Gardienne de l’Observatoire','Les six rayons se figent au sol. Place-toi entre eux. À mi-vie, elle en lance huit. Pour éviter l’anneau rouge, reste au centre ou recule au-delà du bord.']
+   ['boss',RPG.sectors[0].boss,'Frappe en arc','Sors de la zone rouge. Frappe dans son dos pendant son repos pour infliger 40 % de dégâts en plus.'],
+   ['boss',RPG.sectors[1].boss,'Salve en éventail','Prends de la distance dès que ses ailes s’ouvrent. Glisse-toi entre les projectiles.'],
+   ['boss',RPG.sectors[2].boss,'Sceau de cendre','Éloigne-toi du sceau qui apparaît sous tes pieds. Garde ton esquive pour la prochaine onde.'],
+   ['boss',RPG.sectors[3].boss,'Chaînes de fer','Glisse-toi entre les bandes lumineuses. À mi-vie, cinq chaînes tombent à la fois.'],
+   ['boss',RPG.sectors[4].boss,'Rayons et anneau','Passe entre les rayons. Pour éviter l’anneau, reste au centre ou recule au-delà du bord.'],
+   ['gargoyle','Gargouille','Piqué de pierre','Sors du cercle violet avant l’impact. Ton troisième coup ou un sort peut interrompre son piqué.'],
+   ['ringer','Sonneur','Glas des morts','Il peut ranimer une sentinelle une fois. Au son de la cloche, interromps-le avec ton troisième coup ou un sort.']
  ];
- function specimen(c,i,x,y,t,z){
-   c.save();c.translate(x,y);c.scale(z,z);c.imageSmoothingEnabled=false;
-   Sprites.enemy(c,0,0,t,{type:entries[i][0],sector:Math.max(0,i-4),dir:1.55,phase:i>=6?2:1,state:'walk'});
+ function specimen(c,i,x,y,t,z,pose={}){
+   c.save();c.translate(Math.round(x),y);c.scale(z,z);c.imageSmoothingEnabled=false;
+   Sprites.enemy(c,0,0,t,{type:entries[i][0],sector:i-4,dir:1.55,phase:i>=6&&i<=8?2:1,state:'walk',...pose});
    c.restore()
  }
- function animateBook(t){
+ // Les deux nouvelles pages rejouent les signes du combat à leur vrai rythme.
+ // Le fond est peint une fois par page, sans toucher à la simulation en cours.
+ function animateBook(now){
    if(mode!=='creatures')return;
    const c=$('portraitMonster').getContext('2d');
-   c.drawImage(scene,0,0);
-   specimen(c,folio,120,98,prefs.reduced?0:t,folio>=4?1:folio===3?1.5:2)
+   const still=prefs.reduced||matchMedia('(prefers-reduced-motion: reduce)').matches;
+   const t=still?0:Math.max(0,now-bookStart);
+   const dive=folio===9,bell=folio===10,boss=guardians.includes(folio);
+   const total=dive?1.22:1.8,elapsed=still?total*.7:(t+.46)%4.8-.85;
+   const after=elapsed-total,wind=elapsed>=0&&after<0&&(dive||bell);
+   const state=wind?'wind':after<0?'walk':after<.32?'attack':after<1.1?'rest':'walk';
+   const kind=dive?'dive':'revive',progress=wind?elapsed/total:state==='attack'?after/.32:0;
+   const tx=224,ty=dive?138:146;
+   let x=dive?126:bell?130:160;
+   if(dive&&after>=0)x+=(tx-x)*Math.max(0,Math.min(1,2.1-after));
+   c.save();c.imageSmoothingEnabled=false;c.drawImage(scene,0,0);c.translate(80,0);
+   const tint=dive?'#ead6ff':bell?'#ffcd74':'#ffe6c0';
+   c.fillStyle=tint;
+   for(let j=0;j<20;j++){
+     c.globalAlpha=.35+.26*Math.sin(t*2+j);
+     c.fillRect(Math.round(j*47%320+4*Math.sin(j+t)),Math.floor((j*79+176-(t*12)%176)%176),1,2)
+   }
+   c.globalAlpha=1;
+   c.fillStyle='#100622a1';c.beginPath();c.ellipse(x,ty,wind&&dive?24:42,8,0,0,Math.PI*2);c.fill();
+   if(wind)View.omen(c,{x,y:ty,tx,ty,dir:0,kind,scale:2.5,timer:total-elapsed,total});
+   if(bell&&!wind&&after<0)View.grave(c,tx,ty);
+   if(after>=0&&(dive||bell)){
+     if(after<.42){
+       c.globalAlpha=1-after/.42;c.strokeStyle=tint;c.lineWidth=2;
+       c.beginPath();c.ellipse(tx,ty,16+after*105,8+after*36,0,0,Math.PI*2);c.stroke()
+     }
+     if(bell){
+       c.globalAlpha=Math.max(0,Math.min(1,after*5,(2-after)*2));
+       specimen(c,0,tx,ty+Math.round(Math.max(0,1-after*4)*12),t,2,{dir:Math.PI})
+     }
+     c.globalAlpha=1
+   }
+   const pose=(dive||bell)?{kind,state,progress,dir:dive&&after>1.1&&after<2.1?Math.PI:.8,reduced:still}:{reduced:still};
+   specimen(c,folio,x,ty,t,boss?1.5:dive?2:bell||folio===3?2.5:3,pose);
+   c.restore()
  }
- function bestiary(index=folio){
-   folio=index;
-   const [type,title,attack,tip]=entries[folio],a=folio>=4?folio-4:data.sector;
-   const pages=entries.map((e,j)=>'<button data-do="foe'+j+'" aria-pressed="'+(j===folio)+'" aria-label="'+e[1]+'"><canvas width="86" height="86" id="minion'+j+'" aria-hidden="true"></canvas></button>').join('');
-   panel('creatures','Bestiaire · '+(folio+1)+' / '+entries.length,title,
-      '<div class="folio"><canvas id="portraitMonster" aria-hidden="true" width="240" height="112"></canvas><div><h3>'+attack+' · '+Voyage.health(type,a)+' PV</h3>'+(folio>=4?elements.affinities(a):'')+p(tip)+'</div></div>'+
-      '<div class="minions">'+pages+'</div>'+row(btn('guide','Retour au grimoire',true),folio>=7&&origin==='home'?btn(folio===8?'observatory':'duel','Duel d’entraînement'):''),'guide',true);
-   for(let j=0;j<entries.length;j++)specimen($('minion'+j).getContext('2d'),j,43,78,.4,j>=4?.84:j===3?1.25:1.7);
+ function bestiary(index=folio,message='',direct=''){
+   if(!Number.isInteger(index)||!entries[index])return;
+   if(direct==='home'){origin='home';bookBack='home'}
+   if(mode==='help'){bookBack='guide';huntHero=data.hero}
+   const switching=mode==='creatures';
+   folio=index;huntHero??=data.hero;
+   const [type,title,attack,tip]=entries[folio],boss=type==='boss',a=boss?folio-4:data.sector;
+   function plate(ids,label,glyph){
+     return '<section class="beasts" aria-label="'+label+'"><h3>'+icon(glyph)+label+'</h3><div style="--count:'+ids.length+'">'+ids.map(j=>{
+       const name=entries[j][1];
+       return '<button data-do="foe'+j+'" aria-pressed="'+(j===folio)+'" aria-label="'+name+'" aria-describedby="medal'+j+'">'+
+         '<canvas width="86" height="86" id="minion'+j+'" aria-hidden="true"></canvas>'+
+         '<i id="medal'+j+'" class="huntMark"></i></button>'
+     }).join('')+'</div></section>'
+   }
+   const picker=RPG.heroes.map((h,i)=>'<option value="'+i+'"'+(i===huntHero?' selected':'')+'>'+h+'</option>').join('');
+   const choose='<label class="huntPick"><canvas id="hunter" width="48" height="48" aria-hidden="true"></canvas>'+
+     '<span id="huntName">'+RPG.heroes[huntHero]+'</span><select id="huntHero" aria-label="Héros de l’entraînement">'+picker+'</select></label>';
+   const trial=origin==='home'?'<div class="huntControls">'+choose+btn('huntStart','Combattre',true)+'</div>':btn('guide','Retour au grimoire');
+   panel('creatures','Bestiaire <span id="huntCount"></span>',title,
+     (origin==='home'?'<button class="huntBook" data-do="guide" title="Retour au grimoire" aria-label="Retour au grimoire">'+icon('book')+'</button>':'')+
+     '<div class="huntArt"><canvas id="portraitMonster" aria-hidden="true" width="480" height="176"></canvas>'+
+       '<span>'+icon('heart')+Voyage.health(type,a)+' PV</span></div>'+
+     '<div class="huntTip"><h3>'+attack+'</h3>'+p(tip)+elements.affinities(a)+'</div>'+
+     '<div class="huntList">'+plate(creatures,'Créatures','skull')+plate(guardians,'Gardiens','crown')+'</div>'+
+     '<div class="huntPlay">'+trial+'<div role="status" id="huntStatus"></div></div>',bookBack,true);
+   const status=$('huntStatus');
+   function medals(){
+     const marks=data.hunts?.[huntHero]||[];
+     $('huntCount').textContent='· Sans dégâts '+marks.filter(v=>v===2).length+' / '+entries.length;
+     entries.forEach(([,name],j)=>{
+       const rank=marks[j]||0,label=['À vaincre','Victoire','Victoire sans dégâts'][rank];
+       const medal=$('medal'+j);
+       medal.textContent=label;medal.dataset.rank=rank;medal.parentNode.title=name+' · '+label
+     })
+   }
+   medals();
+   if(origin==='home'){
+     const select=$('huntHero'),c=$('hunter').getContext('2d'),gear=RPG.snapshot(data);
+     const showHero=()=>{
+       c.clearRect(0,0,48,48);
+       Sprites.hero(c,22,44,.3,{hero:huntHero,gear:gear.gear,blue:data.blue,blade:RPG.stats({...gear,hero:huntHero}).blade,dir:1.55,attack:-1});
+       $('huntName').textContent=RPG.heroes[huntHero];
+       status.textContent='Entraînement · Sans gain ni dépense'
+     };
+     showHero();
+     select.onchange=()=>{huntHero=Number(select.value);showHero();medals()};
+     if(message)status.textContent=message
+   }else status.textContent='Entraînement disponible depuis l’accueil';
+   for(let j=0;j<entries.length;j++){
+     specimen($('minion'+j).getContext('2d'),j,43,76,.4,guardians.includes(j)?.84:j===3?1.25:j>=9?1.45:1.7)
+   }
    const bg=document.createElement('canvas');bg.width=480;bg.height=270;
    if(a===4)bg.getContext('2d').drawImage(observatory(),0,0);
-   else Scenery.draw(bg.getContext('2d'),folio>=4?5:folio+1,'calm',27,2,folio>=6?2:1,a);
-   scene=document.createElement('canvas');scene.width=240;scene.height=112;
-   const c=scene.getContext('2d');c.imageSmoothingEnabled=false;c.drawImage(bg,60,0,360,168,0,0,240,112);
-   c.fillStyle='#16051c57';c.fillRect(0,0,240,112);
-   c.fillStyle='#110d2069';c.beginPath();c.ellipse(120,98,36,6,0,0,Math.PI*2);c.fill();
-   animateBook(0)
+   else Scenery.draw(bg.getContext('2d'),boss?5:folio>=9?folio-6:folio+1,'calm',27,2,1,a);
+   scene=document.createElement('canvas');scene.width=480;scene.height=176;
+   const c=scene.getContext('2d');c.imageSmoothingEnabled=false;c.drawImage(bg,0,0);
+   const shade=c.createRadialGradient(240,96,10,240,96,202);
+   shade.addColorStop(0,folio===9?'#8f5cff55':folio===10?'#ff902933':'#21102a30');
+   shade.addColorStop(.8,'#13061948');shade.addColorStop(1,'#0e051ed9');
+   c.fillStyle=shade;c.fillRect(0,0,480,176);
+   bookStart=performance.now()/1000;animateBook(bookStart);
+   if(switching)$('dialog').querySelector('[aria-pressed=true]')?.focus({preventScroll:true})
  }
  function help(returnTo=origin){
    origin=returnTo;
    panel('help','Grimoire de Vesper','L’Écho spectral',
+     '<button class="minor beastLink" data-do="book">'+icon('skull')+'<span><b>Bestiaire</b><small>'+(returnTo==='home'?'11 adversaires à défier':'Attaques et parades')+'</small></span>'+icon('sword')+'</button>'+
      '<div class="block"><h3>1. Attaque</h3>Maintiens le grand bouton rouge pour frapper ou le bouton turquoise de Lyra pour tirer. Avec la visée assistée, elle cible un ennemi même en reculant. Sans assistance, elle tire dans la direction du déplacement.</div>'+
      '<div class="block"><h3>2. Esquive après une frappe</h3>Touche le bouton violet. Ton double répète ton dernier coup 0,55 s plus tard. Esquive à l’instant où le tracé rouge s’illumine pour un Écho à pleine puissance.</div>'+
      '<div class="block"><h3>3. Invoque ton sort</h3>Le bouton orange déclenche le Brasier. Au rang 4, essaie la Nova funèbre. Contre un gardien, touche deux faces opposées avec ton Écho et ton attaque pour l’étourdir.</div>'+
@@ -565,12 +653,12 @@ const UI=(()=>{
      '<div class="block"><h3>8. Suis les lueurs</h3>La couleur et les losanges indiquent la rareté des pièces. Entre dans le rayon de ton Aimant d’âme pour les attirer. Entre deux lieux, ouvre la carte et touche une pièce pour la rejoindre. Le bilan ne conserve que le butin ramassé.</div>'+
      '<div class="block"><h3>9. Remplis les contrats</h3>Touche le parchemin en haut de l’écran ou ouvre Contrats depuis le menu Pause. Entre les combats, tu peux rejoindre un coffre ou un corbeau doré. Termine les trois contrats en une expédition pour débloquer Corvin. Il volera à tes côtés dès le prochain départ.</div>'+
      hint('Clavier · ZQSD, WASD ou flèches pour marcher. J pour frapper, Espace pour esquiver, K pour le sort, B pour le butin, C pour les contrats, M pour la carte, G pour le guidage, P pour le pouvoir, R pour la voie, Échap pour la pause.')+
-     row(btn('book','Bestiaire'),btn('odds','Rareté du butin'),...(returnTo==='home'?[btn('compareDemo','Comparer deux pièces')]:[]),btn('back','Compris',true)),returnTo)
+     row(btn('odds','Rareté du butin'),...(returnTo==='home'?[btn('compareDemo','Comparer deux pièces')]:[]),btn('back','Compris',true)),returnTo)
  }
  function settings(returnTo){
    const check=(k,s)=>'<label class="setting">'+s+'<input type="checkbox" data-pref="'+k+'" '+(prefs[k]?'checked':'')+'></label>';
    const range=(k,s)=>'<label class="setting">'+s+'<input type="range" min="0" max="1" step=".05" data-pref="'+k+'" value="'+prefs[k]+'"></label>';
-   panel('settings','Yunz  ·  0.13.0','Réglages',check('muted','Couper le son')+range('music','Musique')+range('effects','Effets sonores')+range('ambient','Ambiance')+check('aim','Visée assistée')+check('left','Commandes gaucher')+check('reduced','Réduire les mouvements')+check('large','Texte agrandi')+check('low','Limiter à 30 images/s')+('vibrate' in navigator?check('vibe','Vibrations'):'')+
+   panel('settings','Yunz  ·  0.14.0','Réglages',check('muted','Couper le son')+range('music','Musique')+range('effects','Effets sonores')+range('ambient','Ambiance')+check('aim','Visée assistée')+check('left','Commandes gaucher')+check('reduced','Réduire les mouvements')+check('large','Texte agrandi')+check('low','Limiter à 30 images/s')+('vibrate' in navigator?check('vibe','Vibrations'):'')+
    hint(Profile.available?'Sauvegarde automatique dans ce navigateur.':'Stockage indisponible ou autre onglet actif. Exporte ta sauvegarde.')+
    row(btn('export','Exporter'),btn('import','Importer'))+row(btn('back','Terminé',true)),returnTo)
  }
@@ -578,5 +666,5 @@ const UI=(()=>{
  function confirmImport(){prev=back;panel('confirm','Sauvegarde','Restaurer la partie ?',p('Le fichier remplacera ta progression actuelle sur cet appareil.')+row(btn('accept','Restaurer',true),btn('cancel','Annuler')),'cancel')}
  const tower=TowerUI({panel,icon,clock,btn,row,p,hint,drawHeroes});
  const forge=ForgeUI({$,data,panel,icon,art,tone,btn,row,p,hint,clock,mode:()=>mode});
- return {runes,elements,forge,tower,...armory,animateDuel,get duelArea(){return duelArea},contracts,animateContracts,lyra,animateLyra,depart,showDrop,bulk,odds,home,port,heroes,duel,duelResult,clock,magnet,recycle,map,atlas,spells,icon,help,bestiary,animateBook,settings,toast,hide,reward,result,pause,leave,sound,confirmImport,get mode(){return mode},get back(){return back},get prev(){return prev}}
+ return {runes,elements,forge,tower,...armory,animateDuel,get duelArea(){return duelArea},contracts,animateContracts,lyra,animateLyra,depart,showDrop,bulk,odds,home,port,heroes,duel,duelResult,clock,magnet,recycle,map,atlas,spells,icon,help,bestiary,get folio(){return folio},get huntName(){return entries[folio][1]},get huntHero(){return huntHero??data.hero},animateBook,settings,toast,hide,reward,result,pause,leave,sound,confirmImport,get mode(){return mode},get back(){return back},get prev(){return prev}}
 })();

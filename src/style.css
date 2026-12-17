@@ -696,3 +696,8 @@ i{display:inline-flex;align-items:center;justify-content:center;flex:none;font-s
  .sheet.lyra .starNotes .art{width:22px;height:22px}
  .sheet.lyra .hint{font-size:.75rem}
 }
+
+.help .beastLink{display:flex;width:100%;margin:0 auto 13px;padding:8px 18px;gap:12px;align-items:center;color:#ffdf9a;background:radial-gradient(ellipse at bottom,#633343,#2f192e);border-color:#d2996f}
+.help .beastLink span{display:flex;flex-direction:column;flex:1}
+.help .beastLink small{font-weight:500;color:#f8d7cb;font-size:.88rem}
+.help .beastLink .art{width:26px;height:26px}

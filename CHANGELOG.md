@@ -1,3 +1,10 @@
+# Yunz 0.14.0 · Le bestiaire de Vesper
+
+- Deux adversaires rejoignent les cinq secteurs. La Gargouille plonge sur une cible fixe. Le Sonneur lance une onde ou ranime une sentinelle sans doubler les récompenses.
+- **Grimoire → Bestiaire** propose onze entraînements gratuits avec la tenue du prochain départ. Les fiches animées montrent les signes qui précèdent chaque attaque.
+- Chaque héros peut remporter onze médailles d’argent et les améliorer en or en gagnant sans perdre de PV. Le schéma 7 conserve la meilleure médaille de chaque rencontre.
+- Une expédition suspendue garde les vagues déjà prévues pour le lieu en cours. Les entraînements préservent la campagne et la Tour.
+
 # Yunz 0.13.0 · Le grimoire des effets
 
 - Le butin passe de 18 à 57 effets possibles. Les 39 nouveautés couvrent l’attaque, la défense, la mobilité et les altérations. Chaque pièce garde un à cinq effets distincts selon sa rareté.

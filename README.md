@@ -1,4 +1,17 @@
-# Yunz 0.13.0 · Les Cendres de Vesper
+# Yunz 0.14.0 · Les Cendres de Vesper
+
+## Le bestiaire de Vesper
+
+Depuis l’accueil, ouvrir **Grimoire → Bestiaire** ou ajouter `#bestiaire` à l’adresse du jeu. Choisir l’une des six créatures ou l’un des cinq gardiens, sélectionner Néri, Orin ou Lyra et toucher **Combattre**. Le héros porte la tenue prévue pour le prochain départ. Depuis la pause, les fiches restent consultables.
+
+- **Gargouille** (`#gargouille`). Le cercle violet marque la position du héros au début du piqué. Sortir du cercle avant l’impact, 1,22 s plus tard, puis frapper à l’atterrissage.
+- **Sonneur** (`#sonneur`). Éliminer le Sonneur avant sa sentinelle évite la résurrection. Dès que le lien doré apparaît entre la cloche et les ossements, interrompre le rituel avant la fin des 1,8 s. Les arcs autour de la cloche annoncent une onde à esquiver.
+
+Pendant la préparation de ces attaques, toucher l’ennemi avec le troisième coup de l’enchaînement, son Écho ou un sort direct suffit à l’interrompre.
+
+**33 médailles à obtenir**, une par adversaire et par héros. Une victoire rapporte l’argent. Pour l’or, il faut gagner sans perdre un seul PV. Le bouclier peut absorber le coup en entier. Un soin ultérieur n’efface pas les dégâts reçus.
+
+Les essais sont gratuits et sans limite de temps. Ils ne rapportent ni expérience, ni fragments, ni équipement. La campagne et la Tour restent intactes.
 
 ## Le grimoire des effets
 
@@ -209,7 +222,7 @@ Au **Sanctuaire → Équipement**, **Équiper** prépare le prochain départ. **
 
 ## Butin de Vesper
 
-Chaque monstre vaincu en campagne peut laisser une pièce. Les six types ont la même probabilité d’apparaître, avec huit modèles par type. Une lueur et un faisceau de couleur indiquent la rareté de la pièce au sol. Les losanges sous la pièce indiquent son nombre d’effets. S’approcher pour l’attirer en spirale. Elle rejoint le sac au contact du héros.
+Chaque monstre peut laisser une pièce à sa première mort en campagne. Les six types ont la même probabilité d’apparaître, avec huit modèles par type. Une lueur et un faisceau de couleur indiquent la rareté de la pièce au sol. Les losanges sous la pièce indiquent son nombre d’effets. S’approcher pour l’attirer en spirale. Elle rejoint le sac au contact du héros.
 
 Entre deux lieux, toucher la mini-carte puis sélectionner une pièce dans la liste **Équipement au sol** pour marcher jusqu’à elle. Le stick interrompt la marche. Les étoiles indiquent les pièces qui attendent sur le terrain. Elles restent disponibles pendant l’expédition, même en changeant de lieu ou en reprenant une sauvegarde.
 
@@ -257,6 +270,8 @@ Chaque coffre s’ouvre au contact une seule fois par expédition. Il rend jusqu
 
 Dans les Faubourgs, le premier combat oppose le héros à dix monstres en trois vagues de deux, trois et cinq. Plus loin, les groupes comptent jusqu’à sept ennemis. Chaque gardien reste seul.
 
+Dans les cinq secteurs, une Gargouille remplace une sentinelle dans la première vague des lieux 2 et 4. Un Sonneur remplace un acolyte dans la deuxième vague des lieux 3 et 4. Il peut ranimer une seule sentinelle à la moitié de ses PV. La vaincre à nouveau ne compte pas comme une élimination supplémentaire et ne donne ni butin, ni cristaux, ni expérience.
+
 Les monstres vaincus peuvent laisser des cristaux. Passer à proximité pour les attirer en spirale. Un cristal violet vaut **1 fragment**, un cristal cyan en vaut **3**. Seuls les cristaux qui atteignent le héros comptent au bilan, même en cas de défaite.
 
 L’Aimant d’âme agit sur les cristaux et les équipements. Dans **Sanctuaire → Aimant d’âme**, la portée initiale de 4 m passe à 8, 13 puis 20 m. Ces améliorations permanentes coûtent respectivement 15, 45 et 90 fragments. Lancer Brasier ou Nova funèbre double la portée pendant 1,5 s.
@@ -275,9 +290,9 @@ Le reliquaire s’ouvre après la première salle. Il recueille un fragment par 
 
 La progression est locale à chaque navigateur et adresse. Pour changer d’appareil ou passer du fichier HTML au site, choisir **Réglages → Exporter** dans la version de départ, puis **Réglages → Importer** dans la nouvelle. Vérifier le fichier avant de confirmer le remplacement.
 
-La version 0.13.0 reprend les sauvegardes de la 0.1 à la 0.12.1 et conserve le schéma 7. À l’import d’un profil antérieur au schéma 7, les anciens talismans deviennent des amulettes et quatre emplacements vides s’ajoutent au sanctuaire et à la campagne. Chaque objet conserve son identifiant, ses effets et ses retouches. Les contrats, Corvin, l’ascension en cours, les records et le Nimbe sont conservés. La Tour garde son équipement de prêt.
+La version 0.14.0 reprend les sauvegardes de la 0.1 à la 0.13.0 et conserve le schéma 7. Les anciens profils ont accès aux onze entraînements dès la première ouverture du bestiaire. À l’import d’un profil antérieur au schéma 7, les anciens talismans deviennent des amulettes et quatre emplacements vides s’ajoutent au sanctuaire et à la campagne. Chaque objet conserve son identifiant, ses effets et ses retouches. Les contrats, Corvin, l’ascension en cours, les records et le Nimbe sont conservés. La Tour garde son équipement de prêt.
 
-La reprise conserve le bouclier restant, l’énergie du sort et les altérations en cours. Retirer puis remettre une pièce pendant un combat ne restaure pas les points de bouclier consommés. Pour rouvrir une sauvegarde contenant les nouveaux effets, utiliser la version 0.13.0 ou une version ultérieure compatible.
+La reprise conserve le bouclier restant, l’énergie du sort et les altérations en cours. Retirer puis remettre une pièce pendant un combat ne restaure pas les points de bouclier consommés. Pour conserver les médailles et reprendre une vague avec la Gargouille ou le Sonneur, utiliser la version 0.14.0 ou une version ultérieure compatible.
 
 Les étoiles de Lyra en vol poursuivent leur trajectoire à la reprise sans toucher une seconde fois les mêmes adversaires. Les équipements déjà ramassés dans une partie en cours restent dans le sac. Un combat suspendu conserve ses vagues. Les nouvelles hordes arrivent au lieu suivant. La reprise conserve aussi les cristaux et les équipements au sol ou en vol et les cartes déjà tirées, même depuis un ancien écran de choix. Les versions antérieures à la 0.6.3 ne reconnaissent pas Lyra. Certains navigateurs refusent le stockage des fichiers locaux. Utiliser alors l’export manuel avant de fermer.
 
@@ -303,6 +318,8 @@ Utiliser Node.js 20 ou plus récent. Aucun paquet à télécharger. Depuis la ra
 sh tools/check.sh
 ```
 
+Pour les rencontres du bestiaire et la reprise en pleine attaque, lancer `node tests/bestiary.cjs`. Pour les médailles, lancer `node tests/medals.cjs`.
+
 Pour tester les effets en combat, lancer `node tests/arcana.cjs`. Les 126 associations du grimoire se vérifient avec `node tests/runeui.cjs`. Pour la Forge des braises, lancer `node tests/reforge.cjs` et `node tests/forgeui.cjs`. Les tirages et les comparaisons se vérifient avec `node tests/loot.cjs` et `node tests/compare.cjs`.
 
 Pour vérifier le suivi de Lyra, les bords de carte et la rotation de l’écran, lancer `node tests/camera.cjs`. Pour vérifier l’équipement, lancer `node tests/gear.cjs` pour les sept emplacements, `node tests/armory.cjs` pour les parcours du sac et `node tests/elements.cjs` pour les cinq éléments. Pour la Tour, lancer `node tests/towerbattle.cjs` puis `node tests/tower.cjs`. Sous Windows, exécuter les commandes Node de `tools/check.sh` une par une.
@@ -321,7 +338,7 @@ Pour une simple reconstruction, `node tools/build.mjs` suffit. Le script histori
 - `src/scenery.js`, `src/sprites.js` et `src/effects.js` dessinent en mémoire les arènes, les personnages et les effets.
 - `src/raven.js` dessine les corbeaux dorés et Corvin.
 - `src/audio.js` synthétise musique, ambiances et bruitages via Web Audio.
-- `src/main.js` traite les commandes, les écrans et le rendu. `src/ui.js` contient les menus et le bestiaire.
+- `src/main.js` traite les commandes, les écrans et le rendu. `src/ui.js` contient les menus et le bestiaire. `src/bestiary.css` adapte les fiches aux formats portrait et paysage.
 - `src/profile.js` gère le reliquaire et la sauvegarde locale de schéma 7 sous la clé historique `yunz.profile.v1`, avec copie de secours.
 - `assets/manifest.json` décrit les ressources. La licence de la police Nunito est incluse dans le dossier.
 

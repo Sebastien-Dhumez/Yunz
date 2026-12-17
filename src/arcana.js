@@ -77,7 +77,7 @@ const Arcana=(()=>{
  }
  // Les dégâts historiques sont nets de protection. On retrouve la part
  // absorbée avant de restituer seulement la fraction percée par l'équipement.
- const protections={crab:[18,12],ray:[12,24],toad:[22,18],king:[35,20],boss:[30,30]};
+ const protections={crab:[18,12],ray:[12,24],toad:[22,18],king:[35,20],gargoyle:[32,14],ringer:[14,30],boss:[30,30]};
  function attack(r,e,n,kind){
    const s=r.stats,magic=r.loadout.hero===2||kind==='wave'||kind==='zap';
    const pen=magic?s.magicPen:s.armorPen,bonus=magic?s.magic:s.physical;

@@ -20,11 +20,12 @@ const Profile = (() => {
       bag: worn.map(id => ({id, level: 0, locked: false})), worn: [...worn,-1,-1,-1,-1], stash: []
     };
   }
+  const blankMarks = () => Array.from({length:3}, () => Array(11).fill(0));
   const ascent = () => ({
     tower: null, records: [0,1,2].map(() => ({floor:0, score:0})), nimbus: false
   });
   const data = {
-    ...ascent(),
+    ...ascent(), hunts: blankMarks(),
     rank: 0, shards: 0, shells: 0, blue: false, unlockedBlue: false,
     wins: 0, attempts: 0, companion: 'locked', run: null, lastTrio: [], settings: {...defaults},
     ...initialEquipment(0)
@@ -158,6 +159,9 @@ const Profile = (() => {
           typeof d.nimbus !== 'boolean' || (d.nimbus && !d.records.some(v => v.floor >= 5)) ||
           (d.tower !== null && !Tower.valid(d.tower,d.records,validateRun)) ||
           d.run?.tower !== undefined) return null;
+      if (!own(d,'hunts')) d.hunts = blankMarks();
+      if (!Array.isArray(d.hunts) || d.hunts.length !== 3 ||
+          !d.hunts.every(row => Array.isArray(row) && row.length === 11 && row.every(v => uint(v,2)))) return null;
       file.version = VERSION;
       if (d.run !== null && (!validRun(d.run) || (validateRun && !validateRun(d.run)))) return null;
       return file;
@@ -309,10 +313,21 @@ const Profile = (() => {
     return true;
   }
 
+  // Le bestiaire conserve seulement la meilleure médaille de chaque duel.
+  // Une guérison après avoir perdu des PV ne rend pas la médaille d'or.
+  function medal(run) {
+    if (!run?.practice || run.stage !== 'won' || !uint(run.hunt,10) ||
+        !uint(run.loadout?.hero,2) || typeof run.untouched !== 'boolean') return false;
+    const marks = data.hunts[run.loadout.hero], earned = run.untouched ? 2 : 1;
+    if (marks[run.hunt] >= earned) return false;
+    marks[run.hunt] = earned;
+    save();
+    return true;
+  }
   init();
   return {
     data, get available() { return available; },
-    save, unlockBoat, boat, collect, upgrade, dye, background, foreground,
+    save, medal, unlockBoat, boat, collect, upgrade, dye, background, foreground,
     heartbeat, exportJSON: () => pack(true), importJSON
   };
 })();

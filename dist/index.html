@@ -703,6 +703,11 @@ i{display:inline-flex;align-items:center;justify-content:center;flex:none;font-s
  .sheet.lyra .hint{font-size:.75rem}
 }
 
+.help .beastLink{display:flex;width:100%;margin:0 auto 13px;padding:8px 18px;gap:12px;align-items:center;color:#ffdf9a;background:radial-gradient(ellipse at bottom,#633343,#2f192e);border-color:#d2996f}
+.help .beastLink span{display:flex;flex-direction:column;flex:1}
+.help .beastLink small{font-weight:500;color:#f8d7cb;font-size:.88rem}
+.help .beastLink .art{width:26px;height:26px}
+
 /* Le panneau garde le titre et les actions à portée de pouce. */
 #veil:has(.wardrobe){padding:max(9px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(9px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
 .sheet.wardrobe{
@@ -1983,6 +1988,126 @@ button.elPair{border:1px solid #b284736e;background:#100b15aa;border-radius:5px;
 }
 .big .sheet.runes{font-size:1.08rem}
 .big .runes .runeGroups button,.big .runes .runeSlots button{font-size:.86rem}
+
+/* Le bestiaire place les deux planches à portée de pouce en portrait.
+   Le même choix détermine à la fois le portrait et le combat d'essai. */
+#veil:has(.creatures){padding:max(9px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+.sheet.creatures{
+ --space:11px;
+ width:min(100%,436px);max-height:100%;padding:17px;
+ display:grid;grid-template-columns:minmax(0,1fr);
+ grid-template-areas:'eyebrow' 'name' 'scene' 'advice' 'foes' 'start';
+ line-height:1.26;align-items:center;
+ background:radial-gradient(ellipse at 42% -22%,#86405b8c,transparent 65%),linear-gradient(160deg,#2c1a2c,#190f20 67%,#150c17);
+}
+.sheet.creatures .close,.huntBook{position:absolute;top:6px;right:5px;width:42px;height:42px;float:none;margin:0;background:none;color:#fce5b5}
+.huntBook{left:5px;right:auto}
+.huntBook .art{width:1.3em;height:1.3em}
+.sheet.creatures .over{grid-area:eyebrow;margin:0 32px;letter-spacing:.115em;color:#efad9a;font-size:.81em}
+#huntCount{white-space:nowrap;font-size:.94em;letter-spacing:.025em;color:#dcc3bb;text-transform:none;font-variant-numeric:tabular-nums}
+.sheet.creatures h2{grid-area:name;margin:4px 24px var(--space);font-size:clamp(1.33em,6.6vw,1.98em);letter-spacing:.005em}
+.huntArt{
+ grid-area:scene;width:100%;aspect-ratio:1.9;overflow:hidden;border:1px solid #c69369;border-radius:5px;
+ box-shadow:0 0 0 2px #160918,0 6px 20px #11051380;position:relative;
+}
+.huntArt canvas,.beasts canvas,.huntPick canvas{display:block;width:100%;image-rendering:pixelated}
+.huntArt canvas{position:absolute;inset:0;height:100%;object-fit:cover}
+.huntArt:after{content:'';position:absolute;inset:3px;box-shadow:inset 0 0 0 1px #eac99452;pointer-events:none}
+.huntArt span{
+ position:absolute;display:flex;align-items:center;gap:4px;left:8px;top:8px;
+ border:1px solid #dfb49461;border-radius:4px;background:#1a0d1eea;padding:3px 6px;
+ color:#fff1d3;font-size:.86em;font-weight:800
+}
+.huntArt .art{width:1.12em;height:1.12em;color:#ffc8ac}
+.huntTip{grid-area:advice;padding:var(--space) 2px 0}
+.creatures .huntTip h3{margin:0;color:#ffdd9e;font-size:1.2em}
+.sheet.creatures .huntTip p{margin:5px 0;font-size:.96em;text-wrap:pretty;line-height:1.32}
+.huntTip .elPair{margin:7px 0 0;font-size:.88em;gap:4%}
+.huntList{grid-area:foes;display:grid;gap:var(--space);margin:var(--space) 0}
+.beasts h3{display:flex;align-items:center;gap:6px;font:700 .88em/1.1 Nunito,system-ui,sans-serif;letter-spacing:.04em;margin:0 0 5px;color:#e6c6b3}
+.beasts .art{width:1.23em;height:1.23em;color:#e9a98c}
+.beasts>div{display:grid;grid-template-columns:repeat(var(--count),minmax(0,1fr));gap:5px}
+.beasts button{
+ min-width:0;min-height:44px;overflow:hidden;border:1px solid #c4846970;border-radius:5px;
+ background:radial-gradient(ellipse at 50% 80%,#56364b,#251728 66%,#160d1e)
+}
+.beasts canvas{max-height:68px;object-fit:contain}
+.beasts button[aria-pressed=true]{
+ border-color:#ffdc94;box-shadow:0 0 0 1px #f7b98488,0 0 12px #fa644638;
+ background:radial-gradient(ellipse at 50% 80%,#c66352,#60253a 65%,#321528)
+}
+.huntMark{position:absolute;bottom:2px;right:2px;width:14px;height:16px;overflow:hidden;font-size:0;filter:drop-shadow(0 1px 2px #0e0511)}
+.huntMark[data-rank="0"]{visibility:hidden}
+.huntMark:before,.huntMark:after{content:'';position:absolute}
+.huntMark:before{bottom:0;width:10px;height:9px;background:#ed4a38;clip-path:polygon(0 0,100% 0,100% 100%,50% 66%,0 100%)}
+.huntMark:after{top:0;width:11px;height:11px;border:1px solid #fff4bf;background:linear-gradient(145deg,#fff8c7,#ffc649 46%,#c26416);border-radius:50%;box-shadow:inset 0 0 0 2px #b4642691}
+.huntMark[data-rank="1"]:before{background:#386eab}
+.huntMark[data-rank="1"]:after{border-color:#f1eeff;background:linear-gradient(145deg,#eeeeff,#cbd6f0 46%,#7986a4);box-shadow:inset 0 0 0 2px #53628490}
+.huntPlay{grid-area:start;min-width:0}
+.huntControls{display:grid;grid-template-columns:1fr 1.28fr;gap:10px}
+.huntPick{position:relative;display:flex;align-items:center;justify-content:center;gap:5px;font-weight:700;color:#fff0c1;border:1px solid #bf876a85;background:#110d18;border-radius:5px;min-height:44px}
+.huntPick canvas{width:42px;height:42px}
+.huntPick:after{content:'';width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 3px 4px 6px}
+.huntPick select{position:absolute;inset:0;cursor:pointer;width:100%;height:100%;font-size:1rem;opacity:0}
+.huntControls .gold{min-width:0;padding:6px;border-radius:5px;font-weight:700;font-size:1.04em}
+.huntPick:focus-within,.creatures button:focus-visible{outline:2px solid #ffefd5;outline-offset:1px}
+#huntStatus{color:#e2cbc0;margin-top:8px;font-size:.825em}
+@media (max-width:380px),(max-height:750px){
+ .sheet.creatures{--space:8px;padding:13px;font-size:.94rem}
+ .beasts>div{gap:4px}
+ .beasts canvas{max-height:57px}
+}
+@media (max-height:685px) and (orientation:portrait){
+ .sheet.creatures{padding:10px;--space:6px;font-size:.89rem}
+ .sheet.creatures .over{margin-inline:24px}
+ .sheet.creatures h2{font-size:1.45em;margin-top:2px}
+ .sheet.creatures .close,.huntBook{top:0}
+ .huntArt{aspect-ratio:2.23}
+ .beasts canvas{max-height:44px}
+ .beasts h3{margin-bottom:3px}
+ .beasts>div{gap:3px}
+ .sheet.creatures .huntTip p,.huntTip .elPair{margin:4px 0}
+ .huntTip .elPair{gap:2%;font-size:.865em}
+ #huntStatus{margin-top:5px}
+}
+@media (orientation:landscape) and (min-width:536px),(min-width:870px){
+ .sheet.creatures{
+   width:min(100%,868px);grid-template-columns:1.12fr 1fr;column-gap:22px;
+   grid-template-areas:'eyebrow foes' 'name foes' 'scene foes' 'advice start';grid-template-rows:auto auto 1fr auto
+ }
+ .sheet.creatures .over,.sheet.creatures h2{margin-inline:30px}
+ .sheet.creatures h2{font-size:1.86em}
+ .huntList{margin:0;align-self:stretch;align-content:space-evenly}
+ .huntArt{align-self:stretch;aspect-ratio:auto;min-height:200px}
+ .huntTip{text-align:left}
+ .huntTip .elPair{justify-content:flex-start}
+ .huntPlay{align-self:center}
+}
+@media (orientation:landscape) and (max-height:485px){
+ .sheet.creatures{--space:7px;font-size:.91rem;column-gap:15px}
+ .sheet.creatures .close,.huntBook{top:2px}
+ .sheet.creatures h2{font-size:1.55em}
+ .huntArt{min-height:clamp(108px,41vh,178px)}
+ .huntArt canvas{object-position:50% 78%}
+ .huntTip .elPair{margin-top:4px}
+ .sheet.creatures .huntTip p{margin:3px 0;line-height:1.25}
+ .beasts canvas{max-height:55px}
+}
+@media (orientation:landscape) and (min-width:536px) and (max-width:690px),(orientation:landscape) and (min-width:536px) and (max-height:360px){
+ .sheet.creatures{grid-template-columns:1fr 1.05fr;--space:5px;padding:10px;column-gap:10px;font-size:.865rem}
+ .sheet.creatures .over,.sheet.creatures h2{margin-inline:25px}
+ .sheet.creatures .close,.huntBook{top:1px;width:34px;min-height:37px;height:37px}
+ .sheet.creatures h2{font-size:1.4em;margin-top:1px}
+ .huntArt{min-height:clamp(104px,37vh,141px)}
+ .beasts>div{gap:2px}
+ .beasts canvas{max-height:43px}
+ .huntTip .elPair{gap:3%;font-size:.86em}
+ .huntPick canvas{width:33px;height:33px}
+ .huntControls{gap:6px}
+ .huntPick{gap:2px}
+ .huntPick:after{margin-left:4px}
+}
+.big .sheet.creatures{font-size:1.09rem}
 </style></head>
 <body>
 <main id="game">
@@ -4098,28 +4223,242 @@ const Sprites = (() => {
     line(hx,top-7,hx,top,'H');
     star(hx,top-6,risen?4:3);gem(hx,top+3,stun?'4':risen?'F':'I')
   }
+  // Même altitude pour le dessin, la barre de vie et le tracé du piqué.
+  const windStep=p=>Math.max(0,Math.min(7,Math.floor(p*8)));
+  function rise(state,progress=0,reduced=false){
+    return state==='wind'?round((reduced?5:17)*sin(windStep(progress)*Math.PI/14)):0
+  }
+  function gargoyle(ph,up,land,stun,gaze,rest,reduced){
+    const soaring=up/(reduced?5:17),beat=sin(ph),squat=land||stun||rest;
+    const flap=(reduced ? .18 : 1)*(squat ? .25 : 1);
+    const y=-15-up+round(flap*2*beat+3*squat);
+    const spread=round(27+soaring*7-10*squat+cos(ph)*flap*2);
+    // Trois nervures de basalte tendent une membrane de vitrail.
+    pair(side=>{
+      const joint=round(spread*.68),top=y-18-round(5*soaring+7*flap*cos(ph))+round(7*squat);
+      const tip=top+8+round(6*flap*sin(ph));
+      for(let x=6;x<=spread;x++){
+        const a=x<=joint?(x-6)/(joint-6):(x-joint)/(spread-joint);
+        const h=round(x<=joint?y-5+(top-y+5)*a:top+(tip-top)*a);
+        const r=(x-6)/(spread-6),scallop=r*3%1;
+        const b=round(y+5+(tip-y-5)*r**3-3*sin(scallop*Math.PI));
+        const size=Math.max(2,b-h);
+        rect(x,h,1,size+1,'1');
+        if(size>4){
+          rect(x,h+2,1,size-2,'V');
+          rect(x,h+3,1,Math.ceil((size-4)*.52),up?'X':'P');
+          if(size>8&&scallop>.48)rect(x,h+3,1,up?4:3,up?'I':'U');
+          if(size>7&&scallop<.5)dot(x,b-1,'X')
+        }
+        dot(x,h,side<0?'6':'5');dot(x,h+1,'3');
+        if(x%4===0)dot(x,h+2,'4')
+      }
+      for(let n=1;n<3;n++){
+        const x=round(6+(spread-6)*n/3),b=round(y+5+(tip-y-5)*(n/3)**3);
+        line(joint,top+2,x,b+2,'1',1);line(joint,top+2,x,b+2,'4');
+        line(joint,top+2,x,round((top+b)/2),side<0?'6':'5');
+        line(x,b,x,b+2,'6')
+      }
+      line(joint-3,top+3,joint+1,top-3,'2',1);
+      line(joint-3,top+2,joint+1,top-4,'6');dot(joint+1,top-4,'7');
+      line(joint,top,spread,tip,'4');line(joint,top-1,spread-2,tip-2,'6');
+      // Jarrets repliés et serres qui s'ouvrent à la réception.
+      const foot=5+round(3*squat),fy=-4-up+round(2*flap*side*cos(ph)+3*squat);
+      line(5,y+4,foot+1,fy-3,'1',2);line(6,y+4,foot+1,fy-3,'4',1);
+      tile(foot-3,fy-5,['.55543.','4634332','5322211','.21113.','2654543','6141315'])
+    });
+    tile(-7,y-7,[
+      '..3456666543...',
+      '.5312233421234.',
+      '6412XZ222ZX1235',
+      '5332P05550P2334',
+      '32211Y464Y11223',
+      '255432X7X234542',
+      '1655421X1245431',
+      '.2443211123322.',
+      '..53443223342..',
+      '..23565225532..',
+      '...322444222...',
+      '...243323342...',
+      '....2322232....',
+      '.....24242.....'
+    ]);
+    gem(0,y+1,up?'S':'U');
+    const hx=gaze+(land?1:0),hy=y-9+round(land*2+stun*2+soaring);
+    pair(side=>{
+      const x=hx*side;
+      // Cornes recourbées, oreilles dentelées et museau sculpté.
+      tile(x+4,hy-12,[
+        '......6.', '.....63.', '....643.', '...5431.', '..5432..', '.64322..',
+        '53321...', '2122..65', '1233653.', '145YV3..','14332...','2211....'
+      ]);
+      tile(x,hy-8,[
+        '6.......', '754..5..', '5455544.', '33543453','22432134',
+        '64323543','15456532','21V11123','42100035','44211354',
+        '34645332','5624331.', '520111..', '02061...', '5224....','3442....','232.....'
+      ]);
+      if(!stun){
+        line(x+2,hy,x+5,hy-1,'P',1);line(x+2,hy,x+5,hy-1,'I');
+        dot(x+3,hy,'W');dot(x+4,hy-1,'S');dot(x+5,hy-1,'T')
+      }
+      const palm=10+round(3*squat+soaring*2),py=y+4+round(2*flap*cos(ph))-round(4*soaring);
+      line(7,y-4,palm,py,'1',2);line(8,y-5,palm+1,py,'3',1);
+      line(8,y-6,palm+1,py-2,'5');
+      tile(palm-3,py-2,['..6664.', '.544432','4332211','2215143','516.514','6.7.6..'])
+    });
+    dot(hx,hy-5,'S');line(hx,hy-4,hx,hy-3,'X');
+    if(land||up>9)tile(hx-3,hy+4,['6011106','70PXP07','.61316.'])
+  }
+  // Trois cisaillements entiers font pivoter le bronze autour du manche.
+  // Chaque pixel du motif reste distinct, y compris au sommet du balancement.
+  const bellMetal=[
+    '......QOM......',
+    '......ONM......',
+    '......NOM......',
+    '.....MNNNM.....',
+    '....QKKJOHG....',
+    '...OKLJHHHGM...',
+    '...GHHGGGMGM...',
+    '..OKWLJHNMGHG..',
+    '..JLKJJHGMNHG..',
+    '..KLKJHHOHGGM..',
+    '.NJKOHHQKHGGGM.',
+    '.QJOHHHHHGGNGM.',
+    'QKLLKKKKKJJJJHG',
+    'ONNGHHHHHGGGGMG',
+    '.1M000000000M1.',
+    '..GGMMMMMMMG...'
+  ];
+  function tollBell(x,y,angle,chime,bright){
+    const k=Math.tan(angle/2),s=sin(angle);
+    const turn=(i,j,c)=>{
+      i+=round(k*j);j-=round(i*s);i+=round(k*j);
+      dot(x+i,y+j,c)
+    };
+    for(let j=0;j<bellMetal.length;j++){
+      const row=bellMetal[j];
+      for(let i=0;i<row.length;i++){
+        const c=row[i];
+        if(c!=='.')turn(i-7,j,bright&&(j===12||j===4)&&c==='K'?'W':c)
+      }
+    }
+    const offset=round(chime*3);
+    turn(round(offset/2),14,'G');
+    for(let i=-1;i<=1;i++){
+      turn(offset+i,15,'H');turn(offset+i,16,i<0?'L':'J')
+    }
+    turn(offset,17,'G')
+  }
+  function ringer(ph,raise,ring,stun,gaze,rest,revive,reduced){
+    const sway=reduced ? .25 : 1,step=raise||ring||rest||stun?0:sway;
+    const y=-17+round(sin(ph*2)*step+(stun+rest)*2),x=round(sin(ph)*step);
+    const lift=raise?Math.min(1,raise*1.7):ring;
+    pair(side=>{
+      let fx=4+round(sin(ph)*step*2),fy=-1-round(Math.max(0,cos(ph)*side*step*3));
+      tile(fx-2,fy-4,['.343.','4322.','1111.','NONMM','21111'])
+    });
+    // Les pans de velours et les bandes brodées ont un léger retard sur le pas.
+    for(let i=0;i<17;i++){
+      const w=6+round(i*.28),m=x+round(sin(ph-i*.32)*i*.12*sway);
+      const h=y+i-3;
+      rect(m-w,h,w*2+1,1,'z');rect(m-w+1,h,w-2,1,'R');rect(m+2,h,w-3,1,'R');
+      pair(side=>{
+        const q=m*side;
+        rect(q+2+round(i*.14),h,2,1,side<0?'r':'d');
+        dot(q+w-1,h,i%6===0?'O':'G');
+        if(i>12)line(q+3,h,q+w-1,h,i===14?'N':i===15?'R':'1')
+      });
+      rect(m-1,h,3,1,'1');dot(m-2,h,'N');dot(m+2,h,'M');
+      if(i%4===0)dot(m,h,'J')
+    }
+    const sx=x-12,sy=y+4-round(10*lift+cos(ph)*sway);
+    const ax=x+11+round(6*lift),ay=y-3-round(16*lift+cos(ph)*sway);
+    for(const [a,b,d] of [[sx,sy,-1],[ax,ay,1]]){
+      const m=x+d*7;
+      line(m,y-4,a,b,'1',3);line(m,y-5,a,b,'R',2);line(m,y-6,a,b-1,'r',1);
+      line(m,y-7,a,b-3,'s');line(a-d*2,b-2,a-d*2,b+2,'N');
+      tile(a-2,b-2,['.QON.','M4432','26331','.111.'])
+    }
+    pair(side=>tile(x*side,y-7,[
+      '...4432.....','..3224434...','11113455543.',
+      '3211112NOOON','33211NOHGGG.','1OOOONRrrz..',
+      '21111Rssrz..','RzRrsssrz...','zrRRRRz.....','OOHHGM......'
+    ]));
+    // Capuche à cimier replié, masque de bronze sous la visière.
+    const hx=x+gaze,hy=y-7+stun;
+    tile(hx-9,hy-14,[
+      '....rrrz...........',
+      '...srrRRrrR........',
+      '..rrRRRrrsrrR......',
+      '..rRzrssssrrrR.....',
+      '....rssrrrRRrrz....',
+      '...rsrrrONOrrrrz...',
+      '..rssrrOJQHNrRrrR..',
+      '.rsrrrONR1RMNrRRrR.',
+      '.rsrRONz1011zMNzRR.',
+      '.rrRON13332321GMRz.',
+      'rrRNN1111211111NMzR',
+      'rRzO100000000001NzR',
+      'rRN1100000000011MMz',
+      'RzM11111111111111Mz',
+      'z1M213NOHNHON3111Mz',
+      '11zN112MNJNM2111NMz',
+      '.1RzO121GOG1211MMz.',
+      '..1RzO121M1211MMz..',
+      '...RRzO112111MMz...',
+      '.....RzOOHHHGM.....'
+    ]);
+    if(!stun)pair(side=>{
+      const a=hx*side;
+      line(a+2,hy-2,a+4,hy-3,'G',1);line(a+2,hy-2,a+4,hy-3,'K');dot(a+3,hy-2,'W');dot(a+4,hy-3,'L')
+    });
+    gem(hx,hy-8,revive?'a':'J');gem(x,y+1,'J');
+    // La main gauche désigne les os lorsque le Sonneur rappelle un allié.
+    const spell=revive&&lift;
+    line(sx+1,sy,sx-1,sy-2,'N');dot(sx-2,sy-3,'O');dot(sx-3,sy-1,'Q');
+    if(spell){
+      const g=sy-6+round(sway*sin(ph));
+      oval(sx-2,g,3,3,'g');oval(sx-2,g,2,2,'e');shine(sx-2,g,'y')
+    }else{
+      const px=sx+round(2*sin(ph)*sway);
+      line(sx,sy+1,px,sy+4,'N');gem(px,sy+5,'J')
+    }
+    const swing=sin(ph+.7)*sway;
+    const angle=.04+.29*lift+(.2+.31*lift)*swing;
+    tollBell(ax,ay,angle,cos(ph)*sway,!!lift);
+    tile(ax-1,ay-2,['.NO.','N542','O531','221.']);
+    if(lift>.6)shine(ax+3,ay-3,spell?'a':'K')
+  }
+  // Le piqué se termine au sol dès l'impact, la cloche redescend plus lentement.
+  const strikeFrames=[.31,.69,1,.92,.72],landingFrames=[1,.9,.65,.82,1],bellFrames=[1,.93,.7,.38,.15];
   function enemy(ctx,x,y,t,o={}){
     x=round(x);y=round(y);
-    let kind=o.type||'crab',phase=o.phase||1,ang=o.dir??1.57;
+    const kind=o.type||'crab',phase=kind==='boss'?(o.phase||1):1,ang=o.dir??1.57;
     const sector=kind==='boss'?Math.max(0,Math.min(4,o.sector|0)):0;
-    let frame=Math.floor(t*(kind==='boss'?7:kind==='ray'?13:9)*(o.state==='rest'||o.state==='stun' ? .5 : 1))%8,ph=frame*TAU/8;
-    let progress=Math.min(1,Math.max(0,o.progress||0));
-    let state=o.state||'walk',stun=+(state==='stun');
-    let lift=state==='wind'?(.25+Math.floor(progress*3.99)*.25):0;
-    let rush=state==='attack'?1:0;
-    // Trois poses d'accélération puis deux poses de reprise.
-    if(rush&&kind!=='ray'&&kind!=='toad')rush=[.31,.69,1,.92,.72][Math.min(4,Math.floor(progress*5))];
-    let gaze=Math.abs(cos(ang))>.51?1:0,flip=cos(ang)<-.51;
+    const special=kind==='gargoyle'||kind==='ringer',reduced=special&&!!o.reduced;
+    const progress=Math.min(1,Math.max(0,o.progress||0));
+    const state=o.state||'walk',stun=+(state==='stun'),rest=+(state==='rest');
+    const rate=(kind==='boss'?7:kind==='ray'?13:9)*(rest||stun ? .5 : 1);
+    const frame=reduced?0:Math.floor(t*rate)%8,ph=frame*TAU/8;
+    const up=kind==='gargoyle'?rise(state,progress,reduced):0;
+    const lift=state!=='wind'?0:kind==='ringer'?(windStep(progress)+1)/8:(.25+Math.floor(progress*3.99)*.25);
+    const frames=kind==='ringer'?bellFrames:kind==='gargoyle'?landingFrames:strikeFrames;
+    const rush=state!=='attack'?0:kind==='ray'||kind==='toad'?1:frames[Math.min(4,Math.floor(progress*5))];
+    const revive=kind==='ringer'&&o.kind==='revive'&&!!(lift||rush);
+    const gaze=Math.abs(cos(ang))>.51?1:0,flip=cos(ang)<-.51;
     let key=kind+sector+phase+frame+':'+lift+':'+rush+':'+stun+gaze;
     if(sector>=3&&(lift||rush))key+=':'+o.kind;
-    if(lift>=.75)x+=frame%2;
-    draw(ctx,x,y,key,kind==='boss'?128:kind==='king'?88:64,flip,o.hit,false,()=>{
+    if(special)key+=':'+up+':'+rest+':'+Number(reduced)+':'+Number(revive);
+    else if(lift>=.75)x+=frame%2;
+    draw(ctx,x,y,key,kind==='boss'?128:(kind==='king'||special)?88:64,flip,o.hit,false,()=>{
       switch(kind){
         case 'boss':
           if(sector===4)weaver(ph,lift,rush,stun,gaze,phase,o.kind);
           else if(sector===3)colossus(ph,lift,rush,stun,gaze,phase,o.kind);
           else lord(ph,lift,rush,stun,gaze,phase,sector);
           break;
+        case 'gargoyle':gargoyle(ph,up,rush,stun,gaze,rest,reduced);break;
+        case 'ringer':ringer(ph,lift,rush,stun,gaze,rest,revive,reduced);break;
         case 'ray':vampire(ph,lift,rush,stun,gaze);break;
         case 'toad':cultist(ph,lift,rush,stun,gaze);break;
         case 'king':blackKnight(ph,lift,rush,stun,gaze);break;
@@ -4128,7 +4467,7 @@ const Sprites = (() => {
     });
     if(stun){
       ctx.save();
-      let h=({crab:33,king:49,ray:33,toad:38,boss:69})[kind]||30;
+      let h=({crab:33,king:49,gargoyle:43,ringer:42,ray:33,toad:38,boss:69})[kind]||30;
       for(let i=0;i<3;i++){
         let a=ph*2+TAU*i/3;
         let px=round(x+cos(a)*(kind==='boss'?15:9)),py=round(y-h+sin(a)*2);
@@ -4138,7 +4477,7 @@ const Sprites = (() => {
       ctx.restore()
     }
   }
-  return {hero,enemy};
+  return {hero,enemy,rise};
 })();
 
 /* Yunz 0.2 — Les marches du jugement.
@@ -5037,7 +5376,7 @@ const Scenery = (() => {
 })();
 
 /*
- * Yunz 0.10 — Les Cendres de Vesper
+ * Yunz — Les Cendres de Vesper
  * Partition et synthèse originales, sans échantillons externes.
  * Les temps de la partition sont en croches, les hauteurs en notes MIDI.
  */
@@ -5054,6 +5393,7 @@ const Sound = (() => {
   }
   function volume(m,e,a) {
     levels=[m,e,a].map((x,i)=>Number.isFinite(x)?Math.max(0,Math.min(1,x)):levels[i]);
+    if(levels[1]<.001)clearWarnings();
     if (music) [music,effects,wind].forEach((bus,i)=>atLevel(bus,levels[i]));
   }
   // Crépitements courts, vent entre les pierres et appels au lointain.
@@ -5133,6 +5473,7 @@ const Sound = (() => {
     if(ac&&!asleep&&ac.state!=='running')resume();
   }
   function suspend(){
+    clearWarnings();
     asleep=true;clearInterval(timer);timer=null;
     if(ac&&ac.state==='running')ac.suspend().catch(()=>{});
   }
@@ -5142,9 +5483,26 @@ const Sound = (() => {
     if(ac.state!=='running')ac.resume().catch(()=>{});
     if(!ending&&!timer){schedule();timer=setInterval(schedule,55);}
   }
+  // Chaque incantation suit son propre ennemi. Couper la cloche n'interrompt
+  // ni le battement d'ailes voisin ni la musique, même au milieu d'une horde.
+  const warnings=new Map();
+  function cutWarning(owner){
+    const cue=warnings.get(owner);
+    if(!cue)return;
+    warnings.delete(owner);
+    atLevel(cue.bus,0,.005);
+    for(const src of cue.voices)src.stop(ac.currentTime+.028);
+  }
+  function clearWarnings(){
+    for(const owner of warnings.keys())cutWarning(owner);
+  }
   // Une voix possède sa propre enveloppe et détruit ses nœuds à la fin.
-  function play(bus,kind,t,startHz,endHz,life,level,attack=.005,hold=0,pan=0){
+  function play(bus,kind,t,startHz,endHz,life,level,attack=.005,hold=0,pan=0,cue=null){
     if(!level||active.size>=78||(bus===effects&&active.size>59&&level<.08))return;
+    if(cue){
+      if(!cue.bus){cue.bus=amp(bus);warnings.set(cue.owner,cue);}
+      bus=cue.bus;
+    }
     const g=ac.createGain(),p=g.gain,stop=t+life;
     let src,filter,stereo;
     if(kind==='hiss'){
@@ -5166,7 +5524,14 @@ const Sound = (() => {
       stereo=ac.createStereoPanner();stereo.pan.value=pan;g.connect(stereo);stereo.connect(bus);
     }else g.connect(bus);
     active.add(src);
-    src.onended=()=>{active.delete(src);src.disconnect();if(filter)filter.disconnect();if(stereo)stereo.disconnect();g.disconnect();};
+    if(cue)cue.voices.add(src);
+    src.onended=()=>{
+      active.delete(src);src.disconnect();if(filter)filter.disconnect();if(stereo)stereo.disconnect();g.disconnect();
+      if(cue&&cue.voices.delete(src)&&!cue.voices.size){
+        cue.bus.disconnect();
+        if(warnings.get(cue.owner)===cue)warnings.delete(cue.owner);
+      }
+    };
     src.start(t);src.stop(stop+.006);
   }
   function note(bus,kind,n,time,d,v,pan=0){
@@ -5457,6 +5822,7 @@ const Sound = (() => {
     if(!Object.prototype.hasOwnProperty.call(maps,key)&&!['quiet','win','lose'].includes(key))return;
     lit=!!restored;
     if(key===sceneName)return;
+    clearWarnings();
     // Au palier suivant, reprendre sur le prochain temps fort du morceau.
     if(sceneName==='tower'&&ac)towerTick=Math.ceil(tick/6)*6%(maps.tower.length*12);
     const keep=(key==='boss'||key==='rage')&&(sceneName==='boss'||sceneName==='sea'||sceneName==='rage');
@@ -5543,17 +5909,53 @@ const Sound = (() => {
     note(effects,'quill',chord[4],at+.054,.31,.083,.17);
     bell(effects,chord[5]+12,at+.124,.079,.53);
   }
+  // Signaux en mi mineur. La fin de chaque motif précède l'impact, qui
+  // dépend du combat et peut encore être évité ou interrompu.
+  function warning(key,t,owner){
+    cutWarning(owner);
+    const cue={owner,voices:new Set()};
+    const add=(type,delay,f,end,d,v,a=.004,h=0,pan=0)=>
+      play(effects,type,t+delay,f,end,d,v,a,h,pan,cue);
+    if(key==='diveWind'){
+      // La pierre grince, deux coups d'ailes et un sifflement en piqué.
+      add('viol',0,196,683,.36,.106,.017,.05);
+      add('hiss',0,3180,480,.31,.248,.041,0,-.25);
+      add('hiss',.232,2080,295,.35,.226,.057,0,.25);
+      add('shiver',.244,hz(76),hz(83),.5,.086,.102);
+      add('hiss',.51,360,3600,.68,.263,.53);
+      add('sine',.66,1730,390,.54,.092,.22,.11);
+    }else if(key==='tollWind'){
+      // Deux coups étouffés sur le bronze, puis la volée grave.
+      for(const dt of [0,.376]){
+        add('sine',dt,hz(71),hz(71)*.994,.39,.136);
+        add('sine',dt,1344,1332,.21,.066);
+        add('hiss',dt,3540,612,.095,.138);
+      }
+      add('organ',.58,hz(47),hz(59),.55,.097,.37);
+    }else{
+      // Le Sonneur fait monter trois voix à partir de la tombe.
+      for(const [dt,n] of [[0,64],[.47,67],[.94,71]]){
+        const f=hz(n);
+        add('choir',dt,f*.85,f,.81,.115,.162,.18);
+        add('sine',dt,f*2.013,f*2,.52,.082,.009,.038);
+      }
+      add('hiss',.72,305,2490,1.05,.194,.86);
+    }
+  }
   function sfx(key,combo=1){
     if(!ac||unavailable||asleep||levels[1]<.001)return;
+    // Pour ces événements, le deuxième argument est l'identifiant de la cible.
+    if(key==='dive'||key==='toll'||key==='interrupt'||key==='kill'&&arguments.length>1)cutWarning(combo);
     const t=ac.currentTime+(key==='temper'?0:.006);
     const gap=t-(last[key]??-1);
     if(gap<(minInterval[key]??.075))return;
     last[key]=t;
+    if(key==='diveWind'||key==='tollWind'||key==='reviveWind')return warning(key,t,combo);
     if(key==='raven'||key==='familiar')return flight(t,key==='familiar');
     if(key==='contract')return contract(t);
     if(key==='crit'){
       const c=harmony(t);
-      play(effects,'hiss',t,2600,530,.115,.108,-.08);
+      play(effects,'hiss',t,2600,530,.115,.108,.003,0,-.08);
       bell(effects,c[4]+12,t+.025,.081,.27);
       return
     }
@@ -5649,6 +6051,28 @@ const Sound = (() => {
       case 'toad': // Incantation du cultiste
         fx('choir',157,245,.56,.119,0,.096);fx('choir',182,292,.56,.088,.014,.096);
         fx('hiss',551,2604,.45,.133,.014,.142);break;
+      case 'dive': // Fracas de granit et rebonds des éclats.
+        fx('cello',216,46,.49,.225);
+        fx('hiss',2590,188,.42,.386);
+        fx('triangle',508,92,.158,.121);
+        for(const [dt,f] of [[.053,416],[.128,583],[.212,376]]){
+          fx('quill',f,f*.5,.087,.07,dt);
+          fx('hiss',3350,863,.097,.114,dt);
+        }
+        break;
+      case 'toll':
+        chime(52,.171,0,1.17);
+        fx('hiss',4130,380,.142,.233);
+        fx('cello',182,74,.273,.136);break;
+      case 'revive': // Réponse des ossements sur le mi aigu.
+        chime(76,.111,0,.49);
+        fx('hiss',2520,374,.28,.189);
+        fx('quill',595,315,.126,.137,.037);
+        fx('quill',772,406,.124,.112,.128);break;
+      case 'interrupt':
+        fx('hiss',5400,1420,.116,.226);
+        fx('shiver',1382,382,.165,.127);
+        fx('sine',2170,798,.098,.064,.043);break;
       case 'king':metal(428,.125,.59);fx('cello',139,75,.38,.158,.046);
         fx('hiss',2640,542,.306,.16,.115);break;
       case 'boss':chime(47,.148,0,1.55);fx('cello',129,54,.78,.205);fx('choir',103,81,.57,.135,0,.062);
@@ -6114,11 +6538,12 @@ const Profile = (() => {
       bag: worn.map(id => ({id, level: 0, locked: false})), worn: [...worn,-1,-1,-1,-1], stash: []
     };
   }
+  const blankMarks = () => Array.from({length:3}, () => Array(11).fill(0));
   const ascent = () => ({
     tower: null, records: [0,1,2].map(() => ({floor:0, score:0})), nimbus: false
   });
   const data = {
-    ...ascent(),
+    ...ascent(), hunts: blankMarks(),
     rank: 0, shards: 0, shells: 0, blue: false, unlockedBlue: false,
     wins: 0, attempts: 0, companion: 'locked', run: null, lastTrio: [], settings: {...defaults},
     ...initialEquipment(0)
@@ -6252,6 +6677,9 @@ const Profile = (() => {
           typeof d.nimbus !== 'boolean' || (d.nimbus && !d.records.some(v => v.floor >= 5)) ||
           (d.tower !== null && !Tower.valid(d.tower,d.records,validateRun)) ||
           d.run?.tower !== undefined) return null;
+      if (!own(d,'hunts')) d.hunts = blankMarks();
+      if (!Array.isArray(d.hunts) || d.hunts.length !== 3 ||
+          !d.hunts.every(row => Array.isArray(row) && row.length === 11 && row.every(v => uint(v,2)))) return null;
       file.version = VERSION;
       if (d.run !== null && (!validRun(d.run) || (validateRun && !validateRun(d.run)))) return null;
       return file;
@@ -6403,10 +6831,21 @@ const Profile = (() => {
     return true;
   }
 
+  // Le bestiaire conserve seulement la meilleure médaille de chaque duel.
+  // Une guérison après avoir perdu des PV ne rend pas la médaille d'or.
+  function medal(run) {
+    if (!run?.practice || run.stage !== 'won' || !uint(run.hunt,10) ||
+        !uint(run.loadout?.hero,2) || typeof run.untouched !== 'boolean') return false;
+    const marks = data.hunts[run.loadout.hero], earned = run.untouched ? 2 : 1;
+    if (marks[run.hunt] >= earned) return false;
+    marks[run.hunt] = earned;
+    save();
+    return true;
+  }
   init();
   return {
     data, get available() { return available; },
-    save, unlockBoat, boat, collect, upgrade, dye, background, foreground,
+    save, medal, unlockBoat, boat, collect, upgrade, dye, background, foreground,
     heartbeat, exportJSON: () => pack(true), importJSON
   };
 })();
@@ -9257,7 +9696,7 @@ const Arcana=(()=>{
  }
  // Les dégâts historiques sont nets de protection. On retrouve la part
  // absorbée avant de restituer seulement la fraction percée par l'équipement.
- const protections={crab:[18,12],ray:[12,24],toad:[22,18],king:[35,20],boss:[30,30]};
+ const protections={crab:[18,12],ray:[12,24],toad:[22,18],king:[35,20],gargoyle:[32,14],ringer:[14,30],boss:[30,30]};
  function attack(r,e,n,kind){
    const s=r.stats,magic=r.loadout.hero===2||kind==='wave'||kind==='zap';
    const pen=magic?s.magicPen:s.armorPen,bonus=magic?s.magic:s.physical;
@@ -9372,7 +9811,7 @@ const Voyage = (()=>{
  const PI=Math.PI, TAU=2*PI, {sin,cos,hypot,atan2,round,max,min,abs}=Math;
  const clamp=(v,l,h)=>max(l,min(h,v)), dist=(a,b)=>hypot(a.x-b.x,a.y-b.y),
   angle=(a,b)=>atan2(b.y-a.y,b.x-a.x), arc=(a,b)=>abs(atan2(sin(a-b),cos(a-b)));
- const DT=1/60,GUARD=1.2,GUARD_CD=3.6,RADIUS=205;
+ const DT=1/60,GUARD=1.2,GUARD_CD=3.6,RADIUS=205,DIVE=35;
  const STAR_RANGE=170,STAR_SPEED=330,STAR_SPREAD=.34;
  const reach=(range,s)=>range*(1+(s?.reach||0)/100);
  const starRange=(combo,long,s)=>reach(combo===3&&long?STAR_RANGE*1.4:STAR_RANGE,s);
@@ -9395,10 +9834,12 @@ const Voyage = (()=>{
  }
  const foes={
    crab:[38,8,34,11,.67],ray:[30,7,28,12,.87],toad:[72,12,25,14,.91],
+   gargoyle:[78,11,41,15,1.22],ringer:[94,10,31,15,1.15],
    king:[210,14,39,19,.78],boss:[2000,15,28,31,.96]
  };
  const health=(type,area)=>round(foes[type][0]*(1+area*(type==='boss'?.17:.12)));
- const enemyType={c:'crab',r:'ray',t:'toad',k:'king',b:'boss'};
+ const enemyType={c:'crab',r:'ray',t:'toad',k:'king',b:'boss',g:'gargoyle',s:'ringer'};
+ const herald=e=>e.type==='gargoyle'||e.type==='ringer';
  function attributes(type,area,plan){
    const [,base,pace,rad]=foes[type];
    return {max:max(1,round(health(type,area)*(plan?.hp??1))),
@@ -9429,9 +9870,26 @@ const Voyage = (()=>{
    [[],['rctc','kccrc','kcctctc'],['kctcc','tcrcc','ckrkcc','ktccr'],['kccrc','tcctcc','kkcrcc','rtcckt'],['tckrcc','kctrcc','kcckct','krckctc'],['b']],
    [[],['crctc','kccrtc','rtccctc'],['kcrcc','tcctcr','crkcrc','ktcctc'],['rctccr','tckccr','kctkcc','rcctctc'],['kctcrc','tcrkcc','crkctcc','kctckcr'],['b']]
  ];
- function lineup(area,n,route,old=false){
-   const list=(old?archived:waves)[area][n];
-   return n===3&&route==='storm'?[...list,old?'tcrr':'tccrcr']:[...list]
+ // Les deux rencontres remplacent des ennemis, sans allonger les hordes.
+ // Une salle enregistrée conserve sa composition jusqu'au prochain trajet.
+ function lineup(area,n,route,edition='current'){
+   const old=edition==='legacy';
+   const list=[...(old?archived:waves)[area][n]];
+   if(edition==='current'){
+     if(n===2)list[0]=list[0].replace('c','g');
+     if(n===3)list[1]=list[1].replace('t','s');
+     if(n===4){
+       list[0]=list[0].replace('c','g');
+       list[1]=list[1].replace('t','s')
+     }
+   }
+   if(n===3&&route==='storm')list.push(old?'tcrr':'tccrcr');
+   return list
+ }
+ function matchesQueue(r,edition){
+   if(edition==='legacy'&&!archived[r.loadout.area])return false;
+   const expected=lineup(r.loadout.area,r.room,r.route,edition);
+   return r.queue.length===expected.length&&r.queue.every((s,i)=>s===expected[i])
  }
  function migrate(r){
    if(!r||typeof r!=='object'||r.tower)return r;
@@ -9445,6 +9903,7 @@ const Voyage = (()=>{
  const {cooldown,energy}=Arcana;
  function random(r){r.rng=(Math.imul(r.rng,1664525)+1013904223)>>>0;return r.rng/4294967296}
  function prep(r,n){
+   delete r.grave;
    const site=World.places(r)[n-1];
    if(n===1){Contracts.begin(r);Shards.init(r);r.x=site.x-12;r.y=site.y+8;r.dir=0;r.found=0}
    Object.assign(r,{room:n,travel:n>1,moving:false,stage:'combat',age:0,
@@ -9471,6 +9930,18 @@ const Voyage = (()=>{
    prep(r,5);delete r.contracts;
    const p=World.goal(r);
    return Object.assign(r,{practice:true,travel:false,reroll:false,route:'calm',powers:[0,1],x:p.x-72,y:p.y+8})
+ }
+ // Le bestiaire emprunte la tenue du prochain départ. Aucune référence
+ // à la campagne active, aucun gain ni dépense de ressource.
+ function hunt(hero,index,snapshot=RPG.snapshot(Profile.data),rank=0){
+   if(!RPG.isHero(hero)||!Number.isInteger(index)||index<0||index>10||
+      !RPG.valid(snapshot)||!Number.isInteger(rank)||rank<0||rank>4)return null;
+   const boss=index>=4&&index<=8,area=boss?index-4:snapshot.area;
+   const kit={...snapshot,hero,area};
+   const r=boss?sparring(kit,rank,area):start(7140+index,rank,[],kit);
+   delete r.contracts;
+   const group=['c','r','t','k','b','b','b','b','b','g','cs'][index];
+   return Object.assign(r,{hunt:index,untouched:true,practice:true,testForge:true,reroll:false,queue:[group]})
  }
  // L'essai de forge emprunte le héros et ses pièces, sans pouvoirs de manche.
  function sparring(loadout,rank,area=0){
@@ -9557,7 +10028,9 @@ const Voyage = (()=>{
  function choose(r,id){
    if(r.stage!=='combat'||!r.travel)return false;
    if(r.room===3&&!r.route&&['storm','calm'].includes(id)){
-     r.route=id;r.queue=lineup(r.loadout.area,3,id);
+     // Un trajet repris peut déjà avoir enregistré les vagues d'une ancienne version.
+     const edition=matchesQueue(r,'legacy')?'legacy':matchesQueue(r,'prior')?'prior':'current';
+     r.route=id;r.queue=lineup(r.loadout.area,3,id,edition);
      if(id==='calm')r.hp=min(r.maxHP,r.hp+25);
      return true
    }
@@ -9618,21 +10091,26 @@ const Voyage = (()=>{
      if(r.enemies.every(e=>hypot(e.x-x,e.y-y)>43))return {x,y}
    }
  }
+ function monster(r,type,x,y,delay,plan){
+   const {max:hp,dmg,speed,rad}=attributes(type,r.loadout.area,plan);
+   return {id:++r.uid,type,hp,max:hp,dmg,speed,rad,x,y,dir:angle({x,y},r),state:'walk',timer:0,total:1,delay,
+     hit:0,mark:0,cycle:0,stun:0,gate:0,face:0,pair:0,pairDir:0,kx:0,ky:0,kind:'',second:false,born:.32}
+ }
  function spawn(r){
+   delete r.grave;
    const group=r.queue[r.wave++],heading=random(r)*TAU,plan=r.tower?Tower.plan(r.tower):null;
    [...group].forEach((letter,i)=>{
-     const type=enemyType[letter],{max:hp,dmg,speed,rad}=attributes(type,r.loadout.area,plan);
+     const type=enemyType[letter];
      let x,y;
      if(type==='boss'&&plan){
        const a=angle(r,World.goal(r));x=r.x+cos(a)*144;y=r.y+sin(a)*144
      }else if(type==='boss'){x=r.x+(r.x>World.W-263?-1:1)*144;y=r.y-16}
      else ({x,y}=arrival(r,heading+(i+random(r)*.33)*TAU/group.length));
-     const e={id:++r.uid,type,hp,max:hp,dmg,speed,rad,x,y,dir:0,state:'walk',timer:0,total:1,delay:.55+i*.29,
-       hit:0,mark:0,cycle:0,stun:0,gate:0,face:0,pair:0,pairDir:0,kx:0,ky:0,kind:'',second:false,born:.32};
+     const e=monster(r,type,x,y,.55+i*.29,plan);
      if(r.runeTrial&&type==='boss')e.max=e.hp=720;
-     e.dir=angle(e,r);r.enemies.push(e)
+     r.enemies.push(e)
    });
-   if(r.runeTrial)r.waveHP=r.enemies.reduce((n,e)=>n+e.max,0)
+   if(r.runeTrial||r.hunt!==undefined)r.waveHP=r.enemies.reduce((n,e)=>n+e.max,0)
  }
  function set(e,state,t){e.state=state;e.timer=t;e.total=t}
  function step(r,input,emit=()=>{}){
@@ -9704,6 +10182,11 @@ const Voyage = (()=>{
        if(s<score){score=s;best=e}
      }return best
    }
+   function interrupt(e){
+     set(e,'stun',.86);
+     e.kx=e.ky=0;
+     say('interrupt',e,e.id)
+   }
    function harm(e,n,source,kind,knock=0,combo=0){
      if(e.hp<=0)return;
      let boss=e.type==='boss',a=angle(e,source);
@@ -9727,7 +10210,10 @@ const Voyage = (()=>{
      if(kind==='thorns')say('affix',e,'thorns',n);
      else say(dot?'dot':crit?'crit':'damage',e,n,kind);
      Arcana.siphon(r,kind,dealt,say);
-     if(direct&&e.hp>0)Arcana.inflict(r,e,n,say);
+     if(direct&&e.hp>0){
+       Arcana.inflict(r,e,n,say);
+       if(herald(e)&&e.state==='wind'&&(combo===3||kind==='wave'))interrupt(e)
+     }
      if(kind==='echo'&&!(r.loadout.hero??0))Contracts.master(r,say);
      if(boss&&['hit','echo'].includes(kind)){
        if(e.pair>0&&e.pairType!==kind&&e.gate<=0&&arc(a,e.pairDir)>PI*.56){
@@ -9737,7 +10223,15 @@ const Voyage = (()=>{
      if(boss&&e.hp<=e.max*.5&&r.phase===1){
        r.phase=2;set(e,'rest',1.45);e.cycle=2;say('phase',e)
      }
-     if(e.hp<=0){r.kills++;say('death',e,e.type);
+     if(e.hp<=0){
+       say(e.raised?'banish':'death',e,e.type,e.id);
+       // Une sentinelle ressuscitée a déjà donné son butin et son expérience.
+       if(e.raised)return;
+       if(e.type==='ringer')delete r.grave;
+       if(e.type==='crab'&&!r.grave&&r.enemies.some(a=>a.type==='ringer'&&a.hp>0&&!a.raisedOnce)){
+         r.grave={x:e.x,y:e.y}
+       }
+       r.kills++;
        const drops=!r.practice&&Shards.drop(r,e);if(drops)say('drop',e,drops);
        const piece=!r.practice&&!r.tower&&Loot.roll(r,e);
        if(piece){
@@ -9889,13 +10383,25 @@ const Voyage = (()=>{
      }
      // Une esquive parfaite est prioritaire et ne consomme pas la garde.
      if(r.loadout.hero===1&&r.guard>0){r.guard=0;say('block',r);Contracts.master(r,say);return}
-     Arcana.defend(r,source,n,magic,heavy,say,harm)
+     const before=r.hp;
+     Arcana.defend(r,source,n,magic,heavy,say,harm);
+     if(r.hunt!==undefined&&r.hp<before)r.untouched=false
    }
    function ring(e,delay,gap){
      r.rings.push({owner:e.id,x:e.x,y:e.y,speed:e.type==='boss'?103:72,dmg:e.dmg,rad:-delay*103,limit:e.type==='boss'?208:107,gap,done:false})
    }
    function plan(e){
      const b=e.type==='boss',a=angle(e,r);
+     if(herald(e)){
+       const revive=e.type==='ringer'&&r.grave&&!e.raisedOnce;
+       const target=revive?r.grave:r;
+       e.kind=revive?'revive':e.type==='ringer'?'toll':'dive';
+       e.dir=e.face=angle(e,target);
+       e.tx=target.x;e.ty=target.y;e.kx=e.ky=0;
+       set(e,'wind',revive?1.8:foes[e.type][4]);
+       say('wind',e,e.kind,e.id);
+       return
+     }
      if(b&&r.loadout.area===4){
        const pattern=constellations[r.phase-1];
        e.kind=pattern[e.cycle++%pattern.length]
@@ -9927,6 +10433,9 @@ const Voyage = (()=>{
      const d=dist(r,e),b=e.type==='boss',to=angle(e,r);
      // Une interruption annule aussi le signal au sol. Une attaque déjà
      // partie, comme un projectile, continue son trajet indépendamment.
+     // Un contrôle coupe le rituel. L'immobilisation bloque aussi le plongeon.
+     const pinned=e.type==='gargoyle'&&h?.root;
+     if(herald(e)&&e.state==='wind'&&(h?.stun||h?.fear||h?.charm||h?.silence||pinned))interrupt(e);
      if(h?.stun||h?.fear||h?.charm){
        if(e.state==='wind'||e.state==='attack'){set(e,'walk',0);e.second=false;e.delay=.22}
        if(!h.stun&&h.charm){
@@ -9949,13 +10458,14 @@ const Voyage = (()=>{
      if(e.state==='walk'){
        if(r.arcana?.stealth)continue;
        e.dir=to;
-       const goal=b?62:e.type==='ray'?142:e.type==='toad'?75:67;
+       const goal=b?62:e.type==='ray'?142:e.type==='toad'?75:e.type==='gargoyle'?112:e.type==='ringer'?78:67;
        let move=d>goal?1:(e.type==='ray'&&d<76?-.65:0);
        // Les retardataires réduisent la distance sans se téléporter.
        let pace=e.speed+clamp((d-165)*.67,0,124);
        if(e.delay<=.55&&!h?.root){e.x+=cos(to)*pace*dt*move*slow;e.y+=sin(to)*pace*dt*move*slow}
-       const reach=b&&r.loadout.area===4?132:goal+12;
-       if(!e.delay&&d<=reach&&(!h?.silence||simple)&&r.wait<=0&&r.enemies.filter(a=>a.state==='wind').length<2){
+       const reach=b&&r.loadout.area===4?132:e.type==='gargoyle'?152:goal+12;
+       const canRaise=e.type==='ringer'&&r.grave&&!e.raisedOnce;
+       if(!e.delay&&!pinned&&(canRaise||d<=reach)&&(!h?.silence||simple)&&r.wait<=0&&r.enemies.filter(a=>a.state==='wind').length<2){
          plan(e);r.wait=.37
        }
      }else if(e.state==='wind'&&e.timer<=0){
@@ -9967,6 +10477,19 @@ const Voyage = (()=>{
          for(let j=-count;j<=count;j++)r.bullets.push({owner:e.id,x:e.x,y:e.y,vx:cos(e.dir+j*.34)*86,vy:sin(e.dir+j*.34)*86,life:4.2})
        }
        if(k==='toad')ring(e,0,null);
+       if(k==='dive'){
+         const from={x:e.x,y:e.y};
+         e.x=e.tx;e.y=e.ty;e.kx=e.ky=0;
+         say('dive',e,e.id,from);
+         if(dist(e,r)<=DIVE)hurt(e.dmg,e,false)
+       }
+       if(k==='toll'){ring(e,0,null);say('toll',e,e.id)}
+       if(k==='revive'&&r.grave&&!e.raisedOnce){
+         const ally=monster(r,'crab',r.grave.x,r.grave.y,.85);
+         ally.raised=true;ally.max=ally.hp=round(ally.hp/2);
+         e.raisedOnce=true;delete r.grave;
+         r.enemies.push(ally);say('revive',ally,ally.id,e.id)
+       }
        if(k==='bells'){let gap=to+1.02;ring(e,0,gap);ring(e,.78,gap-.55)}
        if(k==='slam'){if(hypot(e.tx-r.x,e.ty-r.y)<38)hurt(e.dmg,e,false,true);emit('slam',e.tx,e.ty)}
        if(k==='chains'){
@@ -10028,7 +10551,7 @@ const Voyage = (()=>{
    if(count&&!r.enemies.length){
      r.bullets=[];r.rings=[];if(ranged)r.stars=[];
      if(r.wave<r.queue.length)r.delay=.70;
-     else if(r.tower||r.runeTrial)liberated();
+     else if(r.tower||r.runeTrial||r.hunt!==undefined)liberated();
      else if(r.room===5)r.delay=.16;
      else {liberated();next()}
    }
@@ -10068,7 +10591,7 @@ const Voyage = (()=>{
      r.collected+r.crystals.reduce((sum,q)=>sum+q.value,0)===drops.crystals.reduce((sum,q)=>sum+q.value,0)
  }
  function valid(r,tower=false){
-   if(!r||typeof r!=='object'||r.practice||r.runeTrial||r.testForge||r.fitting)return false;
+   if(!r||typeof r!=='object'||r.practice||r.runeTrial||r.testForge||r.fitting||r.hunt!==undefined)return false;
    if(tower===true){
      if(!Number.isSafeInteger(r.tower)||r.tower<1||!RPG.isHero(r.loadout?.hero))return false
    }else{
@@ -10145,11 +10668,6 @@ const Voyage = (()=>{
    if(r.stage==='combat'&&r.cards.length&&(!r.travel||![3,5].includes(r.room)||r.cards.length!==3||
      new Set(r.cards).size!==3||r.cards.some(id=>r.powers.includes(id))||r.powers.length!==(r.room===3?0:1)))return false;
    if(r.completed&&(r.enemies.length||r.wave!==r.queue.length))return false;
-   const matches=old=>{
-     if(old&&!archived[r.loadout.area])return false;
-     const expected=lineup(r.loadout.area,r.room,r.route,old);
-     return r.queue.length===expected.length&&r.queue.every((s,i)=>s===expected[i])
-   };
    const validAstral=e=>{
      if(!stellar(e.kind))return true;
      if(r.loadout.area!==4||r.room!==5||e.type!=='boss'||e.kx||e.ky)return false;
@@ -10160,7 +10678,34 @@ const Voyage = (()=>{
      return e.timer>0&&e.timer<=duration&&e.total===duration&&
        (e.kind==='orbit'||e.spokes===(r.phase===1?6:8))
    };
-   const ok=(r.tower?validFloor(r,ref):matches(false)||matches(true))&&
+   // Le tombeau appartient uniquement à sa vague. Un second chargement
+   // pendant la sonnerie ne peut ni dupliquer le mort ni oublier la cible.
+   const group=r.queue[r.wave-1];
+   const validNewFoes=()=>{
+     if(r.grave===undefined&&!r.enemies.some(e=>herald(e)||e.raised!==undefined||e.raisedOnce!==undefined||
+       ['dive','toll','revive'].includes(e.kind)))return true;
+     if(r.travel||r.tower||r.completed||typeof group!=='string')return false;
+     const bells=r.enemies.filter(e=>e.type==='ringer');
+     if(bells.length>1||r.enemies.filter(e=>e.type==='gargoyle').length>1)return false;
+     if(r.grave!==undefined&&(!fields(r.grave,'x y')||!World.contains(r.grave)||!bells.length||bells[0].raisedOnce))return false;
+     const raised=r.enemies.filter(e=>e.raised);
+     if(raised.length>1||raised.length&&(!group.includes('s')||bells.length&&!bells[0].raisedOnce))return false;
+     return r.enemies.every(e=>{
+       if(e.raised!==undefined&&(e.raised!==true||e.type!=='crab'||e.max!==round(health('crab',r.loadout.area)/2)))return false;
+       if(e.raisedOnce!==undefined&&(e.raisedOnce!==true||e.type!=='ringer'))return false;
+       if(!herald(e))return !['revive','toll','dive'].includes(e.kind);
+       const flyer=e.type==='gargoyle';
+       if(!group.includes(flyer?'g':'s')||!World.contains(e)||e.hp<=0||e.hp>e.max||
+          e.max!==health(e.type,r.loadout.area))return false;
+       if(!e.kind)return e.state==='walk';
+       if(flyer?e.kind!=='dive':!['revive','toll'].includes(e.kind))return false;
+       if(e.state!=='wind')return true;
+       const raise=e.kind==='revive',duration=raise?1.8:foes[e.type][4];
+       return fields(e,'tx ty')&&World.contains({x:e.tx,y:e.ty})&&e.total===duration&&e.timer>0&&e.timer<=duration&&
+         (!raise||!!r.grave&&r.grave.x===e.tx&&r.grave.y===e.ty)
+     })
+   };
+   const ok=(r.tower?validFloor(r,ref):matchesQueue(r)||matchesQueue(r,'prior')||matchesQueue(r,'legacy'))&&validNewFoes()&&
      Number.isInteger(r.wave)&&r.wave>=0&&r.wave<=r.queue.length&&
      [0,1,2,3,4].includes(r.rank)&&[1,2].includes(r.phase)&&r.maxHP===(r.rank?110:100)+r.stats.hp&&
      r.hp>0&&r.hp<=r.maxHP&&(r.tower||r.earned===20*(r.room-(r.completed?0:1)))&&r.cards.every(item)&&
@@ -10176,7 +10721,7 @@ const Voyage = (()=>{
    if(ok&&r.stage!=='combat')depart(r);
    return ok
  }
- return {start,practice,sparring,runeTrial,floor,starAim,starRange,starRadius,swingArc,energy,chains,astral,migrate,health,cooldown,pending,choose,step,name,powers,valid,DT,GUARD,GUARD_CD,RADIUS,clamp,dist,angle,arc}
+ return {start,practice,sparring,runeTrial,hunt,DIVE,floor,starAim,starRange,starRadius,swingArc,energy,chains,astral,migrate,health,cooldown,pending,choose,step,name,powers,valid,DT,GUARD,GUARD_CD,RADIUS,clamp,dist,angle,arc}
 })();
 
 /* Comparaison en lecture seule. La forge, la collection et les tirages
@@ -12008,12 +12553,16 @@ const View=(()=>{
    shield:['#65eafa','####### #.....# #.....# #.....# .#...#. ..#.#.. ...#...'],
    energy:['#d4a7ff','...###. ..###.. .###... ####### ...###. ..###.. ..#....'],
    thorns:['#cfe592','...#... ...#... #..#..# .#.#.#. .#####. ..###.. ...#...'],
-   mend:['#9ce971','..###.. ..###.. ####### ####### ####### ..###.. ..###..']
+   mend:['#9ce971','..###.. ..###.. ####### ####### ####### ..###.. ..###..'],
+   raised:['#ffce69','.#####. ####### #..#..# #..#..# .##.##. ..###.. .#.#.#.']
  };
  glyphs.hinder=glyphs.chill;
  const hexes=['stun','root','silence','blind','fear','charm','chill','burn','poison','bleed','vulnerable','weakness','hemorrhage'];
  const buffs=['stealth','unstoppable','invuln','hinder'];
- const seals=new Map(),barLift={crab:31,king:47,toad:38,ray:35,boss:69};
+ const seals=new Map(),barLift={crab:31,king:47,toad:38,ray:35,gargoyle:43,ringer:43,boss:69};
+ function enemyLift(e){
+   return barLift[e.type]+(e.type==='gargoyle'?Sprites.rise(e.state,e.total?1-e.timer/e.total:0,S.reduced):0)
+ }
  function seal(key){
    if(seals.has(key))return seals.get(key);
    const cv=document.createElement('canvas'),[col,shape]=glyphs[key];
@@ -12087,7 +12636,7 @@ const View=(()=>{
      const e=r?.enemies.find(e=>e.x===x&&e.y===y);
      // Sur le premier impact, les altérations arrivent juste après les dégâts.
      return e&&e.hp>0&&(e.hexes||hexes.some(k=>r.stats[k]))?
-       barLift[e.type]+(e.mark>0?32:21):fallback
+       enemyLift(e)+(e.mark>0?32:21):fallback
    }
    // Plusieurs blessures peuvent arriver à échéance sur le même adversaire.
    // Additionner leurs valeurs avant de dessiner, de même pour les soins.
@@ -12143,10 +12692,18 @@ const View=(()=>{
      if(!S.reduced){aoe(.24);burst(x,y,b==='echo'?'#d9b4ff':'#76fff5',v===3?10:4)}
    }else if(k==='impact'&&v===3&&!r?.stars)shake=.09;
    else if(k==='death')burst(x,y,'#ffe276',22);
+   else if(k==='banish'&&!S.reduced)burst(x,y-8,'#93f6cd',S.low?4:10);
    else if(k==='perfect'){burst(x,y,'#73ffe9');pop('Parfait !','#73fff3')}
    else if(k==='guard')burst(x,y,'#6dfff2',6);
    else if(k==='block'){aoe(.32);burst(x,y,'#a9fffa',14);pop('Bloqué !','#a5fff2',51)}
    else if(k==='furnace')shake=.16;
+   else if(k==='dive')aoe(.32);
+   else if(k==='toll')aoe(.25);
+   else if(k==='revive'){aoe(.56);pop('Ranimé','#ffdf87',42,12)}
+   else if(k==='interrupt'){
+     pop('Interrompu','#99ffec',max(67,aboveTarget(45)+18),12);
+     if(!S.reduced)burst(x,y-15,'#99ffec',S.low?4:9)
+   }
    else if(k==='starfall'||k==='orbit'){shake=.11;burst(x,y-20,'#ffe7a7',14)}
    else if(k==='wave'||k==='sweep'||k==='nova')aoe(.37);
    else if(k==='slam'){aoe(.31);shake=.18}
@@ -12453,6 +13010,166 @@ const View=(()=>{
    }
    c.restore()
  }
+ // Les mêmes empreintes au sol servent au bestiaire et au combat.
+ // L’ombre marque la zone de chute. Les os pâles distinguent une dépouille
+ // réanimable du butin, même en mode économie.
+ const prints={};
+ function imprint(p,key){
+   if(!prints[key]){
+     const bat=key==='bat',cv=document.createElement('canvas');
+     const shape=bat?[
+       '...000...............000...',
+       '..00.000..0.....0..000.00..',
+       '.00...000000...000000...00.',
+       '00..0000000000000000000..00',
+       '0.00000000000000000000000.0',
+       '000000000012000210000000000',
+       '000000000002202200000000000',
+       '00...00000000000000000...00',
+       '0.....000000000000000.....0',
+       '......00..0000000..00......',
+       '......0....00000....0......',
+       '............000............',
+       '.............0.............'
+     ]:[
+       '.......0000000.......',
+       '..00..022222210..00..',
+       '.0210022222221100210.',
+       '.0221022222221101210.',
+       '..00102000200010000..',
+       '....0020302030100....',
+       '.....01001110010.....',
+       '....0001102010000....',
+       '..00210021212012000..',
+       '.0211000000000001210.',
+       '.0210...........0210.',
+       '..00.............00..'
+     ];
+     const palette=bat?['#1b0d2f','#e573ff','#fff3ca']:key==='lit'?
+       ['#38172c','#e48e38','#fff4ba','#ff9936']:['#1d1429','#76687d','#c8b7b2','#1d1429'];
+     cv.width=shape[0].length;cv.height=shape.length;
+     const q=cv.getContext('2d');
+     shape.forEach((s,j)=>{for(let i=0;i<s.length;i++)if(s[i]!=='.'){
+       q.fillStyle=palette[s[i]];q.fillRect(i,j,1,1)
+     }});
+     prints[key]=cv
+   }
+   const cv=prints[key];
+   p.drawImage(cv,-(cv.width>>1),-(cv.height>>1))
+ }
+ function grave(p,x,y){
+   p.save();p.translate(round(x),round(y));
+   shadow(0,3,14,p);imprint(p,'bones');p.restore()
+ }
+ function omen(p,e){
+   const u=clip(1-e.timer/e.total,0,1),urgent=e.timer<.2,still=S.reduced||S.low;
+   const arc=(r,ink,line=1,a=0,b=TAU,fill='')=>{
+     p.beginPath();p.arc(0,0,r,a,b);
+     if(fill){p.fillStyle=fill;p.fill()}
+     p.lineWidth=line;p.strokeStyle=ink;p.stroke()
+   };
+   p.save();
+   if(e.kind==='dive'){
+     // Ne jamais corriger le rayon pour la perspective, ni recentrer la
+     // frappe sur le joueur s'il quitte la marque.
+     p.translate(e.tx,e.ty);
+     const d=Voyage.DIVE;
+     arc(d,'#230d2a',4,0,TAU,urgent?'#f62954ab':'#92197985');
+     arc(d,urgent?'#fff4c4':'#ff7398',2);
+     arc(d-3,'#451539',3);
+     arc(d-3,'#ffec9c',3,-PI/2,-PI/2+TAU*u);
+     imprint(p,'bat');
+     // Quatre serres convergent vers le centre jusqu'au piqué.
+     p.fillStyle=urgent?'#fff7b2':'#ffade7';
+     for(let j=0;j<4;j++){
+       p.rotate(PI/2);
+       const h=d-7-(still?2:round(u*4));
+       p.beginPath();p.moveTo(-5,h);p.lineTo(0,h-7);p.lineTo(5,h);p.lineTo(0,h-2);p.closePath();
+       p.lineWidth=2;p.strokeStyle='#311031';p.stroke();p.fill()
+     }
+   }else if(e.kind==='revive'){
+     // Une chaîne dorée, sans remplissage rouge, relie la cloche à sa cible.
+     const scale=e.scale||1,raised=u>=.25;
+     const sx=e.x+(cos(e.dir)<-.51?-1:1)*(raised?19:15)*scale,sy=e.y-(raised?26:19)*scale;
+     const dx=e.tx-sx,dy=e.ty-sy;
+     p.beginPath();p.moveTo(sx,sy);p.lineTo(e.tx,e.ty);
+     p.lineWidth=4;p.strokeStyle='#461636cc';p.stroke();
+     p.setLineDash([6,3]);p.lineDashOffset=still?0:-u*54;
+     p.lineWidth=2;p.strokeStyle='#ffbb48';p.stroke();p.setLineDash([]);
+     p.fillStyle='#fffbca';
+     if(!still)for(let i=0;i<3;i++){
+       const t=(u*2+i/3)%1;
+       p.fillRect(round(sx+t*dx)-1,round(sy+t*dy)-1,3,3)
+     }
+     p.translate(round(e.tx),round(e.ty));
+     arc(22,'#35142c',3,0,TAU,'#442034bd');
+     arc(22,'#df8434',1.5);
+     arc(22,'#fff1a7',3,-PI/2,-PI/2+TAU*u);
+     arc(17,'#ffb945',1);
+     p.save();p.fillStyle='#ffdc7f';
+     for(let i=0;i<8;i++){p.rotate(PI/4);p.fillRect(-1,15,2,5)}
+     p.restore();imprint(p,'lit');
+     if(!still)for(let i=0;i<5;i++){
+       const h=(i*.6+u*2)%1;
+       p.fillStyle=h<.6?'#ffbf43':'#fff8c9';
+       p.fillRect(i*6-12,-9-round(16*h),1,3)
+     }
+   }else if(e.kind==='toll'){
+     // Les arcs latéraux annoncent le départ d'une onde, pas un disque plein.
+     p.translate(e.x,e.y);
+     arc(22,'#48122e',4);arc(22,'#ff5b56',2);
+     arc(22,'#ffe9a0',3,-PI/2,-PI/2+TAU*u);
+     for(const side of [0,PI])for(let i=0;i<3;i++){
+       const r=26+5*i+(still?0:u*4);
+       arc(r,'#451330',3,side-.46,side+.46);
+       arc(r,urgent||u*3>i?'#ffeb89':'#f05750',2,side-.46,side+.46)
+     }
+   }
+   p.restore()
+ }
+ // Les traces du choc restent sous les acteurs. La reprise d'une partie
+ // ne nécessite pas ces particules, seules les marques d'armement persistent.
+ function afterglow(f){
+   const u=f.t/f.dur;
+   c.save();c.translate(f.x,f.y);c.globalAlpha=1-u;
+   if(f.kind==='dive'){
+     if(!S.reduced&&f.b&&u<.55){
+       const dx=f.b.x-f.x,dy=f.b.y-f.y-32;
+       for(const side of [-1,1]){
+         c.beginPath();c.moveTo(side*8,-7);c.lineTo(dx*(1-u*1.8)+side*16,dy*(1-u*1.8));
+         c.lineTo(side*19,-15);c.fillStyle='#bd75ff83';c.fill();
+         c.lineWidth=1;c.strokeStyle='#edbcff';c.stroke()
+       }
+     }
+     const d=Voyage.DIVE;
+     for(let i=0;i<8;i++){
+       c.rotate(PI/4);
+       const r=d*(i%2?.83:1);
+       c.beginPath();c.moveTo(6,0);c.lineTo(r*.51,3);c.lineTo(r*.59,-2);c.lineTo(r,1);
+       c.lineWidth=4;c.strokeStyle='#24152f';c.stroke();c.lineWidth=1.5;c.strokeStyle='#edb1ff';c.stroke();
+       if(!S.low&&!S.reduced){
+         const x=round(r*(.64+.6*u)),y=round(-sin(u*PI)*7);
+         c.fillStyle='#382752';c.fillRect(x-2,y-2,5,5);
+         c.fillStyle='#aba0ce';c.fillRect(x-2,y-2,4,3);
+         c.fillStyle='#fff0c1';c.fillRect(x-2,y-2,2,1)
+       }
+     }
+   }else if(f.kind==='revive'){
+     c.scale(1,.48);
+     circle(0,0,20,'#ffc45c65','#fffca4',2);
+     c.fillStyle='#fffbc3';
+     for(let i=-2;i<=2;i++){
+       const rise=S.reduced?0:u*(i%2?54:90);
+       c.fillRect(i*8,-5-rise,2,-(i%2?37:16))
+     }
+   }else{
+     for(const side of [0,PI]){
+       const radius=S.reduced?28:23+u*19;
+       circle(0,0,radius,'','#fff29a',3,side-.46,side+.46)
+     }
+   }
+   c.restore()
+ }
  function danger(e){
    let k=e.kind,now=e.timer<.18,x=e.x,y=e.y,p=1-(e.timer/e.total);
    c.save();c.translate(x,y);c.rotate(e.dir);c.beginPath();
@@ -12711,7 +13428,8 @@ const View=(()=>{
      const u=e.x-cam.x,v=e.y-16-cam.y;
      if(u>4&&u<cam.w-4&&v>12&&v<cam.h-4)continue;
      const a=Math.atan2(v-y,u-x),len=min(93,cam.w*.35);
-     pointer(x+cos(a)*len,y+sin(a)*len,a,'#ff8274',7);
+     const tone=e.state==='wind'&&(e.kind==='revive'?'#ffcb64':e.kind==='dive'?'#eea1ff':null);
+     pointer(x+cos(a)*len,y+sin(a)*len,a,tone||'#ff8274',tone?9:7);
    }
    if(!r.travel)return;
    const d=Voyage.dist(r,nav||World.goal(r)),rad=clip(d*.7,56,68)+(S.reduced?0:3*sin(t*4));
@@ -12754,6 +13472,11 @@ const View=(()=>{
      $('battle').classList.toggle('dimL',!r.stars&&v>h*.7&&u<min(h*.38,249));
      $('battle').classList.toggle('dimR',!r.stars&&v>h*.64&&u>w-min(h*.45,290))
    }
+   const visible=(x,y,d)=>x>cam.x-d&&x<cam.x+cam.w+d&&y>cam.y-d&&y<cam.y+cam.h+d;
+   for(const f of fx)if((f.kind==='dive'||f.kind==='toll'||f.kind==='revive')&&visible(f.x,f.y,160))afterglow(f);
+   if(r.grave&&visible(r.grave.x,r.grave.y,16)&&!r.enemies.some(e=>e.kind==='revive'&&e.state==='wind')){
+     grave(c,r.grave.x,r.grave.y)
+   }
    magnet(r,t,dt);
    crystals(r);
    groundGear(r);
@@ -12767,7 +13490,11 @@ const View=(()=>{
    for(let e of r.enemies){
      if(e.kind==='chains'&&(e.state==='wind'||e.state==='attack'))furnace(e);
      else if((e.kind==='orbit'||e.kind==='starfall')&&(e.state==='wind'||e.state==='attack'))constellation(e,t);
-     else if(e.state==='wind')danger(e)
+     else if(e.state==='wind'){
+       if(e.kind==='dive'){if(visible(e.tx,e.ty,Voyage.DIVE+4))omen(c,e)}
+       else if(e.kind==='revive'||e.kind==='toll'){if(visible(e.x,e.y,44)||e.kind==='revive'&&visible(e.tx,e.ty,24))omen(c,e)}
+       else danger(e)
+     }
    }
    for(let m of r.rings)if(m.rad>0){
      let a=m.gap===null?0:m.gap+.6,b=m.gap===null?TAU:m.gap+TAU-.6;
@@ -12811,10 +13538,19 @@ const View=(()=>{
          c.fillStyle='#ffdf62';c.fillRect(x-3,marker-42,7,2);c.fillRect(x-1,marker-40,3,2)
        }
      }else{
-       c.save();c.globalAlpha=1-a.born*2.8;shadow(x,y,a.rad*1.1);
-       Sprites.enemy(c,x,y,r.time+a.id*.41,{dir:a.dir,type:a.type,state:a.state,kind:a.kind,progress:a.total?1-a.timer/a.total:0,hit:a.hit>.054,phase:r.phase,sector:r.loadout.area});c.restore();
+       if(!visible(x,y,115))continue;
+       const lift=enemyLift(a);
+       c.save();c.globalAlpha=1-a.born*2.8;
+       shadow(x,y,a.rad*1.1-(lift-barLift[a.type])*.35);
+       if(a.raised){
+         c.save();c.translate(x,y);c.scale(1,.42);
+         circle(0,0,15,'#ffbb473f','#ffd974',1.8);
+         c.restore();
+         c.drawImage(seal('raised'),x-24,y-35)
+       }
+       Sprites.enemy(c,x,y,r.time+a.id*.41,{dir:a.dir,type:a.type,state:a.state,kind:a.kind,progress:a.total?1-a.timer/a.total:0,hit:a.hit>.054,phase:r.phase,sector:r.loadout.area,reduced:S.reduced});c.restore();
        hexDust(a,x,y,t);
-       const z=y-barLift[a.type];
+       const z=y-lift;
        if(a.type!=='boss'&&a.hp<a.max){
          c.fillStyle='#161329';c.fillRect(x-12,z,24,4);c.fillStyle='#ff6652';c.fillRect(x-11,z+1,round(a.hp/a.max*22),2)
        }
@@ -12902,7 +13638,7 @@ const View=(()=>{
    petX=null;camera.reset();atlasAt=-1;resetPanels();nav=null;chain=pulse=null;
    fx.length=0;shake=0;$('notice').textContent='';lastText=''
  }
- return {draw,drawChest,layout,comet,embers,flash,cue,avatar,stone,nimbus,cam,get nav(){return nav},set nav(p){nav=p},clear}
+ return {draw,drawChest,layout,comet,embers,flash,cue,avatar,stone,nimbus,omen,grave,cam,get nav(){return nav},set nav(p){nav=p},clear}
 })();
 
 /* Les mêmes signes gravés se retrouvent dans le grimoire et dans le sac.
@@ -14807,8 +15543,8 @@ const UI=(()=>{
  function pause(r=data.run){
    if(r.tower){tower.pause(r);return}
    if(r.testForge){
-     panel('pause',(r.runeTrial?'Grimoire des effets · ':r.fitting?'Essayage · ':'Forge des braises · ')+clock(r.time),'Essai en pause',p(nameOf(r)+' · '+r.hp+' / '+r.maxHP+' PV')+
-       elements.affinities(r.loadout.area,true)+row(btn('resume','Reprendre',true),btn('smithReturn',r.runeTrial?'Retour aux effets':r.fitting?'Retour aux tenues':'Retour à la forge')),'resume');
+     panel('pause',(r.hunt!==undefined?'Bestiaire · ':r.runeTrial?'Grimoire des effets · ':r.fitting?'Essayage · ':'Forge des braises · ')+clock(r.time),'Essai en pause',p(nameOf(r)+' · '+r.hp+' / '+r.maxHP+' PV')+
+       elements.affinities(r.loadout.area,true)+row(btn('resume','Reprendre',true),btn('smithReturn',r.hunt!==undefined?'Retour au bestiaire':r.runeTrial?'Retour aux effets':r.fitting?'Retour aux tenues':'Retour à la forge')),'resume');
      return
    }
    if(r.practice){
@@ -14824,49 +15560,137 @@ const UI=(()=>{
      elements.affinities(r.loadout.area,true)+row(btn('resume','Reprendre',true),btn('finds','Butin · '+(r.finds?.length||0)),btn('atlas','Carte'),btn('contracts','Contrats · '+Contracts.count(r)+'/3'),btn('help','Guide'),btn('settings','Réglages'))+
      row(btn('home','Sauver et quitter'),r.completed?(Loot.waiting(Loot.guardian(r))?btn('depart','Terminer sans le butin'):''):btn('leave','Abandonner'))+(Profile.available?'':hint('Stockage local indisponible. Exporte ta partie avant de fermer.')),'resume')
  }
- let origin='home',folio=0,scene=null;
+ // Les index des neuf premiers portraits sont aussi les points de retour
+ // des anciens duels. L'ordre des deux planches est indépendant de ces index.
+ let origin='home',folio=9,scene=null,huntHero,bookBack='guide',bookStart=0;
+ const creatures=[9,10,0,1,2,3],guardians=[4,5,6,7,8];
  const entries=[
-   ['crab','Sentinelle d’os','Charge','Elle baisse la tête et fonce en ligne droite. Fais un pas de côté, puis frappe quand elle se retourne.'],
-   ['ray','Vampire ailé','Tir à distance','Il recule quand tu approches. Décale-toi dès que le trait apparaît, puis coince-le contre un mur.'],
-   ['toad','Acolyte du néant','Onde circulaire','Son cercle grandit autour de lui. Traverse la ligne en esquivant vers le centre pour arriver à son contact.'],
+   ['crab','Sentinelle d’os','Charge','Quand elle baisse la tête, fais un pas de côté. Frappe pendant qu’elle se retourne.'],
+   ['ray','Vampire ailé','Tir à distance','Décale-toi dès que le trait apparaît. Pousse le vampire contre un mur pour l’empêcher de reculer.'],
+   ['toad','Acolyte du néant','Onde circulaire','Esquive à travers l’onde en direction de l’acolyte. Frappe dès que tu arrives à son contact.'],
    ['king','Chevalier noir','Double charge','Il se retourne après la première charge. Attends la seconde avant de lancer ton enchaînement.'],
-   ['boss',RPG.sectors[0].boss,'Gardien des faubourgs','Quitte la zone rouge. Quand il se repose, frappe dans son dos pour infliger 40 % de dégâts en plus.'],
-   ['boss',RPG.sectors[1].boss,'Gardien de la nécropole','Ses projectiles se déploient en éventail. Prends de la distance pour te glisser dans un intervalle.'],
-   ['boss',RPG.sectors[2].boss,'Gardien de la cathédrale','Le sceau reste là où tu te trouvais. Sors-en à pied et garde ton esquive pour sa prochaine onde.'],
-   ['boss',RPG.sectors[3].boss,'Gardien des forges','Les chaînes frappent sur les bandes lumineuses. Glisse-toi entre elles. À mi-vie, cinq chaînes tombent à la fois.'],
-   ['boss',RPG.sectors[4].boss,'Gardienne de l’Observatoire','Les six rayons se figent au sol. Place-toi entre eux. À mi-vie, elle en lance huit. Pour éviter l’anneau rouge, reste au centre ou recule au-delà du bord.']
+   ['boss',RPG.sectors[0].boss,'Frappe en arc','Sors de la zone rouge. Frappe dans son dos pendant son repos pour infliger 40 % de dégâts en plus.'],
+   ['boss',RPG.sectors[1].boss,'Salve en éventail','Prends de la distance dès que ses ailes s’ouvrent. Glisse-toi entre les projectiles.'],
+   ['boss',RPG.sectors[2].boss,'Sceau de cendre','Éloigne-toi du sceau qui apparaît sous tes pieds. Garde ton esquive pour la prochaine onde.'],
+   ['boss',RPG.sectors[3].boss,'Chaînes de fer','Glisse-toi entre les bandes lumineuses. À mi-vie, cinq chaînes tombent à la fois.'],
+   ['boss',RPG.sectors[4].boss,'Rayons et anneau','Passe entre les rayons. Pour éviter l’anneau, reste au centre ou recule au-delà du bord.'],
+   ['gargoyle','Gargouille','Piqué de pierre','Sors du cercle violet avant l’impact. Ton troisième coup ou un sort peut interrompre son piqué.'],
+   ['ringer','Sonneur','Glas des morts','Il peut ranimer une sentinelle une fois. Au son de la cloche, interromps-le avec ton troisième coup ou un sort.']
  ];
- function specimen(c,i,x,y,t,z){
-   c.save();c.translate(x,y);c.scale(z,z);c.imageSmoothingEnabled=false;
-   Sprites.enemy(c,0,0,t,{type:entries[i][0],sector:Math.max(0,i-4),dir:1.55,phase:i>=6?2:1,state:'walk'});
+ function specimen(c,i,x,y,t,z,pose={}){
+   c.save();c.translate(Math.round(x),y);c.scale(z,z);c.imageSmoothingEnabled=false;
+   Sprites.enemy(c,0,0,t,{type:entries[i][0],sector:i-4,dir:1.55,phase:i>=6&&i<=8?2:1,state:'walk',...pose});
    c.restore()
  }
- function animateBook(t){
+ // Les deux nouvelles pages rejouent les signes du combat à leur vrai rythme.
+ // Le fond est peint une fois par page, sans toucher à la simulation en cours.
+ function animateBook(now){
    if(mode!=='creatures')return;
    const c=$('portraitMonster').getContext('2d');
-   c.drawImage(scene,0,0);
-   specimen(c,folio,120,98,prefs.reduced?0:t,folio>=4?1:folio===3?1.5:2)
+   const still=prefs.reduced||matchMedia('(prefers-reduced-motion: reduce)').matches;
+   const t=still?0:Math.max(0,now-bookStart);
+   const dive=folio===9,bell=folio===10,boss=guardians.includes(folio);
+   const total=dive?1.22:1.8,elapsed=still?total*.7:(t+.46)%4.8-.85;
+   const after=elapsed-total,wind=elapsed>=0&&after<0&&(dive||bell);
+   const state=wind?'wind':after<0?'walk':after<.32?'attack':after<1.1?'rest':'walk';
+   const kind=dive?'dive':'revive',progress=wind?elapsed/total:state==='attack'?after/.32:0;
+   const tx=224,ty=dive?138:146;
+   let x=dive?126:bell?130:160;
+   if(dive&&after>=0)x+=(tx-x)*Math.max(0,Math.min(1,2.1-after));
+   c.save();c.imageSmoothingEnabled=false;c.drawImage(scene,0,0);c.translate(80,0);
+   const tint=dive?'#ead6ff':bell?'#ffcd74':'#ffe6c0';
+   c.fillStyle=tint;
+   for(let j=0;j<20;j++){
+     c.globalAlpha=.35+.26*Math.sin(t*2+j);
+     c.fillRect(Math.round(j*47%320+4*Math.sin(j+t)),Math.floor((j*79+176-(t*12)%176)%176),1,2)
+   }
+   c.globalAlpha=1;
+   c.fillStyle='#100622a1';c.beginPath();c.ellipse(x,ty,wind&&dive?24:42,8,0,0,Math.PI*2);c.fill();
+   if(wind)View.omen(c,{x,y:ty,tx,ty,dir:0,kind,scale:2.5,timer:total-elapsed,total});
+   if(bell&&!wind&&after<0)View.grave(c,tx,ty);
+   if(after>=0&&(dive||bell)){
+     if(after<.42){
+       c.globalAlpha=1-after/.42;c.strokeStyle=tint;c.lineWidth=2;
+       c.beginPath();c.ellipse(tx,ty,16+after*105,8+after*36,0,0,Math.PI*2);c.stroke()
+     }
+     if(bell){
+       c.globalAlpha=Math.max(0,Math.min(1,after*5,(2-after)*2));
+       specimen(c,0,tx,ty+Math.round(Math.max(0,1-after*4)*12),t,2,{dir:Math.PI})
+     }
+     c.globalAlpha=1
+   }
+   const pose=(dive||bell)?{kind,state,progress,dir:dive&&after>1.1&&after<2.1?Math.PI:.8,reduced:still}:{reduced:still};
+   specimen(c,folio,x,ty,t,boss?1.5:dive?2:bell||folio===3?2.5:3,pose);
+   c.restore()
  }
- function bestiary(index=folio){
-   folio=index;
-   const [type,title,attack,tip]=entries[folio],a=folio>=4?folio-4:data.sector;
-   const pages=entries.map((e,j)=>'<button data-do="foe'+j+'" aria-pressed="'+(j===folio)+'" aria-label="'+e[1]+'"><canvas width="86" height="86" id="minion'+j+'" aria-hidden="true"></canvas></button>').join('');
-   panel('creatures','Bestiaire · '+(folio+1)+' / '+entries.length,title,
-      '<div class="folio"><canvas id="portraitMonster" aria-hidden="true" width="240" height="112"></canvas><div><h3>'+attack+' · '+Voyage.health(type,a)+' PV</h3>'+(folio>=4?elements.affinities(a):'')+p(tip)+'</div></div>'+
-      '<div class="minions">'+pages+'</div>'+row(btn('guide','Retour au grimoire',true),folio>=7&&origin==='home'?btn(folio===8?'observatory':'duel','Duel d’entraînement'):''),'guide',true);
-   for(let j=0;j<entries.length;j++)specimen($('minion'+j).getContext('2d'),j,43,78,.4,j>=4?.84:j===3?1.25:1.7);
+ function bestiary(index=folio,message='',direct=''){
+   if(!Number.isInteger(index)||!entries[index])return;
+   if(direct==='home'){origin='home';bookBack='home'}
+   if(mode==='help'){bookBack='guide';huntHero=data.hero}
+   const switching=mode==='creatures';
+   folio=index;huntHero??=data.hero;
+   const [type,title,attack,tip]=entries[folio],boss=type==='boss',a=boss?folio-4:data.sector;
+   function plate(ids,label,glyph){
+     return '<section class="beasts" aria-label="'+label+'"><h3>'+icon(glyph)+label+'</h3><div style="--count:'+ids.length+'">'+ids.map(j=>{
+       const name=entries[j][1];
+       return '<button data-do="foe'+j+'" aria-pressed="'+(j===folio)+'" aria-label="'+name+'" aria-describedby="medal'+j+'">'+
+         '<canvas width="86" height="86" id="minion'+j+'" aria-hidden="true"></canvas>'+
+         '<i id="medal'+j+'" class="huntMark"></i></button>'
+     }).join('')+'</div></section>'
+   }
+   const picker=RPG.heroes.map((h,i)=>'<option value="'+i+'"'+(i===huntHero?' selected':'')+'>'+h+'</option>').join('');
+   const choose='<label class="huntPick"><canvas id="hunter" width="48" height="48" aria-hidden="true"></canvas>'+
+     '<span id="huntName">'+RPG.heroes[huntHero]+'</span><select id="huntHero" aria-label="Héros de l’entraînement">'+picker+'</select></label>';
+   const trial=origin==='home'?'<div class="huntControls">'+choose+btn('huntStart','Combattre',true)+'</div>':btn('guide','Retour au grimoire');
+   panel('creatures','Bestiaire <span id="huntCount"></span>',title,
+     (origin==='home'?'<button class="huntBook" data-do="guide" title="Retour au grimoire" aria-label="Retour au grimoire">'+icon('book')+'</button>':'')+
+     '<div class="huntArt"><canvas id="portraitMonster" aria-hidden="true" width="480" height="176"></canvas>'+
+       '<span>'+icon('heart')+Voyage.health(type,a)+' PV</span></div>'+
+     '<div class="huntTip"><h3>'+attack+'</h3>'+p(tip)+elements.affinities(a)+'</div>'+
+     '<div class="huntList">'+plate(creatures,'Créatures','skull')+plate(guardians,'Gardiens','crown')+'</div>'+
+     '<div class="huntPlay">'+trial+'<div role="status" id="huntStatus"></div></div>',bookBack,true);
+   const status=$('huntStatus');
+   function medals(){
+     const marks=data.hunts?.[huntHero]||[];
+     $('huntCount').textContent='· Sans dégâts '+marks.filter(v=>v===2).length+' / '+entries.length;
+     entries.forEach(([,name],j)=>{
+       const rank=marks[j]||0,label=['À vaincre','Victoire','Victoire sans dégâts'][rank];
+       const medal=$('medal'+j);
+       medal.textContent=label;medal.dataset.rank=rank;medal.parentNode.title=name+' · '+label
+     })
+   }
+   medals();
+   if(origin==='home'){
+     const select=$('huntHero'),c=$('hunter').getContext('2d'),gear=RPG.snapshot(data);
+     const showHero=()=>{
+       c.clearRect(0,0,48,48);
+       Sprites.hero(c,22,44,.3,{hero:huntHero,gear:gear.gear,blue:data.blue,blade:RPG.stats({...gear,hero:huntHero}).blade,dir:1.55,attack:-1});
+       $('huntName').textContent=RPG.heroes[huntHero];
+       status.textContent='Entraînement · Sans gain ni dépense'
+     };
+     showHero();
+     select.onchange=()=>{huntHero=Number(select.value);showHero();medals()};
+     if(message)status.textContent=message
+   }else status.textContent='Entraînement disponible depuis l’accueil';
+   for(let j=0;j<entries.length;j++){
+     specimen($('minion'+j).getContext('2d'),j,43,76,.4,guardians.includes(j)?.84:j===3?1.25:j>=9?1.45:1.7)
+   }
    const bg=document.createElement('canvas');bg.width=480;bg.height=270;
    if(a===4)bg.getContext('2d').drawImage(observatory(),0,0);
-   else Scenery.draw(bg.getContext('2d'),folio>=4?5:folio+1,'calm',27,2,folio>=6?2:1,a);
-   scene=document.createElement('canvas');scene.width=240;scene.height=112;
-   const c=scene.getContext('2d');c.imageSmoothingEnabled=false;c.drawImage(bg,60,0,360,168,0,0,240,112);
-   c.fillStyle='#16051c57';c.fillRect(0,0,240,112);
-   c.fillStyle='#110d2069';c.beginPath();c.ellipse(120,98,36,6,0,0,Math.PI*2);c.fill();
-   animateBook(0)
+   else Scenery.draw(bg.getContext('2d'),boss?5:folio>=9?folio-6:folio+1,'calm',27,2,1,a);
+   scene=document.createElement('canvas');scene.width=480;scene.height=176;
+   const c=scene.getContext('2d');c.imageSmoothingEnabled=false;c.drawImage(bg,0,0);
+   const shade=c.createRadialGradient(240,96,10,240,96,202);
+   shade.addColorStop(0,folio===9?'#8f5cff55':folio===10?'#ff902933':'#21102a30');
+   shade.addColorStop(.8,'#13061948');shade.addColorStop(1,'#0e051ed9');
+   c.fillStyle=shade;c.fillRect(0,0,480,176);
+   bookStart=performance.now()/1000;animateBook(bookStart);
+   if(switching)$('dialog').querySelector('[aria-pressed=true]')?.focus({preventScroll:true})
  }
  function help(returnTo=origin){
    origin=returnTo;
    panel('help','Grimoire de Vesper','L’Écho spectral',
+     '<button class="minor beastLink" data-do="book">'+icon('skull')+'<span><b>Bestiaire</b><small>'+(returnTo==='home'?'11 adversaires à défier':'Attaques et parades')+'</small></span>'+icon('sword')+'</button>'+
      '<div class="block"><h3>1. Attaque</h3>Maintiens le grand bouton rouge pour frapper ou le bouton turquoise de Lyra pour tirer. Avec la visée assistée, elle cible un ennemi même en reculant. Sans assistance, elle tire dans la direction du déplacement.</div>'+
      '<div class="block"><h3>2. Esquive après une frappe</h3>Touche le bouton violet. Ton double répète ton dernier coup 0,55 s plus tard. Esquive à l’instant où le tracé rouge s’illumine pour un Écho à pleine puissance.</div>'+
      '<div class="block"><h3>3. Invoque ton sort</h3>Le bouton orange déclenche le Brasier. Au rang 4, essaie la Nova funèbre. Contre un gardien, touche deux faces opposées avec ton Écho et ton attaque pour l’étourdir.</div>'+
@@ -14877,12 +15701,12 @@ const UI=(()=>{
      '<div class="block"><h3>8. Suis les lueurs</h3>La couleur et les losanges indiquent la rareté des pièces. Entre dans le rayon de ton Aimant d’âme pour les attirer. Entre deux lieux, ouvre la carte et touche une pièce pour la rejoindre. Le bilan ne conserve que le butin ramassé.</div>'+
      '<div class="block"><h3>9. Remplis les contrats</h3>Touche le parchemin en haut de l’écran ou ouvre Contrats depuis le menu Pause. Entre les combats, tu peux rejoindre un coffre ou un corbeau doré. Termine les trois contrats en une expédition pour débloquer Corvin. Il volera à tes côtés dès le prochain départ.</div>'+
      hint('Clavier · ZQSD, WASD ou flèches pour marcher. J pour frapper, Espace pour esquiver, K pour le sort, B pour le butin, C pour les contrats, M pour la carte, G pour le guidage, P pour le pouvoir, R pour la voie, Échap pour la pause.')+
-     row(btn('book','Bestiaire'),btn('odds','Rareté du butin'),...(returnTo==='home'?[btn('compareDemo','Comparer deux pièces')]:[]),btn('back','Compris',true)),returnTo)
+     row(btn('odds','Rareté du butin'),...(returnTo==='home'?[btn('compareDemo','Comparer deux pièces')]:[]),btn('back','Compris',true)),returnTo)
  }
  function settings(returnTo){
    const check=(k,s)=>'<label class="setting">'+s+'<input type="checkbox" data-pref="'+k+'" '+(prefs[k]?'checked':'')+'></label>';
    const range=(k,s)=>'<label class="setting">'+s+'<input type="range" min="0" max="1" step=".05" data-pref="'+k+'" value="'+prefs[k]+'"></label>';
-   panel('settings','Yunz  ·  0.13.0','Réglages',check('muted','Couper le son')+range('music','Musique')+range('effects','Effets sonores')+range('ambient','Ambiance')+check('aim','Visée assistée')+check('left','Commandes gaucher')+check('reduced','Réduire les mouvements')+check('large','Texte agrandi')+check('low','Limiter à 30 images/s')+('vibrate' in navigator?check('vibe','Vibrations'):'')+
+   panel('settings','Yunz  ·  0.14.0','Réglages',check('muted','Couper le son')+range('music','Musique')+range('effects','Effets sonores')+range('ambient','Ambiance')+check('aim','Visée assistée')+check('left','Commandes gaucher')+check('reduced','Réduire les mouvements')+check('large','Texte agrandi')+check('low','Limiter à 30 images/s')+('vibrate' in navigator?check('vibe','Vibrations'):'')+
    hint(Profile.available?'Sauvegarde automatique dans ce navigateur.':'Stockage indisponible ou autre onglet actif. Exporte ta sauvegarde.')+
    row(btn('export','Exporter'),btn('import','Importer'))+row(btn('back','Terminé',true)),returnTo)
  }
@@ -14890,7 +15714,7 @@ const UI=(()=>{
  function confirmImport(){prev=back;panel('confirm','Sauvegarde','Restaurer la partie ?',p('Le fichier remplacera ta progression actuelle sur cet appareil.')+row(btn('accept','Restaurer',true),btn('cancel','Annuler')),'cancel')}
  const tower=TowerUI({panel,icon,clock,btn,row,p,hint,drawHeroes});
  const forge=ForgeUI({$,data,panel,icon,art,tone,btn,row,p,hint,clock,mode:()=>mode});
- return {runes,elements,forge,tower,...armory,animateDuel,get duelArea(){return duelArea},contracts,animateContracts,lyra,animateLyra,depart,showDrop,bulk,odds,home,port,heroes,duel,duelResult,clock,magnet,recycle,map,atlas,spells,icon,help,bestiary,animateBook,settings,toast,hide,reward,result,pause,leave,sound,confirmImport,get mode(){return mode},get back(){return back},get prev(){return prev}}
+ return {runes,elements,forge,tower,...armory,animateDuel,get duelArea(){return duelArea},contracts,animateContracts,lyra,animateLyra,depart,showDrop,bulk,odds,home,port,heroes,duel,duelResult,clock,magnet,recycle,map,atlas,spells,icon,help,bestiary,get folio(){return folio},get huntName(){return entries[folio][1]},get huntHero(){return huntHero??data.hero},animateBook,settings,toast,hide,reward,result,pause,leave,sound,confirmImport,get mode(){return mode},get back(){return back},get prev(){return prev}}
 })();
 
 /* Adaptateurs du navigateur. Les entrées sont lues une fois par pas du jeu. */
@@ -14950,8 +15774,8 @@ const UI=(()=>{
    $('swing').setAttribute('aria-label',mage?'Tirer une étoile':'Frapper');
    $('minimap').hidden=duel||!!ascent;$('wallet').hidden=duel;$('duelClock').hidden=!duel||!!test;$('leaveTest').hidden=!test;
    if(test){
-     $('leaveTest').textContent=test.runeTrial?'Effets':test.fitting?'Tenues':'Forge';
-     $('leaveTest').setAttribute('aria-label',test.runeTrial?'Retour aux effets':test.fitting?'Retour aux tenues':'Retour à la forge')
+     $('leaveTest').textContent=test.hunt!==undefined?'Bestiaire':test.runeTrial?'Effets':test.fitting?'Tenues':'Forge';
+     $('leaveTest').setAttribute('aria-label',test.hunt!==undefined?'Retour au bestiaire':test.runeTrial?'Retour aux effets':test.fitting?'Retour aux tenues':'Retour à la forge')
    }
    ending=false;bannerUntil=0;$('lootBanner').hidden=true;
    $('satchel').style.removeProperty('--tone');
@@ -14960,7 +15784,8 @@ const UI=(()=>{
    $('cast').querySelector('i').innerHTML=UI.icon(run.loadout.skill==='nova'?'nova':'fire');
    $('cast').setAttribute('aria-label',run.loadout.skill==='nova'?'Nova funèbre':'Brasier');
    if(!run.age){
-     if(run.runeTrial)View.flash('Essai mythique',1);
+     if(run.hunt!==undefined)View.flash('Défi du bestiaire',.9);
+     else if(run.runeTrial)View.flash('Essai mythique',1);
      else if(ascent)View.flash(Voyage.name(run),1.25);
      else if(run.room===1)View.flash(RPG.sectors[run.loadout.area].name)
    }
@@ -14984,6 +15809,11 @@ const UI=(()=>{
    }
    if(run.practice){
      stop();Sound.scene(run.stage==='won'?'win':'lose');if(run.fitting)return endTrial(run.stage==='won'?'Victoire · Duel terminé':'Défaite · Réessaie avec une autre tenue');
+     if(run.hunt!==undefined){
+       if(run.stage!=='won')return endTrial('Défaite · Réessaie');
+       Profile.medal(run);
+       return endTrial((run.untouched?'Or · Sans dégâts':'Argent · Victoire')+' · '+run.time.toFixed(1).replace('.',',')+' s')
+     }
      if(run.runeTrial)return endTrial(run.stage==='won'?'Victoire · Trois vagues vaincues':'Défaite · Essaie une autre combinaison');
      if(run.testForge)UI.forge.verdict(run);else UI.duelResult(run);return
    }
@@ -15007,10 +15837,11 @@ const UI=(()=>{
    View.flash(id==='storm'?'Autel du sang · Défi':id==='calm'?'Voie du soin':Voyage.powers[id][0],1.2)
  }
  function endTrial(message){
-   const {fitting,runeTrial}=run;
+   const {fitting,runeTrial,hunt}=run;
    stop();run=forgeOriginRun;forgeOriginRun=null;
    UI.home();View.layout();
-   if(runeTrial)UI.runes.restore(message);else if(fitting)UI.showFit(message);else UI.forge.restore()
+   if(hunt!==undefined)UI.bestiary(hunt,message,'home');
+   else if(runeTrial)UI.runes.restore(message);else if(fitting)UI.showFit(message);else UI.forge.restore()
  }
  function command(key){
    if(key==='back'){if(UI.back)command(UI.back);return}
@@ -15031,6 +15862,12 @@ const UI=(()=>{
      const id=Number(key.slice(4));
      if(data.stash.some(o=>o.id===id))UI.forge.open(id);
      return
+   }
+   if(key==='huntStart'&&UI.mode==='creatures'&&$('huntHero')){
+     const test=Voyage.hunt(UI.huntHero,UI.folio,RPG.snapshot(data),data.rank);
+     if(!test)return;
+     forgeOriginRun=run;
+     play(null,3,null,test);return
    }
    if(key==='smithTry'||key==='fitTry'||key==='runeTry'&&UI.mode==='runes'){
      const test=key==='runeTry'?UI.runes.trial():key==='fitTry'?UI.gearTrial():UI.forge.trial();
@@ -15086,7 +15923,7 @@ const UI=(()=>{
      }
      return
    }
-   if(/^foe[0-8]$/.test(key)){UI.bestiary(+key[3]);return}
+   if(/^foe([0-9]|10)$/.test(key)){UI.bestiary(+key.slice(3));return}
    if(/^attune[0-2]$/.test(key)&&UI.mode==='magnet'){
      const now=performance.now();
      if(now-lastAttune>450&&Shards.upgrade(data,+key.at(-1))){
@@ -15332,11 +16169,16 @@ const UI=(()=>{
    }
    tap=dash=wave=false;return a
  }
- const sfx={crit:'crit',starfall:'starfall',orbit:'orbit',guard:'guard',block:'block',furnace:'furnace',drop:'drop',pickup:'pickup',magnet:'magnet',nova:'nova',hurt:'hurt',wave:'wave',impact:'hit',dash:'dash',perfect:'perfect',echo:'echo',death:'kill',zap:'zap',clear:'loot',heal:'heal',stun:'perfect',phase:'crack',slam:'crack'};
+ const sfx={crit:'crit',starfall:'starfall',orbit:'orbit',guard:'guard',block:'block',furnace:'furnace',drop:'drop',pickup:'pickup',magnet:'magnet',nova:'nova',hurt:'hurt',wave:'wave',impact:'hit',dash:'dash',perfect:'perfect',echo:'echo',zap:'zap',clear:'loot',heal:'heal',stun:'perfect',phase:'crack',slam:'crack'};
  function event(tag,x,y,n,b){
-   View.cue(tag,x,y,n,tag==='phase'?run.loadout.area:b,run);
+   View.cue(tag==='banish'?'death':tag,x,y,n,tag==='phase'?run.loadout.area:b,run);
    if(tag==='star'||tag==='starEcho')Sound.sfx(tag,n);
-   else if(tag==='swing')Sound.sfx('swing'+n);else if(tag==='wind')Sound.sfx(n==='starfall'||n==='orbit'?'astralWind':n);
+   else if(tag==='death'||tag==='banish')Sound.sfx('kill',b);
+   else if(tag==='dive'||tag==='toll'||tag==='interrupt')Sound.sfx(tag,n);
+   else if(tag==='revive')Sound.sfx(tag,b);
+   else if(tag==='wind'&&['dive','toll','revive'].includes(n))Sound.sfx(n+'Wind',b);
+   else if(tag==='swing')Sound.sfx('swing'+n);
+   else if(tag==='wind')Sound.sfx(n==='starfall'||n==='orbit'?'astralWind':n);
    else if(tag==='affix'&&['block','shield','dodge'].includes(n))Sound.sfx(n==='dodge'?'perfect':'block');
    else if(sfx[tag])Sound.sfx(sfx[tag]);
    if(tag==='gearDrop')saveFind=true;
@@ -15442,21 +16284,27 @@ const UI=(()=>{
        $('contractsHud').classList.toggle('allDone',n===3)
      }
    }
-   if(r.runeTrial){
+   if(r.hunt!==undefined||r.runeTrial){
      $('progress').hidden=true;$('boss').hidden=false;
      const last=r.wave===r.queue.length;
-     setText('bossName',last?RPG.sectors[0].boss:'Essai · Vague '+Math.max(1,r.wave)+' / '+r.queue.length);
+     setText('bossName',r.hunt!==undefined?UI.huntName:last?RPG.sectors[0].boss:'Essai · Vague '+Math.max(1,r.wave)+' / '+r.queue.length);
      const hp=r.enemies.reduce((n,e)=>n+Math.max(0,e.hp),0);
-     $('boss').querySelector('.bar div').style.width=(r.waveHP?hp/r.waveHP*100:100)+'%'
+     $('boss').querySelector('.bar div').style.width=(r.waveHP?Math.min(1,hp/r.waveHP)*100:100)+'%'
    }else if(r.room===5)$('boss').querySelector('.bar div').style.width=(r.enemies.length?r.enemies[0].hp/r.enemies[0].max*100:r.wave?0:100)+'%';
    updateSkill('roll',r.cd,r.travel?.56:r.stats.dash);updateSkill('cast',r.wd,Voyage.cooldown(r));
    travelHud(r);
    let tip='';
    if(r.travel||r.completed){setText('tip','');return}
    const guard=r.loadout.hero===1,chains=r.enemies[0];
-   if(chains?.kind==='starfall'&&chains.state==='wind')tip='Glisse-toi entre les rayons !';
+   const warning=r.enemies.find(e=>e.state==='wind'&&e.kind==='dive')||
+     r.enemies.find(e=>e.state==='wind'&&(e.kind==='revive'||e.kind==='toll'));
+   if(warning?.kind==='dive')tip='Quitte le cercle violet !';
+   else if(warning?.kind==='revive')tip='Interromps le Sonneur avec ton sort !';
+   else if(warning?.kind==='toll')tip='Esquive à travers l’onde !';
+   else if(chains?.kind==='starfall'&&chains.state==='wind')tip='Glisse-toi entre les rayons !';
    else if(chains?.kind==='orbit'&&chains.state==='wind')tip='Évite l’anneau rouge !';
    else if(chains?.kind==='chains'&&chains.state==='wind')tip='Place-toi entre les chaînes !';
+   else if(r.hunt!==undefined&&r.time>5&&!r.sigil.length)tip=r.untouched?'Or · Aucune perte de PV':'Argent · Remporte le combat';
    else if(r.guard>0)tip='Écho protecteur · Garde active';
    else if(r.sigil.length)tip='Sors du sceau rouge !';
    else if(r.magnetTime>0)tip='Aimant ×2  ·  '+Shards.radius(r)/10+' m';
@@ -15539,6 +16387,8 @@ const UI=(()=>{
    data.tower=null;Profile.save();UI.toast('Ascension invalide. Tes gains et tes records sont conservés.')
  }
  UI.sound();UI.home();View.layout();
+ if(location.hash==='#bestiaire'||location.hash==='#gargouille')UI.bestiary(9,'','home');
+ if(location.hash==='#sonneur')UI.bestiary(10,'','home');
  if(location.hash==='#effets')UI.runes.open();
  if(location.hash==='#elements')UI.elements.open('port',null,true);
  if(location.hash==='#forge')UI.forge.open();

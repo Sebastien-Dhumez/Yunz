@@ -308,12 +308,16 @@ const View=(()=>{
    shield:['#65eafa','####### #.....# #.....# #.....# .#...#. ..#.#.. ...#...'],
    energy:['#d4a7ff','...###. ..###.. .###... ####### ...###. ..###.. ..#....'],
    thorns:['#cfe592','...#... ...#... #..#..# .#.#.#. .#####. ..###.. ...#...'],
-   mend:['#9ce971','..###.. ..###.. ####### ####### ####### ..###.. ..###..']
+   mend:['#9ce971','..###.. ..###.. ####### ####### ####### ..###.. ..###..'],
+   raised:['#ffce69','.#####. ####### #..#..# #..#..# .##.##. ..###.. .#.#.#.']
  };
  glyphs.hinder=glyphs.chill;
  const hexes=['stun','root','silence','blind','fear','charm','chill','burn','poison','bleed','vulnerable','weakness','hemorrhage'];
  const buffs=['stealth','unstoppable','invuln','hinder'];
- const seals=new Map(),barLift={crab:31,king:47,toad:38,ray:35,boss:69};
+ const seals=new Map(),barLift={crab:31,king:47,toad:38,ray:35,gargoyle:43,ringer:43,boss:69};
+ function enemyLift(e){
+   return barLift[e.type]+(e.type==='gargoyle'?Sprites.rise(e.state,e.total?1-e.timer/e.total:0,S.reduced):0)
+ }
  function seal(key){
    if(seals.has(key))return seals.get(key);
    const cv=document.createElement('canvas'),[col,shape]=glyphs[key];
@@ -387,7 +391,7 @@ const View=(()=>{
      const e=r?.enemies.find(e=>e.x===x&&e.y===y);
      // Sur le premier impact, les altérations arrivent juste après les dégâts.
      return e&&e.hp>0&&(e.hexes||hexes.some(k=>r.stats[k]))?
-       barLift[e.type]+(e.mark>0?32:21):fallback
+       enemyLift(e)+(e.mark>0?32:21):fallback
    }
    // Plusieurs blessures peuvent arriver à échéance sur le même adversaire.
    // Additionner leurs valeurs avant de dessiner, de même pour les soins.
@@ -443,10 +447,18 @@ const View=(()=>{
      if(!S.reduced){aoe(.24);burst(x,y,b==='echo'?'#d9b4ff':'#76fff5',v===3?10:4)}
    }else if(k==='impact'&&v===3&&!r?.stars)shake=.09;
    else if(k==='death')burst(x,y,'#ffe276',22);
+   else if(k==='banish'&&!S.reduced)burst(x,y-8,'#93f6cd',S.low?4:10);
    else if(k==='perfect'){burst(x,y,'#73ffe9');pop('Parfait !','#73fff3')}
    else if(k==='guard')burst(x,y,'#6dfff2',6);
    else if(k==='block'){aoe(.32);burst(x,y,'#a9fffa',14);pop('Bloqué !','#a5fff2',51)}
    else if(k==='furnace')shake=.16;
+   else if(k==='dive')aoe(.32);
+   else if(k==='toll')aoe(.25);
+   else if(k==='revive'){aoe(.56);pop('Ranimé','#ffdf87',42,12)}
+   else if(k==='interrupt'){
+     pop('Interrompu','#99ffec',max(67,aboveTarget(45)+18),12);
+     if(!S.reduced)burst(x,y-15,'#99ffec',S.low?4:9)
+   }
    else if(k==='starfall'||k==='orbit'){shake=.11;burst(x,y-20,'#ffe7a7',14)}
    else if(k==='wave'||k==='sweep'||k==='nova')aoe(.37);
    else if(k==='slam'){aoe(.31);shake=.18}
@@ -753,6 +765,166 @@ const View=(()=>{
    }
    c.restore()
  }
+ // Les mêmes empreintes au sol servent au bestiaire et au combat.
+ // L’ombre marque la zone de chute. Les os pâles distinguent une dépouille
+ // réanimable du butin, même en mode économie.
+ const prints={};
+ function imprint(p,key){
+   if(!prints[key]){
+     const bat=key==='bat',cv=document.createElement('canvas');
+     const shape=bat?[
+       '...000...............000...',
+       '..00.000..0.....0..000.00..',
+       '.00...000000...000000...00.',
+       '00..0000000000000000000..00',
+       '0.00000000000000000000000.0',
+       '000000000012000210000000000',
+       '000000000002202200000000000',
+       '00...00000000000000000...00',
+       '0.....000000000000000.....0',
+       '......00..0000000..00......',
+       '......0....00000....0......',
+       '............000............',
+       '.............0.............'
+     ]:[
+       '.......0000000.......',
+       '..00..022222210..00..',
+       '.0210022222221100210.',
+       '.0221022222221101210.',
+       '..00102000200010000..',
+       '....0020302030100....',
+       '.....01001110010.....',
+       '....0001102010000....',
+       '..00210021212012000..',
+       '.0211000000000001210.',
+       '.0210...........0210.',
+       '..00.............00..'
+     ];
+     const palette=bat?['#1b0d2f','#e573ff','#fff3ca']:key==='lit'?
+       ['#38172c','#e48e38','#fff4ba','#ff9936']:['#1d1429','#76687d','#c8b7b2','#1d1429'];
+     cv.width=shape[0].length;cv.height=shape.length;
+     const q=cv.getContext('2d');
+     shape.forEach((s,j)=>{for(let i=0;i<s.length;i++)if(s[i]!=='.'){
+       q.fillStyle=palette[s[i]];q.fillRect(i,j,1,1)
+     }});
+     prints[key]=cv
+   }
+   const cv=prints[key];
+   p.drawImage(cv,-(cv.width>>1),-(cv.height>>1))
+ }
+ function grave(p,x,y){
+   p.save();p.translate(round(x),round(y));
+   shadow(0,3,14,p);imprint(p,'bones');p.restore()
+ }
+ function omen(p,e){
+   const u=clip(1-e.timer/e.total,0,1),urgent=e.timer<.2,still=S.reduced||S.low;
+   const arc=(r,ink,line=1,a=0,b=TAU,fill='')=>{
+     p.beginPath();p.arc(0,0,r,a,b);
+     if(fill){p.fillStyle=fill;p.fill()}
+     p.lineWidth=line;p.strokeStyle=ink;p.stroke()
+   };
+   p.save();
+   if(e.kind==='dive'){
+     // Ne jamais corriger le rayon pour la perspective, ni recentrer la
+     // frappe sur le joueur s'il quitte la marque.
+     p.translate(e.tx,e.ty);
+     const d=Voyage.DIVE;
+     arc(d,'#230d2a',4,0,TAU,urgent?'#f62954ab':'#92197985');
+     arc(d,urgent?'#fff4c4':'#ff7398',2);
+     arc(d-3,'#451539',3);
+     arc(d-3,'#ffec9c',3,-PI/2,-PI/2+TAU*u);
+     imprint(p,'bat');
+     // Quatre serres convergent vers le centre jusqu'au piqué.
+     p.fillStyle=urgent?'#fff7b2':'#ffade7';
+     for(let j=0;j<4;j++){
+       p.rotate(PI/2);
+       const h=d-7-(still?2:round(u*4));
+       p.beginPath();p.moveTo(-5,h);p.lineTo(0,h-7);p.lineTo(5,h);p.lineTo(0,h-2);p.closePath();
+       p.lineWidth=2;p.strokeStyle='#311031';p.stroke();p.fill()
+     }
+   }else if(e.kind==='revive'){
+     // Une chaîne dorée, sans remplissage rouge, relie la cloche à sa cible.
+     const scale=e.scale||1,raised=u>=.25;
+     const sx=e.x+(cos(e.dir)<-.51?-1:1)*(raised?19:15)*scale,sy=e.y-(raised?26:19)*scale;
+     const dx=e.tx-sx,dy=e.ty-sy;
+     p.beginPath();p.moveTo(sx,sy);p.lineTo(e.tx,e.ty);
+     p.lineWidth=4;p.strokeStyle='#461636cc';p.stroke();
+     p.setLineDash([6,3]);p.lineDashOffset=still?0:-u*54;
+     p.lineWidth=2;p.strokeStyle='#ffbb48';p.stroke();p.setLineDash([]);
+     p.fillStyle='#fffbca';
+     if(!still)for(let i=0;i<3;i++){
+       const t=(u*2+i/3)%1;
+       p.fillRect(round(sx+t*dx)-1,round(sy+t*dy)-1,3,3)
+     }
+     p.translate(round(e.tx),round(e.ty));
+     arc(22,'#35142c',3,0,TAU,'#442034bd');
+     arc(22,'#df8434',1.5);
+     arc(22,'#fff1a7',3,-PI/2,-PI/2+TAU*u);
+     arc(17,'#ffb945',1);
+     p.save();p.fillStyle='#ffdc7f';
+     for(let i=0;i<8;i++){p.rotate(PI/4);p.fillRect(-1,15,2,5)}
+     p.restore();imprint(p,'lit');
+     if(!still)for(let i=0;i<5;i++){
+       const h=(i*.6+u*2)%1;
+       p.fillStyle=h<.6?'#ffbf43':'#fff8c9';
+       p.fillRect(i*6-12,-9-round(16*h),1,3)
+     }
+   }else if(e.kind==='toll'){
+     // Les arcs latéraux annoncent le départ d'une onde, pas un disque plein.
+     p.translate(e.x,e.y);
+     arc(22,'#48122e',4);arc(22,'#ff5b56',2);
+     arc(22,'#ffe9a0',3,-PI/2,-PI/2+TAU*u);
+     for(const side of [0,PI])for(let i=0;i<3;i++){
+       const r=26+5*i+(still?0:u*4);
+       arc(r,'#451330',3,side-.46,side+.46);
+       arc(r,urgent||u*3>i?'#ffeb89':'#f05750',2,side-.46,side+.46)
+     }
+   }
+   p.restore()
+ }
+ // Les traces du choc restent sous les acteurs. La reprise d'une partie
+ // ne nécessite pas ces particules, seules les marques d'armement persistent.
+ function afterglow(f){
+   const u=f.t/f.dur;
+   c.save();c.translate(f.x,f.y);c.globalAlpha=1-u;
+   if(f.kind==='dive'){
+     if(!S.reduced&&f.b&&u<.55){
+       const dx=f.b.x-f.x,dy=f.b.y-f.y-32;
+       for(const side of [-1,1]){
+         c.beginPath();c.moveTo(side*8,-7);c.lineTo(dx*(1-u*1.8)+side*16,dy*(1-u*1.8));
+         c.lineTo(side*19,-15);c.fillStyle='#bd75ff83';c.fill();
+         c.lineWidth=1;c.strokeStyle='#edbcff';c.stroke()
+       }
+     }
+     const d=Voyage.DIVE;
+     for(let i=0;i<8;i++){
+       c.rotate(PI/4);
+       const r=d*(i%2?.83:1);
+       c.beginPath();c.moveTo(6,0);c.lineTo(r*.51,3);c.lineTo(r*.59,-2);c.lineTo(r,1);
+       c.lineWidth=4;c.strokeStyle='#24152f';c.stroke();c.lineWidth=1.5;c.strokeStyle='#edb1ff';c.stroke();
+       if(!S.low&&!S.reduced){
+         const x=round(r*(.64+.6*u)),y=round(-sin(u*PI)*7);
+         c.fillStyle='#382752';c.fillRect(x-2,y-2,5,5);
+         c.fillStyle='#aba0ce';c.fillRect(x-2,y-2,4,3);
+         c.fillStyle='#fff0c1';c.fillRect(x-2,y-2,2,1)
+       }
+     }
+   }else if(f.kind==='revive'){
+     c.scale(1,.48);
+     circle(0,0,20,'#ffc45c65','#fffca4',2);
+     c.fillStyle='#fffbc3';
+     for(let i=-2;i<=2;i++){
+       const rise=S.reduced?0:u*(i%2?54:90);
+       c.fillRect(i*8,-5-rise,2,-(i%2?37:16))
+     }
+   }else{
+     for(const side of [0,PI]){
+       const radius=S.reduced?28:23+u*19;
+       circle(0,0,radius,'','#fff29a',3,side-.46,side+.46)
+     }
+   }
+   c.restore()
+ }
  function danger(e){
    let k=e.kind,now=e.timer<.18,x=e.x,y=e.y,p=1-(e.timer/e.total);
    c.save();c.translate(x,y);c.rotate(e.dir);c.beginPath();
@@ -1011,7 +1183,8 @@ const View=(()=>{
      const u=e.x-cam.x,v=e.y-16-cam.y;
      if(u>4&&u<cam.w-4&&v>12&&v<cam.h-4)continue;
      const a=Math.atan2(v-y,u-x),len=min(93,cam.w*.35);
-     pointer(x+cos(a)*len,y+sin(a)*len,a,'#ff8274',7);
+     const tone=e.state==='wind'&&(e.kind==='revive'?'#ffcb64':e.kind==='dive'?'#eea1ff':null);
+     pointer(x+cos(a)*len,y+sin(a)*len,a,tone||'#ff8274',tone?9:7);
    }
    if(!r.travel)return;
    const d=Voyage.dist(r,nav||World.goal(r)),rad=clip(d*.7,56,68)+(S.reduced?0:3*sin(t*4));
@@ -1054,6 +1227,11 @@ const View=(()=>{
      $('battle').classList.toggle('dimL',!r.stars&&v>h*.7&&u<min(h*.38,249));
      $('battle').classList.toggle('dimR',!r.stars&&v>h*.64&&u>w-min(h*.45,290))
    }
+   const visible=(x,y,d)=>x>cam.x-d&&x<cam.x+cam.w+d&&y>cam.y-d&&y<cam.y+cam.h+d;
+   for(const f of fx)if((f.kind==='dive'||f.kind==='toll'||f.kind==='revive')&&visible(f.x,f.y,160))afterglow(f);
+   if(r.grave&&visible(r.grave.x,r.grave.y,16)&&!r.enemies.some(e=>e.kind==='revive'&&e.state==='wind')){
+     grave(c,r.grave.x,r.grave.y)
+   }
    magnet(r,t,dt);
    crystals(r);
    groundGear(r);
@@ -1067,7 +1245,11 @@ const View=(()=>{
    for(let e of r.enemies){
      if(e.kind==='chains'&&(e.state==='wind'||e.state==='attack'))furnace(e);
      else if((e.kind==='orbit'||e.kind==='starfall')&&(e.state==='wind'||e.state==='attack'))constellation(e,t);
-     else if(e.state==='wind')danger(e)
+     else if(e.state==='wind'){
+       if(e.kind==='dive'){if(visible(e.tx,e.ty,Voyage.DIVE+4))omen(c,e)}
+       else if(e.kind==='revive'||e.kind==='toll'){if(visible(e.x,e.y,44)||e.kind==='revive'&&visible(e.tx,e.ty,24))omen(c,e)}
+       else danger(e)
+     }
    }
    for(let m of r.rings)if(m.rad>0){
      let a=m.gap===null?0:m.gap+.6,b=m.gap===null?TAU:m.gap+TAU-.6;
@@ -1111,10 +1293,19 @@ const View=(()=>{
          c.fillStyle='#ffdf62';c.fillRect(x-3,marker-42,7,2);c.fillRect(x-1,marker-40,3,2)
        }
      }else{
-       c.save();c.globalAlpha=1-a.born*2.8;shadow(x,y,a.rad*1.1);
-       Sprites.enemy(c,x,y,r.time+a.id*.41,{dir:a.dir,type:a.type,state:a.state,kind:a.kind,progress:a.total?1-a.timer/a.total:0,hit:a.hit>.054,phase:r.phase,sector:r.loadout.area});c.restore();
+       if(!visible(x,y,115))continue;
+       const lift=enemyLift(a);
+       c.save();c.globalAlpha=1-a.born*2.8;
+       shadow(x,y,a.rad*1.1-(lift-barLift[a.type])*.35);
+       if(a.raised){
+         c.save();c.translate(x,y);c.scale(1,.42);
+         circle(0,0,15,'#ffbb473f','#ffd974',1.8);
+         c.restore();
+         c.drawImage(seal('raised'),x-24,y-35)
+       }
+       Sprites.enemy(c,x,y,r.time+a.id*.41,{dir:a.dir,type:a.type,state:a.state,kind:a.kind,progress:a.total?1-a.timer/a.total:0,hit:a.hit>.054,phase:r.phase,sector:r.loadout.area,reduced:S.reduced});c.restore();
        hexDust(a,x,y,t);
-       const z=y-barLift[a.type];
+       const z=y-lift;
        if(a.type!=='boss'&&a.hp<a.max){
          c.fillStyle='#161329';c.fillRect(x-12,z,24,4);c.fillStyle='#ff6652';c.fillRect(x-11,z+1,round(a.hp/a.max*22),2)
        }
@@ -1202,5 +1393,5 @@ const View=(()=>{
    petX=null;camera.reset();atlasAt=-1;resetPanels();nav=null;chain=pulse=null;
    fx.length=0;shake=0;$('notice').textContent='';lastText=''
  }
- return {draw,drawChest,layout,comet,embers,flash,cue,avatar,stone,nimbus,cam,get nav(){return nav},set nav(p){nav=p},clear}
+ return {draw,drawChest,layout,comet,embers,flash,cue,avatar,stone,nimbus,omen,grave,cam,get nav(){return nav},set nav(p){nav=p},clear}
 })();

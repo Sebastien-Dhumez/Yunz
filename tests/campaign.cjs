@@ -489,7 +489,7 @@ assert.equal(restored.P.data.sector,3);
   const user=account(legacyV41),d=user.P.data,manual=account();
   assert.ok(V.valid(d.run));
   const migratedRun={...legacyV41.data.run,loadout:kit7(legacyV41.data.run.loadout),contracts:{mastery:0,ravens:0}};
-  assert.deepEqual(d,{...legacyV41.data,worn:worn7(legacyV41.data.worn),tower:null,nimbus:false,records:[0,1,2].map(()=>({floor:0,score:0})),hero:0,stars:[1,1,1,0,0],stash:[],companion:'locked',run:migratedRun});
+  assert.deepEqual(d,{...legacyV41.data,worn:worn7(legacyV41.data.worn),tower:null,nimbus:false,hunts:Array.from({length:3},()=>Array(11).fill(0)),records:[0,1,2].map(()=>({floor:0,score:0})),hero:0,stars:[1,1,1,0,0],stash:[],companion:'locked',run:migratedRun});
   assert.ok(manual.P.importJSON(JSON.stringify(legacyV41),V.valid));
   assert.deepEqual(manual.P.data,d);
   assert.ok(G.unlocked(d,3));
@@ -512,7 +512,7 @@ assert.equal(restored.P.data.sector,3);
 // en cours. Les premières trouvailles proviennent des prochains adversaires.
 {
   const user=account(legacyV50),manual=account();
-  const expected={...legacyV50.data,worn:worn7(legacyV50.data.worn),tower:null,nimbus:false,records:[0,1,2].map(()=>({floor:0,score:0})),stars:[...legacyV50.data.stars,0],stash:[],companion:'locked',run:{...legacyV50.data.run,loadout:kit7(legacyV50.data.run.loadout),contracts:{mastery:0,ravens:0}}};
+  const expected={...legacyV50.data,worn:worn7(legacyV50.data.worn),tower:null,nimbus:false,hunts:Array.from({length:3},()=>Array(11).fill(0)),records:[0,1,2].map(()=>({floor:0,score:0})),stars:[...legacyV50.data.stars,0],stash:[],companion:'locked',run:{...legacyV50.data.run,loadout:kit7(legacyV50.data.run.loadout),contracts:{mastery:0,ravens:0}}};
   assert.ok(V.valid(user.P.data.run));
   assert.deepEqual(user.P.data,expected);
   assert.ok(manual.P.importJSON(JSON.stringify(legacyV50),V.valid));
