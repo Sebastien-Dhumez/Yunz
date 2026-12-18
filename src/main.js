@@ -34,7 +34,7 @@
  function rememberCards(){
    if(run.room===3&&run.cards.length)data.lastTrio=run.cards.slice()
  }
- function music(){Sound.scene(run.completed?'quiet':run.tower?'tower':run.room===5&&!run.travel?(run.phase===2?'rage':'boss'):run.loadout.area===4?'observatory':run.loadout.area===3?'forge':'sea')}
+ function music(){Sound.scene(run.completed?'quiet':run.belfry?'belfry':run.tower?'tower':run.room===5&&!run.travel?(run.phase===2?'rage':'boss'):run.loadout.area===4?'observatory':run.loadout.area===3?'forge':'sea')}
  function play(trialHero=null,trialArea=3,ascent=null,test=null){
    stop();UI.hide();
    // Le duel ne devient jamais data.run. Les sauvegardes périodiques et la
@@ -49,14 +49,15 @@
    $('towerHud').hidden=!ascent||run.room===5;
    lastBonus=-1;
    $('battle').classList.toggle('practice',duel);
+   $('battle').classList.toggle('onClock',!!run.belfry);
    const mage=run.loadout.hero===2;
    $('battle').classList.toggle('mage',mage);
    $('swing').querySelector('i').innerHTML=UI.icon(mage?'astral':'sword');
    $('swing').setAttribute('aria-label',mage?'Tirer une étoile':'Frapper');
    $('minimap').hidden=duel||!!ascent;$('wallet').hidden=duel;$('duelClock').hidden=!duel||!!test;$('leaveTest').hidden=!test;
    if(test){
-     $('leaveTest').textContent=test.hunt!==undefined?'Bestiaire':test.runeTrial?'Effets':test.fitting?'Tenues':'Forge';
-     $('leaveTest').setAttribute('aria-label',test.hunt!==undefined?'Retour au bestiaire':test.runeTrial?'Retour aux effets':test.fitting?'Retour aux tenues':'Retour à la forge')
+     $('leaveTest').textContent=test.belfry?'Clocher':test.hunt!==undefined?'Bestiaire':test.runeTrial?'Effets':test.fitting?'Tenues':'Forge';
+     $('leaveTest').setAttribute('aria-label',test.belfry?'Retour au clocher':test.hunt!==undefined?'Retour au bestiaire':test.runeTrial?'Retour aux effets':test.fitting?'Retour aux tenues':'Retour à la forge')
    }
    ending=false;bannerUntil=0;$('lootBanner').hidden=true;
    $('satchel').style.removeProperty('--tone');
@@ -65,7 +66,8 @@
    $('cast').querySelector('i').innerHTML=UI.icon(run.loadout.skill==='nova'?'nova':'fire');
    $('cast').setAttribute('aria-label',run.loadout.skill==='nova'?'Nova funèbre':'Brasier');
    if(!run.age){
-     if(run.hunt!==undefined)View.flash('Défi du bestiaire',.9);
+     if(run.belfry)View.flash('Le Clocher',.58);
+     else if(run.hunt!==undefined)View.flash('Défi du bestiaire',.9);
      else if(run.runeTrial)View.flash('Essai mythique',1);
      else if(ascent)View.flash(Voyage.name(run),1.25);
      else if(run.room===1)View.flash(RPG.sectors[run.loadout.area].name)
@@ -88,6 +90,7 @@
      else{Sound.scene('quiet');Sound.sfx('summit');UI.tower.rest()}
      return
    }
+   if(run.belfry){endBelfry(true);return}
    if(run.practice){
      stop();Sound.scene(run.stage==='won'?'win':'lose');if(run.fitting)return endTrial(run.stage==='won'?'Victoire · Duel terminé':'Défaite · Réessaie avec une autre tenue');
      if(run.hunt!==undefined){
@@ -117,15 +120,46 @@
    seenRoom=0;resume();
    View.flash(id==='storm'?'Autel du sang · Défi':id==='calm'?'Voie du soin':Voyage.powers[id][0],1.2)
  }
+ function endBelfry(finished){
+   const trial=run;
+   stop();run=null;BelfryGround.clear();UI.home();View.layout();
+   if(!finished){UI.belfry.again();return}
+   const award=Profile.watch(trial);
+   UI.belfry.finish(trial,award);
+   Sound.sfx(award?.unlocked?'wings':award?'chime':'hurt')
+ }
  function endTrial(message){
+   if(run.belfry){endBelfry(false);return}
    const {fitting,runeTrial,hunt}=run;
    stop();run=forgeOriginRun;forgeOriginRun=null;
    UI.home();View.layout();
-   if(hunt!==undefined)UI.bestiary(hunt,message,'home');
+   if(hunt!==undefined)UI.bestiary(hunt,message,UI.huntBack==='watchBack'?'watchBack':'home');
    else if(runeTrial)UI.runes.restore(message);else if(fitting)UI.showFit(message);else UI.forge.restore()
  }
  function command(key){
    if(key==='back'){if(UI.back)command(UI.back);return}
+   if(key==='belfry'&&!UI.mode&&!run){Sound.sfx('chime');UI.belfry.open();return}
+   if(key==='watchBack'&&!run){UI.belfry.show();return}
+   if(key==='fountain'&&!UI.mode&&!run){
+     const {shards,shells}=Profile.boat();
+     if(!Profile.collect()){UI.port();return}
+     Village.collect(shards,shells);UI.home();Sound.sfx('loot');
+     UI.toast([shards&&'+'+shards+' fragment'+(shards===1?'':'s'),shells&&'+'+shells+' rune'+(shells===1?'':'s')].filter(Boolean).join(' · '));
+     return
+   }
+   if(UI.mode==='belfry'){
+     const v=UI.belfry;
+     if(key==='watchStart'){
+       const trial=Voyage.belfry(v.hero,RPG.snapshot(data),data.rank);
+       if(trial)play(null,3,null,trial)
+     }else if(key==='watchAgain')v.again();
+     else if(key==='watchGear')UI.bag(0,'watchBack');
+     else if(key==='wearWings')v.toggle();
+     else if(/^watchHero[0-2]$/.test(key))v.pick(+key.at(-1));
+     else if(key==='study1'||key==='study2')UI.bestiary(key==='study1'?9:10,'','watchBack');
+     else if(key==='home')home();
+     return
+   }
    if(key==='runes'&&UI.mode==='port'){UI.runes.open();return}
    if(UI.mode==='runes'&&key.startsWith('rune')&&key!=='runeTry'){UI.runes.action(key);return}
    if(key==='elements'){
@@ -470,6 +504,10 @@
    else if(tag==='wind')Sound.sfx(n==='starfall'||n==='orbit'?'astralWind':n);
    else if(tag==='affix'&&['block','shield','dodge'].includes(n))Sound.sfx(n==='dodge'?'perfect':'block');
    else if(sfx[tag])Sound.sfx(sfx[tag]);
+   if(tag==='belfry'){
+     Sound.sfx('perfect');
+     View.flash(n==='evaded'?'Piqué évité !':'Rituel déjoué !',.76)
+   }
    if(tag==='gearDrop')saveFind=true;
    if(run.tower&&(tag==='spawn'||tag==='pickup'))saveFind=true;
    if(tag==='gear'){
@@ -573,10 +611,13 @@
        $('contractsHud').classList.toggle('allDone',n===3)
      }
    }
-   if(r.hunt!==undefined||r.runeTrial){
+   if(r.belfry||r.hunt!==undefined||r.runeTrial){
      $('progress').hidden=true;$('boss').hidden=false;
      const last=r.wave===r.queue.length;
-     setText('bossName',r.hunt!==undefined?UI.huntName:last?RPG.sectors[0].boss:'Essai · Vague '+Math.max(1,r.wave)+' / '+r.queue.length);
+     if(r.belfry){
+       const mark=last?r.belfry.silenced:r.belfry.evaded;
+       setText('bossName',(last?'2/2 · Sonneur':'1/2 · Gargouille')+(mark?' ✓':'')+' · '+UI.clock(r.time))
+     }else setText('bossName',r.hunt!==undefined?UI.huntName:last?RPG.sectors[0].boss:'Essai · Vague '+Math.max(1,r.wave)+' / '+r.queue.length);
      const hp=r.enemies.reduce((n,e)=>n+Math.max(0,e.hp),0);
      $('boss').querySelector('.bar div').style.width=(r.waveHP?Math.min(1,hp/r.waveHP)*100:100)+'%'
    }else if(r.room===5)$('boss').querySelector('.bar div').style.width=(r.enemies.length?r.enemies[0].hp/r.enemies[0].max*100:r.wave?0:100)+'%';
@@ -593,6 +634,10 @@
    else if(chains?.kind==='starfall'&&chains.state==='wind')tip='Glisse-toi entre les rayons !';
    else if(chains?.kind==='orbit'&&chains.state==='wind')tip='Évite l’anneau rouge !';
    else if(chains?.kind==='chains'&&chains.state==='wind')tip='Place-toi entre les chaînes !';
+   else if(r.belfry){
+     if(r.wave<2)tip=r.wave&&!r.enemies.length?'Le Sonneur approche…':r.belfry.evaded?'Piqué évité · Termine la vague':'Sors du cercle ou interromps le piqué';
+     else tip=r.belfry.silenced?'Rituel déjoué · Termine la vague':r.enemies.some(e=>e.raised||e.raisedOnce)?'Sentinelle ranimée · Termine la vague':'Vise le Sonneur avant la résurrection'
+   }
    else if(r.hunt!==undefined&&r.time>5&&!r.sigil.length)tip=r.untouched?'Or · Aucune perte de PV':'Argent · Remporte le combat';
    else if(r.guard>0)tip='Écho protecteur · Garde active';
    else if(r.sigil.length)tip='Sors du sceau rouge !';
@@ -654,6 +699,10 @@
      if(!sets.reduced&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&now-drawAt>(sets.low?65:33)){
        UI.animateLyra(now/1000);drawAt=now
      }
+   }else if(UI.mode==='belfry'){
+     if(!sets.reduced&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&now-drawAt>(sets.low?82:40)){
+       UI.belfry.animate(now/1000);drawAt=now
+     }
    }else if(UI.mode==='creatures'){if(!sets.reduced&&now-drawAt>70){UI.animateBook(now/1000);drawAt=now}}
    else if(!UI.mode&&!$('title').hidden)Village.frame(now)
    requestAnimationFrame(frame)
@@ -677,6 +726,7 @@
    data.tower=null;Profile.save();UI.toast('Ascension invalide. Tes gains et tes records sont conservés.')
  }
  UI.sound();UI.home();View.layout();
+ if(location.hash==='#clocher')UI.belfry.open();
  if(location.hash==='#bestiaire'||location.hash==='#gargouille')UI.bestiary(9,'','home');
  if(location.hash==='#sonneur')UI.bestiary(10,'','home');
  if(location.hash==='#effets')UI.runes.open();

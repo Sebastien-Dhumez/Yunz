@@ -1,4 +1,4 @@
-# Yunz 0.15.0 · Les Cendres de Vesper
+# Yunz 0.16.0 · Les Cendres de Vesper
 
 ## La place de Vesper
 
@@ -8,7 +8,22 @@ Toucher **Jouer** pour entrer en campagne ou **Reprendre** pour retrouver son ex
 - À droite, ouvrir la carte de campagne avec **Aventure**, gravir la **Tour**, suivre les **Contrats** ou consulter le **Grimoire**.
 - En haut, consulter son niveau, sa barre d’expérience et ses réserves de fragments et de runes.
 
-Corvin et le Nimbe des Échos apparaissent sur la place une fois activés. La musique démarre au premier appui sur un bouton si le son est activé.
+Corvin, le Nimbe des Échos et les Ailes du guet apparaissent sur la place une fois activés. La musique démarre au premier appui sur un bouton si le son est activé.
+
+## Le Clocher de Vesper
+
+Toucher **Clocher** dans le village ou ajouter `#clocher` à l’adresse du jeu. Choisir Néri, Orin ou Lyra pour ce défi uniquement. Le héros emprunte la tenue du prochain départ. **Équipement** ouvre le sac et le livre de chaque adversaire ouvre sa fiche du bestiaire.
+
+Sur le cadran du clocher, vaincre les deux vagues au son de *La ronde du guet*. Pour débloquer les **Ailes du guet**, réussir les deux objectifs au cours d’une même victoire.
+
+1. **Gargouille** — Sortir du cercle violet, esquiver à l’impact ou interrompre le piqué. Vaincre la Gargouille avant le premier impact compte aussi.
+2. **Sonneur** — Le vaincre avant la résurrection ou interrompre son rituel avec un sort ou le troisième coup d’un enchaînement.
+
+Le jeu chronomètre chaque héros au centième de seconde et conserve ses meilleurs temps pour une victoire simple et pour une victoire avec les deux objectifs. Une victoire complète peut battre les deux records.
+
+Après le combat, toucher **Réessayer** pour repartir ou **Préparer** pour changer de héros ou de tenue. Au Clocher, **Porter** et **Masquer** règlent la visibilité des ailes au village et en combat. Elles sont purement décoratives.
+
+Le défi préserve les parties suspendues de campagne et de Tour. Il ne rapporte ni expérience, ni fragments, ni équipement.
 
 ## Le bestiaire de Vesper
 
@@ -294,13 +309,13 @@ Les salles franchies rapportent chacune 20 fragments. La deuxième garantit un t
 
 Le renforcement permet de monter chaque pièce jusqu’à +3, indépendamment des retouches. L’autel débloque quatre rangs de bénédictions. Au rang 4, choisir entre Brasier et Nova funèbre dans Sort actif. Au sanctuaire, les modifications d’équipement, de rang, de sort et d’aimant s’appliquent à l’expédition suivante.
 
-Le reliquaire s’ouvre après la première salle. Il recueille un fragment par heure d’absence et une rune toutes les six heures, dans la limite de douze heures. Revenir au sanctuaire pour les récupérer. Deux runes débloquent une écharpe bleue.
+Le reliquaire s’ouvre après la première salle. Il recueille un fragment par heure d’absence et une rune toutes les six heures, dans la limite de douze heures. Toucher **Récolter** sur la fontaine du village pour récupérer les gains en un appui. Lorsque la réserve est vide, la fontaine ouvre le sanctuaire. Deux runes débloquent une écharpe bleue.
 
 ## Sauvegarde
 
 La progression est locale à chaque navigateur et adresse. Pour changer d’appareil ou passer du fichier HTML au site, choisir **Réglages → Exporter** dans la version de départ, puis **Réglages → Importer** dans la nouvelle. Vérifier le fichier avant de confirmer le remplacement.
 
-La version 0.15.0 reprend les sauvegardes de la 0.1 à la 0.14.0 et conserve le schéma 7. Les anciens profils ont accès aux onze entraînements dès la première ouverture du bestiaire. À l’import d’un profil antérieur au schéma 7, les anciens talismans deviennent des amulettes et quatre emplacements vides s’ajoutent au sanctuaire et à la campagne. Chaque objet conserve son identifiant, ses effets et ses retouches. Les contrats, Corvin, l’ascension en cours, les records et le Nimbe sont conservés. La Tour garde son équipement de prêt.
+La version 0.16.0 reprend les sauvegardes de la 0.1 à la 0.15.0 et conserve le schéma 7. Les anciens profils commencent sans record au Clocher et gardent l’accès aux onze entraînements du bestiaire. À l’import d’un profil antérieur au schéma 7, les anciens talismans deviennent des amulettes et quatre emplacements vides s’ajoutent au sanctuaire et à la campagne. Chaque objet conserve son identifiant, ses effets et ses retouches. Les contrats, Corvin, l’ascension en cours, les records et le Nimbe sont conservés. La Tour garde son équipement de prêt.
 
 La reprise conserve le bouclier restant, l’énergie du sort et les altérations en cours. Retirer puis remettre une pièce pendant un combat ne restaure pas les points de bouclier consommés. Pour conserver les médailles et reprendre une vague avec la Gargouille ou le Sonneur, utiliser la version 0.14.0 ou une version ultérieure compatible.
 
@@ -328,6 +343,8 @@ Utiliser Node.js 20 ou plus récent. Aucun paquet à télécharger. Depuis la ra
 sh tools/check.sh
 ```
 
+Pour vérifier les deux vagues du Clocher, lancer `node tests/belfry.cjs`. Pour les records et les ailes, lancer `node tests/watch.cjs`. Pour l’accueil, lancer `node tests/village.cjs`.
+
 Pour les rencontres du bestiaire et la reprise en pleine attaque, lancer `node tests/bestiary.cjs`. Pour les médailles, lancer `node tests/medals.cjs`.
 
 Pour tester les effets en combat, lancer `node tests/arcana.cjs`. Les 126 associations du grimoire se vérifient avec `node tests/runeui.cjs`. Pour la Forge des braises, lancer `node tests/reforge.cjs` et `node tests/forgeui.cjs`. Les tirages et les comparaisons se vérifient avec `node tests/loot.cjs` et `node tests/compare.cjs`.
@@ -337,6 +354,7 @@ Pour vérifier le suivi de Lyra, les bords de carte et la rotation de l’écran
 Pour une simple reconstruction, `node tools/build.mjs` suffit. Le script historique `python3 tools/build.py` reproduit également le document. Le résultat est `dist/index.html`. Pour examiner les tailles d’écran, copier ce fichier sous le nom `tests/play.html` puis ouvrir `tests/mobile.html`. Le simulateur facultatif `tests/economie.html` est indépendant. Il ne modifie aucun profil et ne déclenche aucun achat.
 
 - `src/village.js`, `src/villagefx.js` et `src/villagers.js` animent la place. `src/villageicons.js` dessine les icônes et `src/village.css` adapte les commandes à l’écran.
+- `src/belfryui.js` et `src/belfry.css` présentent le défi. `src/belfryart.js`, `src/belfryground.js` et `src/watchwings.js` dessinent le clocher, son cadran et les ailes.
 - `src/world.js` décrit les lieux et les trajets. `src/terrain.js`, `src/monuments.js` et `src/atlas.js` dessinent le paysage et les cartes.
 - `src/voyage.js` gère les combats, les tirages par graine et les choix de salle à 60 pas par seconde.
 - `src/arcana.js` applique les effets en combat. `src/runeui.js` et `src/runeui.css` présentent le grimoire des effets et l’essai gratuit.

@@ -1194,8 +1194,11 @@ const View=(()=>{
    const t=S.reduced?3:r.time;
    c.save();c.translate(-cam.x,-cam.y);
    if(!S.reduced&&shake>0)c.translate(round(sin(r.time*148)*1.5),round(cos(r.time*123)*1.4));shake=max(0,shake-dt);
-   Terrain.draw(c,r,cam);Monuments.draw(c,r,cam,t);
-   if(r.tower)towerField(r,t);else destination(r,t);
+   if(r.belfry)BelfryGround.draw(c,r,cam,t,S.low,S.reduced);
+   else{
+     Terrain.draw(c,r,cam);Monuments.draw(c,r,cam,t);
+     if(r.tower)towerField(r,t);else destination(r,t)
+   }
    const heading=!r.tower&&r.travel?pathlight(r,t):0;
    const bird=!r.tower&&Contracts.bird(r);
    if(bird){
@@ -1262,7 +1265,9 @@ const View=(()=>{
        shadow(x,y,12);armor(r,x,y,t);edge(r,x,y);c.save();
        if(r.arcana?.stealth>0)c.globalAlpha=.58;
        else if(!S.reduced&&r.ifr>0&&r.hit===0&&!r.dash&&r.time>.82&&r.time*16%2>1)c.globalAlpha=.67;
-       Sprites.hero(c,x,y,r.time,{dir:r.dir,hero:r.loadout.hero,gear:r.loadout.gear,reduced:S.reduced,guard:r.guard,attack:r.atk>0?1-r.atk/r.atkDur:-1,range:r.last?.range||40,combo:r.combo||1,move:r.moving,dash:r.dash>0,hit:r.hit>.1,blue:Profile.data.blue,blade:r.stats.blade});c.restore();
+       const pose={dir:r.dir,hero:r.loadout.hero,gear:r.loadout.gear,reduced:S.reduced,guard:r.guard,attack:r.atk>0?1-r.atk/r.atkDur:-1,range:r.last?.range||40,combo:r.combo||1,move:r.moving,dash:r.dash>0,hit:r.hit>.1,blue:Profile.data.blue,blade:r.stats.blade,low:S.low};
+       if(Profile.data.watch.wings)WatchWings.draw(c,x,y,r.time,pose);
+       Sprites.hero(c,x,y,r.time,pose);c.restore();
        // L'anneau est séparé du chapeau, y compris au sommet d'un pas.
        const crowned=Profile.data.nimbus===true,marker=crowned?y-4:y;
        if(crowned)nimbus(c,x,marker-(r.stars?46:r.loadout.hero===1?42:40)-1,t);

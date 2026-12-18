@@ -1,0 +1,133 @@
+/* Les deux lieux restent fixés à la place, à l'écart des commandes latérales. */
+#vBell,#vFountain{position:absolute;translate:-50% -50%;padding:0 6px;isolation:isolate;border-radius:20px;gap:4px}
+#vBell{font-size:clamp(14px,1.9vh,18px);white-space:nowrap;letter-spacing:.015em;text-shadow:0 2px 2px #190e25}
+#vBell:before,#vHarvest{background:linear-gradient(#26385b,#11263b 53%,#12172d);border:1.5px solid #ffd587;box-shadow:0 0 0 2px #261329,0 3px 4px #0e051cd4,inset 0 0 0 2px #192340,inset 0 0 0 3px #79b5bb54}
+#vBell:before{content:'';position:absolute;inset:5px -5px 5px 3px;z-index:-1;border-radius:8px 15px 15px 8px}
+#vBell:after{content:'';position:absolute;bottom:2px;left:15%;width:7px;height:7px;background:#ffe69d;box-shadow:2px 2px #1a112b;transform:rotate(45deg);z-index:-2}
+#vChime{width:clamp(33px,4.7vh,46px);margin-left:-13px;filter:drop-shadow(0 2px #190f22)}
+#vFountain{min-width:72px;min-height:44px;height:7vh}
+#vHarvest{display:flex;align-items:center;gap:4px;border-radius:20px;padding:3px 10px 3px 4px;font-size:.875rem;animation:tide 2.8s ease-in-out infinite}
+#vHarvest i{margin-left:-8px;font-size:1.2rem}
+.harvestGem{position:absolute;width:24px;pointer-events:none;z-index:5;filter:drop-shadow(0 0 4px #cf96ff)}
+@keyframes tide{0%,100%{translate:0 0}50%{translate:0 -4px;box-shadow:0 0 14px #b1fafa}}
+@media(max-height:395px) and (orientation:landscape){
+ #vBell{font-size:14px}#vChime{width:30px}
+ #vBell:before{top:7px;bottom:7px}
+ #vFountain{margin-top:-6px}
+}
+@media(min-height:740px) and (orientation:landscape){
+ #vBell:before{inset:2px -6px 2px 2px}
+ #vBell:after{bottom:-2px}
+}
+/* Portail et bilan du Clocher */
+.sheet.belfry{
+ --amber:#ffe4a8;--iceblue:#9ef9ee;--fine:#c49c696e;
+ display:grid;grid-template-columns:1.08fr 1fr;gap:0 19px;align-content:start;
+ width:min(94vw,870px);padding:21px 22px 24px;text-align:center;
+ background:radial-gradient(ellipse at 38% -25%,#57426d,transparent 58%),linear-gradient(140deg,#21132e,#13152e 55%,#140d20)
+}
+.belfry canvas{display:block;image-rendering:pixelated}
+.belfry .over,.belfry h2{grid-column:1/-1}
+.belfry .over{color:var(--iceblue);font-size:.77rem;line-height:1.2;letter-spacing:.13em;margin-inline:29px;font-variant-numeric:tabular-nums}
+.belfry h2{margin:4px 35px 15px;font:700 2rem/1.1 Georgia,serif;color:#ffe4ad}
+.belfry h2:before,.belfry h2:after{content:'';display:inline-block;width:clamp(22px,6vw,80px);height:1px;vertical-align:middle;margin:0 12px;background:linear-gradient(90deg,transparent,#f5bd75)}
+.belfry h2:after{transform:rotate(180deg)}
+.belfry .close{position:absolute;right:5px;top:5px;float:none;margin:0;background:transparent}
+.watchStory,.watchKit{min-width:0;display:flex;flex-direction:column;justify-content:center}
+#watchScene{width:100%;height:auto;max-height:162px;object-fit:cover;border-radius:7px;border:1px solid #e6b07f;box-shadow:0 3px 9px #0c081d96;margin-bottom:6px}
+.watchGoal{width:100%;display:grid;grid-template-columns:30px 1fr 24px;gap:10px;text-align:left;padding:9px 4px;min-height:56px}
+.watchGoal+.watchGoal{border-top:1px solid var(--fine)}
+.watchGoal b{border-radius:50%;border:1px solid #ccac83;background:#35213c;display:grid;place-items:center;aspect-ratio:1;color:var(--amber);font:700 1.1rem Georgia,serif}
+.watchGoal.done b{background:#153e47;color:var(--iceblue);border-color:#65eadf}
+.watchGoal.missed b{color:#ffb6a2;border-color:#ea796e;background:#531635}
+.watchGoal span,.watchReward span{font-size:.91em;color:#e5dfed;line-height:1.23}
+.watchGoal strong,.watchReward strong{display:block;font:700 1.14rem/1.2 Georgia,serif;color:var(--amber);margin-bottom:3px}
+.watchGoal .art{width:21px;color:#dab68d}
+.watchReward{display:flex;align-items:center;padding:11px 9px;min-height:86px;text-align:left;gap:8px;border:1px solid #89e6e2a8;border-radius:7px;box-shadow:inset 0 0 0 3px #0d101c7a;background:radial-gradient(circle at 16% 50%,#266276,#19253f 40%,#131329)}
+.watchReward strong{color:var(--iceblue)}
+#watchLook{width:31%;max-width:126px;flex-shrink:0}
+#wearWings{margin-left:auto;border:1px solid #93d6e5a1;border-radius:5px;background:#0c1323;color:#b1f6fc;padding:4px 9px;font-size:.9rem}
+#wearWings[aria-pressed=true]{color:var(--amber);border-color:#f0c983aa}
+.watchHeroes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0 2px}
+.watchHeroes button{padding:4px 1px 6px;border:1px solid #e6c59570;background:linear-gradient(135deg,#242039,#141128);border-radius:6px;flex-direction:column;line-height:1.12;gap:1px}
+.watchHeroes canvas{width:44px;flex:none}
+.watchHeroes small{display:block;font-size:.78rem;color:#d5c9e6;font-variant-numeric:tabular-nums;margin-top:3px}
+.watchHeroes [aria-pressed=true]{color:var(--amber);background:linear-gradient(145deg,#743147,#3c1b33);border-color:#ffe39a;box-shadow:inset 0 0 0 2px #251221,inset 0 0 0 3px #ffcf7666}
+.watchHeroes [aria-pressed=true] small{color:#ffdfb6}
+.watchRecap,#watchMedal{color:var(--iceblue);font-size:.92em;line-height:1.15;font-variant-numeric:tabular-nums}
+.watchRecap{display:flex;align-items:center;justify-content:center;gap:8px;margin:16px 0 6px}
+#watchMedal:not(:empty){margin-top:5px}
+.watchNotice{color:#d8cde0;line-height:1.2;font-size:.84em;margin:8px auto 10px}
+.watchActions{display:grid;grid-template-columns:1fr 1.25fr;align-items:stretch;gap:12px;padding:0 4px}
+.watchActions button{min-width:0;min-height:48px;padding:5px;font-weight:700}
+@media(orientation:portrait),(max-width:555px){
+ .sheet.belfry{display:block;width:min(94vw,470px);padding:18px 14px 21px}
+ .belfry h2{font-size:1.7rem;margin:5px 16px 11px}
+ .watchReward{margin-top:5px;min-height:72px;padding:7px}
+ .watchGoal{padding:7px 3px;gap:9px}
+ .watchHeroes canvas{width:40px}
+}
+@media(orientation:landscape) and (max-height:490px){
+ .sheet.belfry{padding:10px 16px 14px;column-gap:16px}
+ .belfry h2{font-size:1.45rem;margin:2px 35px 9px}
+ #watchScene{max-height:min(30vh,140px);margin-bottom:2px;object-position:50% 57%}
+ .watchGoal{grid-template-columns:24px 1fr 20px;gap:6px;padding:5px 0}
+ .watchGoal span,.watchReward span{font-size:.875rem}
+ .watchGoal strong,.watchReward strong{font-size:1rem;margin-bottom:2px}
+ .watchHeroes{margin-top:8px}
+ .watchHeroes button{flex-direction:row;padding:7px 0}
+ .watchHeroes canvas{width:31%}
+ .watchHeroes small{font-size:.75rem}
+ .watchReward{min-height:58px;padding:6px;gap:4px}
+ .watchNotice{margin:6px 0 7px}
+ .watchActions button{min-height:44px;font-size:.95rem}
+ .watchHeroes button span{font-size:.91rem}
+ .watchKit{justify-content:space-evenly}
+}
+@media(max-width:700px) and (orientation:landscape){
+ .watchHeroes canvas{display:none}
+ .sheet.belfry{column-gap:10px;padding:12px}
+ .watchActions button{font-size:.88rem}
+ .watchActions{gap:7px;padding:0}
+ .watchGoal{gap:5px}
+ .watchReward #watchLook{width:25%}
+ .watchReward.obtained span{font-size:0}
+ .watchReward.obtained strong{font-size:.96rem}
+ #wearWings{padding:3px 6px}
+}
+@media(orientation:portrait) and (max-height:680px){
+ .sheet.belfry{padding:14px 10px 15px}
+ .belfry h2{font-size:1.43rem;margin:4px 12px 8px}
+ .belfry .over{font-size:.75rem;letter-spacing:.07em}
+ #watchScene{height:14vh;object-position:50% 65%;margin-bottom:2px}
+ .watchGoal{min-height:48px;gap:7px;padding:5px 0;grid-template-columns:24px 1fr 20px}
+ .watchGoal strong,.watchReward strong{font-size:1rem}
+ .watchGoal span,.watchReward span{font-size:.875rem}
+ .watchReward{min-height:60px;padding:5px}
+ .watchHeroes{margin-top:7px}
+ .watchHeroes canvas{width:32px}
+ .watchHeroes button{padding:3px 1px}
+ .watchActions{gap:7px;padding:0}
+ .watchActions button{font-size:.9rem}
+ .watchReward.obtained #watchLook{width:25%}
+ .watchReward.obtained{gap:5px}
+ #wearWings{padding-inline:6px}
+ .watchNotice{margin:5px 0 8px}
+ .watchActions button{min-height:44px}
+}
+@media(orientation:landscape) and (max-width:680px){
+ #battle.onClock #boss{width:36%;font-size:.8rem;padding:4px 6px}
+ #battle.onClock #tip{max-width:39%}
+}
+@media(orientation:portrait) and (max-height:600px){
+ .sheet.belfry{padding-block:10px}
+ #watchScene{height:12vh}
+ .watchHeroes canvas{width:28px}
+ .watchGoal{padding-block:4px}
+ .watchReward{margin-top:3px}
+ .watchNotice{margin:4px 0 6px}
+}
+@media(orientation:landscape) and (max-height:345px){
+ #watchScene{max-height:23vh}
+ .watchGoal{min-height:44px}
+}

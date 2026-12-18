@@ -1,5 +1,5 @@
 {
-  "version": "0.15.0",
+  "version": "0.16.0",
   "sortie": "dist/index.html",
   "ressources": [
     {
@@ -37,7 +37,9 @@
         "src/contracts.js",
         "src/armory.js",
         "src/ui.js",
-        "src/village.css"
+        "src/village.css",
+        "src/belfryui.js",
+        "src/belfry.css"
       ],
       "usage": "Titre, panneaux, icônes",
       "origine": "Dessin vectoriel original du projet"
@@ -63,7 +65,10 @@
         "src/villageicons.js",
         "src/villagers.js",
         "src/villagefx.js",
-        "src/village.js"
+        "src/village.js",
+        "src/belfryart.js",
+        "src/belfryground.js",
+        "src/watchwings.js"
       ],
       "usage": "Cartographie, décors, personnages, animations, équipements, cristaux et particules",
       "origine": "Dessins programmés pour Yunz, calculés en mémoire par Canvas 2D"

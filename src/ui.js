@@ -481,6 +481,13 @@ const UI=(()=>{
  }
  function pause(r=data.run){
    if(r.tower){tower.pause(r);return}
+   if(r.belfry){
+     panel('pause','Clocher · Vague '+Math.max(1,r.wave)+' / 2 · '+clock(r.time),'Défi en pause',
+       p(nameOf(r)+' · '+r.hp+' / '+r.maxHP+' PV')+
+       hint((r.belfry.evaded?'Piqué évité. ':'Sors du cercle violet. ')+(r.belfry.silenced?'Résurrection empêchée.':'Coupe le rituel avec ton sort ou ton troisième coup.'))+
+       row(btn('resume','Reprendre',true),btn('smithReturn','Retour au clocher')),'resume');
+     return
+   }
    if(r.testForge){
      panel('pause',(r.hunt!==undefined?'Bestiaire · ':r.runeTrial?'Grimoire des effets · ':r.fitting?'Essayage · ':'Forge des braises · ')+clock(r.time),'Essai en pause',p(nameOf(r)+' · '+r.hp+' / '+r.maxHP+' PV')+
        elements.affinities(r.loadout.area,true)+row(btn('resume','Reprendre',true),btn('smithReturn',r.hunt!==undefined?'Retour au bestiaire':r.runeTrial?'Retour aux effets':r.fitting?'Retour aux tenues':'Retour à la forge')),'resume');
@@ -564,6 +571,10 @@ const UI=(()=>{
  }
  function bestiary(index=folio,message='',direct=''){
    if(!Number.isInteger(index)||!entries[index])return;
+   if(direct==='watchBack'){
+     origin='home';bookBack=direct;
+     if(mode==='belfry')huntHero=belfry.hero
+   }
    if(direct==='home'){origin='home';bookBack='home'}
    if(mode==='help'){bookBack='guide';huntHero=data.hero}
    const switching=mode==='creatures';
@@ -639,13 +650,15 @@ const UI=(()=>{
      '<div class="block"><h3>7. Change de héros</h3>Touche le portrait en haut à gauche de l’accueil. L’Écho de Néri frappe plus fort. Celui d’Orin bloque aussi un coup pendant 1,2 s, toutes les 3,6 s. Lyra tire trois étoiles au troisième coup. Les bonus de lame améliorent ses tirs. Depuis Campagne, essaie les trois héros en duel face au Colosse ou à la Tisseuse d’astres.</div>'+
      '<div class="block"><h3>8. Suis les lueurs</h3>La couleur et les losanges indiquent la rareté des pièces. Entre dans le rayon de ton Aimant d’âme pour les attirer. Entre deux lieux, ouvre la carte et touche une pièce pour la rejoindre. Le bilan ne conserve que le butin ramassé.</div>'+
      '<div class="block"><h3>9. Remplis les contrats</h3>Touche le parchemin en haut de l’écran ou ouvre Contrats depuis le menu Pause. Entre les combats, tu peux rejoindre un coffre ou un corbeau doré. Termine les trois contrats en une expédition pour débloquer Corvin. Il volera à tes côtés dès le prochain départ.</div>'+
+     '<div class="block"><h3>10. Monte au Clocher</h3>Sur la place, touche la cloche. Évite le piqué de la Gargouille, puis empêche le Sonneur de ranimer la sentinelle. Un sort ou le troisième coup de ton enchaînement peut interrompre son rituel. Remporte les deux vagues avec ces objectifs pour débloquer les Ailes du guet. Tu peux les porter ou les masquer au Clocher.</div>'+
+     '<div class="block"><h3>11. Relève le reliquaire</h3>De retour au village, touche Récolter au-dessus de la fontaine pour recevoir les fragments et les runes accumulés en ton absence.</div>'+
      hint('Clavier · ZQSD, WASD ou flèches pour marcher. J pour frapper, Espace pour esquiver, K pour le sort, B pour le butin, C pour les contrats, M pour la carte, G pour le guidage, P pour le pouvoir, R pour la voie, Échap pour la pause.')+
      row(btn('odds','Rareté du butin'),...(returnTo==='home'?[btn('compareDemo','Comparer deux pièces')]:[]),btn('back','Compris',true)),returnTo)
  }
  function settings(returnTo){
    const check=(k,s)=>'<label class="setting">'+s+'<input type="checkbox" data-pref="'+k+'" '+(prefs[k]?'checked':'')+'></label>';
    const range=(k,s)=>'<label class="setting">'+s+'<input type="range" min="0" max="1" step=".05" data-pref="'+k+'" value="'+prefs[k]+'"></label>';
-   panel('settings','Yunz  ·  0.15.0','Réglages',check('muted','Couper le son')+range('music','Musique')+range('effects','Effets sonores')+range('ambient','Ambiance')+check('aim','Visée assistée')+check('left','Commandes gaucher')+check('reduced','Réduire les mouvements')+check('large','Texte agrandi')+check('low','Limiter à 30 images/s')+('vibrate' in navigator?check('vibe','Vibrations'):'')+
+   panel('settings','Yunz  ·  0.16.0','Réglages',check('muted','Couper le son')+range('music','Musique')+range('effects','Effets sonores')+range('ambient','Ambiance')+check('aim','Visée assistée')+check('left','Commandes gaucher')+check('reduced','Réduire les mouvements')+check('large','Texte agrandi')+check('low','Limiter à 30 images/s')+('vibrate' in navigator?check('vibe','Vibrations'):'')+
    hint(Profile.available?'Sauvegarde automatique dans ce navigateur.':'Stockage indisponible ou autre onglet actif. Exporte ta sauvegarde.')+
    row(btn('export','Exporter'),btn('import','Importer'))+row(btn('back','Terminé',true)),returnTo)
  }
@@ -653,5 +666,6 @@ const UI=(()=>{
  function confirmImport(){prev=back;panel('confirm','Sauvegarde','Restaurer la partie ?',p('Le fichier remplacera ta progression actuelle sur cet appareil.')+row(btn('accept','Restaurer',true),btn('cancel','Annuler')),'cancel')}
  const tower=TowerUI({panel,icon,clock,btn,row,p,hint,drawHeroes});
  const forge=ForgeUI({$,data,panel,icon,art,tone,btn,row,p,hint,clock,mode:()=>mode});
- return {runes,elements,forge,tower,...armory,animateDuel,get duelArea(){return duelArea},contracts,animateContracts,lyra,animateLyra,depart,showDrop,bulk,odds,home,port,heroes,duel,duelResult,clock,magnet,recycle,map,atlas,spells,icon,help,bestiary,get folio(){return folio},get huntName(){return entries[folio][1]},get huntHero(){return huntHero??data.hero},animateBook,settings,toast,hide,reward,result,pause,leave,sound,confirmImport,get mode(){return mode},get back(){return back},get prev(){return prev}}
+ const belfry=BelfryUI({$,data,panel,icon,btn});
+ return {belfry,get huntBack(){return bookBack},runes,elements,forge,tower,...armory,animateDuel,get duelArea(){return duelArea},contracts,animateContracts,lyra,animateLyra,depart,showDrop,bulk,odds,home,port,heroes,duel,duelResult,clock,magnet,recycle,map,atlas,spells,icon,help,bestiary,get folio(){return folio},get huntName(){return entries[folio][1]},get huntHero(){return huntHero??data.hero},animateBook,settings,toast,hide,reward,result,pause,leave,sound,confirmImport,get mode(){return mode},get back(){return back},get prev(){return prev}}
 })();

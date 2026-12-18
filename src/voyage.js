@@ -136,6 +136,16 @@ const Voyage = (()=>{
    const group=['c','r','t','k','b','b','b','b','b','g','cs'][index];
    return Object.assign(r,{hunt:index,untouched:true,practice:true,testForge:true,reroll:false,queue:[group]})
  }
+ // Le clocher occupe toujours les Faubourgs, quel que soit le secteur
+ // sélectionné en campagne. Même le butin généré reste une copie de prêt.
+ function belfry(hero,snapshot=RPG.snapshot(Profile.data),rank=0){
+   if(!RPG.isHero(hero)||!RPG.valid(snapshot)||!Number.isInteger(rank)||rank<0||rank>4)return null;
+   const kit={...snapshot,hero,area:0,gear:JSON.parse(JSON.stringify(snapshot.gear))};
+   const r=start(16016,rank,[],kit);
+   delete r.contracts;
+   return Object.assign(r,{belfry:{evaded:false,silenced:false},practice:true,testForge:true,
+     reroll:false,queue:['g','cs'],waveHP:0,dir:-PI/2})
+ }
  // L'essai de forge emprunte le héros et ses pièces, sans pouvoirs de manche.
  function sparring(loadout,rank,area=0){
    if(!RPG.isSector(area))return null;
@@ -247,7 +257,7 @@ const Voyage = (()=>{
    for(const g of r.crystals)if(g.flight<0&&dist(r,g)<=Shards.radius(r))g.burst=true
  }
  function limit(o,k=0,r=o){
-   if(r.tower){
+   if(r.tower||r.belfry){
      const p=World.goal(r),d=dist(p,o);
      if(d>RADIUS){
        const s=(RADIUS-1e-8)/d;
@@ -289,11 +299,24 @@ const Voyage = (()=>{
    return {id:++r.uid,type,hp,max:hp,dmg,speed,rad,x,y,dir:angle({x,y},r),state:'walk',timer:0,total:1,delay,
      hit:0,mark:0,cycle:0,stun:0,gate:0,face:0,pair:0,pairDir:0,kx:0,ky:0,kind:'',second:false,born:.32}
  }
+ // Au centre, les assaillants viennent du nord. Sur le pourtour, on
+ // tourne la même formation vers le centre pour rester sur le toit.
+ function belfryFoe(r,type){
+   const center=World.goal(r),a=dist(r,center)>80?angle(r,center):-PI/2;
+   const [forward,side,hp,delay]={
+     gargoyle:[102,14,174,.31],crab:[66,-18,42,.49],ringer:[103,27,220,.94]
+   }[type];
+   const x=r.x+forward*cos(a)-side*sin(a),y=r.y+forward*sin(a)+side*cos(a);
+   const e=monster(r,type,x,y,delay,{damage:1.35});
+   e.max=e.hp=hp;
+   return e
+ }
  function spawn(r){
    delete r.grave;
    const group=r.queue[r.wave++],heading=random(r)*TAU,plan=r.tower?Tower.plan(r.tower):null;
    [...group].forEach((letter,i)=>{
      const type=enemyType[letter];
+     if(r.belfry){r.enemies.push(belfryFoe(r,type));return}
      let x,y;
      if(type==='boss'&&plan){
        const a=angle(r,World.goal(r));x=r.x+cos(a)*144;y=r.y+sin(a)*144
@@ -303,7 +326,7 @@ const Voyage = (()=>{
      if(r.runeTrial&&type==='boss')e.max=e.hp=720;
      r.enemies.push(e)
    });
-   if(r.runeTrial||r.hunt!==undefined)r.waveHP=r.enemies.reduce((n,e)=>n+e.max,0)
+   if(r.belfry||r.runeTrial||r.hunt!==undefined)r.waveHP=r.enemies.reduce((n,e)=>n+e.max,0)
  }
  function set(e,state,t){e.state=state;e.timer=t;e.total=t}
  function step(r,input,emit=()=>{}){
@@ -375,7 +398,17 @@ const Voyage = (()=>{
        if(s<score){score=s;best=e}
      }return best
    }
+   function objective(e,key){
+     if(!r.belfry||r.belfry[key])return;
+     r.belfry[key]=true;
+     say('belfry',e,key)
+   }
    function interrupt(e){
+     if(r.belfry){
+       if(e.kind==='dive')objective(e,'evaded');
+       // Le rituel du clocher ne peut reprendre après une interruption.
+       if(e.kind==='revive'){delete r.grave;objective(e,'silenced')}
+     }
      set(e,'stun',.86);
      e.kx=e.ky=0;
      say('interrupt',e,e.id)
@@ -417,6 +450,12 @@ const Voyage = (()=>{
        r.phase=2;set(e,'rest',1.45);e.cycle=2;say('phase',e)
      }
      if(e.hp<=0){
+       if(r.belfry){
+         // Une élimination précoce vaut une interruption. Tuer le monstre
+         // après un impact ou une résurrection ne valide rien rétroactivement.
+         if(e.type==='gargoyle'&&(!e.kind||e.state==='wind'))objective(e,'evaded');
+         if(e.type==='ringer'&&!e.raisedOnce)objective(e,'silenced')
+       }
        say(e.raised?'banish':'death',e,e.type,e.id);
        // Une sentinelle ressuscitée a déjà donné son butin et son expérience.
        if(e.raised)return;
@@ -674,7 +713,9 @@ const Voyage = (()=>{
          const from={x:e.x,y:e.y};
          e.x=e.tx;e.y=e.ty;e.kx=e.ky=0;
          say('dive',e,e.id,from);
-         if(dist(e,r)<=DIVE)hurt(e.dmg,e,false)
+         const inside=dist(e,r)<=DIVE;
+         if(!inside||r.dash>0&&r.ifr>0)objective(e,'evaded');
+         if(inside)hurt(e.dmg,e,false)
        }
        if(k==='toll'){ring(e,0,null);say('toll',e,e.id)}
        if(k==='revive'&&r.grave&&!e.raisedOnce){
@@ -743,8 +784,8 @@ const Voyage = (()=>{
    if(!r.hp){r.stage='lost';say('stage',r,'lost');return}
    if(count&&!r.enemies.length){
      r.bullets=[];r.rings=[];if(ranged)r.stars=[];
-     if(r.wave<r.queue.length)r.delay=.70;
-     else if(r.tower||r.runeTrial||r.hunt!==undefined)liberated();
+     if(r.wave<r.queue.length)r.delay=r.belfry?1.05:.70;
+     else if(r.tower||r.belfry||r.runeTrial||r.hunt!==undefined)liberated();
      else if(r.room===5)r.delay=.16;
      else {liberated();next()}
    }
@@ -784,7 +825,7 @@ const Voyage = (()=>{
      r.collected+r.crystals.reduce((sum,q)=>sum+q.value,0)===drops.crystals.reduce((sum,q)=>sum+q.value,0)
  }
  function valid(r,tower=false){
-   if(!r||typeof r!=='object'||r.practice||r.runeTrial||r.testForge||r.fitting||r.hunt!==undefined)return false;
+   if(!r||typeof r!=='object'||r.practice||r.belfry!==undefined||r.runeTrial||r.testForge||r.fitting||r.hunt!==undefined)return false;
    if(tower===true){
      if(!Number.isSafeInteger(r.tower)||r.tower<1||!RPG.isHero(r.loadout?.hero))return false
    }else{
@@ -914,5 +955,5 @@ const Voyage = (()=>{
    if(ok&&r.stage!=='combat')depart(r);
    return ok
  }
- return {start,practice,sparring,runeTrial,hunt,DIVE,floor,starAim,starRange,starRadius,swingArc,energy,chains,astral,migrate,health,cooldown,pending,choose,step,name,powers,valid,DT,GUARD,GUARD_CD,RADIUS,clamp,dist,angle,arc}
+ return {start,practice,sparring,runeTrial,hunt,belfry,DIVE,floor,starAim,starRange,starRadius,swingArc,energy,chains,astral,migrate,health,cooldown,pending,choose,step,name,powers,valid,DT,GUARD,GUARD_CD,RADIUS,clamp,dist,angle,arc}
 })();

@@ -15,7 +15,8 @@
 @@bestiary.css@@
 #villageArt{background:url('@@village.webp@@') center / 100% 100% no-repeat}
 #villageArt.tall{background-image:url('@@village-mobile.webp@@')}
-@@village.css@@</style></head>
+@@village.css@@
+@@belfry.css@@</style></head>
 <body>
 <main id="game">
 <section id="title" aria-label="Yunz · Village de Vesper">
@@ -45,6 +46,8 @@
 <button id="contractsHome" data-do="contracts"><i><canvas width="32" height="32" data-emblem="contracts" aria-hidden="true"></canvas></i><span>Contrats</span></button>
 <button data-do="help"><i><canvas width="32" height="32" data-emblem="book" aria-hidden="true"></canvas></i><span>Grimoire</span></button>
 </nav>
+<button id="vBell" data-do="belfry" aria-label="Clocher · Défi en deux vagues"><canvas id="vChime" width="32" height="32" aria-hidden="true"></canvas><span>Clocher</span></button>
+<button id="vFountain" data-do="fountain" aria-label="Fontaine · Reliquaire"><span hidden id="vHarvest"><i data-icon="gem"></i>Récolter</span></button>
 <button id="vModel" data-do="heroes" aria-label="Changer de héros"></button>
 <div class="vLaunch">
 <div id="vPlace"></div>
@@ -105,6 +108,8 @@
 @@fittingart.js@@
 @@raven.js@@
 @@camera.js@@
+@@belfryground.js@@
+@@watchwings.js@@
 @@effects.js@@
 @@runeui.js@@
 @@armory.js@@
@@ -115,7 +120,9 @@
 @@villageicons.js@@
 @@villagers.js@@
 @@villagefx.js@@
+@@belfryart.js@@
 @@village.js@@
+@@belfryui.js@@
 @@ui.js@@
 @@main.js@@
 </script></body></html>

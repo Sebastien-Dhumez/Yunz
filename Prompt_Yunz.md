@@ -1,6 +1,6 @@
 # Yunz · Les Cendres de Vesper
 
-**Brief de développement à partir de la version 0.15.0**
+**Brief de développement à partir de la version 0.16.0**
 
 Tu poursuis un hack’n’slash roguelite jouable sur navigateur mobile. Lis le README, lance les tests, puis repars des sources existantes. Prends en charge la conception, la programmation, les graphismes, les animations, les effets visuels, les bruitages, la composition musicale, l’interface et l’équilibrage. Travaille en français. Préserve les profils et les expéditions en cours. L’objectif à terme est une sortie sur Google Play et l’App Store. Attends une demande explicite pour engager une publication sur les stores ou activer des transactions.
 
@@ -49,6 +49,12 @@ Propose une ascension sans fin dès l’accueil et via `#tour`. Pour comparer le
 À chaque victoire, crédite une seule fois les cristaux ramassés, la prime en fragments et l’expérience. Permets de rentrer, de choisir un des deux pouvoirs proposés ou de se soigner. Un troisième pouvoir remplace le plus ancien. Laisse les gains des étages terminés au joueur même en cas de défaite. Réserve les contrats, les trouvailles d’équipement et les déblocages de secteurs à la campagne.
 
 Conserve des records locaux pour chaque héros. La victoire à l’étage 5 débloque et active le Nimbe des Échos. Permets de le masquer et garde ses effets strictement visuels.
+
+### Le Clocher de Vesper depuis la 0.16.0
+
+Conserve l’accès par la cloche du village et `#clocher`. Le héros choisi pour ce défi emprunte la tenue du prochain départ. Garde le sac et les deux fiches du bestiaire accessibles entre les essais. Préserve la campagne et la Tour.
+
+Sur le cadran, fais affronter la Gargouille puis le Sonneur au son de *La ronde du guet*. Conserve deux records par héros, toutes victoires confondues et avec les deux objectifs. Éviter le piqué et empêcher la résurrection dans une même victoire débloque les Ailes du guet. Laisse le joueur les masquer au Clocher. Elles restent purement visuelles.
 
 ## 3. Commandes et sensations
 
@@ -132,7 +138,7 @@ Chaque salle rapporte 20 fragments. Chaque adversaire rapporte 2 XP, chaque sall
 
 Les rangs de l’autel coûtent 20, 30, 50 puis 100 fragments. Ils apportent successivement 10 PV, 2 dégâts sur la première frappe, une relance des pouvoirs et l’accès à la Nova funèbre. Appliquer les choix du sanctuaire au départ de l’expédition. En cours de partie, conserver les changements faits dans **Butin** et la possibilité de remettre la pièce de départ, même après une reprise.
 
-Le reliquaire se déverrouille après la première salle. Accorder un fragment par heure d’absence et une rune toutes les six heures, avec une réserve de douze heures. Afficher les montants et le délai du prochain gain. Préserver les fractions après collecte. Les deux premières runes permettent de choisir une autre couleur d’écharpe.
+Le reliquaire se déverrouille après la première salle. Accorder un fragment par heure d’absence et une rune toutes les six heures, avec une réserve de douze heures. Afficher les montants et le délai du prochain gain. Permettre la collecte en un appui sur la fontaine du village ou depuis le sanctuaire. Préserver les fractions après collecte. Les deux premières runes permettent de choisir une autre couleur d’écharpe.
 
 ### Les Contrats de Vesper depuis la 0.7.0
 
@@ -248,6 +254,7 @@ Lors du passage dans Codex, commence par reproduire le lancement, exécuter les 
 | 0.13.0 · Le grimoire des effets | 39 effets supplémentaires, essai gratuit et forge par famille | Les plafonds affichés correspondent au combat. Tester une combinaison préserve le profil et les deux parties suspendues. |
 | 0.14.0 · Le bestiaire de Vesper | Gargouille, Sonneur et onze entraînements | Les médailles sont propres à chaque héros. La reprise conserve les menaces annoncées. |
 | 0.15.0 · La place de Vesper | Village animé et accès directs aux menus | Changer de héros sur la place préserve la campagne et la Tour en cours. |
+| 0.16.0 · Le Clocher de Vesper | Défi en deux vagues, records et Ailes du guet | Les objectifs se valident dans un même combat. La fontaine et le sanctuaire partagent la même réserve. |
 | Alpha mobile | Commandes peaufinées, synchronisation, progression étendue, premiers paquets Android et iOS | Tests de reprise, de stabilité, de consommation et d’accessibilité sur appareils réels |
 | Bêta | Campagne complète, équilibrage, localisation, économie et intégrations en environnement de test | Les achats, les refus, les interruptions et les restaurations ont été éprouvés |
 | 1.0 | Versions candidates, pages de présentation, assistance et suivi des incidents | Validation humaine des versions et des informations de publication avant envoi |
@@ -281,6 +288,7 @@ Exécute les tests disponibles et indique le résultat réel. En l’absence d�
 | Grimoire des effets | Lancer `node tests/arcana.cjs`. Vérifier les dégâts, les soins, les contrôles, le bouclier, l’énergie et la reprise. Essayer une combinaison depuis `#effets` sans créditer de récompense. |
 | Équipement | Lancer `node tests/gear.cjs`. Contrôler les deux anneaux, la reprise des sept emplacements et l’affichage des tenues sur les trois héros. |
 | Sanctuaire | Les rangs 1 à 3 coûtent ensemble 100 fragments. L’achat est enregistré une seule fois, même après un double appui. |
+| Clocher et village | Lance `node tests/belfry.cjs`, `node tests/watch.cjs` et `node tests/village.cjs`. Contrôle les deux records de chaque héros et la visibilité des ailes après reprise. |
 | Absence | Vérifie 0 min, 90 min, 8 h et 36 h, l’horloge reculée, deux collectes rapprochées et la reprise après fermeture. |
 | Affichage et son | Teste notamment 360 × 800 et 844 × 390 en pixels CSS. Aucun bouton essentiel masqué, aucun son doublé après trois mises en pause. |
 | Stabilité | Après dix relances, aucun ennemi résiduel, écouteur dupliqué, son persistant ni hausse continue de mémoire attribuable aux parties terminées. |

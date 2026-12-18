@@ -269,6 +269,18 @@ const Sound = (() => {
       ['h',66,-1,69,72,-1,76],['b',75,71,66,63,-1,66],
       ['e',64,-1,-1,0,0,0],['b',0,0,63,66,69,75]
     ],
+    // « La ronde du guet ». La cloche descend du sol au mi, la viole
+    // reprend le motif à la quarte. Le ré dièse final ramène le mi initial.
+    belfry:[
+      ['e',76,-1,79,78,-1,76],['c',72,-1,-1,67,71,72],
+      ['f',77,-1,76,72,-1,69],['b',71,-1,-1,0,66,75],
+      ['a',81,-1,84,83,-1,81],['g',79,-1,-1,74,78,79],
+      ['h',78,76,72,69,-1,66],['b',71,-1,-1,0,0,0],
+      ['c',67,71,72,76,-1,72],['d',69,73,74,78,-1,74],
+      ['g',71,-1,74,79,-1,78],['e',76,-1,-1,71,67,64],
+      ['a',69,-1,72,76,-1,81],['f',77,-1,76,72,-1,69],
+      ['h',66,69,72,78,-1,76],['b',75,-1,-1,0,71,75]
+    ],
     boss:[
       ['e',59,-1,64,67,-1,66],['f',65,-1,-1,60,-1,57],
       ['e',59,-1,64,71,-1,67],['b',66,-1,-1,63,66,69],
@@ -333,6 +345,41 @@ const Sound = (() => {
         play(b,'triangle',t,f,f,(len+1.6)*d,.091,.006,.054,side);
         play(b,'sine',t,f*3.98,f*3.96,.14,.019,.003,0,-side);
         if(alt&&len>=2)n('viol',pitch-12,len,.042,-side,.036);
+      }
+      return;
+    }
+    if(m==='belfry'){
+      const side=alt?-.21:.21,answer=bar>=8;
+      // Laisser le piqué et le rituel au premier plan sur un petit haut-parleur.
+      const v=warnings.size?.48:1;
+      if(!s){
+        n('organ',c[1],5.7,.044*v,-side);
+        if(bar%4===0)n('quill',c[3],2.7,.055*v,side);
+      }
+      // Les six coups d'archet sont groupés par trois, puis par deux.
+      const bow=(answer?[0,2,1,3,2,4]:[0,2,1,0,3,2])[s];
+      const accent=s%(answer?2:3)===0;
+      n('cello',c[bow],accent?1.26:.87,(accent?.119:.077)*v,s%2?side:-side);
+      if(s===0||s===3){
+        // Balancier de bois, puis échappement métallique.
+        play(b,'triangle',t,s?1260:889,430,.045,.065*v,.002,0,s?-.35:.35);
+        play(b,'hiss',t,s?3950:2760,1160,.066,.059*v,.002);
+        play(b,'cello',t,154,s?74:55,.31,(s?.081:.113)*v);
+      }
+      if(bar%4===3&&s>=4){
+        const force=(s===4?.047:.079)*v;
+        play(b,'hiss',t,1950,510,.128,force);
+        play(b,'hiss',t+d/2,2410,740,.104,force*1.22);
+      }
+      if(pitch>0){
+        let len=1;while(line[s+1+len]===-1)len++;
+        if(answer||alt)n('viol',pitch-12,len+.24,.082*v,-side);
+        if(!answer||len>1){
+          const f=hz(pitch);
+          play(b,'sine',t,f,f*.998,(len+1.86)*d,.093*v,.004,.039,side);
+          play(b,'sine',t,f*2.016,f*2.008,.26,.034*v,.003,0,-side);
+          if(!s)play(b,'sine',t,f*2.72,f*2.705,.164,.021*v,.002);
+        }
       }
       return;
     }
@@ -434,7 +481,7 @@ const Sound = (() => {
   // Tempo à la noire pointée, niveaux du vent et des braises.
   const mixes={
     port:[56,.34,.36],smithy:[54,.08,.61],forge:[84,.25,.71],
-    observatory:[78,.38,0],tower:[92,.25,0],quiet:[96,0,0],
+    observatory:[78,.38,0],tower:[92,.25,0],belfry:[100,.3,0],quiet:[96,0,0],
     default:[96,.25,.31]
   };
   const mix=()=>mixes[sceneName]||mixes.default;
@@ -488,7 +535,7 @@ const Sound = (() => {
   }
   // Les cristaux suivent l'accord audible, en tenant compte des croches
   // déjà programmées. Les rafales progressent dans un seul arpège.
-  const minInterval={crit:.14,heal:.58,hit:.048,drop:.13,pickup:.086,magnet:.5,raven:.32,contract:.35,familiar:.94};
+  const minInterval={crit:.14,heal:.58,hit:.048,drop:.13,pickup:.086,magnet:.5,raven:.32,contract:.35,familiar:.94,chime:.4,wings:1};
   const arpeggio=[0,1,2,3,4,3,2,1];
   let step=0;
   function harmony(t){
@@ -610,6 +657,24 @@ const Sound = (() => {
     if(key==='diveWind'||key==='tollWind'||key==='reviveWind')return warning(key,t,combo);
     if(key==='raven'||key==='familiar')return flight(t,key==='familiar');
     if(key==='contract')return contract(t);
+    if(key==='chime'){
+      // L'appel du beffroi emprunte deux notes au luth de la place.
+      const c=harmony(t);
+      bell(effects,c[2],t+.034,.083,1.15);
+      bell(effects,c[4],t+.209,.071,1.34);
+      return;
+    }
+    if(key==='wings'){
+      // Les ailes s'ouvrent en stéréo, suivies d'une quinte sans tierce
+      // commune au mi majeur du bilan et au mi mineur du village.
+      for(const side of [-1,1]){
+        play(effects,'hiss',t+.032*side+.04,470,3970,.56,.163,.176,0,.49*side);
+        note(effects,'choir',side<0?59:64,t+.09,1.21,.056,.29*side);
+      }
+      note(effects,'shiver',71,t+.207,.32,.073,-.16);
+      bell(effects,76,t+.345,.079,1.65);
+      return;
+    }
     if(key==='crit'){
       const c=harmony(t);
       play(effects,'hiss',t,2600,530,.115,.108,.003,0,-.08);

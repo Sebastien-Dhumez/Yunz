@@ -6,7 +6,7 @@ const src=f=>fs.readFileSync(path.join(__dirname,'../src',f),'utf8');
 const frames=[],motion={matches:false};
 let now=0;
 const ctx={
-  save(){},restore(){},translate(){},scale(){},clearRect(){},fillRect(){},beginPath(){},
+  save(){},restore(){},rotate(){},translate(){},scale(){},clearRect(){},fillRect(){},beginPath(){},
   arc(){},ellipse(){},fill(){},stroke(){},drawImage(){},putImageData(){},
   createRadialGradient:()=>({addColorStop(){}}),
   createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)})
@@ -20,7 +20,7 @@ const nodes=Object.fromEntries([...html.matchAll(/\bid="([^"]+)"/g)].map(m=>[m[1
 const emblems=[...html.matchAll(/data-emblem="([^"]+)"/g)].map(m=>({...node(),dataset:{emblem:m[1]}}));
 const document={getElementById:id=>nodes[id],querySelectorAll:()=>emblems,createElement:node};
 const code=['loot','tower','profile','world','shards','contracts','rpg','arcana','voyage',
-  'villageicons','villagers','villagefx','village'].map(f=>src(f+'.js')).join('\n');
+  'belfryart','watchwings','villageicons','villagers','villagefx','village'].map(f=>src(f+'.js')).join('\n');
 const {Profile,RPG,Voyage,Tower,Village,VillageFX}=vm.runInNewContext(code+'\n;({Profile,RPG,Voyage,Tower,Village,VillageFX})',{
   document,window:{devicePixelRatio:3},performance:{now:()=>now},matchMedia:()=>motion,
   Sprites:{hero(c,x,y,t,model){if(!x&&!y)frames.push({t,...model})}},Raven:{draw(){}}
@@ -66,6 +66,11 @@ for(const [w,h] of [[320,568],[360,800],[844,390],[568,320],[474,600],[768,1024]
   assert(feet-39*unit>0&&feet<h);
   Object.assign(nodes.game,{clientWidth:w,clientHeight:h});
   Village.resize();
+  assert.equal(nodes.vFountain.style.left, Math.round(w*.5)+'px');
+  for(const anchor of [nodes.vBell,nodes.vFountain]){
+    assert(parseInt(anchor.style.left)>=56&&parseInt(anchor.style.left)<=w-56);
+    assert(parseInt(anchor.style.top)>=22&&parseInt(anchor.style.top)<=h-22);
+  }
   assert.equal(last().t,0);
 }
 tick(40);

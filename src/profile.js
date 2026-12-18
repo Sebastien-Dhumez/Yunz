@@ -21,11 +21,12 @@ const Profile = (() => {
     };
   }
   const blankMarks = () => Array.from({length:3}, () => Array(11).fill(0));
+  const blankWatch = () => ({times:[0,0,0], full:[0,0,0], wings:false});
   const ascent = () => ({
     tower: null, records: [0,1,2].map(() => ({floor:0, score:0})), nimbus: false
   });
   const data = {
-    ...ascent(), hunts: blankMarks(),
+    ...ascent(), hunts: blankMarks(), watch: blankWatch(),
     rank: 0, shards: 0, shells: 0, blue: false, unlockedBlue: false,
     wins: 0, attempts: 0, companion: 'locked', run: null, lastTrio: [], settings: {...defaults},
     ...initialEquipment(0)
@@ -40,6 +41,14 @@ const Profile = (() => {
     Number.isSafeInteger(x) && x >= 0 && x <= max;
   const obj = x => x !== null && typeof x === 'object' && !Array.isArray(x);
   const own = (o,k) => Object.prototype.hasOwnProperty.call(o,k);
+
+  // Les temps sont en centièmes. Zéro indique une victoire encore à obtenir.
+  function validWatch(w) {
+    const trio = a => Array.isArray(a) && a.length === 3 && a.every(n => uint(n));
+    return obj(w) && Object.keys(w).length === 3 && trio(w.times) && trio(w.full) &&
+      w.full.every((n,i) => n === 0 || (w.times[i] > 0 && n >= w.times[i])) &&
+      typeof w.wings === 'boolean' && (!w.wings || w.full.some(Boolean));
+  }
 
   function validRun(r) {
     return obj(r) && !r.practice && uint(r.room,5) && r.room > 0 && Number.isFinite(r.hp) &&
@@ -162,6 +171,8 @@ const Profile = (() => {
       if (!own(d,'hunts')) d.hunts = blankMarks();
       if (!Array.isArray(d.hunts) || d.hunts.length !== 3 ||
           !d.hunts.every(row => Array.isArray(row) && row.length === 11 && row.every(v => uint(v,2)))) return null;
+      if (!own(d,'watch')) d.watch = blankWatch();
+      if (!validWatch(d.watch)) return null;
       file.version = VERSION;
       if (d.run !== null && (!validRun(d.run) || (validateRun && !validateRun(d.run)))) return null;
       return file;
@@ -324,10 +335,37 @@ const Profile = (() => {
     save();
     return true;
   }
+
+  // Les deux objectifs doivent être réussis dans une même victoire.
+  // Le premier succès équipe les ailes, les suivants respectent le choix du joueur.
+  function watch(run) {
+    const goals = run?.belfry, hero = run?.loadout?.hero;
+    if (!obj(goals) || typeof goals.evaded !== 'boolean' || typeof goals.silenced !== 'boolean' ||
+        run.practice !== true || run.testForge !== true || run.stage !== 'won' || run.wave !== 2 ||
+        run.hunt !== undefined || run.tower !== undefined || run.runeTrial || run.fitting ||
+        !uint(hero,2) || !Number.isFinite(run.time)) return null;
+    const time = Math.round(run.time * 100);
+    if (!uint(time) || time === 0) return null;
+    const {times,full} = data.watch;
+    const record = !times[hero] || time < times[hero];
+    const fullRecord = goals.evaded && goals.silenced && (!full[hero] || time < full[hero]);
+    const unlocked = fullRecord && !full.some(Boolean);
+    if (record) times[hero] = time;
+    if (fullRecord) full[hero] = time;
+    if (unlocked) data.watch.wings = true;
+    if (record || fullRecord) save();
+    return {record,fullRecord,unlocked};
+  }
+  function toggleWings() {
+    if (!data.watch.full.some(Boolean)) return false;
+    data.watch.wings = !data.watch.wings;
+    save();
+    return true;
+  }
   init();
   return {
     data, get available() { return available; },
-    save, medal, unlockBoat, boat, collect, upgrade, dye, background, foreground,
+    save, medal, watch, toggleWings, unlockBoat, boat, collect, upgrade, dye, background, foreground,
     heartbeat, exportJSON: () => pack(true), importJSON
   };
 })();

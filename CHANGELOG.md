@@ -1,3 +1,10 @@
+# Yunz 0.16.0 · Le Clocher de Vesper
+
+- **Clocher** et `#clocher` ouvrent un défi de deux vagues sur le cadran de l’horloge, accompagné de *La ronde du guet*. Le choix du héros est indépendant de la campagne. Le sac et les fiches du bestiaire sont accessibles depuis le défi.
+- Pour débloquer les Ailes du guet, remporter le défi en évitant le piqué de la Gargouille et en empêchant le Sonneur de ranimer sa sentinelle. On peut masquer les ailes au Clocher.
+- Le schéma 7 conserve les deux records de chaque héros et le choix d’afficher les ailes. Les parties de campagne et de Tour restent intactes.
+- La fontaine permet de récupérer en un appui les fragments et les runes du reliquaire.
+
 # Yunz 0.15.0 · La place de Vesper
 
 - Deux décors accueillent le joueur en portrait et en paysage. Les jets de la fontaine, les lanternes et les étoiles s’animent. Des villageois et un chat traversent la place.

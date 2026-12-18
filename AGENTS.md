@@ -45,3 +45,7 @@ Depuis la 0.14.0, vérifier les onze entraînements des trois héros, le piqué 
 Tester les médailles avec `node tests/medals.cjs`. Le champ facultatif `data.hunts[hero][index]` du schéma 7 conserve le meilleur résultat, 0 sans victoire, 1 pour l’argent et 2 pour l’or. Garder les indices 0 à 8 des adversaires historiques, 9 pour la Gargouille et 10 pour le Sonneur.
 
 Depuis la 0.15.0, vérifier les huit raccourcis du village et le retour à la place dans les deux orientations. Changer de héros et de tenue entre deux visites, puis contrôler que la reprise utilise toujours `run.loadout`. Tester aussi le réglage « Réduire les mouvements », le retour du son après mise en veille et la présence de Corvin quand il est activé.
+
+Depuis la 0.16.0, vérifier le Clocher avec `node tests/belfry.cjs`, les records avec `node tests/watch.cjs` et l’accueil avec `node tests/village.cjs`. Garder le héros du défi indépendant de la campagne et de la Tour. Tester le retour du bestiaire et du sac ainsi que la collecte à la fontaine sans double attribution.
+
+Le champ facultatif `data.watch` du schéma 7 contient les meilleurs temps par héros en centièmes, `times` pour toute victoire et `full` pour une victoire réunissant les deux objectifs. Zéro signifie qu’aucun temps n’a été enregistré. Seul le premier succès complet active automatiquement `wings`. Préserver le choix de masquer les ailes aux victoires suivantes.
