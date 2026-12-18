@@ -65,6 +65,17 @@ const Profile = (() => {
         !Array.isArray(d.bag) || d.bag.length > itemCount ||
         !Array.isArray(d.stash) || d.stash.length > Loot.CAP ||
         !Array.isArray(d.worn) || d.worn.length !== SLOTS) return false;
+    // Un nouveau choix au village ne modifie pas les talents au départ
+    // d’une expédition. La Tour conserve exclusivement sa tenue de prêt.
+    const kit = d.run?.loadout;
+    if (d.tower?.run?.loadout?.talents !== undefined) return false;
+    if (own(d,'talents') || kit?.talents !== undefined) {
+      const rules = yunzProgressionRules(), level = rules.progression(d.xp).level;
+      if (own(d,'talents') && (!Array.isArray(d.talents) || d.talents.length !== 3 ||
+          !d.talents.every(mask => rules.valid(mask,level)))) return false;
+      if (kit?.talents !== undefined && (!uint(kit.hero,2) || kit.level > level ||
+          !rules.valid(kit.talents,kit.level))) return false;
+    }
     const owned = new Map();
     for (const item of d.bag) {
       if (!obj(item) || own(item,'kind') || !uint(item.id,itemCount-1) || owned.has(item.id) ||
@@ -182,6 +193,8 @@ const Profile = (() => {
   function apply(file) {
     const d = file.data;
     for (const k of Object.keys(data)) if (k !== 'settings') data[k] = d[k];
+    if (own(d,'talents')) data.talents = d.talents;
+    else delete data.talents;
     for (const k of Object.keys(defaults)) data.settings[k] = d.settings[k];
     cargo = {...file.cargo};
   }

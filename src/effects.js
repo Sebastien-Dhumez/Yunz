@@ -368,6 +368,46 @@ const View=(()=>{
      break
    }
  }
+ // Chaque talent utilise une silhouette différente. De petits éclats
+ // en périphérie de la cible laissent les zones de danger lisibles.
+ const quietSky=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)');
+ function talent(f,t){
+   const x=round(f.x),y=round(f.y)-15,still=S.reduced||quietSky.matches;
+   const light=f.v===2?'#ffcd57':f.v===5?'#5effe0':'#ffa6ec';
+   if(still){glint(x-19,y,3,light);glint(x+19,y,3,light);return}
+   if(f.v===2){
+     // Huit pointes d'or qui s'écartent, une sur deux en mode économe.
+     for(let j=0;j<8;j+=S.low?2:1){
+       const a=j*PI/4+.22,span=j%2?13:19;
+       const d=8+span*(1-(1-t)**3),tail=round((1-t)*11);
+       for(let i=tail;i>=0;i--){
+         c.fillStyle=i>tail*.55?'#ff963b':light;
+         c.fillRect(x+round((d-i)*cos(a)),y+round((d-i)*sin(a)),2,2)
+       }
+       if(j%2===0)glint(x+d*cos(a),y+d*sin(a),round(3*(1-t)),light)
+     }
+   }else if(f.v===5){
+     // Deux croissants turquoise autour du point de départ du double.
+     for(const side of [-1,1]){
+       const len=S.low?6:11;
+       for(let i=0;i<len;i++){
+         const a=(t-.42)*2.2-.1*i,sideX=x+side*(19+6*t)*cos(a),dy=y+side*17*sin(a);
+         c.fillStyle=i<len*.45?light:'#2395ba';
+         c.fillRect(round(sideX),round(dy),i<len*.6?2:1,2);
+         if(!i)glint(sideX,dy,3,light)
+       }
+     }
+   }else{
+     // Les cristaux de soin montent par paires puis s'ouvrent en fleurs.
+     for(const side of [-1,1])for(let i=0;i<(S.low?1:3);i++){
+       const u=(t-.112*i)*1.3;
+       if(u<0||u>=1)continue;
+       const a=x+side*round(13+5*i+5*sin(PI*u)),b=y+10-round(u*(34-4*i));
+       c.fillStyle='#be65ef';c.fillRect(a-1,b,3,5);
+       glint(a,b,1+round(3*sin(PI*u)),light)
+     }
+   }
+ }
  function cue(k,x,y,v,b,r){
    function pop(text,col,lift=26,size=0,icon='',offset=0){
      const dx=offset||(S.reduced?0:Math.random()*13-7);
@@ -391,7 +431,11 @@ const View=(()=>{
        col,size:healing?11:10,t:0,dur:.52})
    }
    let aoe=(dur)=>fx.push({kind:k,x,y,t:0,v,b,dur});
-   if(k==='gearDrop'||k==='gear'){
+   if(k==='talent'){
+     // Une salve peut toucher plusieurs monstres au même instant.
+     if(v===2&&fx.some(f=>f.kind===k&&f.v===v&&f.t<.09&&(S.low||abs(x-f.x)+abs(y-f.y)<40)))return;
+     aoe(v===2?.29:v===5?.38:.56)
+   }else if(k==='gearDrop'||k==='gear'){
      if(!S.reduced)burst(x,y,Loot.colors[v.tier],k==='gearDrop'?5+v.tier*2:8)
    }else if(k==='pickup')chain={t:0,value:v+(chain&&chain.t<.38?chain.value:0)};
    else if(k==='magnet')pulse={t:0,radius:v};
@@ -1323,6 +1367,7 @@ const View=(()=>{
      const f=fx[i];f.t+=dt;let t=f.t/f.dur;if(t>=1){fx.splice(i,1);continue}
      c.save();c.globalAlpha=min(1,(1-t)*2.5);
      if(f.kind==='element')elemental(f,t);
+     if(f.kind==='talent')talent(f,t);
      if(f.kind==='stardust'){
        const col=f.b==='echo'?'#daa7ff':'#80fff2',d=4+(f.v===3?22:14)*t;
        circle(f.x,f.y-13,d,'',col,1.3);

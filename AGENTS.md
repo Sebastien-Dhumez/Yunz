@@ -49,3 +49,9 @@ Depuis la 0.15.0, vérifier les huit raccourcis du village et le retour à la pl
 Depuis la 0.16.0, vérifier le Clocher avec `node tests/belfry.cjs`, les records avec `node tests/watch.cjs` et l’accueil avec `node tests/village.cjs`. Garder le héros du défi indépendant de la campagne et de la Tour. Tester le retour du bestiaire et du sac ainsi que la collecte à la fontaine sans double attribution.
 
 Le champ facultatif `data.watch` du schéma 7 contient les meilleurs temps par héros en centièmes, `times` pour toute victoire et `full` pour une victoire réunissant les deux objectifs. Zéro signifie qu’aucun temps n’a été enregistré. Seul le premier succès complet active automatiquement `wings`. Préserver le choix de masquer les ailes aux victoires suivantes.
+
+Depuis la 0.17.0, vérifier les points, les prérequis et les imports avec `node tests/talents.cjs`, les combats avec `node tests/talentbattle.cjs` et le panneau avec `node tests/talentui.cjs`. Garder la sélection du panneau indépendante du héros actif. Un essai avec un talent verrouillé doit laisser intacts les choix du profil, les ressources et les deux parties suspendues.
+
+Le champ facultatif `data.talents` du schéma 7 contient trois masques de neuf bits, dans l’ordre Néri, Orin, Lyra. Les bits 0 à 2 correspondent à l’attaque, 3 à 5 à l’Écho et 6 à 8 au sort. Chaque voie se remplit du premier rang au dernier. Vérifier la limite d’un point par palier atteint aux niveaux 1, 2, 3, 5, 8 et 12 pour chaque héros.
+
+Conserver l’absence de ce champ sur les profils qui ne l’ont jamais utilisé. Figer les choix du héros dans `run.loadout.talents` au départ de la campagne. Une partie sans ce champ reste sans talents à la reprise. Ne pas importer les bonus du profil dans la Tour ni sur les tenues d’exemple. Vérifier le second Écho de Lyra en plein vol et le cumul avec Double spectral, qui donne une seconde répétition à 55 % sans en créer une troisième.

@@ -127,6 +127,10 @@ const Village=(()=>{
    $('vXP').style.width=(p.next?100*p.current/p.next:100)+'%';
    b.setAttribute('aria-label','Choisir un héros · '+name+' · Niveau '+p.level+' · '+(p.next?p.current+' / '+p.next+' XP':'Niveau maximum'));
    b.dataset.hero=i;
+   const free=RPG.talents.budget(p.level)-RPG.talents.spent(RPG.talents.mask(data,i));
+   $('vPoints').textContent=free;$('vPoints').hidden=!free;
+   $('vTalents').setAttribute('aria-label','Talents de '+name+(free?' · '+free+(free===1?' point libre':' points libres'):''));
+   TalentArt.star($('vStar').getContext('2d'));
    const c=$('championIcon').getContext('2d');c.clearRect(0,0,42,42);
    c.save();c.imageSmoothingEnabled=false;c.scale(1.38,1.38);Sprites.hero(c,15,37,.3,model);c.restore();
    $('vShards').textContent=compact(data.shards);$('vShells').textContent=compact(data.shells);

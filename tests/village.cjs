@@ -20,7 +20,7 @@ const nodes=Object.fromEntries([...html.matchAll(/\bid="([^"]+)"/g)].map(m=>[m[1
 const emblems=[...html.matchAll(/data-emblem="([^"]+)"/g)].map(m=>({...node(),dataset:{emblem:m[1]}}));
 const document={getElementById:id=>nodes[id],querySelectorAll:()=>emblems,createElement:node};
 const code=['loot','tower','profile','world','shards','contracts','rpg','arcana','voyage',
-  'belfryart','watchwings','villageicons','villagers','villagefx','village'].map(f=>src(f+'.js')).join('\n');
+  'belfryart','watchwings','talentart','villageicons','villagers','villagefx','village'].map(f=>src(f+'.js')).join('\n');
 const {Profile,RPG,Voyage,Tower,Village,VillageFX}=vm.runInNewContext(code+'\n;({Profile,RPG,Voyage,Tower,Village,VillageFX})',{
   document,window:{devicePixelRatio:3},performance:{now:()=>now},matchMedia:()=>motion,
   Sprites:{hero(c,x,y,t,model){if(!x&&!y)frames.push({t,...model})}},Raven:{draw(){}}
@@ -35,6 +35,8 @@ Object.assign(nodes.game,{clientWidth:360,clientHeight:800});
 Village.enter(d);
 assert.equal(nodes.play.span.textContent,'Jouer');
 assert.equal(last().hero,0);
+assert.equal(nodes.vPoints.textContent,1);
+assert.equal(nodes.vPoints.hidden,false);
 assert(!last().pet);
 
 // Une expédition d’Orin, Lyra pour le prochain départ et Néri dans la Tour.

@@ -39,7 +39,7 @@ function BelfryUI({$,data,panel,icon,btn}){
    animate(0)
  }
  function show(){
-   kit=RPG.snapshot(data);kit.hero=hero;kit.blade=RPG.stats(kit).blade;
+   kit=RPG.snapshot(data,hero);kit.blade=RPG.stats(kit).blade;
    const unlocked=earned(),won=result?.won;
    const title=result?(won?'Victoire':'Défaite'):'Le Clocher';
    const over=result?'Clocher · '+RPG.heroes[hero]+' · '+time(result.cs):'Défi en deux vagues';

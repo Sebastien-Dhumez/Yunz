@@ -1,3 +1,11 @@
+# Yunz 0.17.0 · Les Constellations de Vesper
+
+- **Talents** ouvre une constellation de neuf talents passifs pour chaque héros. Les six points gagnés entre les niveaux 1 et 12 permettent de combiner attaque, Écho et sort. On peut les réattribuer gratuitement.
+- **Essayer** prête le talent sélectionné et ses prérequis pour un duel contre le Veilleur, même au niveau 1. Le duel ne consomme aucun point et ne donne aucune récompense.
+- Le troisième rang de chaque voie renforce le troisième coup direct, ajoute une seconde répétition de l’Écho ou soigne le héros quand son sort touche. Le pouvoir Double spectral porte la seconde répétition à 55 %.
+- Le thème *Le fil des constellations* accompagne le panneau animé. Les talents sont accessibles depuis le village, dans **Héros** et par `#talents`.
+- Les profils de schéma 7 restent compatibles. Les points des anciens profils dépendent du niveau déjà atteint. Les talents modifiés s’appliquent à l’expédition suivante et la Tour garde son équipement de prêt.
+
 # Yunz 0.16.0 · Le Clocher de Vesper
 
 - **Clocher** et `#clocher` ouvrent un défi de deux vagues sur le cadran de l’horloge, accompagné de *La ronde du guet*. Le choix du héros est indépendant de la campagne. Le sac et les fiches du bestiaire sont accessibles depuis le défi.

@@ -56,8 +56,8 @@
    $('swing').setAttribute('aria-label',mage?'Tirer une étoile':'Frapper');
    $('minimap').hidden=duel||!!ascent;$('wallet').hidden=duel;$('duelClock').hidden=!duel||!!test;$('leaveTest').hidden=!test;
    if(test){
-     $('leaveTest').textContent=test.belfry?'Clocher':test.hunt!==undefined?'Bestiaire':test.runeTrial?'Effets':test.fitting?'Tenues':'Forge';
-     $('leaveTest').setAttribute('aria-label',test.belfry?'Retour au clocher':test.hunt!==undefined?'Retour au bestiaire':test.runeTrial?'Retour aux effets':test.fitting?'Retour aux tenues':'Retour à la forge')
+     $('leaveTest').textContent=test.talentTrial?'Talents':test.belfry?'Clocher':test.hunt!==undefined?'Bestiaire':test.runeTrial?'Effets':test.fitting?'Tenues':'Forge';
+     $('leaveTest').setAttribute('aria-label',test.talentTrial?'Retour aux talents':test.belfry?'Retour au clocher':test.hunt!==undefined?'Retour au bestiaire':test.runeTrial?'Retour aux effets':test.fitting?'Retour aux tenues':'Retour à la forge')
    }
    ending=false;bannerUntil=0;$('lootBanner').hidden=true;
    $('satchel').style.removeProperty('--tone');
@@ -66,7 +66,8 @@
    $('cast').querySelector('i').innerHTML=UI.icon(run.loadout.skill==='nova'?'nova':'fire');
    $('cast').setAttribute('aria-label',run.loadout.skill==='nova'?'Nova funèbre':'Brasier');
    if(!run.age){
-     if(run.belfry)View.flash('Le Clocher',.58);
+     if(run.talentTrial)View.flash(UI.talents.name,1);
+     else if(run.belfry)View.flash('Le Clocher',.58);
      else if(run.hunt!==undefined)View.flash('Défi du bestiaire',.9);
      else if(run.runeTrial)View.flash('Essai mythique',1);
      else if(ascent)View.flash(Voyage.name(run),1.25);
@@ -98,6 +99,7 @@
        Profile.medal(run);
        return endTrial((run.untouched?'Or · Sans dégâts':'Argent · Victoire')+' · '+run.time.toFixed(1).replace('.',',')+' s')
      }
+     if(run.talentTrial)return endTrial((run.stage==='won'?'Victoire':'Défaite')+' · '+UI.clock(run.time)+' · Essai terminé');
      if(run.runeTrial)return endTrial(run.stage==='won'?'Victoire · Trois vagues vaincues':'Défaite · Essaie une autre combinaison');
      if(run.testForge)UI.forge.verdict(run);else UI.duelResult(run);return
    }
@@ -130,13 +132,33 @@
  }
  function endTrial(message){
    if(run.belfry){endBelfry(false);return}
-   const {fitting,runeTrial,hunt}=run;
+   const {fitting,runeTrial,hunt,talentTrial}=run;
    stop();run=forgeOriginRun;forgeOriginRun=null;
    UI.home();View.layout();
-   if(hunt!==undefined)UI.bestiary(hunt,message,UI.huntBack==='watchBack'?'watchBack':'home');
+   if(talentTrial)UI.talents.show(message);
+   else if(hunt!==undefined)UI.bestiary(hunt,message,UI.huntBack==='watchBack'?'watchBack':'home');
    else if(runeTrial)UI.runes.restore(message);else if(fitting)UI.showFit(message);else UI.forge.restore()
  }
  function command(key){
+   if(UI.mode==='talents'){
+     const v=UI.talents;
+     if(key==='back'){
+       if(v.confirming){v.action('talentCancel');return}
+       if(UI.back==='roster'){Sound.scene('port',data.wins>0);UI.heroes(heroReturn)}
+       else if(UI.back==='bilan'&&run&&lastResult){Sound.scene('quiet');UI.result(run,lastResult)}
+       else home();
+     }else if(key==='talentTest'){
+       const test=v.trial();
+       if(test){forgeOriginRun=run;play(null,3,null,test)}
+     }else v.action(key);
+     return
+   }
+   if(key==='talents'){
+     if(UI.mode==='heroes'){heroReturn=UI.back;UI.talents.open('roster')}
+     else if(UI.mode==='result'&&run&&!run.practice&&lastResult)UI.talents.open('bilan',run.loadout.hero??0);
+     else if(!UI.mode&&!run)UI.talents.open();
+     return
+   }
    if(key==='back'){if(UI.back)command(UI.back);return}
    if(key==='belfry'&&!UI.mode&&!run){Sound.sfx('chime');UI.belfry.open();return}
    if(key==='watchBack'&&!run){UI.belfry.show();return}
@@ -150,7 +172,7 @@
    if(UI.mode==='belfry'){
      const v=UI.belfry;
      if(key==='watchStart'){
-       const trial=Voyage.belfry(v.hero,RPG.snapshot(data),data.rank);
+       const trial=Voyage.belfry(v.hero,RPG.snapshot(data,v.hero),data.rank);
        if(trial)play(null,3,null,trial)
      }else if(key==='watchAgain')v.again();
      else if(key==='watchGear')UI.bag(0,'watchBack');
@@ -180,7 +202,7 @@
      return
    }
    if(key==='huntStart'&&UI.mode==='creatures'&&$('huntHero')){
-     const test=Voyage.hunt(UI.huntHero,UI.folio,RPG.snapshot(data),data.rank);
+     const test=Voyage.hunt(UI.huntHero,UI.folio,RPG.snapshot(data,UI.huntHero),data.rank);
      if(!test)return;
      forgeOriginRun=run;
      play(null,3,null,test);return
@@ -443,7 +465,7 @@
    }
    if(e.code==='Escape'){
      e.preventDefault();if(e.repeat)return;
-     if(active)pause();else if(UI.back)command(UI.back);return;
+     if(active)pause();else if(UI.back)command('back');return;
    }
    if(!active)return;
    if(!['KeyW','KeyA','KeyS','KeyD','KeyZ','KeyQ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyJ','KeyK','Space'].includes(e.code))return;
@@ -495,7 +517,7 @@
  const sfx={crit:'crit',starfall:'starfall',orbit:'orbit',guard:'guard',block:'block',furnace:'furnace',drop:'drop',pickup:'pickup',magnet:'magnet',nova:'nova',hurt:'hurt',wave:'wave',impact:'hit',dash:'dash',perfect:'perfect',echo:'echo',zap:'zap',clear:'loot',heal:'heal',stun:'perfect',phase:'crack',slam:'crack'};
  function event(tag,x,y,n,b){
    View.cue(tag==='banish'?'death':tag,x,y,n,tag==='phase'?run.loadout.area:b,run);
-   if(tag==='star'||tag==='starEcho')Sound.sfx(tag,n);
+   if(tag==='star'||tag==='starEcho'||tag==='talent')Sound.sfx(tag,n);
    else if(tag==='death'||tag==='banish')Sound.sfx('kill',b);
    else if(tag==='dive'||tag==='toll'||tag==='interrupt')Sound.sfx(tag,n);
    else if(tag==='revive')Sound.sfx(tag,b);
@@ -638,6 +660,7 @@
      if(r.wave<2)tip=r.wave&&!r.enemies.length?'Le Sonneur approche…':r.belfry.evaded?'Piqué évité · Termine la vague':'Sors du cercle ou interromps le piqué';
      else tip=r.belfry.silenced?'Rituel déjoué · Termine la vague':r.enemies.some(e=>e.raised||e.raisedOnce)?'Sentinelle ranimée · Termine la vague':'Vise le Sonneur avant la résurrection'
    }
+   else if(r.talentTrial)tip=UI.talents.hint;
    else if(r.hunt!==undefined&&r.time>5&&!r.sigil.length)tip=r.untouched?'Or · Aucune perte de PV':'Argent · Remporte le combat';
    else if(r.guard>0)tip='Écho protecteur · Garde active';
    else if(r.sigil.length)tip='Sors du sceau rouge !';
@@ -699,6 +722,10 @@
      if(!sets.reduced&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&now-drawAt>(sets.low?65:33)){
        UI.animateLyra(now/1000);drawAt=now
      }
+   }else if(UI.mode==='talents'){
+     if(!sets.reduced&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&now-drawAt>(sets.low?84:40)){
+       UI.talents.animate(now/1000);drawAt=now
+     }
    }else if(UI.mode==='belfry'){
      if(!sets.reduced&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&now-drawAt>(sets.low?82:40)){
        UI.belfry.animate(now/1000);drawAt=now
@@ -726,6 +753,7 @@
    data.tower=null;Profile.save();UI.toast('Ascension invalide. Tes gains et tes records sont conservés.')
  }
  UI.sound();UI.home();View.layout();
+ if(location.hash==='#talents')UI.talents.open();
  if(location.hash==='#clocher')UI.belfry.open();
  if(location.hash==='#bestiaire'||location.hash==='#gargouille')UI.bestiary(9,'','home');
  if(location.hash==='#sonneur')UI.bestiary(10,'','home');

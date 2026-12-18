@@ -72,7 +72,7 @@ function createRuneUI({$,data,panel,icon,btn}){
  function open(){
    hero=data.hero??0;
    // Le bonus de PV du niveau ne provient pas de l'équipement.
-   stats=RPG.stats({...RPG.snapshot(data),level:1});
+   stats=RPG.stats({...RPG.snapshot(data),level:1,talents:0});
    selected=['crit','shield','burn'];group=0;
    picks=families.map(keys=>keys[0]);scroll=groups.map(()=>0);
    show()

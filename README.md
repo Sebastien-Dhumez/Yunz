@@ -1,4 +1,4 @@
-# Yunz 0.16.0 · Les Cendres de Vesper
+# Yunz 0.17.0 · Les Cendres de Vesper
 
 ## La place de Vesper
 
@@ -9,6 +9,34 @@ Toucher **Jouer** pour entrer en campagne ou **Reprendre** pour retrouver son ex
 - En haut, consulter son niveau, sa barre d’expérience et ses réserves de fragments et de runes.
 
 Corvin, le Nimbe des Échos et les Ailes du guet apparaissent sur la place une fois activés. La musique démarre au premier appui sur un bouton si le son est activé.
+
+## Les Constellations de Vesper
+
+Ouvrir **Talents** depuis la place ou le panneau **Héros**, ou ajouter `#talents` à l’adresse du jeu. Choisir un portrait pour régler les talents de ce héros. Ce choix laisse le héros du prochain départ inchangé.
+
+Chaque héros reçoit **un point aux niveaux 1, 2, 3, 5, 8 et 12**. Le niveau du sanctuaire est commun, mais chacun dispose de ses propres points. Au niveau 3, Néri peut donc investir trois points dans l’attaque et Lyra trois dans les sorts.
+
+- Toucher une étoile pour lire son effet. Chaque talent coûte un point et demande les rangs précédents de sa voie.
+- **Essayer** permet d’affronter le Veilleur avec l’équipement du prochain départ. Seuls le talent choisi et ses prérequis sont actifs, même si l’étoile est verrouillée. Si nécessaire, le niveau du héros monte temporairement au rang du talent. Le duel est gratuit et sans récompense. Au retour, le même talent reste sélectionné et les choix enregistrés sont intacts.
+- Retirer le dernier talent d’une voie pour récupérer son point. Pour récupérer tous les points du héros affiché, toucher **Réinitialiser** puis confirmer. Ces changements sont gratuits. Avec six points, on peut terminer deux voies ou répartir ses points entre les trois.
+
+| Voie et rang | Effet | Néri | Orin | Lyra |
+| --- | --- | ---: | ---: | ---: |
+| Attaque I | Puissance de frappe ou de tir | +8 pts | +6 pts | +7 pts |
+| Attaque II | Durée de frappe ou de tir | −7 % | −6 % | −8 % |
+| Attaque III | Dégâts du troisième coup direct | +30 % | +35 % | +25 % |
+| Écho I | Recharge de l’esquive | −10 % | −12 % | −8 % |
+| Écho II | Puissance des Échos | +20 pts | +25 pts | +15 pts |
+| Écho III | Puissance de la seconde répétition | 35 % | 35 % | 35 % |
+| Sort I | Puissance du sort | +12 pts | +10 pts | +15 pts |
+| Sort II | Recharge du sort | −8 % | −10 % | −12 % |
+| Sort III | Soin si le sort touche une ou plusieurs cibles | 5 PV | 7 PV | 4 PV |
+
+Les points de puissance s’ajoutent au pourcentage affiché. Avec **Fil ardent** (Attaque I), Néri passe de 100 % à 108 %. Le soin de Sort III se déclenche une seule fois par lancer, dans la limite des PV maximums.
+
+**Dès le niveau 1**, choisir Lyra, sélectionner **Astre jumeau** (Écho III) puis **Essayer**. Maintenir le tir jusqu’à la salve de trois étoiles et esquiver aussitôt. Le double répète la salve deux fois. En campagne, le pouvoir **Double spectral** porte la seconde répétition à **55 %** de puissance.
+
+En campagne, les changements prennent effet au prochain départ. Une expédition suspendue conserve ses talents. Le Clocher, le bestiaire, les essais de forge et l’essayage de son propre équipement tiennent compte des talents du héros choisi. La Tour et les tenues d’exemple gardent leurs caractéristiques de prêt.
 
 ## Le Clocher de Vesper
 
@@ -201,10 +229,10 @@ Ouvrir `dist/index.html` dans un navigateur moderne, ou jouer depuis le site sur
 
 ## Choisir son héros
 
-Toucher le portrait en haut à gauche de l’accueil ou ouvrir **Sanctuaire → Héros**. Les trois héros sont disponibles dès le départ et partagent équipement, niveau et progression. Une expédition entamée conserve son héros jusqu’au bilan.
+Toucher le portrait en haut à gauche de l’accueil ou ouvrir **Sanctuaire → Héros**. Les trois héros sont disponibles dès le départ et partagent leur équipement et leur niveau. Chacun garde ses propres [talents](#les-constellations-de-vesper). Une expédition entamée conserve son héros jusqu’au bilan.
 
 - **Néri** frappe au corps à corps. Son Écho répète le coup à 70 % de sa puissance ou à 100 % après une esquive parfaite.
-- **Orin** peut bloquer un coup pendant 1,2 s lorsqu’il crée un Écho. Sa garde se recharge en 3,6 s et ne se consomme pas sur une esquive parfaite. Son double inflige 15 % de dégâts de moins que celui de Néri.
+- **Orin** peut bloquer un coup pendant 1,2 s lorsqu’il crée un Écho. Sa garde se recharge en 3,6 s et ne se consomme pas sur une esquive parfaite. À bonus égaux, son double inflige 15 % de dégâts de moins que celui de Néri.
 - **Lyra**, mage des astres, tire à **17 m** avant les bonus de portée. La visée assistée cible par défaut l’ennemi le plus proche à portée, même en reculant. Désactiver **Visée assistée** dans les réglages pour tirer dans la direction de Lyra.
 
 ### Essayer Lyra
@@ -315,7 +343,9 @@ Le reliquaire s’ouvre après la première salle. Il recueille un fragment par 
 
 La progression est locale à chaque navigateur et adresse. Pour changer d’appareil ou passer du fichier HTML au site, choisir **Réglages → Exporter** dans la version de départ, puis **Réglages → Importer** dans la nouvelle. Vérifier le fichier avant de confirmer le remplacement.
 
-La version 0.16.0 reprend les sauvegardes de la 0.1 à la 0.15.0 et conserve le schéma 7. Les anciens profils commencent sans record au Clocher et gardent l’accès aux onze entraînements du bestiaire. À l’import d’un profil antérieur au schéma 7, les anciens talismans deviennent des amulettes et quatre emplacements vides s’ajoutent au sanctuaire et à la campagne. Chaque objet conserve son identifiant, ses effets et ses retouches. Les contrats, Corvin, l’ascension en cours, les records et le Nimbe sont conservés. La Tour garde son équipement de prêt.
+La version 0.17.0 reprend les sauvegardes de la 0.1 à la 0.16.0 et conserve le schéma 7. À l’ouverture d’une ancienne sauvegarde, chaque héros dispose des points de talent correspondant au niveau déjà atteint. Ils restent libres jusqu’au premier choix. Une expédition lancée avant cette mise à jour se termine sans talents.
+
+Les records du Clocher, les Ailes du guet et les médailles du bestiaire restent disponibles si le profil les possédait. À l’import d’un profil antérieur au schéma 7, les anciens talismans deviennent des amulettes et quatre emplacements vides s’ajoutent au sanctuaire et à la campagne. Chaque objet conserve son identifiant, ses effets et ses retouches. Les contrats, Corvin, l’ascension en cours, les records et le Nimbe sont conservés. La Tour garde son équipement de prêt.
 
 La reprise conserve le bouclier restant, l’énergie du sort et les altérations en cours. Retirer puis remettre une pièce pendant un combat ne restaure pas les points de bouclier consommés. Pour conserver les médailles et reprendre une vague avec la Gargouille ou le Sonneur, utiliser la version 0.14.0 ou une version ultérieure compatible.
 
@@ -343,6 +373,8 @@ Utiliser Node.js 20 ou plus récent. Aucun paquet à télécharger. Depuis la ra
 sh tools/check.sh
 ```
 
+Pour contrôler les points, les prérequis et la sauvegarde, lancer `node tests/talents.cjs`. Pour les effets en combat, lancer `node tests/talentbattle.cjs`. Pour le panneau et les essais, lancer `node tests/talentui.cjs`.
+
 Pour vérifier les deux vagues du Clocher, lancer `node tests/belfry.cjs`. Pour les records et les ailes, lancer `node tests/watch.cjs`. Pour l’accueil, lancer `node tests/village.cjs`.
 
 Pour les rencontres du bestiaire et la reprise en pleine attaque, lancer `node tests/bestiary.cjs`. Pour les médailles, lancer `node tests/medals.cjs`.
@@ -354,6 +386,7 @@ Pour vérifier le suivi de Lyra, les bords de carte et la rotation de l’écran
 Pour une simple reconstruction, `node tools/build.mjs` suffit. Le script historique `python3 tools/build.py` reproduit également le document. Le résultat est `dist/index.html`. Pour examiner les tailles d’écran, copier ce fichier sous le nom `tests/play.html` puis ouvrir `tests/mobile.html`. Le simulateur facultatif `tests/economie.html` est indépendant. Il ne modifie aucun profil et ne déclenche aucun achat.
 
 - `src/village.js`, `src/villagefx.js` et `src/villagers.js` animent la place. `src/villageicons.js` dessine les icônes et `src/village.css` adapte les commandes à l’écran.
+- `src/talentui.js` et `src/talents.css` présentent les talents et leur essai. `src/talentart.js` dessine les icônes et `src/starvault.js` anime la voûte céleste.
 - `src/belfryui.js` et `src/belfry.css` présentent le défi. `src/belfryart.js`, `src/belfryground.js` et `src/watchwings.js` dessinent le clocher, son cadran et les ailes.
 - `src/world.js` décrit les lieux et les trajets. `src/terrain.js`, `src/monuments.js` et `src/atlas.js` dessinent le paysage et les cartes.
 - `src/voyage.js` gère les combats, les tirages par graine et les choix de salle à 60 pas par seconde.

@@ -172,6 +172,14 @@ const Sound = (() => {
       play(bus,'sine',time,f*ratio,f*ratio*.997,d*decay,v*amp,.005,0,pos);
     }
   }
+  // La lamelle frappée du célesta laisse la caisse résonner après
+  // l'extinction des deux partiels métalliques du marteau.
+  function celesta(bus,n,t,d,v,pan){
+    const f=hz(n);
+    play(bus,'sine',t,f*1.001,f,d,v,.006,.049,pan);
+    play(bus,'sine',t,f*2.013,f*2.006,d*.43,v*.26,.004,.009,pan);
+    play(bus,'sine',t,f*3.976,f*3.958,.113,v*.17,.002,0,pan);
+  }
   // Mi mineur harmonique, mesure à 6/8. Les clés des scènes sont
   // conservées pour les sauvegardes. Dans chaque mesure, la fondamentale
   // précède les quatre notes de clavecin et le chant avec ses durées.
@@ -202,6 +210,22 @@ const Sound = (() => {
       ['g',71,-1,74,79,-1,78],['c',76,-1,-1,72,-1,67],
       ['a',69,-1,72,76,-1,72],['e',71,-1,67,64,-1,59],
       ['h',60,-1,64,66,-1,69],['b',71,-1,-1,0,0,0]
+    ],
+    // « Le fil des constellations ». Trois phrases de huit mesures.
+    // La quinte initiale se resserre en tierce puis bondit à l'octave.
+    talents:[
+      ['e',71,-1,76,83,-1,-1],['m',78,-1,-1,74,71,-1],
+      ['c',72,-1,76,79,-1,-1],['g',74,-1,-1,71,-1,0],
+      ['a',69,-1,72,76,-1,79],['e',78,-1,76,71,-1,-1],
+      ['h',72,69,66,64,-1,-1],['b',63,-1,-1,0,0,71],
+      ['g',74,-1,71,79,-1,-1],['d',78,-1,-1,74,-1,69],
+      ['e',71,-1,79,83,-1,-1],['c',84,-1,-1,-1,83,79],
+      ['f',81,-1,77,72,-1,-1],['a',76,-1,72,69,-1,67],
+      ['h',66,-1,-1,69,72,76],['b',75,-1,-1,0,0,0],
+      ['e',64,-1,71,76,-1,-1],['c',79,-1,76,72,-1,71],
+      ['a',69,-1,76,81,-1,-1],['d',78,-1,-1,74,-1,69],
+      ['g',71,-1,74,79,-1,78],['c',76,-1,72,67,-1,-1],
+      ['h',66,-1,69,72,-1,-1],['b',71,-1,-1,0,0,0]
     ],
     sea:[
       ['e',76,-1,71,72,71,67],['d',66,-1,69,74,-1,78],
@@ -328,6 +352,22 @@ const Sound = (() => {
         play(b,'lute',t,f*1.002,f,(len+2.7)*d,v,.008,.072,side);
         play(b,'quill',t,f*2.006,f*2,.174,v*.28,.004,0,side);
         if(alt&&len>=3)n('viol',pitch-12,len+.3,.033,-side,.065);
+      }
+      return;
+    }
+    if(m==='talents'){
+      const side=alt?-.23:.23,rest=bar%8===7;
+      if(!s){
+        n('cello',c[0],rest?3.7:5.8,.072);
+        n('viol',c[2]-.034,rest?3.8:6.25,.032,-side,.052);
+        if(alt)n('choir',c[3]+.025,rest?4.1:6.6,.026,side,.024);
+      }
+      if(!rest&&(s===1||s===4))n('lute',c[s===1?1:alt?3:2],1.6,.038,-side);
+      if(pitch>0){
+        let len=1;while(line[s+1+len]===-1)len++;
+        celesta(b,pitch,t,(len+1.91)*d,!s?.088:s===3?.082:.066,side);
+        // À la reprise, la viole rappelle la dernière note dans le grave.
+        if(alt&&len>=3)n('viol',pitch-12,len,.038,-side,d*.66);
       }
       return;
     }
@@ -480,7 +520,7 @@ const Sound = (() => {
   }
   // Tempo à la noire pointée, niveaux du vent et des braises.
   const mixes={
-    port:[56,.34,.36],smithy:[54,.08,.61],forge:[84,.25,.71],
+    port:[56,.34,.36],talents:[58,.19,0],smithy:[54,.08,.61],forge:[84,.25,.71],
     observatory:[78,.38,0],tower:[92,.25,0],belfry:[100,.3,0],quiet:[96,0,0],
     default:[96,.25,.31]
   };
@@ -535,7 +575,7 @@ const Sound = (() => {
   }
   // Les cristaux suivent l'accord audible, en tenant compte des croches
   // déjà programmées. Les rafales progressent dans un seul arpège.
-  const minInterval={crit:.14,heal:.58,hit:.048,drop:.13,pickup:.086,magnet:.5,raven:.32,contract:.35,familiar:.94,chime:.4,wings:1};
+  const minInterval={crit:.14,heal:.58,hit:.048,drop:.13,pickup:.086,magnet:.5,raven:.32,contract:.35,familiar:.94,chime:.4,wings:1,talent:.17};
   const arpeggio=[0,1,2,3,4,3,2,1];
   let step=0;
   function harmony(t){
@@ -657,6 +697,22 @@ const Sound = (() => {
     if(key==='diveWind'||key==='tollWind'||key==='reviveWind')return warning(key,t,combo);
     if(key==='raven'||key==='familiar')return flight(t,key==='familiar');
     if(key==='contract')return contract(t);
+    if(key==='learn'||key==='unlearn'){
+      const chord=harmony(t),learn=key==='learn';
+      const pattern=learn?[chord[3],chord[4],chord[3]+12]:[chord[4],chord[2]];
+      pattern.forEach((n,i)=>celesta(effects,n,t+.074*i,learn?.69:.36,learn?.112:.082,(i-1)*.18));
+      if(learn)note(effects,'choir',chord[2],t+.05,.72,.061,-.12);
+      return;
+    }
+    if(key==='talent'){
+      // Accent bref accordé au combat, en retrait pendant une alerte.
+      const c=harmony(t),n=c[combo===2?5:combo===5?4:3]+12;
+      const force=warnings.size?.025:.059;
+      const f=hz(n);
+      play(effects,combo===2?'shiver':'sine',t+.032,combo===5?f*1.32:f,f,.255,force,.013);
+      if(combo===8)play(effects,'sine',t+.087,f,f*1.5,.28,force*.82,.023);
+      return;
+    }
     if(key==='chime'){
       // L'appel du beffroi emprunte deux notes au luth de la place.
       const c=harmony(t);

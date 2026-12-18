@@ -279,7 +279,10 @@ const Armory=({$,data,panel,icon,btn,hint,row,art,tone,quality,properties,mode})
    fit={back,own,hero:own.hero??0,style:example?4:-1,pose:0,hidden:[],slot:example?3:back==='finds'?fieldState.slot:bagState.slot};
    showFit()
  }
- const sourceKit=()=>fit.style<0?fit.own:RPG.outfit(fit.hero,fit.style);
+ function sourceKit(){
+   if(fit.style>=0)return RPG.outfit(fit.hero,fit.style);
+   return fit.back==='finds'?fit.own:RPG.snapshot(data,fit.hero)
+ }
  function fitSet(source=sourceKit()){
    const {hero,hidden}=fit;
    return {...source,hero,gear:source.gear.map((g,i)=>hidden.includes(i)?[-1,0]:g)}

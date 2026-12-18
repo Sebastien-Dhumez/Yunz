@@ -1,6 +1,6 @@
 # Yunz · Les Cendres de Vesper
 
-**Brief de développement à partir de la version 0.16.0**
+**Brief de développement à partir de la version 0.17.0**
 
 Tu poursuis un hack’n’slash roguelite jouable sur navigateur mobile. Lis le README, lance les tests, puis repars des sources existantes. Prends en charge la conception, la programmation, les graphismes, les animations, les effets visuels, les bruitages, la composition musicale, l’interface et l’équilibrage. Travaille en français. Préserve les profils et les expéditions en cours. L’objectif à terme est une sortie sur Google Play et l’App Store. Attends une demande explicite pour engager une publication sur les stores ou activer des transactions.
 
@@ -140,6 +140,18 @@ Les rangs de l’autel coûtent 20, 30, 50 puis 100 fragments. Ils apportent suc
 
 Le reliquaire se déverrouille après la première salle. Accorder un fragment par heure d’absence et une rune toutes les six heures, avec une réserve de douze heures. Afficher les montants et le délai du prochain gain. Permettre la collecte en un appui sur la fontaine du village ou depuis le sanctuaire. Préserver les fractions après collecte. Les deux premières runes permettent de choisir une autre couleur d’écharpe.
 
+### Les Constellations de Vesper depuis la 0.17.0
+
+Ouvre **Talents** depuis le village, le panneau **Héros** ou `#talents`. Accompagne la voûte étoilée du thème *Le fil des constellations*. Conserve le héros du prochain départ quand le joueur consulte les autres portraits. Affiche pour chacun ses points disponibles, ses talents et leurs effets.
+
+Accorde à chaque héros un point aux niveaux 1, 2, 3, 5, 8 et 12 du sanctuaire. Chaque talent coûte un point. Dans chacune des trois voies, exige les rangs précédents et permets de retirer le dernier rang appris. **Réinitialiser** rend les points du seul héros consulté après confirmation. Toute répartition est gratuite.
+
+Respecte les valeurs par héros du tableau des talents dans le README. Le troisième rang de la voie Attaque renforce le troisième coup ou tir direct. Le troisième rang de la voie Écho rejoue l’attaque une seconde fois à 35 % de puissance. Avec Double spectral, porte cette seconde répétition à 55 % sans en ajouter d’autre. Le troisième rang de la voie Sort soigne le héros une seule fois par lancer qui touche au moins un ennemi.
+
+**Essayer** prête le talent choisi et ses prérequis dans un duel contre le Veilleur. Utilise seulement cette voie jusqu’au rang sélectionné, même si ce rang est verrouillé. Conserve l’équipement du prochain départ et porte temporairement le niveau au minimum requis pour le rang. Au retour, conserve la sélection et les choix enregistrés. Le duel ne coûte rien et ne rapporte rien.
+
+Applique les talents au départ de la campagne, au Clocher, au bestiaire, à l’essai de forge et à l’essayage de son propre équipement. Garde la Tour et les tenues d’exemple indépendantes de ces bonus.
+
 ### Les Contrats de Vesper depuis la 0.7.0
 
 Sur chaque carte, suis automatiquement trois contrats facultatifs par expédition. La maîtrise rapporte 12 fragments pour 4 impacts de l’Écho de Néri, 2 blocages ou esquives parfaites d’Orin au total, ou 2 salves du troisième tir de Lyra touchant chacune au moins 2 adversaires différents, Écho compris. Ouvrir 2 coffres ajoute 8 fragments. Approcher 2 corbeaux dorés en ajoute 10.
@@ -215,6 +227,8 @@ Permets d’exporter et d’importer une sauvegarde de test au format JSON pour 
 
 Le schéma 7 conserve séparément la campagne et l’ascension en cours. Migre les schémas 1 à 6 en gardant les anciens talismans comme amulettes et en ajoutant quatre emplacements vides aux équipements de campagne. Garde l’équipement de prêt de la Tour, les cinq secteurs, les contrats et le choix d’afficher Corvin. Réserve les identifiants 0 à 17 aux pièces de collection. Garde les identifiants du butin généré à partir de 18, y compris dans les sauvegardes antérieures.
 
+Conserve le champ facultatif `data.talents` du schéma 7. Valide les trois masques de neuf bits, leurs prérequis et le nombre de points débloqués par le niveau. Fige le masque du héros dans `run.loadout.talents` au départ de l’expédition. Une ancienne partie sans ce champ se poursuit sans talent, même après une répartition au village.
+
 Préserver le bouclier restant, l’énergie du sort, les altérations, les dégâts différés et l’état du générateur propre aux effets en combat. Valider ces données à l’import. Empêcher de recharger le bouclier en retirant puis en remettant une pièce.
 
 ### Dossier de reprise pour Codex
@@ -255,6 +269,7 @@ Lors du passage dans Codex, commence par reproduire le lancement, exécuter les 
 | 0.14.0 · Le bestiaire de Vesper | Gargouille, Sonneur et onze entraînements | Les médailles sont propres à chaque héros. La reprise conserve les menaces annoncées. |
 | 0.15.0 · La place de Vesper | Village animé et accès directs aux menus | Changer de héros sur la place préserve la campagne et la Tour en cours. |
 | 0.16.0 · Le Clocher de Vesper | Défi en deux vagues, records et Ailes du guet | Les objectifs se valident dans un même combat. La fontaine et le sanctuaire partagent la même réserve. |
+| 0.17.0 · Les Constellations de Vesper | Neuf talents par héros, six points à répartir, duel gratuit | Changer de répartition préserve la partie en cours. Essayer un talent verrouillé laisse les points et les choix intacts. |
 | Alpha mobile | Commandes peaufinées, synchronisation, progression étendue, premiers paquets Android et iOS | Tests de reprise, de stabilité, de consommation et d’accessibilité sur appareils réels |
 | Bêta | Campagne complète, équilibrage, localisation, économie et intégrations en environnement de test | Les achats, les refus, les interruptions et les restaurations ont été éprouvés |
 | 1.0 | Versions candidates, pages de présentation, assistance et suivi des incidents | Validation humaine des versions et des informations de publication avant envoi |
@@ -273,7 +288,7 @@ Exécute les tests disponibles et indique le résultat réel. En l’absence d�
 | Multitactile | Chaque héros peut courir, attaquer et esquiver. Une interruption tactile ne laisse pas de direction active. |
 | Lyra | Vérifie la visée assistée et manuelle, les salves, les Échos et la reprise en plein vol avec `node tests/lyra.cjs`. |
 | Caméra de Lyra | Lance `node tests/camera.cjs`. Vérifie en portrait et en paysage que la visée ne déplace pas le cadre et que les commandes laissent Lyra visible aux bords de la carte. |
-| Écho | Une frappe de Néri à 26 rejouée à 70 % donne 18 dégâts après arrondi, une esquive parfaite donne 26. Aucun Écho ne s’engendre lui-même. |
+| Écho | Sans bonus, une frappe de Néri à 26 rejouée à 70 % donne 18 dégâts après arrondi, une esquive parfaite donne 26. Aucun Écho ne s’engendre lui-même. |
 | Pouvoirs | Les 15 paires possibles des six pouvoirs s’exécutent sans boucle infinie. Une relance ne propose pas de carte déjà acquise. |
 | Génération | Sur 100 graines de test, sortie et boss sont accessibles. Les deux routes peuvent être prises. |
 | Victoire et défaite | La victoire rapporte 100 fragments de base, la défaite après deux salles en rapporte 40, hors coffres, cristaux et contrats. Une relance efface les bonus temporaires. |
@@ -289,6 +304,7 @@ Exécute les tests disponibles et indique le résultat réel. En l’absence d�
 | Équipement | Lancer `node tests/gear.cjs`. Contrôler les deux anneaux, la reprise des sept emplacements et l’affichage des tenues sur les trois héros. |
 | Sanctuaire | Les rangs 1 à 3 coûtent ensemble 100 fragments. L’achat est enregistré une seule fois, même après un double appui. |
 | Clocher et village | Lance `node tests/belfry.cjs`, `node tests/watch.cjs` et `node tests/village.cjs`. Contrôle les deux records de chaque héros et la visibilité des ailes après reprise. |
+| Talents | Lance `node tests/talents.cjs`, `node tests/talentbattle.cjs` et `node tests/talentui.cjs`. Vérifie les paliers, le retrait, la réinitialisation d’un seul héros, l’essai sans gain et la reprise avec les talents du départ. |
 | Absence | Vérifie 0 min, 90 min, 8 h et 36 h, l’horloge reculée, deux collectes rapprochées et la reprise après fermeture. |
 | Affichage et son | Teste notamment 360 × 800 et 844 × 390 en pixels CSS. Aucun bouton essentiel masqué, aucun son doublé après trois mises en pause. |
 | Stabilité | Après dix relances, aucun ennemi résiduel, écouteur dupliqué, son persistant ni hausse continue de mémoire attribuable aux parties terminées. |

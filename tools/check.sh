@@ -25,6 +25,9 @@ node tests/camera.cjs
 node tests/village.cjs
 node tests/belfry.cjs
 node tests/watch.cjs
+node tests/talents.cjs
+node tests/talentbattle.cjs
+node tests/talentui.cjs
 node tests/contracts.cjs
 node tests/transitions.cjs
 node tests/guide.cjs

@@ -2328,6 +2328,187 @@ button.elPair{border:1px solid #b284736e;background:#100b15aa;border-radius:5px;
  #watchScene{max-height:23vh}
  .watchGoal{min-height:44px}
 }
+
+/* Le repère du planétarium encadre la cathédrale en paysage, et reste
+   sous le héros en portrait pour dégager la fontaine et le clocher. */
+#vTalents{position:absolute;left:65%;top:max(22.2%,71px);translate:-50% -50%;min-height:44px;gap:4px;padding-right:10px;font-size:clamp(14px,1.9vh,18px);letter-spacing:.015em;text-shadow:0 2px 2px #190e25;isolation:isolate}
+#vTalents:before{content:"";position:absolute;inset:5px 0 5px 5px;z-index:-1;background:linear-gradient(#543363,#261e46 50%,#18162e);border-radius:8px 17px 17px 8px;border:1.5px solid #ffd587;box-shadow:0 0 0 2px #261329,0 3px 4px #0e051cd4,inset 0 0 0 2px #241630,inset 0 0 0 3px #bb92e164}
+#vStar{width:clamp(33px,4.7vh,46px);margin-left:-8px;filter:drop-shadow(0 2px #190f22) drop-shadow(0 0 5px #ffbd4c8f)}
+#vPoints{position:absolute;top:0;right:-8px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1px solid #ffd48f;box-shadow:0 0 0 2px #140b28;background:linear-gradient(#ee5c52,#a01843);font-size:13px;font-weight:900}
+@media(orientation:portrait){
+ #vTalents{left:50%;top:75.5%}
+}
+@media(orientation:landscape) and (max-height:395px){
+ #vTalents:before{top:7px;bottom:7px}
+ #vStar{width:30px}
+}
+.heroTalentLink{min-height:45px;padding:4px 15px;gap:10px;color:#ffe8b5;background:linear-gradient(115deg,#493060,#191633);border-radius:6px;border:1px solid #dfb475}
+.heroTalentLink .art{color:#ffcb78}
+.heroTalentLink b{font-size:.875em;color:#9cf4fc}
+#veil:has(.talents){padding:max(9px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+.sheet.wide.talents{
+ --pearl:#ffe1a0;--frost:#92f2ea;--sky:#17162e;
+ width:min(100%,476px);max-height:100%;padding:17px 16px 21px;display:grid;grid-template-columns:minmax(0,1fr);
+ gap:10px;align-content:start;color:#fff4e2;
+ background:radial-gradient(ellipse at 50% -20%,#513765,transparent 58%),linear-gradient(152deg,#271c39,#131529 55%,#191128);
+ box-shadow:0 0 0 3px #130914,0 18px 48px #080320aa,inset 0 0 0 3px #140c1c,inset 0 0 0 4px #d8aa605a
+}
+.talents canvas{display:block;image-rendering:pixelated}
+.talents .close{position:absolute;float:none;border-radius:50%;background:transparent;top:4px;right:4px;margin:0}
+.sheet.talents .over{color:var(--frost);margin:0 40px;line-height:1.1;font-size:.75rem}
+.sheet.talents h2{color:#ffdfaa;font-size:clamp(1.48rem,6.6vw,2rem);line-height:1.05;margin:-4px 24px 2px}
+.talents h2:before,.talents h2:after{content:'';display:inline-block;width:clamp(16px,5vw,58px);height:1px;vertical-align:middle;margin:0 7px;background:linear-gradient(90deg,transparent,#ffe1a0)}
+.talents h2:after{transform:rotate(180deg)}
+.stHeroes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.stHeroes button{height:52px;font-weight:700;gap:5px;border:1px solid #a48ba36e;border-radius:6px;line-height:1;background:linear-gradient(140deg,#2c2947,#141128);color:#e5e3fc}
+.stHeroes [aria-pressed=true]{color:var(--pearl);background:linear-gradient(145deg,#77364e,#451930);border-color:#ffe39a;box-shadow:inset 0 0 0 2px #251221,inset 0 0 0 3px #ffcf7666}
+.stHeroes canvas{width:clamp(34px,10vw,45px);flex:none}
+.stHeroes i{position:absolute;width:8px;height:8px;right:4px;top:4px;transform:rotate(45deg);background:#fff7c0;box-shadow:0 0 7px #ffb13b;border:1px solid #feba63}
+.stBank{display:flex;align-items:center;text-align:left;justify-content:space-between;gap:4px;padding:0 4px}
+.stBank strong{display:flex;align-items:center;gap:4px;color:var(--pearl);font:700 1.14rem/1.1 Georgia,serif}
+.stBank canvas{width:27px;margin-left:-3px}
+.stBank small{display:block;font-size:.86em;color:#d4cbdf;line-height:1.3}
+#talentReset{padding:0 9px;border:1px solid #b898786e;border-radius:5px;font-size:.9em;color:#ffe1a9;background:#171125}
+.stMap{
+ position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));isolation:isolate;
+ height:clamp(225px,35vh,342px);border:1px solid #e8ba74c9;box-shadow:0 3px 6px #08061699,inset 0 0 0 2px #0e122c;
+ border-radius:7px;padding:8px 5% 10px;overflow:hidden;
+ --gem:clamp(45px,7vh,67px)
+}
+#talentSky{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.stPath{display:grid;grid-template-rows:1.7rem repeat(3,minmax(0,1fr));align-items:stretch;justify-items:center;position:relative}
+.stPath b{align-self:center;color:var(--beam);font:700 1.05em/1.1 Georgia,serif;text-shadow:0 1px 3px #030517,0 2px 4px #030517;background:linear-gradient(90deg,#09081b00,#111530ec 20% 80%,#09081b00);padding:3px 9px}
+.stNode{width:100%;min-height:0;align-items:center;justify-content:center;isolation:isolate}
+.stNode span{display:grid;place-items:center;width:var(--gem);height:var(--gem);flex:none;border-radius:50%;position:relative;transition:box-shadow .25s ease;
+ border:1.7px solid #a99ba3;background:radial-gradient(ellipse at bottom,#344263,#151328 82%);box-shadow:0 0 0 2px #160e1c,0 2px 0 2px #140714,inset 0 0 0 2px #0f1123,inset 0 0 0 3px #fff3bb41}
+.stNode:before{content:'';position:absolute;bottom:calc(50% + var(--gem)/2 + 1px);height:calc(100% - var(--gem) - 2px);width:3px;background:#a193ad;box-shadow:0 0 0 1px #0d0a21;z-index:-1;pointer-events:none}
+.stNode:first-of-type:before{display:none}
+.stNode:after{content:'';position:absolute;inset:auto;top:0;left:50%;width:6px;height:6px;translate:-50% -50%;rotate:45deg;border:1px solid #130e23;background:#837590;pointer-events:none}
+.stNode:first-of-type:after{display:none}
+.stNode canvas{width:86%;filter:drop-shadow(0 2px #0f0b22)}
+.stNode i{position:absolute;bottom:-4px;right:-6px;background:#211e3c;color:#ded6f5;width:22px;height:22px;border:1px solid #beaec3;box-shadow:0 0 0 2px #0d081d;border-radius:50%}
+.stNode i .art{width:14px;height:14px}
+.stNode[data-state=locked] canvas{filter:grayscale(.52) brightness(.77)}
+.stNode:not([data-state=locked]) span{border-color:var(--beam)}
+.stNode:not([data-state=locked]) i .art{display:none}
+.stNode:is([data-state=ready],[data-state=empty]) i{display:none}
+.stNode:not([data-state=locked]):before,.stNode:not([data-state=locked]):after{background:var(--beam);box-shadow:0 0 7px var(--beam)}
+.stNode[data-state=active] span{background:radial-gradient(ellipse at bottom,var(--beam),#141331 82%);box-shadow:0 0 0 2px #140f26,inset 0 0 0 2px #1a112b,0 0 12px var(--beam)}
+.stNode[data-state=active] i{border-color:#a7ffe5;background:#185051;color:#cffff0}
+.stNode[data-state=active] i:after{content:'✓';font:900 15px/1 Nunito,sans-serif}
+.stNode[aria-pressed=true] span:before{content:'';position:absolute;inset:-6px;border:2px solid #fff4bf;border-radius:50%;box-shadow:0 0 9px #ffca7e,inset 0 0 7px #ffce794d}
+.stNode[aria-pressed=true] span:after{content:'';position:absolute;left:-9px;top:50%;width:8px;height:8px;translate:-50% -50%;rotate:45deg;background:#fff2b0;box-shadow:0 0 0 1px #55313b,0 0 5px #fab656}
+.stNode:focus-visible{outline-offset:-2px;border-radius:6px}
+#talentDetails,#talentConfirm{display:flex;flex-direction:column;justify-content:center;gap:8px;min-width:0}
+#talentCard{padding:10px 12px;display:grid;grid-template-columns:50px 1fr;gap:4px 10px;align-items:center;text-align:left;border:1px solid #9784a26b;border-radius:7px;background:linear-gradient(112deg,#302442,#10152b);box-shadow:inset 3px 0 var(--beam)}
+#talentGlyph{width:49px;align-self:center}
+#talentRank{letter-spacing:.08em;text-transform:uppercase;font-size:.775em;color:var(--beam)}
+.sheet #talentName{color:#fff1ce;font-size:1.32em;line-height:1.1;margin:3px 0}
+#talentDesc{grid-column:1/-1;color:#ece9fb;line-height:1.28;min-height:2.55em}
+#talentInfo,#talentStatus,#talentConfirm div{font-size:.9em;color:#d9d3e6;line-height:1.23}
+#talentStatus{color:#ffc991;grid-column:1/-1}
+#talentStatus:empty{display:none}
+.stActions{display:grid;grid-template-columns:1fr 1.3fr;gap:10px;padding:0 3px}
+.stActions button{min-width:0;min-height:48px;padding:6px 4px}
+#talentConfirm{padding:12px 0;gap:15px}
+.sheet #talentRefund{color:var(--pearl);font-size:1.27rem;margin:0}
+@media(max-height:760px) and (orientation:portrait),(max-width:380px){
+ .sheet.wide.talents{gap:7px;padding:14px}
+ .sheet.talents h2{margin-block:0}
+ .stHeroes button{height:46px}
+ #talentCard{grid-template-columns:40px 1fr;gap:4px 8px;padding:7px 10px}
+ #talentGlyph{width:40px}
+ #talentDesc{font-size:.93em}
+ .stMap{padding-block:4px 6px;--gem:clamp(39px,6.5vh,49px);height:clamp(182px,33vh,245px)}
+ .stBank{padding:0}
+ .stPath b{font-size:.96em}
+ #talentDetails{gap:6px}
+ #talentInfo,.stBank small{font-size:.84em}
+ .stActions button{min-height:44px}
+}
+@media(max-height:660px) and (orientation:portrait),(max-width:345px){
+ .sheet.wide.talents{padding:9px 10px 13px;gap:5px}
+ .sheet.talents .over{display:none}
+ .sheet.talents h2{margin:2px 24px 5px;font-size:1.34rem}
+ .stMap{height:clamp(172px,31vh,215px);--gem:clamp(36px,6.2vh,42px)}
+ .stPath{grid-template-rows:1.3rem repeat(3,minmax(0,1fr))}
+ .stBank strong{font-size:1rem}
+ .stBank small{font-size:.78em}
+ .stHeroes button{font-size:.9rem;gap:2px}
+ .stHeroes canvas{width:32px}
+ .stHeroes i{top:3px;right:3px;width:6px;height:6px}
+ .stNode i{width:18px;height:18px}
+ .sheet #talentName{font-size:1.18em}
+ #talentReset{font-size:.85em;padding:0 6px}
+ #talentCard{padding-block:5px}
+ #talentDesc{min-height:0}
+}
+@media(orientation:landscape) and (min-width:556px){
+ .sheet.wide.talents{width:min(100%,910px);padding:18px 20px 21px;grid-template-columns:1.13fr 1fr;grid-template-rows:auto auto auto auto 1fr;gap:11px 22px}
+ .sheet.talents h2,.sheet.talents .over{grid-column:1/-1}
+ .stMap{grid-column:1;grid-row:3/6;height:auto;min-height:clamp(248px,47vh,397px);--gem:clamp(49px,8vh,72px);padding-bottom:14px}
+ .stHeroes{grid-column:2;grid-row:3}
+ .stBank{grid-column:2;grid-row:4}
+ #talentDetails,#talentConfirm{grid-column:2;grid-row:5}
+ .stHeroes canvas{max-width:39%}
+}
+@media(orientation:landscape) and (min-width:556px) and (max-height:495px){
+ .sheet.wide.talents{gap:7px 14px;padding:12px 15px 14px}
+ .sheet.talents .over{display:none}
+ .sheet.talents h2{grid-row:1/3;font-size:1.47rem;margin:0 24px 3px}
+ .stMap{min-height:min(65vh,300px);--gem:clamp(43px,13vh,60px);padding-block:6px 9px}
+ .stHeroes button{height:46px;gap:3px}
+ .stHeroes canvas{width:37px}
+ .stBank strong{font-size:1.05rem}
+ .stBank small{font-size:.81em}
+ #talentCard{padding:7px 10px;grid-template-columns:40px 1fr;gap:4px 8px}
+ #talentGlyph{width:40px}
+ #talentDesc{min-height:2.45em;font-size:.93em}
+ #talentDetails{gap:6px}
+ .stActions button{min-height:44px}
+}
+@media(orientation:landscape) and (min-width:556px) and (max-width:715px){
+ .sheet.wide.talents{column-gap:9px;padding-inline:11px;grid-template-columns:1fr 1.07fr}
+ .stHeroes{gap:4px}
+ .stHeroes button{font-size:.9rem}
+ .stHeroes canvas{width:29px}
+ .stHeroes i{top:1px;right:2px;width:6px;height:6px}
+ #talentReset{font-size:.8em;padding:0 4px}
+ .stBank small{font-size:.75em}
+ #talentInfo{font-size:.83em}
+ .stPath b{font-size:.92em}
+ .stNode i{width:18px;height:18px}
+}
+@media(orientation:landscape) and (min-width:556px) and (max-height:354px){
+ .sheet.wide.talents{padding-block:8px 12px;row-gap:4px}
+ .sheet.talents h2{font-size:1.26rem;margin-bottom:0}
+ .stMap{--gem:39px;min-height:180px}
+ .sheet.talents .close{top:0;right:2px;min-height:33px;width:42px}
+ .stBank strong{font-size:.98rem}
+ .stBank canvas{width:24px}
+ .stBank small{line-height:1.12}
+ .stHeroes button{height:44px}
+ #talentCard{grid-template-columns:30px 1fr;font-size:.93em;gap:2px 6px;padding:4px 8px}
+ #talentGlyph{width:30px}
+ .sheet #talentName{font-size:1.1em;margin:0}
+ #talentDesc{min-height:0;line-height:1.13}
+ #talentDetails{gap:4px}
+}
+@media(prefers-reduced-motion:reduce){.stNode span{transition:none}}
+.still .stNode span{transition:none}
+
+#talentDesc strong{font-variant-numeric:tabular-nums;color:#9af7df}
+#talentDesc .stValues{display:block;color:#ffdea3;font-weight:700}
+#talentDesc .stValues i{font-style:normal;padding:0 .45em;color:#d0bbd8}
+@media(max-height:354px) and (orientation:landscape){
+ .sheet.talents .close{top:0;min-height:44px;right:6px;translate:0 -4px}
+ .sheet.talents h2{margin-bottom:4px}
+ .stBank canvas{width:20px}
+ .sheet.wide.talents{padding-block:7px 10px}
+ #talentCard{padding-block:3px}
+ #talentReset{padding-inline:6px}
+ .stActions{gap:7px}
+}
 </style></head>
 <body>
 <main id="game">
@@ -2389,6 +2570,7 @@ button.elPair{border:1px solid #b284736e;background:#100b15aa;border-radius:5px;
 <button data-do="help"><i><canvas width="32" height="32" data-emblem="book" aria-hidden="true"></canvas></i><span>Grimoire</span></button>
 </nav>
 <button id="vBell" data-do="belfry" aria-label="Clocher · Défi en deux vagues"><canvas id="vChime" width="32" height="32" aria-hidden="true"></canvas><span>Clocher</span></button>
+<button id="vTalents" data-do="talents"><canvas id="vStar" width="32" height="32" aria-hidden="true"></canvas><span>Talents</span><b id="vPoints" hidden></b></button>
 <button id="vFountain" data-do="fountain" aria-label="Fontaine · Reliquaire"><span hidden id="vHarvest"><i data-icon="gem"></i>Récolter</span></button>
 <button id="vModel" data-do="heroes" aria-label="Changer de héros"></button>
 <div class="vLaunch">
@@ -5790,6 +5972,14 @@ const Sound = (() => {
       play(bus,'sine',time,f*ratio,f*ratio*.997,d*decay,v*amp,.005,0,pos);
     }
   }
+  // La lamelle frappée du célesta laisse la caisse résonner après
+  // l'extinction des deux partiels métalliques du marteau.
+  function celesta(bus,n,t,d,v,pan){
+    const f=hz(n);
+    play(bus,'sine',t,f*1.001,f,d,v,.006,.049,pan);
+    play(bus,'sine',t,f*2.013,f*2.006,d*.43,v*.26,.004,.009,pan);
+    play(bus,'sine',t,f*3.976,f*3.958,.113,v*.17,.002,0,pan);
+  }
   // Mi mineur harmonique, mesure à 6/8. Les clés des scènes sont
   // conservées pour les sauvegardes. Dans chaque mesure, la fondamentale
   // précède les quatre notes de clavecin et le chant avec ses durées.
@@ -5820,6 +6010,22 @@ const Sound = (() => {
       ['g',71,-1,74,79,-1,78],['c',76,-1,-1,72,-1,67],
       ['a',69,-1,72,76,-1,72],['e',71,-1,67,64,-1,59],
       ['h',60,-1,64,66,-1,69],['b',71,-1,-1,0,0,0]
+    ],
+    // « Le fil des constellations ». Trois phrases de huit mesures.
+    // La quinte initiale se resserre en tierce puis bondit à l'octave.
+    talents:[
+      ['e',71,-1,76,83,-1,-1],['m',78,-1,-1,74,71,-1],
+      ['c',72,-1,76,79,-1,-1],['g',74,-1,-1,71,-1,0],
+      ['a',69,-1,72,76,-1,79],['e',78,-1,76,71,-1,-1],
+      ['h',72,69,66,64,-1,-1],['b',63,-1,-1,0,0,71],
+      ['g',74,-1,71,79,-1,-1],['d',78,-1,-1,74,-1,69],
+      ['e',71,-1,79,83,-1,-1],['c',84,-1,-1,-1,83,79],
+      ['f',81,-1,77,72,-1,-1],['a',76,-1,72,69,-1,67],
+      ['h',66,-1,-1,69,72,76],['b',75,-1,-1,0,0,0],
+      ['e',64,-1,71,76,-1,-1],['c',79,-1,76,72,-1,71],
+      ['a',69,-1,76,81,-1,-1],['d',78,-1,-1,74,-1,69],
+      ['g',71,-1,74,79,-1,78],['c',76,-1,72,67,-1,-1],
+      ['h',66,-1,69,72,-1,-1],['b',71,-1,-1,0,0,0]
     ],
     sea:[
       ['e',76,-1,71,72,71,67],['d',66,-1,69,74,-1,78],
@@ -5946,6 +6152,22 @@ const Sound = (() => {
         play(b,'lute',t,f*1.002,f,(len+2.7)*d,v,.008,.072,side);
         play(b,'quill',t,f*2.006,f*2,.174,v*.28,.004,0,side);
         if(alt&&len>=3)n('viol',pitch-12,len+.3,.033,-side,.065);
+      }
+      return;
+    }
+    if(m==='talents'){
+      const side=alt?-.23:.23,rest=bar%8===7;
+      if(!s){
+        n('cello',c[0],rest?3.7:5.8,.072);
+        n('viol',c[2]-.034,rest?3.8:6.25,.032,-side,.052);
+        if(alt)n('choir',c[3]+.025,rest?4.1:6.6,.026,side,.024);
+      }
+      if(!rest&&(s===1||s===4))n('lute',c[s===1?1:alt?3:2],1.6,.038,-side);
+      if(pitch>0){
+        let len=1;while(line[s+1+len]===-1)len++;
+        celesta(b,pitch,t,(len+1.91)*d,!s?.088:s===3?.082:.066,side);
+        // À la reprise, la viole rappelle la dernière note dans le grave.
+        if(alt&&len>=3)n('viol',pitch-12,len,.038,-side,d*.66);
       }
       return;
     }
@@ -6098,7 +6320,7 @@ const Sound = (() => {
   }
   // Tempo à la noire pointée, niveaux du vent et des braises.
   const mixes={
-    port:[56,.34,.36],smithy:[54,.08,.61],forge:[84,.25,.71],
+    port:[56,.34,.36],talents:[58,.19,0],smithy:[54,.08,.61],forge:[84,.25,.71],
     observatory:[78,.38,0],tower:[92,.25,0],belfry:[100,.3,0],quiet:[96,0,0],
     default:[96,.25,.31]
   };
@@ -6153,7 +6375,7 @@ const Sound = (() => {
   }
   // Les cristaux suivent l'accord audible, en tenant compte des croches
   // déjà programmées. Les rafales progressent dans un seul arpège.
-  const minInterval={crit:.14,heal:.58,hit:.048,drop:.13,pickup:.086,magnet:.5,raven:.32,contract:.35,familiar:.94,chime:.4,wings:1};
+  const minInterval={crit:.14,heal:.58,hit:.048,drop:.13,pickup:.086,magnet:.5,raven:.32,contract:.35,familiar:.94,chime:.4,wings:1,talent:.17};
   const arpeggio=[0,1,2,3,4,3,2,1];
   let step=0;
   function harmony(t){
@@ -6275,6 +6497,22 @@ const Sound = (() => {
     if(key==='diveWind'||key==='tollWind'||key==='reviveWind')return warning(key,t,combo);
     if(key==='raven'||key==='familiar')return flight(t,key==='familiar');
     if(key==='contract')return contract(t);
+    if(key==='learn'||key==='unlearn'){
+      const chord=harmony(t),learn=key==='learn';
+      const pattern=learn?[chord[3],chord[4],chord[3]+12]:[chord[4],chord[2]];
+      pattern.forEach((n,i)=>celesta(effects,n,t+.074*i,learn?.69:.36,learn?.112:.082,(i-1)*.18));
+      if(learn)note(effects,'choir',chord[2],t+.05,.72,.061,-.12);
+      return;
+    }
+    if(key==='talent'){
+      // Accent bref accordé au combat, en retrait pendant une alerte.
+      const c=harmony(t),n=c[combo===2?5:combo===5?4:3]+12;
+      const force=warnings.size?.025:.059;
+      const f=hz(n);
+      play(effects,combo===2?'shiver':'sine',t+.032,combo===5?f*1.32:f,f,.255,force,.013);
+      if(combo===8)play(effects,'sine',t+.087,f,f*1.5,.28,force*.82,.023);
+      return;
+    }
     if(key==='chime'){
       // L'appel du beffroi emprunte deux notes au luth de la place.
       const c=harmony(t);
@@ -6923,6 +7161,17 @@ const Profile = (() => {
         !Array.isArray(d.bag) || d.bag.length > itemCount ||
         !Array.isArray(d.stash) || d.stash.length > Loot.CAP ||
         !Array.isArray(d.worn) || d.worn.length !== SLOTS) return false;
+    // Un nouveau choix au village ne modifie pas les talents au départ
+    // d’une expédition. La Tour conserve exclusivement sa tenue de prêt.
+    const kit = d.run?.loadout;
+    if (d.tower?.run?.loadout?.talents !== undefined) return false;
+    if (own(d,'talents') || kit?.talents !== undefined) {
+      const rules = yunzProgressionRules(), level = rules.progression(d.xp).level;
+      if (own(d,'talents') && (!Array.isArray(d.talents) || d.talents.length !== 3 ||
+          !d.talents.every(mask => rules.valid(mask,level)))) return false;
+      if (kit?.talents !== undefined && (!uint(kit.hero,2) || kit.level > level ||
+          !rules.valid(kit.talents,kit.level))) return false;
+    }
     const owned = new Map();
     for (const item of d.bag) {
       if (!obj(item) || own(item,'kind') || !uint(item.id,itemCount-1) || owned.has(item.id) ||
@@ -7040,6 +7289,8 @@ const Profile = (() => {
   function apply(file) {
     const d = file.data;
     for (const k of Object.keys(data)) if (k !== 'settings') data[k] = d[k];
+    if (own(d,'talents')) data.talents = d.talents;
+    else delete data.talents;
     for (const k of Object.keys(defaults)) data.settings[k] = d.settings[k];
     cargo = {...file.cargo};
   }
@@ -9783,6 +10034,34 @@ const Contracts=(()=>{
  return {begin,valid,count,reward,list,master,anchor,bird,catchBird,nearestChest}
 })();
 
+/* Le profil est chargé avant le sanctuaire dans le script autonome.
+   Cette fonction déclarée partage les règles de progression dès la lecture
+   de la sauvegarde, sans dépendre de l’initialisation de RPG. */
+function yunzProgressionRules(){
+ const needed=l=>80+(l-1)*35;
+ function progression(xp){
+   let level=1;
+   while(level<20&&xp>=needed(level)){xp-=needed(level);level++}
+   return {level,current:xp,next:level===20?0:needed(level)}
+ }
+ const levels=[1,2,3,5,8,12];
+ const budget=level=>levels.filter(n=>level>=n).length;
+ const next=level=>levels.find(n=>n>level)??0;
+ const has=(mask,i)=>Number.isInteger(i)&&i>=0&&i<9&&(mask&(1<<i))!==0;
+ function spent(mask){
+   let n=0;
+   for(let i=0;i<9;i++)if(has(mask,i))n++;
+   return n
+ }
+ function valid(mask,level){
+   if(!Number.isInteger(level)||level<1||level>20||!Number.isInteger(mask)||mask<0||mask>511)return false;
+   // Une branche occupe trois bits. Tout rang actif exige les précédents.
+   for(let i=0;i<9;i+=3)if(![0,1,3,7].includes((mask>>i)&7))return false;
+   return spent(mask)<=budget(level)
+ }
+ return {progression,budget,next,spent,has,valid}
+}
+
 /* Le sanctuaire. Les identifiants sont stables, même si les noms changent. */
 const RPG=(()=>{
  const sectors=[
@@ -9819,12 +10098,45 @@ const RPG=(()=>{
  };
  const quality=Loot.tiers;
  const forgeCosts=[15,35,70];
- const needed=l=>80+(l-1)*35;
- function progression(xp){
-   let level=1;
-   while(level<20&&xp>=needed(level)){xp-=needed(level);level++}
-   return {level,current:xp,next:level===20?0:needed(level)}
+ const {progression,...points}=yunzProgressionRules();
+ // L’ordre des rangs est commun aux trois héros et fait partie du schéma 7.
+ const potency=[
+   [8,7,30,10,20,35,12,8,5],
+   [6,6,35,12,25,35,10,10,7],
+   [7,8,25,8,15,35,15,12,4]
+ ];
+ const names=[
+   ['Fil ardent','Danse des lames','Coup de grâce','Pas de brume','Reflet ardent','Lame jumelle','Braise vive','Étincelle','Cœur de feu'],
+   ['Fer givré','Poigne vive','Brise-garde','Pas d’acier','Reflet de givre','Fer jumeau','Forge runique','Soufflet','Acier trempé'],
+   ['Comète','Pulsation','Pluie d’astres','Pas lunaire','Lune miroir','Astre jumeau','Zénith','Orbite','Clair de lune']
+ ];
+ function nodes(hero){
+   if(!isHero(hero))return [];
+   const [attack,speed,third,dash,echo,repeat,spell,cd,heal]=potency[hero];
+   const desc=[
+     'Dégâts de '+(hero===2?'tir':'lame')+' +'+attack+' points de pourcentage.',
+     'Durée '+(hero===2?'du tir':'de frappe')+' réduite de '+speed+' %.',
+     'Ton 3ᵉ '+(hero===2?'tir':'coup')+' direct inflige '+third+' % de dégâts en plus.',
+     'Temps de recharge de l’esquive réduit de '+dash+' %.',
+     'Puissance des Échos +'+echo+' points de pourcentage.',
+     'Second Écho à '+repeat+' % de puissance, ou 55 % avec Double spectral.',
+     'Dégâts du sort +'+spell+' points de pourcentage.',
+     'Temps de recharge du sort réduit de '+cd+' %.',
+     'Récupère '+heal+' PV si ton sort touche au moins un ennemi.'
+   ];
+   return names[hero].map((name,i)=>({name,desc:desc[i]}))
  }
+ function setTalents(d,hero,mask){
+   if(!isHero(hero)||!points.valid(mask,progression(d.xp).level))return false;
+   if(!mask&&!d.talents)return true;
+   d.talents??=[0,0,0];
+   d.talents[hero]=mask;
+   return true
+ }
+ const talents={...points,nodes,set:setTalents,
+   mask:(d,hero)=>isHero(hero)?d.talents?.[hero]??0:0,
+   value:(hero,i)=>isHero(hero)&&Number.isInteger(i)?potency[hero][i]??0:0
+ };
  const generated=o=>o.id>=items.length;
  const find=(d,id)=>(id>=items.length?d.stash:d.bag)?.find(o=>o.id===id);
  const gearItem=g=>g[2]||{id:g[0],level:g[1],locked:false};
@@ -9839,7 +10151,7 @@ const RPG=(()=>{
    if(preferred===5||preferred===6)return preferred;
    return ids[5]>=0&&!(ids[6]>=0)?6:5
  }
- function snapshot(d){
+ function snapshot(d,hero=d.hero??0){
    const gear=slots.map((_,slot)=>{
      const id=d.worn[slot]??-1;
      const o=find(d,id);
@@ -9848,7 +10160,9 @@ const RPG=(()=>{
    // Chaque monstre a un numéro unique dans l’expédition. Le décalage
    // évite les collisions avec le stock, y compris après un recyclage.
    const lootBase=(d.stash||[]).reduce((n,o)=>Math.max(n,Loot.ordinal(o.id)),0);
-   return{area:d.sector,hero:d.hero??0,magnet:d.magnet??0,level:progression(d.xp).level,skill:d.skill,gear,...(lootBase?{lootBase}:{})}
+   const mask=talents.mask(d,hero);
+   return{area:d.sector,hero,magnet:d.magnet??0,level:progression(d.xp).level,skill:d.skill,gear,
+     ...(lootBase?{lootBase}:{}),...(mask?{talents:mask}:{})}
  }
  // Sept tirages de la même rareté. Les numéros restent locaux à cet
  // essayage, sans réserver ni modifier une pièce dans la sauvegarde.
@@ -9869,6 +10183,7 @@ const RPG=(()=>{
  }
  function valid(s){
    return !!s&&isSector(s.area)&&(s.hero===undefined||isHero(s.hero))&&['burst','nova'].includes(s.skill)&&Number.isInteger(s.level)&&s.level>=1&&s.level<=20&&
+    (s.talents===undefined||isHero(s.hero)&&talents.valid(s.talents,s.level))&&
     (s.lootBase===undefined||Number.isSafeInteger(s.lootBase)&&s.lootBase>=0&&s.lootBase<=(Number.MAX_SAFE_INTEGER-1000)/3)&&
     Array.isArray(s.gear)&&[3,slots.length].includes(s.gear.length)&&s.gear.every((g,i)=>{
       if(!Array.isArray(g)||!Number.isSafeInteger(g[0])||![0,1,2,3].includes(g[1]))return false;
@@ -9887,7 +10202,17 @@ const RPG=(()=>{
    result.hp+=level(3)*4;
    result.dash*=1-level(4)*.03;
    result.echo+=(level(5)+level(6))*.04;
-   return Loot.apply(result,s.gear)
+   Loot.apply(result,s.gear);
+   if(s.talents){
+     const m=s.talents,v=potency[s.hero];
+     if(talents.has(m,0))result.attack+=v[0];
+     if(talents.has(m,1))result.speed*=1-v[1]/100;
+     if(talents.has(m,3))result.dash*=1-v[3]/100;
+     if(talents.has(m,4))result.echo+=v[4]/100;
+     if(talents.has(m,6))result.spell+=v[6];
+     if(talents.has(m,7))result.cd*=1-v[7]/100
+   }
+   return result
  }
  const isSector=i=>Number.isInteger(i)&&i>=0&&i<sectors.length;
  const isHero=i=>Number.isInteger(i)&&i>=0&&i<heroes.length;
@@ -9992,7 +10317,7 @@ const RPG=(()=>{
    if(reward.familiar)d.companion='on';
    d.run=null;d.shards+=Shards.total(r)+reward.contracts+reward.extra;return reward
  }
- return {outfit,slotFor,recycleList,generated,find,gearItem,canWear,equipFind,restoreGear,sectors,isSector,heroes,isHero,hero,items,lyraTraits,slots,quality,forgeCosts,salvage,progression,stats,snapshot,valid,sector,unlocked,change,label,upgradeText,finish}
+ return {talents,outfit,slotFor,recycleList,generated,find,gearItem,canWear,equipFind,restoreGear,sectors,isSector,heroes,isHero,hero,items,lyraTraits,slots,quality,forgeCosts,salvage,progression,stats,snapshot,valid,sector,unlocked,change,label,upgradeText,finish}
 })();
 
 /* Simulation des effets d'équipement. Le flux de hasard propre aux effets,
@@ -10196,6 +10521,14 @@ const Voyage = (()=>{
  const starRadius=s=>3+.12*(s?.accuracy||0);
  const swingArc=(combo,s)=>(combo===3?1.86:1.26)*(1+(s?.accuracy||0)/100);
  const starPower=(combo,rank)=>combo===3?32:combo===2?20:rank>=2?20:18;
+ // Chaque combat garde les talents de son propre héros au départ.
+ const talent=(r,i)=>RPG.talents.has(r.loadout.talents,i)?RPG.talents.value(r.loadout.hero,i):0;
+ // Le pouvoir et le talent partagent la même seconde attaque.
+ function repeatPower(r){
+   const bonus=talent(r,5);
+   if(!r.powers.includes(0))return bonus/100;
+   return bonus?.55:.35
+ }
  // La visée reste indépendante du stick. Lyra peut reculer en tirant.
  // Le centre cherche la cible la plus proche. Les deux rayons latéraux
  // visent d'autres ennemis ou continuent en éventail si la place est vide.
@@ -10311,7 +10644,7 @@ const Voyage = (()=>{
  }
  // Le bestiaire emprunte la tenue du prochain départ. Aucune référence
  // à la campagne active, aucun gain ni dépense de ressource.
- function hunt(hero,index,snapshot=RPG.snapshot(Profile.data),rank=0){
+ function hunt(hero,index,snapshot=RPG.snapshot(Profile.data,hero),rank=0){
    if(!RPG.isHero(hero)||!Number.isInteger(index)||index<0||index>10||
       !RPG.valid(snapshot)||!Number.isInteger(rank)||rank<0||rank>4)return null;
    const boss=index>=4&&index<=8,area=boss?index-4:snapshot.area;
@@ -10323,7 +10656,7 @@ const Voyage = (()=>{
  }
  // Le clocher occupe toujours les Faubourgs, quel que soit le secteur
  // sélectionné en campagne. Même le butin généré reste une copie de prêt.
- function belfry(hero,snapshot=RPG.snapshot(Profile.data),rank=0){
+ function belfry(hero,snapshot=RPG.snapshot(Profile.data,hero),rank=0){
    if(!RPG.isHero(hero)||!RPG.valid(snapshot)||!Number.isInteger(rank)||rank<0||rank>4)return null;
    const kit={...snapshot,hero,area:0,gear:JSON.parse(JSON.stringify(snapshot.gear))};
    const r=start(16016,rank,[],kit);
@@ -10605,6 +10938,10 @@ const Voyage = (()=>{
      let crit=false;
      if(direct){
        if(kind==='hit'||kind==='echo')n*=r.stats.attack/100;
+       if(kind==='hit'&&combo===3){
+         const bonus=talent(r,2);
+         if(bonus){n*=1+bonus/100;say('talent',e,2)}
+       }
        if(kind==='echo')n*=r.stats.echo*(r.loadout.hero===1 ? .85 : 1);
        if(kind==='wave'||kind==='zap')n*=r.stats.spell/100;
        if(e.mark>0)n*=1.15;
@@ -10749,7 +11086,7 @@ const Voyage = (()=>{
      r.magnetTime=Shards.duration;say('magnet',r,Shards.radius(r));
      say(nova?'nova':'wave',r,r.dir,power(5));
      const radius=(nova?93:105)*(1+(r.stats.area||0)/100);
-     const affected=r.enemies.filter(e=>dist(r,e)<radius+e.rad&&(nova||arc(r.dir,angle(r,e))<1.38));
+     const affected=r.enemies.filter(e=>e.hp>0&&dist(r,e)<radius+e.rad&&(nova||arc(r.dir,angle(r,e))<1.38));
      for(const e of affected){
        let mark=e.mark>0;harm(e,nova?46:36,r,'wave',power(5)?-260:330);
        if(power(2)){
@@ -10758,6 +11095,11 @@ const Voyage = (()=>{
          for(let a of others){say('zap',e,a.x,a.y);harm(a,18,r,'zap')}
          if(mark){e.mark=0;harm(e,18,r,'zap')}
        }
+     }
+     // Un seul soin par sort, quel que soit le nombre de cibles et d'éclairs.
+     const gain=min(talent(r,8),r.maxHP-r.hp);
+     if(affected.length&&gain>0){
+       r.hp+=gain;say('talent',r,8);say('heal',r,gain)
      }
    }
    if(input.attack&&r.lock<=.12)r.buffer=.125;
@@ -10782,12 +11124,18 @@ const Voyage = (()=>{
    if(r.atk>0&&!r.struck&&r.atkDur-r.atk>=(ranged ? .10*r.stats.speed : .067)){
      r.struck=true;strike({...r.last,x:r.x,y:r.y},'hit')
    }
+   const repeat=repeatPower(r);
    for(const g of r.echoes){
      g.age+=dt;
      if(!g.played&&g.age>=.55){g.played=1;strike(g,'echo',(g.perfect?1:.7)*(r.relic?1.15:1));if(!ranged)say('echo',g)}
-     if(power(0)&&g.played===1&&g.age>=.9){g.played=2;strike(g,'echo',.35*(r.relic?1.15:1));if(!ranged)say('echo',g)}
+     if(repeat&&g.played===1&&g.age>=.9){
+       g.played=2;
+       if(talent(r,5))say('talent',g,5);
+       strike(g,'echo',repeat*(r.relic?1.15:1));
+       if(!ranged)say('echo',g)
+     }
    }
-   r.echoes=r.echoes.filter(g=>g.age<(power(0)?1.2:.88));
+   r.echoes=r.echoes.filter(g=>g.age<(repeat?1.2:.88));
    if(ranged&&r.stars.length)moveStars();
    function hurt(n,source,magic=true,heavy=false){
      if(r.ifr>0){
@@ -11067,10 +11415,15 @@ const Voyage = (()=>{
    if(!Arcana.valid(r))return false;
    if(!Object.keys(ref).every(k=>typeof r[k]===typeof ref[k]&&(typeof ref[k]!=='number'||Number.isFinite(r[k]))))return false;
    if(r.loadout.hero===2){
+     // Une étoile à 35 % peut déjà être en vol quand le joueur choisit
+     // Double spectral sur le trajet. Seuls les prochains tirs passeront à 55 %.
+     const multipliers=[1,.7],repeat=repeatPower(r);
+     if(repeat)multipliers.push(.35);
+     if(repeat>.35)multipliers.push(repeat);
      const validStar=p=>fields(p,'x y ox oy dir remaining combo mul cast')&&World.contains(p)&&World.contains({x:p.ox,y:p.oy})&&
        [1,2,3].includes(p.combo)&&typeof p.wing==='boolean'&&(!p.wing||p.combo===3)&&
        p.remaining>0&&p.remaining<=starRange(p.combo,r.powers.includes(4),{reach:maxReach})&&p.cast>=0&&p.cast<=r.time&&
-       (p.kind==='hit'&&p.mul===1||p.kind==='echo'&&[1,.7,.35].some(n=>p.mul===n*(r.relic?1.15:1)))&&
+       (p.kind==='hit'&&p.mul===1||p.kind==='echo'&&multipliers.some(n=>p.mul===n*(r.relic?1.15:1)))&&
        Array.isArray(p.skip)&&p.skip.length<=2&&p.skip.every(n=>Number.isSafeInteger(n)&&n>0&&n<=r.uid);
      if(!Array.isArray(r.stars)||r.stars.length>24||!r.stars.every(validStar))return false
    }else if(r.stars!==undefined)return false;
@@ -13449,6 +13802,46 @@ const View=(()=>{
      break
    }
  }
+ // Chaque talent utilise une silhouette différente. De petits éclats
+ // en périphérie de la cible laissent les zones de danger lisibles.
+ const quietSky=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)');
+ function talent(f,t){
+   const x=round(f.x),y=round(f.y)-15,still=S.reduced||quietSky.matches;
+   const light=f.v===2?'#ffcd57':f.v===5?'#5effe0':'#ffa6ec';
+   if(still){glint(x-19,y,3,light);glint(x+19,y,3,light);return}
+   if(f.v===2){
+     // Huit pointes d'or qui s'écartent, une sur deux en mode économe.
+     for(let j=0;j<8;j+=S.low?2:1){
+       const a=j*PI/4+.22,span=j%2?13:19;
+       const d=8+span*(1-(1-t)**3),tail=round((1-t)*11);
+       for(let i=tail;i>=0;i--){
+         c.fillStyle=i>tail*.55?'#ff963b':light;
+         c.fillRect(x+round((d-i)*cos(a)),y+round((d-i)*sin(a)),2,2)
+       }
+       if(j%2===0)glint(x+d*cos(a),y+d*sin(a),round(3*(1-t)),light)
+     }
+   }else if(f.v===5){
+     // Deux croissants turquoise autour du point de départ du double.
+     for(const side of [-1,1]){
+       const len=S.low?6:11;
+       for(let i=0;i<len;i++){
+         const a=(t-.42)*2.2-.1*i,sideX=x+side*(19+6*t)*cos(a),dy=y+side*17*sin(a);
+         c.fillStyle=i<len*.45?light:'#2395ba';
+         c.fillRect(round(sideX),round(dy),i<len*.6?2:1,2);
+         if(!i)glint(sideX,dy,3,light)
+       }
+     }
+   }else{
+     // Les cristaux de soin montent par paires puis s'ouvrent en fleurs.
+     for(const side of [-1,1])for(let i=0;i<(S.low?1:3);i++){
+       const u=(t-.112*i)*1.3;
+       if(u<0||u>=1)continue;
+       const a=x+side*round(13+5*i+5*sin(PI*u)),b=y+10-round(u*(34-4*i));
+       c.fillStyle='#be65ef';c.fillRect(a-1,b,3,5);
+       glint(a,b,1+round(3*sin(PI*u)),light)
+     }
+   }
+ }
  function cue(k,x,y,v,b,r){
    function pop(text,col,lift=26,size=0,icon='',offset=0){
      const dx=offset||(S.reduced?0:Math.random()*13-7);
@@ -13472,7 +13865,11 @@ const View=(()=>{
        col,size:healing?11:10,t:0,dur:.52})
    }
    let aoe=(dur)=>fx.push({kind:k,x,y,t:0,v,b,dur});
-   if(k==='gearDrop'||k==='gear'){
+   if(k==='talent'){
+     // Une salve peut toucher plusieurs monstres au même instant.
+     if(v===2&&fx.some(f=>f.kind===k&&f.v===v&&f.t<.09&&(S.low||abs(x-f.x)+abs(y-f.y)<40)))return;
+     aoe(v===2?.29:v===5?.38:.56)
+   }else if(k==='gearDrop'||k==='gear'){
      if(!S.reduced)burst(x,y,Loot.colors[v.tier],k==='gearDrop'?5+v.tier*2:8)
    }else if(k==='pickup')chain={t:0,value:v+(chain&&chain.t<.38?chain.value:0)};
    else if(k==='magnet')pulse={t:0,radius:v};
@@ -14404,6 +14801,7 @@ const View=(()=>{
      const f=fx[i];f.t+=dt;let t=f.t/f.dur;if(t>=1){fx.splice(i,1);continue}
      c.save();c.globalAlpha=min(1,(1-t)*2.5);
      if(f.kind==='element')elemental(f,t);
+     if(f.kind==='talent')talent(f,t);
      if(f.kind==='stardust'){
        const col=f.b==='echo'?'#daa7ff':'#80fff2',d=4+(f.v===3?22:14)*t;
        circle(f.x,f.y-13,d,'',col,1.3);
@@ -14542,7 +14940,7 @@ function createRuneUI({$,data,panel,icon,btn}){
  function open(){
    hero=data.hero??0;
    // Le bonus de PV du niveau ne provient pas de l'équipement.
-   stats=RPG.stats({...RPG.snapshot(data),level:1});
+   stats=RPG.stats({...RPG.snapshot(data),level:1,talents:0});
    selected=['crit','shield','burn'];group=0;
    picks=families.map(keys=>keys[0]);scroll=groups.map(()=>0);
    show()
@@ -14923,7 +15321,10 @@ const Armory=({$,data,panel,icon,btn,hint,row,art,tone,quality,properties,mode})
    fit={back,own,hero:own.hero??0,style:example?4:-1,pose:0,hidden:[],slot:example?3:back==='finds'?fieldState.slot:bagState.slot};
    showFit()
  }
- const sourceKit=()=>fit.style<0?fit.own:RPG.outfit(fit.hero,fit.style);
+ function sourceKit(){
+   if(fit.style>=0)return RPG.outfit(fit.hero,fit.style);
+   return fit.back==='finds'?fit.own:RPG.snapshot(data,fit.hero)
+ }
  function fitSet(source=sourceKit()){
    const {hero,hidden}=fit;
    return {...source,hero,gear:source.gear.map((g,i)=>hidden.includes(i)?[-1,0]:g)}
@@ -16717,6 +17118,499 @@ const BelfryArt=(()=>{
  return {draw,bell}
 })();
 
+/* Vesper · sceaux des constellations. Les facettes, filets d'or et flammes
+   sont tracés à la résolution de l'icône. Aucun texte dans les images. */
+const TalentArt=(()=>{
+ const {cos,sin,round,PI,abs,max,hypot}=Math;
+ const ink=0x100c20,white=0xfffef3;
+ const gold=[0x5d2435,0xa34b2c,0xe68b30,0xffbf39,0xffe883,0xfff9c2];
+ const sea=[0x142454,0x1b4682,0x078197,0x12cdbf,0x70ffe9,0xc0fffd];
+ const violet=[0x321f61,0x6234a7,0x9550de,0xc97bff,0xf6bdff,0xffe8fd];
+ const glints=[
+  [0x691b43,0xb02144,0xff4131,0xff851f,0xffcf48,0xfff89e],
+  [0x233272,0x2559b1,0x279aea,0x6ae2ff,0xa2f9ff,0xe0ffff],
+  [0x512594,0x8c38b8,0xd956bb,0xff91d5,0xffddbe,0xfff7f4]
+ ];
+ const cache=new Map();
+ function paint(c,hero,i,n){
+   const image=c.createImageData(n,n),color=glints[hero],pixels=new Uint32Array(n*n);
+   function dot(x,y,k){
+     x=round(x);y=round(y);
+     if(x>=0&&y>=0&&x<n&&y<n)pixels[y*n+x]=k
+   }
+   function line(k,x,y,u,v,r=0){
+     const count=max(1,abs(u-x),abs(v-y));
+     for(let j=0;j<=count;j++)for(let dx=-r;dx<=r;dx++)for(let dy=-r;dy<=r;dy++)
+       dot(x+dx+(u-x)*j/count,y+dy+(v-y)*j/count,k)
+   }
+   function poly(k,...p){
+     const ends=[];
+     for(let j=0;j<p.length;j+=2){
+       const x=p[j],y=p[j+1],u=p[(j+2)%p.length],v=p[(j+3)%p.length];
+       line(k,x,y,u,v);
+       for(let a=Math.min(y,v);a<max(y,v);a++)(ends[a]??=[]).push(x+(u-x)*(a-y)/(v-y))
+     }
+     ends.forEach((xs,y)=>{
+       xs.sort((a,b)=>a-b);
+       for(let j=0;j<xs.length;j+=2)line(k,round(xs[j]),y,round(xs[j+1]),y)
+     })
+   }
+   function disc(x,y,r,k){
+     for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++)if(hypot(a,b)<r+.35)dot(x+a,y+b,k)
+   }
+   function flare(x,y,p=gold,r=3){
+     line(p[3],x-r+1,y,x+r-1,y);line(p[4],x,y-r,x,y+r);
+     if(r>3)disc(x,y,2,p[5]);disc(x,y,1,white)
+   }
+   function gem(x,y,r,p){
+     poly(ink,x-r-1,y,x,y-r-1,x+r+1,y,x,y+r+1);
+     poly(p[2],x-r,y,x,y-r,x+r,y,x,y+r);
+     poly(p[4],x-r,y,x,y-r,x,y+r);
+     poly(p[1],x,y+r,x,y,x+r,y);
+     disc(x,y,round(r*.42),p[3]);disc(x-1,y-1,1,white)
+   }
+   function star(x,y,r,p){
+     for(let j=0;j<8;j++){
+       const a=j*PI/4,span=j%2?r*.62:r;
+       const X=round(x+cos(a)*span),Y=round(y+sin(a)*span);
+       for(const side of [-1,1]){
+         const b=a+side*PI/8;
+         const u=round(x+cos(b)*r*.44),v=round(y+sin(b)*r*.44);
+         poly(p[[[2,4],[4,2],[3,1],[4,2],[5,3],[4,2],[3,5],[2,4]][j][side>0?1:0]],X,Y,u,v,x,y)
+       }
+     }
+     gem(x,y,round(r*.39),p);flare(x,y,p,round(r*.3))
+   }
+   function sword(){
+     if(hero===2){
+       // Queue fourchue de la comète, puis étoile à huit rayons.
+       poly(color[1],4,42,12,24,11,30,22,10,19,21,32,14,39,23,29,33,12,42,17,35);
+       poly(color[2],5,42,29,13,35,23,21,35,22,31);
+       poly(gold[3],5,42,24,16,30,23,14,37,18,31);
+       line(gold[5],9,38,25,20,1);
+       star(29,18,16,gold);
+       flare(12,13,color);flare(33,36,color);return
+     }
+     if(hero===0){
+       poly(color[1],10,26,10,17,14,21,13,9,21,16,23,8,35,6,40,9,40,18,32,30,28,30,25,37);
+       poly(color[2],12,25,14,23,15,14,20,19,23,17,25,10,36,6,37,21,26,33);
+       poly(color[4],15,25,17,20,21,22,24,18,27,11,33,10,26,29,25,32)
+     }else{
+       for(const [x,y,a,b] of [[15,29,11,15],[22,20,20,6],[24,32,37,30],[31,22,43,17]]){
+         poly(color[2],x-4,y,a,b,x+4,y,x,y+3);
+         poly(color[4],x-4,y,a,b,x,y);line(white,a,b,x-1,y-3)
+       }
+     }
+     poly(ink,10,27,31,6,42,4,40,15,19,36);
+     poly(color[1],12,27,32,7,41,5,39,14,19,34);
+     poly(color[5],12,27,32,7,41,5,15,30);
+     poly(color[3],15,30,41,5,37,14,18,33);
+     line(white,15,25,31,9,1);
+     line(gold[0],6,40,15,31,2);line(gold[3],6,39,14,31);
+     for(const a of [9,12])line(gold[2],a-1,44-a,a+2,47-a);
+     gem(7,39,4,gold);
+     poly(ink,4,23,7,20,25,38,22,42,18,36,12,34,10,28);
+     poly(gold[2],5,22,11,23,23,35,24,41,17,34,12,33,11,28);
+     line(gold[5],7,22,23,38,1);line(gold[3],10,27,20,37);
+     gem(15,31,6,gold);gem(15,31,4,color);
+     flare(31,11,color,5);flare(37,34,gold,2)
+   }
+   function speed(){
+     for(let j=0;j<3;j++){
+       const x=6+j*3,y=13+j*9;
+       line(gold[2],x,y,22,y,1);line(gold[5],x,y-1,23,y-1)
+     }
+     poly(color[1],22,5,39,5,26,20,43,18,13,43,20,26,9,27);
+     poly(gold[3],23,6,37,6,24,21,39,19,15,40,22,25,11,26);
+     poly(gold[5],23,6,35,6,19,22,12,25);
+     poly(color[3],19,22,33,11,24,21,36,20,19,31,23,23);
+     line(white,23,7,14,23);line(white,20,22,34,21);
+     flare(34,31,color,4);flare(12,6,color,2)
+   }
+   function triple(){
+     for(let j=0;j<3;j++){
+       const x=4+j*9,y=37+(j===1?6:-1),u=24+j*9,v=j===1?4:11;
+       poly(color[1],x,y,x+1,y-10,u-10,v+4,u,v,u-2,v+9,x+8,y-6);
+       poly(gold[3],x,y,x+3,y-12,u-9,v+6,u,v,u-7,v+13);
+       poly(gold[5],x,y,x+6,y-15,u-2,v+2,u-9,v+13)
+     }
+     star(32,18,10,gold);flare(13,11,color,3);flare(33,36,color,3)
+   }
+   function dash(){
+     // Un soulier ailé dont les plumes prennent la couleur du héros.
+     poly(sea[1],11,13,28,6,32,16,29,26,40,27,44,32,44,37,16,40,14,34,19,25);
+     poly(sea[2],12,13,28,7,31,16,27,26,36,28,42,31,38,33,26,30,21,33);
+     poly(sea[4],12,14,28,7,29,11,14,18);
+     line(gold[4],15,18,29,12,1);line(gold[0],15,20,30,14);
+     poly(sea[3],21,24,29,19,26,27,32,29,26,31,19,29);
+     poly(sea[4],32,30,37,28,42,30,44,34,35,33);
+     line(white,36,29,40,30);
+     line(gold[2],16,38,43,36,1);line(gold[5],17,37,43,35);
+     for(let a=0;a<3;a++){
+       const x=4+a*2,y=15+a*8;
+       poly(color[1],x,y,21,24+a*3,21,30+a,x+3,y+5);
+       poly(color[4],x,y,19,24+a*3,11,y+4);line(white,x,y,15,21+a*4)
+     }
+     gem(21,27,5,gold);gem(21,27,3,sea);flare(37,17,sea,4)
+   }
+   function ghost(x,y,rear){
+     const p=rear?[0x12244c,0x263164,0x225788,0x2084a1,0x3dcdd5,0xacfff2]:sea;
+     poly(ink,x-12,y+4,x-9,y-7,x+2,y-14,x+11,y-6,x+12,y+1,x+10,y+11,x+4,y+12,x+1,y+16,x-8,y+13,x-13,y+15);
+     poly(p[2],x-11,y+3,x-8,y-7,x+2,y-13,x+10,y-6,x+11,y,x+9,y+10,x+3,y+11,x,y+15,x-6,y+11,x-12,y+14,x-9,y+7);
+     poly(p[4],x-10,y+1,x-5,y-7,x+2,y-13,x+9,y-6,x+3,y-9,x-3,y-5);
+     poly(p[0],x-6,y,x+3,y-7,x+9,y-3,x+9,y+6,x+4,y+10,x-3,y+6);
+     line(p[5],x-6,y,x+2,y-7);line(p[4],x+3,y-7,x+9,y-3);
+     line(p[3],x-3,y+1,x,y+2,1);line(p[3],x+6,y+2,x+7,y+1,1);
+     line(white,x-3,y,x,y+1);line(white,x+6,y+1,x+7,y);
+     poly(p[3],x-10,y+3,x-6,y+7,x+2,y+11,x+8,y+9,x+2,y+13,x-7,y+9);
+     line(p[5],x-9,y+6,x+1,y+11);
+     if(rear)return;
+     // Néri porte une écharpe, Orin un diadème et Lyra un chapeau.
+     if(hero===0){
+       poly(color[1],x-13,y+9,x-12,y+4,x+2,y+8,x+9,y+5,x+10,y+9,x+2,y+13);
+       line(color[3],x-11,y+6,x+2,y+9,1);line(color[4],x+2,y+10,x+9,y+6)
+     }else if(hero===1){
+       poly(gold[1],x-10,y-11,x+1,y-7,x+9,y-11,x+6,y-5,x+1,y-3,x-7,y-5);
+       line(gold[5],x-10,y-11,x+1,y-6);line(gold[4],x+1,y-6,x+9,y-11);
+       gem(x+2,y-7,3,color)
+     }else{
+       poly(violet[1],x-13,y-5,x-8,y-9,x-2,y-18,x+2,y-15,x+7,y-9,x+11,y-6);
+       poly(violet[3],x-9,y-6,x-3,y-17,x+1,y-10);
+       line(violet[4],x-12,y-5,x+10,y-7,1);gem(x+1,y-7,3,gold)
+     }
+   }
+   function echoes(){
+     if(i===5)ghost(16,18,true);
+     else{
+       for(let j=0;j<3;j++)line(sea[j+1],4,14+j*8,23,19+j*5,1);
+       flare(10,31,sea,3);flare(37,12,sea,3)
+     }
+     ghost(i===5?30:26,i===5?27:24,false);
+     flare(i===5?11:16,i===5?37:11,sea,4)
+   }
+   function spell(){
+     for(let j=0;j<6;j++){
+       const a=j*Math.PI/3;
+       const p=(r,t)=>[round(23+r*cos(a+t)),round(23+r*sin(a+t))];
+       poly(violet[1],...p(20,0),...p(12,-.4),...p(6,-.6),...p(14,.35));
+       poly(violet[3],...p(20,0),...p(9,-.6),...p(11,0));
+       line(violet[5],...p(20,0),...p(12,-.28))
+     }
+     disc(23,23,12,violet[0]);disc(23,23,11,violet[3]);disc(23,23,9,color[1]);
+     disc(21,21,7,color[3]);disc(19,19,4,color[5]);flare(18,18,violet,5);
+     line(violet[4],23,33,31,29);flare(38,11,color,3);flare(9,36,color,3)
+   }
+   function hourglass(){
+     for(let j=0;j<2;j++){
+       for(let a=0;a<93;a++){
+         const t=(a*1.5+17)*PI/180+j*PI;
+         for(let r=17;r<21;r++)dot(23+r*cos(t),23+r*sin(t),violet[r-16])
+       }
+     }
+     poly(violet[2],2,20,13,22,5,30);poly(violet[2],44,26,33,24,41,16);
+     poly(violet[5],2,20,8,21,5,29);poly(violet[5],44,26,38,25,41,17);
+     for(const side of [-1,1]){
+       const y=23+side*10;
+       poly(violet[1],14,y,32,y,31,y-side*4,24,23,22,23,15,y-side*4);
+       poly(violet[5],15,y,31,y,30,y-side*4,23,23,16,y-side*4);
+       poly(color[2],17,y,29,y,28,y-side*4,23,23,18,y-side*4);
+       line(gold[1],13,y+2*side,33,y+2*side,1);
+       line(gold[4],13,y+2*side-1,33,y+2*side-1);
+       line(white,15,y+2*side-1,19,y+2*side-1);
+     }
+     poly(gold[4],18,16,28,16,23,22);line(white,23,21,23,32);
+     poly(gold[3],17,33,23,29,29,33);line(gold[5],18,33,23,30)
+   }
+   function heal(){
+     for(const s of [-1,1])for(let j=0;j<3;j++){
+        const x=23+s*(21-2*j),y=8+j*8;
+        poly(violet[1],x,y,x-s*14,y+6,x-s*14,y+15,x-s*3,y+7);
+        poly(violet[3],x,y,x-s*14,y+6,x-s*14,y+12,x-s*2,y+5);
+        line(violet[5],x,y,x-s*12,y+6,1)
+     }
+     for(const [r,p] of [[9,ink],[8,violet[4]],[6,color[1]],[5,color[2]]]){
+       for(const x of [17,29])disc(x,22,r,p);
+       poly(p,17-r,24,29+r,24,23,33+r)
+     }
+     line(color[4],12,22,16,18,1);line(color[4],29,18,33,21);
+     line(color[0],23,20,23,32,2);line(color[0],17,26,29,26,2);
+     line(white,23,19,23,31,1);line(white,17,25,29,25,1);flare(23,9,gold,4)
+   }
+   if(i===9)star(15,15,14,gold);
+   else [sword,speed,triple,dash,echoes,echoes,spell,hourglass,heal][i]();
+   // Chaque forme reçoit un liseré sombre d'un pixel, même sur fond clair.
+   for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+     const a=y*n+x;
+     const k=pixels[a]||((pixels[a-1]||pixels[a+1]||pixels[a-n]||pixels[a+n])?ink:0);
+     if(!k)continue;
+     image.data.set([k>>16,k>>8&255,k&255,255],4*a)
+   }
+   return image
+ }
+ function draw(c,hero,i,size){
+   const key=hero*10+i;
+   if(!cache.has(key))cache.set(key,paint(c,hero,i,size));
+   c.putImageData(cache.get(key),0,0)
+ }
+ return {icon:(c,hero,i)=>draw(c,hero,i,48),star:c=>draw(c,0,9,32)}
+})();
+
+/* Les Constellations · ogive de l'observatoire, au-dessus des toits de Vesper.
+   Une seule gravure en cache. Les particules suivent l’horloge du panneau. */
+const StarVault=(()=>{
+ const {max,min,sin,cos,abs,round,floor,sqrt,PI}=Math;
+ const W=360,M=W/2,ink=0x100d22;
+ const gold=[0x3e2235,0x714037,0xb4693e,0xe29d54,0xffdb8b];
+ const stone=[0x0d0a1c,0x1e1836,0x32274d,0x51395f,0x795275];
+ // Reflets de l'écharpe de Néri, du givre d'Orin et des étoiles de Lyra.
+ const hues=[
+   [0x223777,0x513875,0xff8d84,0x611b44,0xd6465b,0xff976f],
+   [0x12356c,0x1e556e,0x66ceca,0x103554,0x118bb1,0x80e9db],
+   [0x292f86,0x553485,0xe690fa,0x361b61,0x8864e0,0xffabfa]
+ ];
+ function blend(a,b,f){
+   const inv=1-f;
+   return (inv*(a>>16)+f*(b>>16))<<16 | (inv*(a>>8&255)+f*(b>>8&255))<<8 | (inv*(a&255)+f*(b&255))|0
+ }
+ function sheet(ctx,w,h){
+   if(typeof document==='undefined')return new ctx.canvas.constructor(w,h);
+   const v=document.createElement('canvas');
+   v.width=w;v.height=h;return v
+ }
+ function paint(ctx,H,hero){
+   const out=sheet(ctx,W,H);
+   const c=out.getContext('2d'),img=c.createImageData(W,H),pix=img.data;
+   const [night,dusk,rim,lead,glass,gem]=hues[hero];
+   const twinkles=[],lanterns=[];
+   let seed=127;
+   const roll=n=>floor(n*((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296));
+   function dot(x,y,col){
+     if(x<0||x>=W||y<0||y>=H)return;
+     const i=(y*W+x)*4;
+     pix[i]=col>>16;pix[i+1]=col>>8&255;pix[i+2]=col&255;pix[i+3]=255
+   }
+   function block(x,y,w,h,col){
+     const u=min(W,x+w),v=min(H,y+h);
+     for(let j=max(y,0);j<v;j++)for(let i=max(x,0);i<u;i++)dot(i,j,col)
+   }
+   function line(x,y,u,v,col){
+     const n=max(abs(x-u),abs(y-v),1);
+     for(let i=0;i<=n;i++)dot(round(x+(u-x)*i/n),round(y+(v-y)*i/n),col)
+   }
+   function disk(x,y,r,col){
+     for(let i=-r;i<=r;i++){
+       const q=round(sqrt(r*r-i*i));
+       block(x-q,y+i,q*2+1,1,col)
+     }
+   }
+   // Voie lactée en biais. Les mêmes étoiles restent visibles à chaque visite.
+   const horizon=round(H*.74),mx=121,my=round(H*.31);
+   const ripples=Array.from({length:W},(_,x)=>(x-M)*.35+sin(x*.07)*3);
+   for(let y=0;y<H;y++){
+     const offset=y-H*.394+sin(y*.17)*2;
+     const a=y/horizon,col=a<.58?blend(0x080c2a,night,a/.58):
+       a<.94?blend(night,dusk,(a-.58)/.36):blend(dusk,rim,min(.42,(a-.94)*2.6));
+     for(let x=0;x<W;x++){
+       const z=abs(ripples[x]+offset);
+       const m=max(0,1-z/34);
+       let tone=blend(col,0x867ad9,m*m*(.09+roll(7)*.01));
+       const d=(x-mx)**2+(y-my)**2;
+       if(d<48*48)tone=blend(tone,0x83a5ff,.55*(1-sqrt(d)/48)**2);
+       if(roll(105)<1+4*m*m)tone=blend(tone,0xd9eaff,.11+roll(8)*.04);
+       dot(x,y,tone)
+     }
+   }
+   for(let i=0;i<80;i++){
+     const x=25+roll(310),y=20+roll(horizon-25);
+     if((x-mx)**2+(y-my)**2<190)continue;
+     const warm=roll(4)===1;
+     if(i%3===0&&y>35+abs(x-M)*.35)twinkles.push([x,y,warm]);
+     dot(x,y,warm?0xe8a898:0xa7bef8)
+   }
+   // Croissant à double liseré, traversé par deux filaments.
+   for(let y=-13;y<=13;y++)for(let x=-13;x<=13;x++){
+     const d=x*x+y*y,q=(x-5)**2+(y+4)**2;
+     if(d<155&&q>122)dot(mx+x,my+y,d>=135||q<144?0xbab9ef:0xffe6c1)
+   }
+   for(let i=0;i<44;i++){
+     const x=roll(W),y=round(horizon*(.66+roll(30)*.01));
+     for(let j=0;j<7;j++){
+       const u=x+j*4,v=y-floor(j*.52)+roll(3);
+       block(u,v,roll(14)+4,1+roll(4),blend(dusk,night,.58));
+       if(j%2===0)block(u,v+3,4+roll(7),1,blend(dusk,rim,.15))
+     }
+   }
+   // Trois plans de flèches. Les toits proches ont deux pans et un filet de lune.
+   function turret(x,y,b,h,layer){
+     const dark=layer===0?blend(dusk,night,.6):layer===1?0x222250:0x100f28;
+     const lit=layer===0?blend(dark,rim,.11):layer===1?0x38326a:0x262146;
+     const edge=blend(lit,rim,.27);
+     block(x-b,y,b*2+1,H,dark);block(x-b,y,b,H,lit);
+     block(x-b,y,1,H,edge);
+     if(layer){
+       for(let j=y+5;j<H;j+=10)for(let k=x-b+2;k<x+b-1;k+=4){
+         const q=roll(layer===2?5:7)===0;
+         block(k,j,2,4,q?(layer===1?0xc47775:0xfa9b5b):dark);
+         if(q&&layer===2)dot(k,j+1,0xffe68d)
+       }
+       block(x-b-1,y,2*b+3,2,ink);block(x-b-1,y,2*b+2,1,lit);
+       block(x-b-1,y+11,2*b+3,1,dark)
+     }
+     for(let j=0;j<h;j++){
+       const r=floor((b+2)*(j/h)**1.43);
+       block(x-r,y-h+j,2*r+1,1,dark);
+       block(x-r,y-h+j,r,1,j%5===4?dark:lit);
+       dot(x-r,y-h+j,edge)
+     }
+     block(x,y-h-6,1,7,dark);
+     if(layer){block(x-2,y-h-4,5,1,dark);dot(x,y-h-6,gold[2])}
+   }
+   for(let x=0;x<W;x+=6+roll(10))turret(x,horizon+roll(17),3+roll(8),7+roll(23),0);
+   for(let x=0;x<W;x+=10+roll(13))turret(x,horizon+23+roll(16),5+roll(8),9+roll(24),1);
+   for(const [x,b,h] of [[85,5,28],[100,8,47],[114,5,32],[215,6,36],[255,5,29],[270,8,48],[283,5,26],[300,6,35]])
+     turret(x,horizon+24,b,h,1);
+   // Grandes lancettes de la cathédrale et enseignes des horlogers.
+   function belfry(x,y,h){
+     turret(x-13,y+15,4,36,2);turret(x+13,y+15,4,36,2);
+     turret(x,y,10,h,2);
+     block(x-9,y+2,19,17,0x17142f);
+     for(let i=-1;i<=1;i++){
+       const u=x+i*5,j=y+4+abs(i)*2;
+       block(u-1,j+1,3,y+15-j,0xae4a51);block(u,j,1,y+14-j,0xffb76b);
+       block(u-1,j+5,3,1,stone[1]);dot(u,j+2,0xffeead)
+     }
+     block(x-10,y+17,21,1,stone[3]);block(x-10,y+18,21,1,ink);
+     lanterns.push([x,y+9,17])
+   }
+   belfry(57,horizon+2,54);belfry(232,horizon+4,45);
+   belfry(316,horizon-6,62);
+   for(let x=1;x<W;x+=14+roll(13))turret(x,H-10+roll(19),10+roll(9),13+roll(32),2);
+   // L'ogive se compose de deux arcs elliptiques. Le bronze est serti de verre.
+   const spring=min(122,round(H*.42)),R=229,D=(spring-10)/.95;
+   const bands=[ink,gold[1],gold[3],gold[1],ink,stone[2],stone[3],stone[1],ink,gold[2],gold[0],ink];
+   for(let y=0;y<spring;y++)for(let x=0;x<M;x++){
+     const dx=(R+22-x)/R,dy=(spring-y)/D;
+     if(dx*dx+dy*dy<1)break;
+     const r=sqrt(dx*dx+dy*dy);
+     // Distance à la naissance de la courbe, corrigée pour garder le filet régulier.
+     const q=floor((r-1)*r/sqrt((dx/R)**2+(dy/D)**2));
+     const p=round(Math.atan2(dy,dx)*154);
+     let col=stone[1];
+     if(q<bands.length)col=bands[q];
+     else if(q<24){
+       const d=abs(p%17-8)+abs(q-17);
+       col=d>8?ink:d===8?gold[1]:d===7?gold[0]:d===6?ink:d>3?lead:d===3?glass:gem
+     }else if(q<29)col=[ink,gold[1],gold[2],gold[0],ink][q-24];
+     else{
+       const d=abs((x+y)%11-5)+abs((x-y+H*11)%11-5);
+       col=d<3?stone[2]:d===3?stone[3]:d>8?ink:stone[1]
+     }
+     if((q===5||q===6)&&p%13<2)col=gold[p%13?1:3];
+     dot(x,y,col);dot(W-1-x,y,col)
+   }
+   // Les chapiteaux et les rosaces sont symétriques, comme dans une gravure.
+   for(const s of [-1,1]){
+     const at=x=>s<0?x:W-1-x;
+     const bar=(x,y,n,h,col)=>block(at(x)- (s>0?n-1:0),y,n,h,col);
+     for(let x=0;x<=22;x++)bar(x,spring,1,H,[
+       ink,stone[3],stone[2],stone[1],ink,gold[1],gold[0],ink,stone[2],stone[3],stone[2],
+       stone[1],stone[1],ink,gold[1],gold[2],ink,stone[1],stone[2],stone[3],gold[1],gold[3],ink][x]);
+     for(let y=spring+8;y<H-22;y++){
+       const z=abs((y-spring)%22-11);
+       bar(11-floor(z/3),y,1+floor(z/3)*2,1,z===10?gold[2]:z===9?ink:z>5?lead:glass)
+     }
+     for(const y of [spring-6,H-27]){
+       for(let i=0;i<11;i++){
+         const k=3-abs(5-i);
+         bar(0,y+i,24+k,1,[ink,gold[1],gold[3],gold[0],ink,stone[3],stone[1],ink,gold[2],gold[0],ink][i])
+       }
+       for(let i=3;i<22;i+=4)bar(i,y+5,2,2,gold[2])
+     }
+     for(let y=-19;y<=19;y++)for(let x=-19;x<=19;x++){
+       const r=sqrt(x*x+y*y);
+       if(r>=19)continue;
+       const theta=Math.atan2(y,x);
+       const d=r*abs(sin(theta*4));
+       const col=r>=18?ink:r>=17?gold[3]:r>=16?gold[1]:r>=15?ink:
+         r>=13?d<4?gold[2]:stone[2]:r<=2?gold[4]:r<=4?gold[1]:
+         d<2?ink:d<4?lead:r<=9?gem:glass;
+       dot(at(x+21),y+21,col)
+     }
+     // Lanternes de la corniche.
+     for(const x of [30,39,45]){
+       const y=H-(x===30?36:x===39?26:21);
+       bar(x-2,y,5,H,0x582e37);bar(x-1,y,3,H,0xb35b43);bar(x,y,1,H,0xffb569);
+       bar(x-2,y,5,2,0xffcc73);
+       disk(at(x),y-4,2,0xff892f);disk(at(x),y-4,1,0xffffca);
+       dot(at(x),y-7,0xffce65);lanterns.push([at(x),y-4,12])
+     }
+   }
+   for(let y=0;y<11;y++)block(0,H-11+y,W,1,[ink,gold[3],gold[1],ink,stone[2],stone[1],ink,stone[2],stone[3],stone[2],ink][y]);
+   for(let i=2;i<W;i+=9)block(i,H-6,3,2,gold[1]);
+   c.putImageData(img,0,0);
+   const v=c.createLinearGradient(0,0,0,H);
+   v.addColorStop(0,'#09032119');v.addColorStop(.4,'#08072128');
+   v.addColorStop(.82,'#05061e60');v.addColorStop(1,'#08052122');
+   c.fillStyle=v;c.fillRect(0,0,W,H);
+   // Les halos et les deux bancs de brume se déplacent sans recréer de dégradés.
+   const halo=sheet(ctx,35,35),lamp=halo.getContext('2d');
+   const g=lamp.createRadialGradient(17,17,0,17,17,17);
+   g.addColorStop(0,'#ffb554');g.addColorStop(.35,'#ff7b32a6');g.addColorStop(1,'#ff451600');
+   lamp.fillStyle=g;lamp.fillRect(0,0,35,35);
+   const mist=sheet(ctx,202,45),fog=mist.getContext('2d');
+   fog.fillStyle='#'+rim.toString(16);
+   for(let i=0;i<32;i++){
+     const x=24+roll(148),y=8+roll(22);
+     for(let j=0;j<7;j++){
+       fog.globalAlpha=.018+roll(7)*.006;
+       fog.fillRect(x-18+3*j,y+roll(5)-floor(j*.5),11+roll(16),1+roll(5))
+     }
+   }
+   return {H,hero,out,twinkles,lanterns,halo,mist}
+ }
+ let cache;
+ function draw(c,w,h,t=0,hero=0,still=false){
+   if(!(w>0&&h>0))return;
+   const H=max(178,min(412,round(W*h/w)));
+   if(!cache||cache.H!==H||cache.hero!==hero)cache=paint(c,H,hero);
+   const {out,twinkles,lanterns,halo,mist}=cache;
+   if(still)t=0;
+   c.save();c.imageSmoothingEnabled=false;c.scale(w/W,h/H);
+   c.globalAlpha=1;c.drawImage(out,0,0);
+   c.globalAlpha=.61+.09*sin(.71*t);
+   c.drawImage(mist,round(56+20*sin(.23*t)),round(H*.63));
+   c.globalAlpha=.34+.07*sin(.46*t);
+   c.drawImage(mist,round(103+21*cos(.17*t)),round(H*.73));
+   for(let i=0;i<twinkles.length;i++){
+     const [x,y,warm]=twinkles[i];
+     const a=.5+.5*sin(i*3.4+t*(1+i%5*.25)),z=a>.95?2:1;
+     c.globalAlpha=.74*a;c.fillStyle=warm?'#ffdab8':'#c6f4ff';
+     c.fillRect(x-z,y,z*2+1,1);c.fillRect(x,y-z,1,z*2+1)
+   }
+   for(const [x,y,r] of lanterns){
+     c.globalAlpha=.48+.08*sin(4*t+x)+.06*sin(8*t+y);
+     c.drawImage(halo,x-r,y-r,2*r+1,2*r+1)
+   }
+   c.fillStyle='#ffe2bb';
+   for(let i=1;i<=21;i++){
+     const q=(i*.618+t*.053)%1;
+     c.globalAlpha=sin(q*PI)*.58;
+     c.fillRect(round(39+i*173%280+7*sin(i+t*.83)),round(H*(.92-q*.37)),1,i%4?1:2)
+   }
+   const u=(t+3)%7;
+   if(u<1){
+     const x=round(89+u*172),y=round(47+u*48);
+     c.fillStyle='#c9f3ff';
+     for(let i=0;i<34;i++){
+       c.globalAlpha=sin(u*PI)*.78*(1-i/34)**2;
+       c.fillRect(x-i,y-round(i*.28),1,1)
+     }
+   }
+   c.restore()
+ }
+ return {draw}
+})();
+
 /* La place est une scène indépendante. Ni temps de partie ni tirage de butin
    pendant l'accueil. Les deux illustrations ont chacune leurs points d'ancrage. */
 const Village=(()=>{
@@ -16846,6 +17740,10 @@ const Village=(()=>{
    $('vXP').style.width=(p.next?100*p.current/p.next:100)+'%';
    b.setAttribute('aria-label','Choisir un héros · '+name+' · Niveau '+p.level+' · '+(p.next?p.current+' / '+p.next+' XP':'Niveau maximum'));
    b.dataset.hero=i;
+   const free=RPG.talents.budget(p.level)-RPG.talents.spent(RPG.talents.mask(data,i));
+   $('vPoints').textContent=free;$('vPoints').hidden=!free;
+   $('vTalents').setAttribute('aria-label','Talents de '+name+(free?' · '+free+(free===1?' point libre':' points libres'):''));
+   TalentArt.star($('vStar').getContext('2d'));
    const c=$('championIcon').getContext('2d');c.clearRect(0,0,42,42);
    c.save();c.imageSmoothingEnabled=false;c.scale(1.38,1.38);Sprites.hero(c,15,37,.3,model);c.restore();
    $('vShards').textContent=compact(data.shards);$('vShells').textContent=compact(data.shells);
@@ -16890,6 +17788,164 @@ const Village=(()=>{
  return {enter,resize,frame,layout,paint,appearance,collect}
 })();
 
+/* Le panneau possède son propre héros. Le seul chemin d’écriture est apply().
+   Les essais travaillent sur une copie de la tenue et une seule voie. */
+function TalentUI({$,data,panel,icon}){
+ const T=RPG.talents,paths=['Attaque','Écho','Sort'],ranks=['I','II','III'];
+ const mask=()=>T.mask(data,hero),level=()=>RPG.progression(data.xp).level;
+ const reduced=()=>data.settings.reduced||matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const palette=['#ffc16b','#65f5ed','#dfadff'];
+ const branch=i=>Math.floor(i/3);
+ const points=n=>n+' point'+(n>1?'s':'');
+ let hero,selected,back,nodes,reset=false;
+ function animate(t){
+   const sky=$('talentSky');
+   if(!sky)return;
+   StarVault.draw(sky.getContext('2d'),sky.width,sky.height,t,hero,reduced())
+ }
+ function paint(){
+   nodes=T.nodes(hero);
+   for(let i=0;i<9;i++)TalentArt.icon($('skillIcon'+i).getContext('2d'),hero,i);
+   for(let i=0;i<3;i++)$('talentHero'+i).setAttribute('aria-pressed',String(i===hero));
+   animate(0)
+ }
+ function state(i){
+   const m=mask(),on=T.has(m,i),prereq=i%3>0&&!T.has(m,i-1),higher=i%3<2&&T.has(m,i+1);
+   const free=T.budget(level())-T.spent(m);
+   return {on,prereq,higher,free,allowed:on?!higher:!prereq&&free>0}
+ }
+ // Les deux valeurs sont calculées avec la même tenue. Les effets de
+ // troisième rang se déclenchent en combat et gardent leur description.
+ function preview(i){
+   if(i%3===2)return nodes[i].desc;
+   const kit=RPG.snapshot(data,hero),bit=1<<i;
+   const labels=[hero===2?'Dégâts de tir':'Dégâts de lame',hero===2?'Durée du premier tir':'Durée du premier coup','',
+     'Recharge de l’esquive','Puissance des Échos','','Dégâts du sort','Recharge du sort'];
+   function measure(active){
+     const gear={...kit,talents:active?mask()|bit:mask()&~bit};
+     const s=RPG.stats(gear);
+     const value=[s.attack,(hero===2?360:292)*s.speed,0,s.dash,100*s.echo,0,s.spell,Voyage.cooldown({loadout:gear,stats:s,powers:[]})][i];
+     const unit=i===1?'ms':i===3||i===7?'s':'%';
+     const scale=unit==='ms'?1:100;
+     return String(Math.round(value*scale)/scale).replace('.',',')+'&nbsp;'+unit
+   }
+   const a=measure(false),b=measure(true);
+   return labels[i]+'<span class="stValues" aria-label="Sans talent '+a+', avec talent '+b+'">'+a+'<i aria-hidden="true">→</i><strong>'+b+'</strong></span>'
+ }
+ function refresh(message=''){
+   const m=mask(),lvl=level(),{on,prereq,higher,free,allowed}=state(selected);
+   const all=T.budget(lvl),spent=T.spent(m);
+   $('talentBalance').textContent=points(free)+(free>1?' libres':' libre');
+   $('talentLevel').textContent='Niv. '+lvl+' · '+(T.next(lvl)?'+1 au niv. '+T.next(lvl):'Plafond atteint');
+   $('talentReset').disabled=!spent;
+   for(let h=0;h<3;h++){
+     const n=all-T.spent(T.mask(data,h));
+     $('talentHero'+h).setAttribute('aria-label',RPG.heroes[h]+' · '+points(n)+(n>1?' libres':' libre'));
+     $('heroFree'+h).hidden=!n
+   }
+   for(let i=0;i<9;i++){
+     const el=$('skill'+i),s=state(i);
+     el.dataset.state=s.on?'active':s.prereq?'locked':s.free?'ready':'empty';
+     el.setAttribute('aria-pressed',String(i===selected));
+     el.setAttribute('aria-label',paths[branch(i)]+' '+ranks[i%3]+' · '+nodes[i].name+' · '+
+       (s.on?'appris':s.prereq?'verrouillé':s.free?'disponible':'point requis'))
+   }
+   const i=selected,b=branch(i),name=nodes[i].name;
+   $('talentCard').style.setProperty('--beam',palette[b]);
+   $('talentName').textContent=name;
+   $('talentRank').textContent=paths[b]+' '+ranks[i%3]+' · '+(on?'Appris':prereq?'Verrouillé':free?'Disponible':'Point requis');
+   $('talentDesc').innerHTML=preview(i);
+   TalentArt.icon($('talentGlyph').getContext('2d'),hero,i);
+   $('talentInfo').textContent=message||(prereq?'Requiert '+nodes[i-1].name+'.':higher?'Retire d’abord '+nodes[i+1].name+'.':
+     !on&&!free?'Retire un talent pour libérer un point.':
+     data.run?'Effet au prochain départ.':on?'Tu peux récupérer ton point gratuitement.':'Chaque talent coûte un point.');
+   $('talentApply').textContent=on?'Retirer':'Apprendre';
+   $('talentApply').disabled=!allowed;
+   $('talentApply').dataset.do=on?'talentRemove':'talentLearn';
+   $('talentTest').setAttribute('aria-label','Essayer '+name+' et ses prérequis contre le Veilleur');
+   $('talentConfirm').hidden=!reset;
+   $('talentDetails').hidden=reset;
+   if(reset)$('talentRefund').textContent='Rendre '+(spent===1?'le point':'les '+points(spent))+' de '+RPG.heroes[hero]+' ?';
+   $('talentStatus').textContent=Profile.available?'':'Sauvegarde locale indisponible'
+ }
+ function show(message=''){
+   reset=false;
+   const tabs=RPG.heroes.map((h,i)=>'<button data-do="talentHero'+i+'" id="talentHero'+i+'"><canvas width="42" height="42" aria-hidden="true" id="starPortrait'+i+'"></canvas><span>'+h+'</span><i id="heroFree'+i+'" aria-hidden="true"></i></button>').join('');
+   const map=paths.map((title,j)=>'<div class="stPath" style="--beam:'+palette[j]+'"><b>'+title+'</b>'+
+     ranks.map((_,k)=>{
+       const i=j*3+k;
+       return '<button class="stNode" id="skill'+i+'" data-do="skill'+i+'"><span><canvas aria-hidden="true" width="48" height="48" id="skillIcon'+i+'"></canvas><i aria-hidden="true">'+icon('lock')+'</i></span></button>'
+     }).join('')+'</div>').join('');
+   panel('talents','Talents des héros','Constellations',
+    '<div class="stHeroes" role="group" aria-label="Talents par héros">'+tabs+'</div>'+
+    '<div class="stMap"><canvas width="360" height="268" id="talentSky" aria-hidden="true"></canvas>'+map+'</div>'+
+    '<div class="stBank"><div><strong><canvas width="32" height="32" id="talentStar" aria-hidden="true"></canvas><span id="talentBalance"></span></strong><small id="talentLevel"></small></div>'+
+      '<button data-do="talentReset" id="talentReset">Réinitialiser</button></div>'+
+    '<div id="talentDetails"><div id="talentCard" aria-live="polite" aria-atomic="true"><canvas id="talentGlyph" width="48" height="48" aria-hidden="true"></canvas>'+
+     '<div><div id="talentRank"></div><h3 id="talentName"></h3></div><div id="talentDesc"></div></div>'+
+     '<div id="talentInfo" role="status"></div><div class="stActions"><button id="talentTest" class="minor" data-do="talentTest">Essayer</button>'+
+       '<button id="talentApply" class="gold"></button></div></div>'+
+    '<div id="talentConfirm" hidden><h3 id="talentRefund"></h3><div>Les autres héros gardent leurs talents.</div>'+
+     '<div class="stActions"><button class="minor" id="talentCancel" data-do="talentCancel">Annuler</button><button class="gold" data-do="talentClear">Confirmer</button></div></div>'+
+    '<div id="talentStatus" role="status"></div>',back,true);
+   const gear=RPG.snapshot(data).gear;
+   for(let i=0;i<3;i++){
+     const c=$('starPortrait'+i).getContext('2d');
+     c.imageSmoothingEnabled=false;
+     Sprites.hero(c,20,39,.2,{hero:i,gear,dir:1.55,attack:-1,blue:data.blue,reduced:true})
+   }
+   TalentArt.star($('talentStar').getContext('2d'));
+   paint();refresh(message);Sound.scene('talents')
+ }
+ function open(origin='home',id=data.hero){
+   back=origin;hero=id;selected=0;show()
+ }
+ function apply(m,action){
+   if(m===mask()||!T.set(data,hero,m))return;
+   Profile.save();
+   const add=action==='talentLearn',cleared=action==='talentClear';
+   Sound.sfx(add?'learn':'unlearn');
+   reset=false;
+   const msg=cleared?'Points de '+RPG.heroes[hero]+' rendus.':(add?'Talent appris':'Point récupéré')+(data.run?' · Prochain départ':'');
+   refresh(msg);
+   if(!reduced()&&add){
+     $('skill'+selected).animate?.([{filter:'brightness(1.9)',scale:1.14},{filter:'brightness(1)',scale:1}],{duration:420,easing:'ease-out'})
+   }
+   if(cleared)$('skill'+selected).focus({preventScroll:true})
+ }
+ function action(k){
+   if(/^talentHero[0-2]$/.test(k)){
+     reset=false;hero=+k.at(-1);paint();refresh();return
+   }
+   if(/^skill[0-8]$/.test(k)){
+     reset=false;selected=+k.at(-1);refresh();return
+   }
+   if(k==='talentReset'&&mask()){
+     reset=true;refresh();$('talentCancel').focus({preventScroll:true});return
+   }
+   if(reset){
+     if(k==='talentCancel'){reset=false;refresh();$('talentReset').focus({preventScroll:true})}
+     else if(k==='talentClear')apply(0,k);
+     return
+   }
+   const {on,allowed}=state(selected);
+   if(allowed&&k===(on?'talentRemove':'talentLearn'))apply(mask()^(1<<selected),k)
+ }
+ function trial(){
+   if(reset)return null;
+   const kit=RPG.snapshot(data,hero),rank=selected%3+1;
+   kit.talents=((1<<rank)-1)<<(branch(selected)*3);
+   kit.level=Math.max(rank,kit.level);
+   const r=Voyage.sparring(kit,data.rank,0);
+   r.talentTrial=true;
+   // L'essai de soin doit rester lisible dès la première incantation.
+   if(selected===8)r.hp-=10;
+   return r
+ }
+ return {open,show,action,trial,animate,get confirming(){return reset},get name(){return nodes[selected].name},
+   get hint(){return ['Enchaîne trois attaques','Frappe puis esquive pour créer un Écho','Lance ton sort près du Veilleur'][branch(selected)]}}
+}
+
 /* Le héros du défi est local au panneau, sans effet sur la prochaine campagne.
    Au retour, le bilan n'a besoin que du temps et des deux objectifs. */
 function BelfryUI({$,data,panel,icon,btn}){
@@ -16931,7 +17987,7 @@ function BelfryUI({$,data,panel,icon,btn}){
    animate(0)
  }
  function show(){
-   kit=RPG.snapshot(data);kit.hero=hero;kit.blade=RPG.stats(kit).blade;
+   kit=RPG.snapshot(data,hero);kit.blade=RPG.stats(kit).blade;
    const unlocked=earned(),won=result?.won;
    const title=result?(won?'Victoire':'Défaite'):'Le Clocher';
    const over=result?'Clocher · '+RPG.heroes[hero]+' · '+time(result.cs):'Défi en deux vagues';
@@ -16981,6 +18037,7 @@ function BelfryUI({$,data,panel,icon,btn}){
 const UI=(()=>{
  const $=s=>document.getElementById(s),data=Profile.data,prefs=data.settings;
  const paths={
+ lock:'<rect x="5" y="10" width="14" height="11" rx="2" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke-width="2.7"/><path d="M12 14v3" stroke="#181328" stroke-width="2.8"/>',
  water:'<path d="M12 2C10 6 4.5 10 4.5 15a7.5 7.5 0 0 0 15 0C19.5 10 14 6 12 2Z" fill="#287ede" stroke="#7eeaff"/><path d="M8 14q-1 3 2 4" stroke="#c3fcff"/>',
  earth:'<path d="M3 16 6 7l7-4 5 4 3 9-6 5H8Z" fill="#985335" stroke="#ffcb8b"/><path d="m6 7 6 3 6-3m-6 3 3 11m-3-11-9 6" stroke="#ffcb8b" stroke-width="1.45"/>',
  wind:'<path d="M2 8h10a3 3 0 1 0-3-3M4 12h14a3 3 0 1 0-2-5M2 16h10a3 3 0 1 1-3 3" stroke="#80efca" stroke-width="2.2"/>',
@@ -17084,6 +18141,7 @@ const UI=(()=>{
    const synergy=[[0,4,'Deux Échos à longue portée'],[1,2,'La marque alimente les éclairs'],[2,5,'Regroupe les cibles pour les éclairs'],[5,0,'Attire les cibles sur le double'],[0,1,'Ton double applique aussi la marque']];
    panel('power','Lieu '+(r.room-1)+' libéré  ·  +20 fragments','Choisis un pouvoir',cards(r.cards.map(i=>{
      let [n,desc,ico]=Voyage.powers[i],pair=synergy.find(([a,b])=>(i===a&&r.powers.includes(b))||(i===b&&r.powers.includes(a)));
+     if(i===0&&RPG.talents.has(r.loadout.talents,5))desc='Ton second Écho passe de 35 % à 55 % de puissance.';
      return card('p'+i,ico,n,desc,[i===r.cards[0]?'Par défaut':'',pair?'Synergie · '+pair[2]:''].filter(Boolean).join(' · '))
    }))+hint(listPowers(r)?'Actif · '+listPowers(r):'Ce pouvoir reste actif jusqu’au retour au sanctuaire.')+(r.reroll?row(btn('again','Relancer les cartes · 1')):''),'resume',true)
  }
@@ -17096,6 +18154,7 @@ const UI=(()=>{
     (prize.familiar?'<div class="familiar"><canvas id="newPet" width="56" height="56" aria-hidden="true"></canvas><div><strong>Corvin débloqué !</strong><div>Il t’accompagnera dès ta prochaine expédition.</div></div></div>':'')+
     (prize.collected?hint('Dont '+prize.collected+(prize.collected===1?' fragment issu des cristaux':' fragments issus des cristaux')):'')+
     (level>prev?'<h3>'+nameOf(r)+' atteint le niveau '+level+'</h3>':'')+
+    (RPG.talents.budget(level)>RPG.talents.budget(prev)?row(btn('talents',icon('astral')+' Attribuer mes points de talent')):'')+
     (win?p('<em>'+s.end+'</em>'):hint('Tu conserves ton expérience et le butin ramassé. Après la troisième frappe, esquive pour faire apparaître ton double.'))+
     (r.ground?.length?hint(r.ground.length+(r.ground.length===1?' pièce laissée sur la carte':' pièces laissées sur la carte')):'')+
     (gained.length?'<div class="received">'+pieceList(gained,'item',data.worn)+'</div>'+hint('Touche une pièce pour la comparer ou la gérer.'):'')+
@@ -17188,7 +18247,9 @@ const UI=(()=>{
  }
  function heroes(returnTo='home'){
    panel('heroes','Sanctuaire de Vesper','Choisis ton héros',
-     heroCards(false)+p(guides[data.hero])+
+     heroCards(false)+
+     '<button class="heroTalentLink" data-do="talents">'+icon('astral')+'<span>Talents de '+RPG.heroes[data.hero]+'</span><b>'+RPG.talents.spent(RPG.talents.mask(data,data.hero))+' / '+RPG.talents.budget(RPG.progression(data.xp).level)+'</b></button>'+
+     p(guides[data.hero])+
      hint(data.run?'Expédition en cours avec '+nameOf(data.run)+'. Ton choix s’appliquera au prochain départ.':'Niveau, équipement et fragments partagés entre les héros.')+
      row(btn(data.hero===2?'discoverLyra':'duel',data.hero===2?'Découvrir Lyra':'Duel d’entraînement'),btn('play',data.run?'Reprendre':'Jouer',true)),returnTo,true);
    drawHeroes(false)
@@ -17467,6 +18528,12 @@ const UI=(()=>{
        row(btn('resume','Reprendre',true),btn('smithReturn','Retour au clocher')),'resume');
      return
    }
+   if(r.talentTrial){
+     panel('pause','Talents · '+nameOf(r)+' · '+clock(r.time),'Essai en pause',p(talents.name)+
+       hint('Seuls ce talent et ses prérequis sont actifs pendant le duel. Aucun gain ni dépense.')+
+       row(btn('resume','Reprendre',true),btn('smithReturn','Retour aux talents')),'resume');
+     return
+   }
    if(r.testForge){
      panel('pause',(r.hunt!==undefined?'Bestiaire · ':r.runeTrial?'Grimoire des effets · ':r.fitting?'Essayage · ':'Forge des braises · ')+clock(r.time),'Essai en pause',p(nameOf(r)+' · '+r.hp+' / '+r.maxHP+' PV')+
        elements.affinities(r.loadout.area,true)+row(btn('resume','Reprendre',true),btn('smithReturn',r.hunt!==undefined?'Retour au bestiaire':r.runeTrial?'Retour aux effets':r.fitting?'Retour aux tenues':'Retour à la forge')),'resume');
@@ -17479,8 +18546,10 @@ const UI=(()=>{
        row(btn('duel','Changer de héros'),btn('home','Quitter le duel')),'resume');
      return
    }
+   const known=RPG.talents.nodes(r.loadout.hero??0).filter((o,i)=>RPG.talents.has(r.loadout.talents,i));
    const balance=Shards.total(r)+Contracts.reward(r);
    panel('pause',Voyage.name(r)+' · '+r.room+' / 5','Pause',
+     (known.length?hint('Talents · '+known.map(o=>o.name).join(' · ')):'')+
      (r.powers.length?p(listPowers(r)):'')+hint(nameOf(r)+' · '+r.hp+' / '+r.maxHP+' PV · '+balance+(balance>1?' fragments gagnés':' fragment gagné'))+
      elements.affinities(r.loadout.area,true)+row(btn('resume','Reprendre',true),btn('finds','Butin · '+(r.finds?.length||0)),btn('atlas','Carte'),btn('contracts','Contrats · '+Contracts.count(r)+'/3'),btn('help','Guide'),btn('settings','Réglages'))+
      row(btn('home','Sauver et quitter'),r.completed?(Loot.waiting(Loot.guardian(r))?btn('depart','Terminer sans le butin'):''):btn('leave','Abandonner'))+(Profile.available?'':hint('Stockage local indisponible. Exporte ta partie avant de fermer.')),'resume')
@@ -17631,13 +18700,14 @@ const UI=(()=>{
      '<div class="block"><h3>9. Remplis les contrats</h3>Touche le parchemin en haut de l’écran ou ouvre Contrats depuis le menu Pause. Entre les combats, tu peux rejoindre un coffre ou un corbeau doré. Termine les trois contrats en une expédition pour débloquer Corvin. Il volera à tes côtés dès le prochain départ.</div>'+
      '<div class="block"><h3>10. Monte au Clocher</h3>Sur la place, touche la cloche. Évite le piqué de la Gargouille, puis empêche le Sonneur de ranimer la sentinelle. Un sort ou le troisième coup de ton enchaînement peut interrompre son rituel. Remporte les deux vagues avec ces objectifs pour débloquer les Ailes du guet. Tu peux les porter ou les masquer au Clocher.</div>'+
      '<div class="block"><h3>11. Relève le reliquaire</h3>De retour au village, touche Récolter au-dessus de la fontaine pour recevoir les fragments et les runes accumulés en ton absence.</div>'+
+     '<div class="block"><h3>12. Choisis tes talents</h3>Touche l’étoile du village pour attribuer les points de chaque héros. Tu gagnes un point aux niveaux 1, 2, 3, 5, 8 et 12. Apprends les talents de haut en bas dans chaque voie. Essaie-les librement, même verrouillés. Retire le dernier talent d’une voie pour récupérer son point. La Tour conserve ses règles et son équipement de prêt.</div>'+
      hint('Clavier · ZQSD, WASD ou flèches pour marcher. J pour frapper, Espace pour esquiver, K pour le sort, B pour le butin, C pour les contrats, M pour la carte, G pour le guidage, P pour le pouvoir, R pour la voie, Échap pour la pause.')+
      row(btn('odds','Rareté du butin'),...(returnTo==='home'?[btn('compareDemo','Comparer deux pièces')]:[]),btn('back','Compris',true)),returnTo)
  }
  function settings(returnTo){
    const check=(k,s)=>'<label class="setting">'+s+'<input type="checkbox" data-pref="'+k+'" '+(prefs[k]?'checked':'')+'></label>';
    const range=(k,s)=>'<label class="setting">'+s+'<input type="range" min="0" max="1" step=".05" data-pref="'+k+'" value="'+prefs[k]+'"></label>';
-   panel('settings','Yunz  ·  0.16.0','Réglages',check('muted','Couper le son')+range('music','Musique')+range('effects','Effets sonores')+range('ambient','Ambiance')+check('aim','Visée assistée')+check('left','Commandes gaucher')+check('reduced','Réduire les mouvements')+check('large','Texte agrandi')+check('low','Limiter à 30 images/s')+('vibrate' in navigator?check('vibe','Vibrations'):'')+
+   panel('settings','Yunz  ·  0.17.0','Réglages',check('muted','Couper le son')+range('music','Musique')+range('effects','Effets sonores')+range('ambient','Ambiance')+check('aim','Visée assistée')+check('left','Commandes gaucher')+check('reduced','Réduire les mouvements')+check('large','Texte agrandi')+check('low','Limiter à 30 images/s')+('vibrate' in navigator?check('vibe','Vibrations'):'')+
    hint(Profile.available?'Sauvegarde automatique dans ce navigateur.':'Stockage indisponible ou autre onglet actif. Exporte ta sauvegarde.')+
    row(btn('export','Exporter'),btn('import','Importer'))+row(btn('back','Terminé',true)),returnTo)
  }
@@ -17645,8 +18715,9 @@ const UI=(()=>{
  function confirmImport(){prev=back;panel('confirm','Sauvegarde','Restaurer la partie ?',p('Le fichier remplacera ta progression actuelle sur cet appareil.')+row(btn('accept','Restaurer',true),btn('cancel','Annuler')),'cancel')}
  const tower=TowerUI({panel,icon,clock,btn,row,p,hint,drawHeroes});
  const forge=ForgeUI({$,data,panel,icon,art,tone,btn,row,p,hint,clock,mode:()=>mode});
+ const talents=TalentUI({$,data,panel,icon});
  const belfry=BelfryUI({$,data,panel,icon,btn});
- return {belfry,get huntBack(){return bookBack},runes,elements,forge,tower,...armory,animateDuel,get duelArea(){return duelArea},contracts,animateContracts,lyra,animateLyra,depart,showDrop,bulk,odds,home,port,heroes,duel,duelResult,clock,magnet,recycle,map,atlas,spells,icon,help,bestiary,get folio(){return folio},get huntName(){return entries[folio][1]},get huntHero(){return huntHero??data.hero},animateBook,settings,toast,hide,reward,result,pause,leave,sound,confirmImport,get mode(){return mode},get back(){return back},get prev(){return prev}}
+ return {talents,belfry,get huntBack(){return bookBack},runes,elements,forge,tower,...armory,animateDuel,get duelArea(){return duelArea},contracts,animateContracts,lyra,animateLyra,depart,showDrop,bulk,odds,home,port,heroes,duel,duelResult,clock,magnet,recycle,map,atlas,spells,icon,help,bestiary,get folio(){return folio},get huntName(){return entries[folio][1]},get huntHero(){return huntHero??data.hero},animateBook,settings,toast,hide,reward,result,pause,leave,sound,confirmImport,get mode(){return mode},get back(){return back},get prev(){return prev}}
 })();
 
 /* Adaptateurs du navigateur. Les entrées sont lues une fois par pas du jeu. */
@@ -17707,8 +18778,8 @@ const UI=(()=>{
    $('swing').setAttribute('aria-label',mage?'Tirer une étoile':'Frapper');
    $('minimap').hidden=duel||!!ascent;$('wallet').hidden=duel;$('duelClock').hidden=!duel||!!test;$('leaveTest').hidden=!test;
    if(test){
-     $('leaveTest').textContent=test.belfry?'Clocher':test.hunt!==undefined?'Bestiaire':test.runeTrial?'Effets':test.fitting?'Tenues':'Forge';
-     $('leaveTest').setAttribute('aria-label',test.belfry?'Retour au clocher':test.hunt!==undefined?'Retour au bestiaire':test.runeTrial?'Retour aux effets':test.fitting?'Retour aux tenues':'Retour à la forge')
+     $('leaveTest').textContent=test.talentTrial?'Talents':test.belfry?'Clocher':test.hunt!==undefined?'Bestiaire':test.runeTrial?'Effets':test.fitting?'Tenues':'Forge';
+     $('leaveTest').setAttribute('aria-label',test.talentTrial?'Retour aux talents':test.belfry?'Retour au clocher':test.hunt!==undefined?'Retour au bestiaire':test.runeTrial?'Retour aux effets':test.fitting?'Retour aux tenues':'Retour à la forge')
    }
    ending=false;bannerUntil=0;$('lootBanner').hidden=true;
    $('satchel').style.removeProperty('--tone');
@@ -17717,7 +18788,8 @@ const UI=(()=>{
    $('cast').querySelector('i').innerHTML=UI.icon(run.loadout.skill==='nova'?'nova':'fire');
    $('cast').setAttribute('aria-label',run.loadout.skill==='nova'?'Nova funèbre':'Brasier');
    if(!run.age){
-     if(run.belfry)View.flash('Le Clocher',.58);
+     if(run.talentTrial)View.flash(UI.talents.name,1);
+     else if(run.belfry)View.flash('Le Clocher',.58);
      else if(run.hunt!==undefined)View.flash('Défi du bestiaire',.9);
      else if(run.runeTrial)View.flash('Essai mythique',1);
      else if(ascent)View.flash(Voyage.name(run),1.25);
@@ -17749,6 +18821,7 @@ const UI=(()=>{
        Profile.medal(run);
        return endTrial((run.untouched?'Or · Sans dégâts':'Argent · Victoire')+' · '+run.time.toFixed(1).replace('.',',')+' s')
      }
+     if(run.talentTrial)return endTrial((run.stage==='won'?'Victoire':'Défaite')+' · '+UI.clock(run.time)+' · Essai terminé');
      if(run.runeTrial)return endTrial(run.stage==='won'?'Victoire · Trois vagues vaincues':'Défaite · Essaie une autre combinaison');
      if(run.testForge)UI.forge.verdict(run);else UI.duelResult(run);return
    }
@@ -17781,13 +18854,33 @@ const UI=(()=>{
  }
  function endTrial(message){
    if(run.belfry){endBelfry(false);return}
-   const {fitting,runeTrial,hunt}=run;
+   const {fitting,runeTrial,hunt,talentTrial}=run;
    stop();run=forgeOriginRun;forgeOriginRun=null;
    UI.home();View.layout();
-   if(hunt!==undefined)UI.bestiary(hunt,message,UI.huntBack==='watchBack'?'watchBack':'home');
+   if(talentTrial)UI.talents.show(message);
+   else if(hunt!==undefined)UI.bestiary(hunt,message,UI.huntBack==='watchBack'?'watchBack':'home');
    else if(runeTrial)UI.runes.restore(message);else if(fitting)UI.showFit(message);else UI.forge.restore()
  }
  function command(key){
+   if(UI.mode==='talents'){
+     const v=UI.talents;
+     if(key==='back'){
+       if(v.confirming){v.action('talentCancel');return}
+       if(UI.back==='roster'){Sound.scene('port',data.wins>0);UI.heroes(heroReturn)}
+       else if(UI.back==='bilan'&&run&&lastResult){Sound.scene('quiet');UI.result(run,lastResult)}
+       else home();
+     }else if(key==='talentTest'){
+       const test=v.trial();
+       if(test){forgeOriginRun=run;play(null,3,null,test)}
+     }else v.action(key);
+     return
+   }
+   if(key==='talents'){
+     if(UI.mode==='heroes'){heroReturn=UI.back;UI.talents.open('roster')}
+     else if(UI.mode==='result'&&run&&!run.practice&&lastResult)UI.talents.open('bilan',run.loadout.hero??0);
+     else if(!UI.mode&&!run)UI.talents.open();
+     return
+   }
    if(key==='back'){if(UI.back)command(UI.back);return}
    if(key==='belfry'&&!UI.mode&&!run){Sound.sfx('chime');UI.belfry.open();return}
    if(key==='watchBack'&&!run){UI.belfry.show();return}
@@ -17801,7 +18894,7 @@ const UI=(()=>{
    if(UI.mode==='belfry'){
      const v=UI.belfry;
      if(key==='watchStart'){
-       const trial=Voyage.belfry(v.hero,RPG.snapshot(data),data.rank);
+       const trial=Voyage.belfry(v.hero,RPG.snapshot(data,v.hero),data.rank);
        if(trial)play(null,3,null,trial)
      }else if(key==='watchAgain')v.again();
      else if(key==='watchGear')UI.bag(0,'watchBack');
@@ -17831,7 +18924,7 @@ const UI=(()=>{
      return
    }
    if(key==='huntStart'&&UI.mode==='creatures'&&$('huntHero')){
-     const test=Voyage.hunt(UI.huntHero,UI.folio,RPG.snapshot(data),data.rank);
+     const test=Voyage.hunt(UI.huntHero,UI.folio,RPG.snapshot(data,UI.huntHero),data.rank);
      if(!test)return;
      forgeOriginRun=run;
      play(null,3,null,test);return
@@ -18094,7 +19187,7 @@ const UI=(()=>{
    }
    if(e.code==='Escape'){
      e.preventDefault();if(e.repeat)return;
-     if(active)pause();else if(UI.back)command(UI.back);return;
+     if(active)pause();else if(UI.back)command('back');return;
    }
    if(!active)return;
    if(!['KeyW','KeyA','KeyS','KeyD','KeyZ','KeyQ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyJ','KeyK','Space'].includes(e.code))return;
@@ -18146,7 +19239,7 @@ const UI=(()=>{
  const sfx={crit:'crit',starfall:'starfall',orbit:'orbit',guard:'guard',block:'block',furnace:'furnace',drop:'drop',pickup:'pickup',magnet:'magnet',nova:'nova',hurt:'hurt',wave:'wave',impact:'hit',dash:'dash',perfect:'perfect',echo:'echo',zap:'zap',clear:'loot',heal:'heal',stun:'perfect',phase:'crack',slam:'crack'};
  function event(tag,x,y,n,b){
    View.cue(tag==='banish'?'death':tag,x,y,n,tag==='phase'?run.loadout.area:b,run);
-   if(tag==='star'||tag==='starEcho')Sound.sfx(tag,n);
+   if(tag==='star'||tag==='starEcho'||tag==='talent')Sound.sfx(tag,n);
    else if(tag==='death'||tag==='banish')Sound.sfx('kill',b);
    else if(tag==='dive'||tag==='toll'||tag==='interrupt')Sound.sfx(tag,n);
    else if(tag==='revive')Sound.sfx(tag,b);
@@ -18289,6 +19382,7 @@ const UI=(()=>{
      if(r.wave<2)tip=r.wave&&!r.enemies.length?'Le Sonneur approche…':r.belfry.evaded?'Piqué évité · Termine la vague':'Sors du cercle ou interromps le piqué';
      else tip=r.belfry.silenced?'Rituel déjoué · Termine la vague':r.enemies.some(e=>e.raised||e.raisedOnce)?'Sentinelle ranimée · Termine la vague':'Vise le Sonneur avant la résurrection'
    }
+   else if(r.talentTrial)tip=UI.talents.hint;
    else if(r.hunt!==undefined&&r.time>5&&!r.sigil.length)tip=r.untouched?'Or · Aucune perte de PV':'Argent · Remporte le combat';
    else if(r.guard>0)tip='Écho protecteur · Garde active';
    else if(r.sigil.length)tip='Sors du sceau rouge !';
@@ -18350,6 +19444,10 @@ const UI=(()=>{
      if(!sets.reduced&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&now-drawAt>(sets.low?65:33)){
        UI.animateLyra(now/1000);drawAt=now
      }
+   }else if(UI.mode==='talents'){
+     if(!sets.reduced&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&now-drawAt>(sets.low?84:40)){
+       UI.talents.animate(now/1000);drawAt=now
+     }
    }else if(UI.mode==='belfry'){
      if(!sets.reduced&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&now-drawAt>(sets.low?82:40)){
        UI.belfry.animate(now/1000);drawAt=now
@@ -18377,6 +19475,7 @@ const UI=(()=>{
    data.tower=null;Profile.save();UI.toast('Ascension invalide. Tes gains et tes records sont conservés.')
  }
  UI.sound();UI.home();View.layout();
+ if(location.hash==='#talents')UI.talents.open();
  if(location.hash==='#clocher')UI.belfry.open();
  if(location.hash==='#bestiaire'||location.hash==='#gargouille')UI.bestiary(9,'','home');
  if(location.hash==='#sonneur')UI.bestiary(10,'','home');

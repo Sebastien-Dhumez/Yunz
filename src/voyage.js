@@ -11,6 +11,14 @@ const Voyage = (()=>{
  const starRadius=s=>3+.12*(s?.accuracy||0);
  const swingArc=(combo,s)=>(combo===3?1.86:1.26)*(1+(s?.accuracy||0)/100);
  const starPower=(combo,rank)=>combo===3?32:combo===2?20:rank>=2?20:18;
+ // Chaque combat garde les talents de son propre héros au départ.
+ const talent=(r,i)=>RPG.talents.has(r.loadout.talents,i)?RPG.talents.value(r.loadout.hero,i):0;
+ // Le pouvoir et le talent partagent la même seconde attaque.
+ function repeatPower(r){
+   const bonus=talent(r,5);
+   if(!r.powers.includes(0))return bonus/100;
+   return bonus?.55:.35
+ }
  // La visée reste indépendante du stick. Lyra peut reculer en tirant.
  // Le centre cherche la cible la plus proche. Les deux rayons latéraux
  // visent d'autres ennemis ou continuent en éventail si la place est vide.
@@ -126,7 +134,7 @@ const Voyage = (()=>{
  }
  // Le bestiaire emprunte la tenue du prochain départ. Aucune référence
  // à la campagne active, aucun gain ni dépense de ressource.
- function hunt(hero,index,snapshot=RPG.snapshot(Profile.data),rank=0){
+ function hunt(hero,index,snapshot=RPG.snapshot(Profile.data,hero),rank=0){
    if(!RPG.isHero(hero)||!Number.isInteger(index)||index<0||index>10||
       !RPG.valid(snapshot)||!Number.isInteger(rank)||rank<0||rank>4)return null;
    const boss=index>=4&&index<=8,area=boss?index-4:snapshot.area;
@@ -138,7 +146,7 @@ const Voyage = (()=>{
  }
  // Le clocher occupe toujours les Faubourgs, quel que soit le secteur
  // sélectionné en campagne. Même le butin généré reste une copie de prêt.
- function belfry(hero,snapshot=RPG.snapshot(Profile.data),rank=0){
+ function belfry(hero,snapshot=RPG.snapshot(Profile.data,hero),rank=0){
    if(!RPG.isHero(hero)||!RPG.valid(snapshot)||!Number.isInteger(rank)||rank<0||rank>4)return null;
    const kit={...snapshot,hero,area:0,gear:JSON.parse(JSON.stringify(snapshot.gear))};
    const r=start(16016,rank,[],kit);
@@ -420,6 +428,10 @@ const Voyage = (()=>{
      let crit=false;
      if(direct){
        if(kind==='hit'||kind==='echo')n*=r.stats.attack/100;
+       if(kind==='hit'&&combo===3){
+         const bonus=talent(r,2);
+         if(bonus){n*=1+bonus/100;say('talent',e,2)}
+       }
        if(kind==='echo')n*=r.stats.echo*(r.loadout.hero===1 ? .85 : 1);
        if(kind==='wave'||kind==='zap')n*=r.stats.spell/100;
        if(e.mark>0)n*=1.15;
@@ -564,7 +576,7 @@ const Voyage = (()=>{
      r.magnetTime=Shards.duration;say('magnet',r,Shards.radius(r));
      say(nova?'nova':'wave',r,r.dir,power(5));
      const radius=(nova?93:105)*(1+(r.stats.area||0)/100);
-     const affected=r.enemies.filter(e=>dist(r,e)<radius+e.rad&&(nova||arc(r.dir,angle(r,e))<1.38));
+     const affected=r.enemies.filter(e=>e.hp>0&&dist(r,e)<radius+e.rad&&(nova||arc(r.dir,angle(r,e))<1.38));
      for(const e of affected){
        let mark=e.mark>0;harm(e,nova?46:36,r,'wave',power(5)?-260:330);
        if(power(2)){
@@ -573,6 +585,11 @@ const Voyage = (()=>{
          for(let a of others){say('zap',e,a.x,a.y);harm(a,18,r,'zap')}
          if(mark){e.mark=0;harm(e,18,r,'zap')}
        }
+     }
+     // Un seul soin par sort, quel que soit le nombre de cibles et d'éclairs.
+     const gain=min(talent(r,8),r.maxHP-r.hp);
+     if(affected.length&&gain>0){
+       r.hp+=gain;say('talent',r,8);say('heal',r,gain)
      }
    }
    if(input.attack&&r.lock<=.12)r.buffer=.125;
@@ -597,12 +614,18 @@ const Voyage = (()=>{
    if(r.atk>0&&!r.struck&&r.atkDur-r.atk>=(ranged ? .10*r.stats.speed : .067)){
      r.struck=true;strike({...r.last,x:r.x,y:r.y},'hit')
    }
+   const repeat=repeatPower(r);
    for(const g of r.echoes){
      g.age+=dt;
      if(!g.played&&g.age>=.55){g.played=1;strike(g,'echo',(g.perfect?1:.7)*(r.relic?1.15:1));if(!ranged)say('echo',g)}
-     if(power(0)&&g.played===1&&g.age>=.9){g.played=2;strike(g,'echo',.35*(r.relic?1.15:1));if(!ranged)say('echo',g)}
+     if(repeat&&g.played===1&&g.age>=.9){
+       g.played=2;
+       if(talent(r,5))say('talent',g,5);
+       strike(g,'echo',repeat*(r.relic?1.15:1));
+       if(!ranged)say('echo',g)
+     }
    }
-   r.echoes=r.echoes.filter(g=>g.age<(power(0)?1.2:.88));
+   r.echoes=r.echoes.filter(g=>g.age<(repeat?1.2:.88));
    if(ranged&&r.stars.length)moveStars();
    function hurt(n,source,magic=true,heavy=false){
      if(r.ifr>0){
@@ -882,10 +905,15 @@ const Voyage = (()=>{
    if(!Arcana.valid(r))return false;
    if(!Object.keys(ref).every(k=>typeof r[k]===typeof ref[k]&&(typeof ref[k]!=='number'||Number.isFinite(r[k]))))return false;
    if(r.loadout.hero===2){
+     // Une étoile à 35 % peut déjà être en vol quand le joueur choisit
+     // Double spectral sur le trajet. Seuls les prochains tirs passeront à 55 %.
+     const multipliers=[1,.7],repeat=repeatPower(r);
+     if(repeat)multipliers.push(.35);
+     if(repeat>.35)multipliers.push(repeat);
      const validStar=p=>fields(p,'x y ox oy dir remaining combo mul cast')&&World.contains(p)&&World.contains({x:p.ox,y:p.oy})&&
        [1,2,3].includes(p.combo)&&typeof p.wing==='boolean'&&(!p.wing||p.combo===3)&&
        p.remaining>0&&p.remaining<=starRange(p.combo,r.powers.includes(4),{reach:maxReach})&&p.cast>=0&&p.cast<=r.time&&
-       (p.kind==='hit'&&p.mul===1||p.kind==='echo'&&[1,.7,.35].some(n=>p.mul===n*(r.relic?1.15:1)))&&
+       (p.kind==='hit'&&p.mul===1||p.kind==='echo'&&multipliers.some(n=>p.mul===n*(r.relic?1.15:1)))&&
        Array.isArray(p.skip)&&p.skip.length<=2&&p.skip.every(n=>Number.isSafeInteger(n)&&n>0&&n<=r.uid);
      if(!Array.isArray(r.stars)||r.stars.length>24||!r.stars.every(validStar))return false
    }else if(r.stars!==undefined)return false;

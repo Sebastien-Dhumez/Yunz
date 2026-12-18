@@ -2,6 +2,7 @@
 const UI=(()=>{
  const $=s=>document.getElementById(s),data=Profile.data,prefs=data.settings;
  const paths={
+ lock:'<rect x="5" y="10" width="14" height="11" rx="2" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke-width="2.7"/><path d="M12 14v3" stroke="#181328" stroke-width="2.8"/>',
  water:'<path d="M12 2C10 6 4.5 10 4.5 15a7.5 7.5 0 0 0 15 0C19.5 10 14 6 12 2Z" fill="#287ede" stroke="#7eeaff"/><path d="M8 14q-1 3 2 4" stroke="#c3fcff"/>',
  earth:'<path d="M3 16 6 7l7-4 5 4 3 9-6 5H8Z" fill="#985335" stroke="#ffcb8b"/><path d="m6 7 6 3 6-3m-6 3 3 11m-3-11-9 6" stroke="#ffcb8b" stroke-width="1.45"/>',
  wind:'<path d="M2 8h10a3 3 0 1 0-3-3M4 12h14a3 3 0 1 0-2-5M2 16h10a3 3 0 1 1-3 3" stroke="#80efca" stroke-width="2.2"/>',
@@ -105,6 +106,7 @@ const UI=(()=>{
    const synergy=[[0,4,'Deux Échos à longue portée'],[1,2,'La marque alimente les éclairs'],[2,5,'Regroupe les cibles pour les éclairs'],[5,0,'Attire les cibles sur le double'],[0,1,'Ton double applique aussi la marque']];
    panel('power','Lieu '+(r.room-1)+' libéré  ·  +20 fragments','Choisis un pouvoir',cards(r.cards.map(i=>{
      let [n,desc,ico]=Voyage.powers[i],pair=synergy.find(([a,b])=>(i===a&&r.powers.includes(b))||(i===b&&r.powers.includes(a)));
+     if(i===0&&RPG.talents.has(r.loadout.talents,5))desc='Ton second Écho passe de 35 % à 55 % de puissance.';
      return card('p'+i,ico,n,desc,[i===r.cards[0]?'Par défaut':'',pair?'Synergie · '+pair[2]:''].filter(Boolean).join(' · '))
    }))+hint(listPowers(r)?'Actif · '+listPowers(r):'Ce pouvoir reste actif jusqu’au retour au sanctuaire.')+(r.reroll?row(btn('again','Relancer les cartes · 1')):''),'resume',true)
  }
@@ -117,6 +119,7 @@ const UI=(()=>{
     (prize.familiar?'<div class="familiar"><canvas id="newPet" width="56" height="56" aria-hidden="true"></canvas><div><strong>Corvin débloqué !</strong><div>Il t’accompagnera dès ta prochaine expédition.</div></div></div>':'')+
     (prize.collected?hint('Dont '+prize.collected+(prize.collected===1?' fragment issu des cristaux':' fragments issus des cristaux')):'')+
     (level>prev?'<h3>'+nameOf(r)+' atteint le niveau '+level+'</h3>':'')+
+    (RPG.talents.budget(level)>RPG.talents.budget(prev)?row(btn('talents',icon('astral')+' Attribuer mes points de talent')):'')+
     (win?p('<em>'+s.end+'</em>'):hint('Tu conserves ton expérience et le butin ramassé. Après la troisième frappe, esquive pour faire apparaître ton double.'))+
     (r.ground?.length?hint(r.ground.length+(r.ground.length===1?' pièce laissée sur la carte':' pièces laissées sur la carte')):'')+
     (gained.length?'<div class="received">'+pieceList(gained,'item',data.worn)+'</div>'+hint('Touche une pièce pour la comparer ou la gérer.'):'')+
@@ -209,7 +212,9 @@ const UI=(()=>{
  }
  function heroes(returnTo='home'){
    panel('heroes','Sanctuaire de Vesper','Choisis ton héros',
-     heroCards(false)+p(guides[data.hero])+
+     heroCards(false)+
+     '<button class="heroTalentLink" data-do="talents">'+icon('astral')+'<span>Talents de '+RPG.heroes[data.hero]+'</span><b>'+RPG.talents.spent(RPG.talents.mask(data,data.hero))+' / '+RPG.talents.budget(RPG.progression(data.xp).level)+'</b></button>'+
+     p(guides[data.hero])+
      hint(data.run?'Expédition en cours avec '+nameOf(data.run)+'. Ton choix s’appliquera au prochain départ.':'Niveau, équipement et fragments partagés entre les héros.')+
      row(btn(data.hero===2?'discoverLyra':'duel',data.hero===2?'Découvrir Lyra':'Duel d’entraînement'),btn('play',data.run?'Reprendre':'Jouer',true)),returnTo,true);
    drawHeroes(false)
@@ -488,6 +493,12 @@ const UI=(()=>{
        row(btn('resume','Reprendre',true),btn('smithReturn','Retour au clocher')),'resume');
      return
    }
+   if(r.talentTrial){
+     panel('pause','Talents · '+nameOf(r)+' · '+clock(r.time),'Essai en pause',p(talents.name)+
+       hint('Seuls ce talent et ses prérequis sont actifs pendant le duel. Aucun gain ni dépense.')+
+       row(btn('resume','Reprendre',true),btn('smithReturn','Retour aux talents')),'resume');
+     return
+   }
    if(r.testForge){
      panel('pause',(r.hunt!==undefined?'Bestiaire · ':r.runeTrial?'Grimoire des effets · ':r.fitting?'Essayage · ':'Forge des braises · ')+clock(r.time),'Essai en pause',p(nameOf(r)+' · '+r.hp+' / '+r.maxHP+' PV')+
        elements.affinities(r.loadout.area,true)+row(btn('resume','Reprendre',true),btn('smithReturn',r.hunt!==undefined?'Retour au bestiaire':r.runeTrial?'Retour aux effets':r.fitting?'Retour aux tenues':'Retour à la forge')),'resume');
@@ -500,8 +511,10 @@ const UI=(()=>{
        row(btn('duel','Changer de héros'),btn('home','Quitter le duel')),'resume');
      return
    }
+   const known=RPG.talents.nodes(r.loadout.hero??0).filter((o,i)=>RPG.talents.has(r.loadout.talents,i));
    const balance=Shards.total(r)+Contracts.reward(r);
    panel('pause',Voyage.name(r)+' · '+r.room+' / 5','Pause',
+     (known.length?hint('Talents · '+known.map(o=>o.name).join(' · ')):'')+
      (r.powers.length?p(listPowers(r)):'')+hint(nameOf(r)+' · '+r.hp+' / '+r.maxHP+' PV · '+balance+(balance>1?' fragments gagnés':' fragment gagné'))+
      elements.affinities(r.loadout.area,true)+row(btn('resume','Reprendre',true),btn('finds','Butin · '+(r.finds?.length||0)),btn('atlas','Carte'),btn('contracts','Contrats · '+Contracts.count(r)+'/3'),btn('help','Guide'),btn('settings','Réglages'))+
      row(btn('home','Sauver et quitter'),r.completed?(Loot.waiting(Loot.guardian(r))?btn('depart','Terminer sans le butin'):''):btn('leave','Abandonner'))+(Profile.available?'':hint('Stockage local indisponible. Exporte ta partie avant de fermer.')),'resume')
@@ -652,13 +665,14 @@ const UI=(()=>{
      '<div class="block"><h3>9. Remplis les contrats</h3>Touche le parchemin en haut de l’écran ou ouvre Contrats depuis le menu Pause. Entre les combats, tu peux rejoindre un coffre ou un corbeau doré. Termine les trois contrats en une expédition pour débloquer Corvin. Il volera à tes côtés dès le prochain départ.</div>'+
      '<div class="block"><h3>10. Monte au Clocher</h3>Sur la place, touche la cloche. Évite le piqué de la Gargouille, puis empêche le Sonneur de ranimer la sentinelle. Un sort ou le troisième coup de ton enchaînement peut interrompre son rituel. Remporte les deux vagues avec ces objectifs pour débloquer les Ailes du guet. Tu peux les porter ou les masquer au Clocher.</div>'+
      '<div class="block"><h3>11. Relève le reliquaire</h3>De retour au village, touche Récolter au-dessus de la fontaine pour recevoir les fragments et les runes accumulés en ton absence.</div>'+
+     '<div class="block"><h3>12. Choisis tes talents</h3>Touche l’étoile du village pour attribuer les points de chaque héros. Tu gagnes un point aux niveaux 1, 2, 3, 5, 8 et 12. Apprends les talents de haut en bas dans chaque voie. Essaie-les librement, même verrouillés. Retire le dernier talent d’une voie pour récupérer son point. La Tour conserve ses règles et son équipement de prêt.</div>'+
      hint('Clavier · ZQSD, WASD ou flèches pour marcher. J pour frapper, Espace pour esquiver, K pour le sort, B pour le butin, C pour les contrats, M pour la carte, G pour le guidage, P pour le pouvoir, R pour la voie, Échap pour la pause.')+
      row(btn('odds','Rareté du butin'),...(returnTo==='home'?[btn('compareDemo','Comparer deux pièces')]:[]),btn('back','Compris',true)),returnTo)
  }
  function settings(returnTo){
    const check=(k,s)=>'<label class="setting">'+s+'<input type="checkbox" data-pref="'+k+'" '+(prefs[k]?'checked':'')+'></label>';
    const range=(k,s)=>'<label class="setting">'+s+'<input type="range" min="0" max="1" step=".05" data-pref="'+k+'" value="'+prefs[k]+'"></label>';
-   panel('settings','Yunz  ·  0.16.0','Réglages',check('muted','Couper le son')+range('music','Musique')+range('effects','Effets sonores')+range('ambient','Ambiance')+check('aim','Visée assistée')+check('left','Commandes gaucher')+check('reduced','Réduire les mouvements')+check('large','Texte agrandi')+check('low','Limiter à 30 images/s')+('vibrate' in navigator?check('vibe','Vibrations'):'')+
+   panel('settings','Yunz  ·  0.17.0','Réglages',check('muted','Couper le son')+range('music','Musique')+range('effects','Effets sonores')+range('ambient','Ambiance')+check('aim','Visée assistée')+check('left','Commandes gaucher')+check('reduced','Réduire les mouvements')+check('large','Texte agrandi')+check('low','Limiter à 30 images/s')+('vibrate' in navigator?check('vibe','Vibrations'):'')+
    hint(Profile.available?'Sauvegarde automatique dans ce navigateur.':'Stockage indisponible ou autre onglet actif. Exporte ta sauvegarde.')+
    row(btn('export','Exporter'),btn('import','Importer'))+row(btn('back','Terminé',true)),returnTo)
  }
@@ -666,6 +680,7 @@ const UI=(()=>{
  function confirmImport(){prev=back;panel('confirm','Sauvegarde','Restaurer la partie ?',p('Le fichier remplacera ta progression actuelle sur cet appareil.')+row(btn('accept','Restaurer',true),btn('cancel','Annuler')),'cancel')}
  const tower=TowerUI({panel,icon,clock,btn,row,p,hint,drawHeroes});
  const forge=ForgeUI({$,data,panel,icon,art,tone,btn,row,p,hint,clock,mode:()=>mode});
+ const talents=TalentUI({$,data,panel,icon});
  const belfry=BelfryUI({$,data,panel,icon,btn});
- return {belfry,get huntBack(){return bookBack},runes,elements,forge,tower,...armory,animateDuel,get duelArea(){return duelArea},contracts,animateContracts,lyra,animateLyra,depart,showDrop,bulk,odds,home,port,heroes,duel,duelResult,clock,magnet,recycle,map,atlas,spells,icon,help,bestiary,get folio(){return folio},get huntName(){return entries[folio][1]},get huntHero(){return huntHero??data.hero},animateBook,settings,toast,hide,reward,result,pause,leave,sound,confirmImport,get mode(){return mode},get back(){return back},get prev(){return prev}}
+ return {talents,belfry,get huntBack(){return bookBack},runes,elements,forge,tower,...armory,animateDuel,get duelArea(){return duelArea},contracts,animateContracts,lyra,animateLyra,depart,showDrop,bulk,odds,home,port,heroes,duel,duelResult,clock,magnet,recycle,map,atlas,spells,icon,help,bestiary,get folio(){return folio},get huntName(){return entries[folio][1]},get huntHero(){return huntHero??data.hero},animateBook,settings,toast,hide,reward,result,pause,leave,sound,confirmImport,get mode(){return mode},get back(){return back},get prev(){return prev}}
 })();

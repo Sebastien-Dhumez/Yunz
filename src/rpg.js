@@ -1,3 +1,31 @@
+/* Le profil est chargé avant le sanctuaire dans le script autonome.
+   Cette fonction déclarée partage les règles de progression dès la lecture
+   de la sauvegarde, sans dépendre de l’initialisation de RPG. */
+function yunzProgressionRules(){
+ const needed=l=>80+(l-1)*35;
+ function progression(xp){
+   let level=1;
+   while(level<20&&xp>=needed(level)){xp-=needed(level);level++}
+   return {level,current:xp,next:level===20?0:needed(level)}
+ }
+ const levels=[1,2,3,5,8,12];
+ const budget=level=>levels.filter(n=>level>=n).length;
+ const next=level=>levels.find(n=>n>level)??0;
+ const has=(mask,i)=>Number.isInteger(i)&&i>=0&&i<9&&(mask&(1<<i))!==0;
+ function spent(mask){
+   let n=0;
+   for(let i=0;i<9;i++)if(has(mask,i))n++;
+   return n
+ }
+ function valid(mask,level){
+   if(!Number.isInteger(level)||level<1||level>20||!Number.isInteger(mask)||mask<0||mask>511)return false;
+   // Une branche occupe trois bits. Tout rang actif exige les précédents.
+   for(let i=0;i<9;i+=3)if(![0,1,3,7].includes((mask>>i)&7))return false;
+   return spent(mask)<=budget(level)
+ }
+ return {progression,budget,next,spent,has,valid}
+}
+
 /* Le sanctuaire. Les identifiants sont stables, même si les noms changent. */
 const RPG=(()=>{
  const sectors=[
@@ -34,12 +62,45 @@ const RPG=(()=>{
  };
  const quality=Loot.tiers;
  const forgeCosts=[15,35,70];
- const needed=l=>80+(l-1)*35;
- function progression(xp){
-   let level=1;
-   while(level<20&&xp>=needed(level)){xp-=needed(level);level++}
-   return {level,current:xp,next:level===20?0:needed(level)}
+ const {progression,...points}=yunzProgressionRules();
+ // L’ordre des rangs est commun aux trois héros et fait partie du schéma 7.
+ const potency=[
+   [8,7,30,10,20,35,12,8,5],
+   [6,6,35,12,25,35,10,10,7],
+   [7,8,25,8,15,35,15,12,4]
+ ];
+ const names=[
+   ['Fil ardent','Danse des lames','Coup de grâce','Pas de brume','Reflet ardent','Lame jumelle','Braise vive','Étincelle','Cœur de feu'],
+   ['Fer givré','Poigne vive','Brise-garde','Pas d’acier','Reflet de givre','Fer jumeau','Forge runique','Soufflet','Acier trempé'],
+   ['Comète','Pulsation','Pluie d’astres','Pas lunaire','Lune miroir','Astre jumeau','Zénith','Orbite','Clair de lune']
+ ];
+ function nodes(hero){
+   if(!isHero(hero))return [];
+   const [attack,speed,third,dash,echo,repeat,spell,cd,heal]=potency[hero];
+   const desc=[
+     'Dégâts de '+(hero===2?'tir':'lame')+' +'+attack+' points de pourcentage.',
+     'Durée '+(hero===2?'du tir':'de frappe')+' réduite de '+speed+' %.',
+     'Ton 3ᵉ '+(hero===2?'tir':'coup')+' direct inflige '+third+' % de dégâts en plus.',
+     'Temps de recharge de l’esquive réduit de '+dash+' %.',
+     'Puissance des Échos +'+echo+' points de pourcentage.',
+     'Second Écho à '+repeat+' % de puissance, ou 55 % avec Double spectral.',
+     'Dégâts du sort +'+spell+' points de pourcentage.',
+     'Temps de recharge du sort réduit de '+cd+' %.',
+     'Récupère '+heal+' PV si ton sort touche au moins un ennemi.'
+   ];
+   return names[hero].map((name,i)=>({name,desc:desc[i]}))
  }
+ function setTalents(d,hero,mask){
+   if(!isHero(hero)||!points.valid(mask,progression(d.xp).level))return false;
+   if(!mask&&!d.talents)return true;
+   d.talents??=[0,0,0];
+   d.talents[hero]=mask;
+   return true
+ }
+ const talents={...points,nodes,set:setTalents,
+   mask:(d,hero)=>isHero(hero)?d.talents?.[hero]??0:0,
+   value:(hero,i)=>isHero(hero)&&Number.isInteger(i)?potency[hero][i]??0:0
+ };
  const generated=o=>o.id>=items.length;
  const find=(d,id)=>(id>=items.length?d.stash:d.bag)?.find(o=>o.id===id);
  const gearItem=g=>g[2]||{id:g[0],level:g[1],locked:false};
@@ -54,7 +115,7 @@ const RPG=(()=>{
    if(preferred===5||preferred===6)return preferred;
    return ids[5]>=0&&!(ids[6]>=0)?6:5
  }
- function snapshot(d){
+ function snapshot(d,hero=d.hero??0){
    const gear=slots.map((_,slot)=>{
      const id=d.worn[slot]??-1;
      const o=find(d,id);
@@ -63,7 +124,9 @@ const RPG=(()=>{
    // Chaque monstre a un numéro unique dans l’expédition. Le décalage
    // évite les collisions avec le stock, y compris après un recyclage.
    const lootBase=(d.stash||[]).reduce((n,o)=>Math.max(n,Loot.ordinal(o.id)),0);
-   return{area:d.sector,hero:d.hero??0,magnet:d.magnet??0,level:progression(d.xp).level,skill:d.skill,gear,...(lootBase?{lootBase}:{})}
+   const mask=talents.mask(d,hero);
+   return{area:d.sector,hero,magnet:d.magnet??0,level:progression(d.xp).level,skill:d.skill,gear,
+     ...(lootBase?{lootBase}:{}),...(mask?{talents:mask}:{})}
  }
  // Sept tirages de la même rareté. Les numéros restent locaux à cet
  // essayage, sans réserver ni modifier une pièce dans la sauvegarde.
@@ -84,6 +147,7 @@ const RPG=(()=>{
  }
  function valid(s){
    return !!s&&isSector(s.area)&&(s.hero===undefined||isHero(s.hero))&&['burst','nova'].includes(s.skill)&&Number.isInteger(s.level)&&s.level>=1&&s.level<=20&&
+    (s.talents===undefined||isHero(s.hero)&&talents.valid(s.talents,s.level))&&
     (s.lootBase===undefined||Number.isSafeInteger(s.lootBase)&&s.lootBase>=0&&s.lootBase<=(Number.MAX_SAFE_INTEGER-1000)/3)&&
     Array.isArray(s.gear)&&[3,slots.length].includes(s.gear.length)&&s.gear.every((g,i)=>{
       if(!Array.isArray(g)||!Number.isSafeInteger(g[0])||![0,1,2,3].includes(g[1]))return false;
@@ -102,7 +166,17 @@ const RPG=(()=>{
    result.hp+=level(3)*4;
    result.dash*=1-level(4)*.03;
    result.echo+=(level(5)+level(6))*.04;
-   return Loot.apply(result,s.gear)
+   Loot.apply(result,s.gear);
+   if(s.talents){
+     const m=s.talents,v=potency[s.hero];
+     if(talents.has(m,0))result.attack+=v[0];
+     if(talents.has(m,1))result.speed*=1-v[1]/100;
+     if(talents.has(m,3))result.dash*=1-v[3]/100;
+     if(talents.has(m,4))result.echo+=v[4]/100;
+     if(talents.has(m,6))result.spell+=v[6];
+     if(talents.has(m,7))result.cd*=1-v[7]/100
+   }
+   return result
  }
  const isSector=i=>Number.isInteger(i)&&i>=0&&i<sectors.length;
  const isHero=i=>Number.isInteger(i)&&i>=0&&i<heroes.length;
@@ -207,5 +281,5 @@ const RPG=(()=>{
    if(reward.familiar)d.companion='on';
    d.run=null;d.shards+=Shards.total(r)+reward.contracts+reward.extra;return reward
  }
- return {outfit,slotFor,recycleList,generated,find,gearItem,canWear,equipFind,restoreGear,sectors,isSector,heroes,isHero,hero,items,lyraTraits,slots,quality,forgeCosts,salvage,progression,stats,snapshot,valid,sector,unlocked,change,label,upgradeText,finish}
+ return {talents,outfit,slotFor,recycleList,generated,find,gearItem,canWear,equipFind,restoreGear,sectors,isSector,heroes,isHero,hero,items,lyraTraits,slots,quality,forgeCosts,salvage,progression,stats,snapshot,valid,sector,unlocked,change,label,upgradeText,finish}
 })();
