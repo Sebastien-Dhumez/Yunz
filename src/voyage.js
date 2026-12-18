@@ -154,6 +154,27 @@ const Voyage = (()=>{
    return Object.assign(r,{belfry:{evaded:false,silenced:false},practice:true,testForge:true,
      reroll:false,queue:['g','cs'],waveHP:0,dir:-PI/2})
  }
+ // Le héros apporte son équipement, mais chaque moitié de l’Éclipse a
+ // sa propre constellation. Le choix du prochain départ reste indépendant.
+ function eclipse(snapshot,rank=0,duskMask=0){
+   if(!RPG.valid(snapshot)||!RPG.isHero(snapshot.hero)||!Number.isInteger(rank)||rank<0||rank>4||
+      !RPG.talents.valid(duskMask,snapshot.level))return null;
+   const kit={...snapshot,area:0,gear:JSON.parse(JSON.stringify(snapshot.gear))};
+   const r=start(18018,rank,[],kit);
+   delete r.contracts;
+   return Object.assign(r,{eclipse:true,sunset:false,duskMask,practice:true,testForge:true,
+     reroll:false,queue:['ccrccr','bcc'],waveHP:0,dir:-PI/2})
+ }
+ // Le changement de ciel conserve les PV et les dégâts absorbés. Aucun
+ // projectile, coup en attente ou double de l’Aube ne doit passer le seuil.
+ function sunset(r){
+   r.loadout.talents=r.duskMask;
+   r.stats=RPG.stats(r.loadout);
+   Object.assign(r,{sunset:true,sunsetAt:r.time,delay:1.5,waveHP:0,echoes:[],last:null,combo:0,
+     target:0,wait:0,atk:0,atkDur:0,lock:0,buffer:0,hitStop:0,dash:0,cd:0,wd:0,magnetTime:0});
+   if(r.loadout.hero===1)r.guard=r.guardCd=0;
+   Arcana.setGear(r,false,100)
+ }
  // L'essai de forge emprunte le héros et ses pièces, sans pouvoirs de manche.
  function sparring(loadout,rank,area=0){
    if(!RPG.isSector(area))return null;
@@ -265,7 +286,7 @@ const Voyage = (()=>{
    for(const g of r.crystals)if(g.flight<0&&dist(r,g)<=Shards.radius(r))g.burst=true
  }
  function limit(o,k=0,r=o){
-   if(r.tower||r.belfry){
+   if(r.tower||r.belfry||r.eclipse){
      const p=World.goal(r),d=dist(p,o);
      if(d>RADIUS){
        const s=(RADIUS-1e-8)/d;
@@ -278,7 +299,7 @@ const Voyage = (()=>{
  function arrival(r,dir){
    // Tester des positions sur des couronnes plus larges près des bords
    // du monde. Aucune apparition à moins de 106 unités de Néri.
-   const radius=106+random(r)*11,center=r.tower&&World.goal(r);
+   const radius=106+random(r)*11,center=(r.tower||r.eclipse)&&World.goal(r);
    for(let band=0;band<=2;band++){
      for(let j=0;j<24;j++){
        const a=dir+Math.ceil(j/2)*(j%2?1:-1)*TAU/24;
@@ -319,12 +340,23 @@ const Voyage = (()=>{
    e.max=e.hp=hp;
    return e
  }
+ // Le Veilleur entre en formation avec ses deux escortes. Même si
+ // le joueur longe le bord, les trois cibles restent dans l’arène.
+ function escort(r,type,i){
+   const center=World.goal(r),a=dist(r,center)>65?angle(r,center):-PI/2;
+   const forward=i?90:133,side=i===0?0:i===1?-61:61;
+   const x=r.x+forward*cos(a)-side*sin(a),y=r.y+forward*sin(a)+side*cos(a);
+   const foe=monster(r,type,x,y,.55+i*.29,{damage:.8});
+   foe.hp=foe.max=i?100:1740;
+   return foe
+ }
  function spawn(r){
    delete r.grave;
    const group=r.queue[r.wave++],heading=random(r)*TAU,plan=r.tower?Tower.plan(r.tower):null;
    [...group].forEach((letter,i)=>{
      const type=enemyType[letter];
      if(r.belfry){r.enemies.push(belfryFoe(r,type));return}
+     if(r.eclipse&&r.sunset){r.enemies.push(escort(r,type,i));return}
      let x,y;
      if(type==='boss'&&plan){
        const a=angle(r,World.goal(r));x=r.x+cos(a)*144;y=r.y+sin(a)*144
@@ -332,9 +364,10 @@ const Voyage = (()=>{
      else ({x,y}=arrival(r,heading+(i+random(r)*.33)*TAU/group.length));
      const e=monster(r,type,x,y,.55+i*.29,plan);
      if(r.runeTrial&&type==='boss')e.max=e.hp=720;
+     if(r.eclipse)e.max=e.hp=type==='crab'?96:78;
      r.enemies.push(e)
    });
-   if(r.belfry||r.runeTrial||r.hunt!==undefined)r.waveHP=r.enemies.reduce((n,e)=>n+e.max,0)
+   if(r.belfry||r.eclipse||r.runeTrial||r.hunt!==undefined)r.waveHP=r.enemies.reduce((n,e)=>n+e.max,0)
  }
  function set(e,state,t){e.state=state;e.timer=t;e.total=t}
  function step(r,input,emit=()=>{}){
@@ -384,7 +417,7 @@ const Voyage = (()=>{
    }
    if(!r.travel&&!r.completed&&!r.enemies.length){
      r.delay-=dt;
-     if(r.delay<=0){
+     if(r.delay<=0||r.eclipse&&r.delay<1e-8){
        if(r.wave<r.queue.length){spawn(r);say('spawn',r,r.wave)}
        else {
          liberated();
@@ -393,6 +426,9 @@ const Voyage = (()=>{
        }
      }
    }
+   // Libre de se placer pendant la transition, sans consommer les
+   // compétences rechargées sur une arène encore vide.
+   if(r.eclipse&&r.sunset&&!r.enemies.length)input={x:input.x,y:input.y};
    const v=hypot(input.x,input.y),walk=atan2(input.y,input.x),aim=input.aim!==false;
    r.moving=v>.12;
    if(r.dash<=0&&r.moving){if(!r.atk)r.dir=walk;const speed=(r.travel?181:103)*(r.atk?.86:1)*
@@ -807,8 +843,9 @@ const Voyage = (()=>{
    if(!r.hp){r.stage='lost';say('stage',r,'lost');return}
    if(count&&!r.enemies.length){
      r.bullets=[];r.rings=[];if(ranged)r.stars=[];
-     if(r.wave<r.queue.length)r.delay=r.belfry?1.05:.70;
-     else if(r.tower||r.belfry||r.runeTrial||r.hunt!==undefined)liberated();
+     if(r.eclipse&&!r.sunset){sunset(r);say('sunset',r)}
+     else if(r.wave<r.queue.length)r.delay=r.belfry?1.05:.70;
+     else if(r.tower||r.belfry||r.eclipse||r.runeTrial||r.hunt!==undefined)liberated();
      else if(r.room===5)r.delay=.16;
      else {liberated();next()}
    }
@@ -848,7 +885,7 @@ const Voyage = (()=>{
      r.collected+r.crystals.reduce((sum,q)=>sum+q.value,0)===drops.crystals.reduce((sum,q)=>sum+q.value,0)
  }
  function valid(r,tower=false){
-   if(!r||typeof r!=='object'||r.practice||r.belfry!==undefined||r.runeTrial||r.testForge||r.fitting||r.hunt!==undefined)return false;
+   if(!r||typeof r!=='object'||r.practice||r.belfry!==undefined||r.eclipse!==undefined||r.sunset!==undefined||r.runeTrial||r.testForge||r.fitting||r.hunt!==undefined)return false;
    if(tower===true){
      if(!Number.isSafeInteger(r.tower)||r.tower<1||!RPG.isHero(r.loadout?.hero))return false
    }else{
@@ -983,5 +1020,5 @@ const Voyage = (()=>{
    if(ok&&r.stage!=='combat')depart(r);
    return ok
  }
- return {start,practice,sparring,runeTrial,hunt,belfry,DIVE,floor,starAim,starRange,starRadius,swingArc,energy,chains,astral,migrate,health,cooldown,pending,choose,step,name,powers,valid,DT,GUARD,GUARD_CD,RADIUS,clamp,dist,angle,arc}
+ return {start,practice,sparring,runeTrial,hunt,belfry,eclipse,DIVE,floor,starAim,starRange,starRadius,swingArc,energy,chains,astral,migrate,health,cooldown,pending,choose,step,name,powers,valid,DT,GUARD,GUARD_CD,RADIUS,clamp,dist,angle,arc}
 })();

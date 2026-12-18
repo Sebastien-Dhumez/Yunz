@@ -1,12 +1,16 @@
 # Prochains jalons envisagés
 
-## Prochain jalon proposé · Deux configurations par héros
+## Prochain jalon proposé · Le fantôme de l’Éclipse
 
-Permettre à chaque héros de garder deux répartitions de talents et de choisir celle du prochain départ. Un joueur pourrait préparer Lyra pour les hordes avec les sorts, puis basculer sur les tirs et l’Écho pour un duel.
+Permettre au joueur de courir contre son meilleur temps en affichant la silhouette de son héros lors de sa victoire la plus rapide.
 
-- Afficher les différences et les points disponibles avant de changer de configuration.
-- Reprendre les choix actuels dans la première configuration. Vérifier l’export puis l’import des deux configurations des trois héros.
-- Lancer une campagne, changer de configuration au village puis reprendre. Le héros doit retrouver les talents du départ. Le changement doit être visible au combat suivant dans le Clocher et à la prochaine expédition.
+- Mémoriser localement le trajet du héros et l’instant du passage au Crépuscule. Garder les records existants même sans trajet enregistré.
+- Afficher l’avance ou le retard à la fin de la première vague. Permettre de masquer la silhouette à tout moment.
+- Vérifier que la silhouette laisse les attaques lisibles et que son affichage ne change ni les cibles ni les dégâts. Tester la pause et la reprise aux deux phases du combat.
+
+## Réalisé en 0.18.0 · L’Éclipse de Vesper
+
+Chaque héros peut alterner entre deux configurations de talents après comparaison. Le défi de l’Éclipse les enchaîne dans un même combat et conserve le meilleur temps de chaque héros. Les anciennes répartitions restent dans Aube.
 
 ## Réalisé en 0.17.0 · Les Constellations de Vesper
 
@@ -28,7 +32,7 @@ La Gargouille et le Sonneur rejoignent les hordes. Les trois héros peuvent s’
 
 Mesurer la fluidité et la consommation du village sur Android et iOS. Vérifier la lisibilité des huit raccourcis près des encoches, dans les deux orientations et avec le texte agrandi. Contrôler les zones tactiles du Clocher et de la fontaine, puis la visibilité des attaques avec les ailes déployées. Vérifier que les neuf talents restent sélectionnables et que les rangs verrouillés, disponibles et appris se distinguent sans dépendre de la couleur.
 
-Vérifier la lisibilité du piqué et du lien de résurrection sur petit écran avec les mouvements réduits. Mesurer la latence des commandes, le temps du premier choix, les durées, les défaites et les progressions sur téléphones physiques. Contrôler les changements d’orientation, la mise en veille, le retour audio, les encoches et le mode gaucher. Tester le guidage vers un corbeau ou un coffre, son annulation au stick et la reprise sans double prime. Vérifier la lisibilité des huit rayons de la Tisseuse et des bords de son anneau en portrait et en paysage, y compris avec les mouvements réduits. Comparer les solutions de distribution Android et iOS sur la même scène.
+Comparer les deux configurations puis passer de l’Aube au Crépuscule en combat. Contrôler la lisibilité du chronomètre en paysage et la reprise du thème musical après une pause. Vérifier la lisibilité du piqué et du lien de résurrection sur petit écran avec les mouvements réduits. Mesurer la latence des commandes, le temps du premier choix, les durées, les défaites et les progressions sur téléphones physiques. Contrôler les changements d’orientation, la mise en veille, le retour audio, les encoches et le mode gaucher. Tester le guidage vers un corbeau ou un coffre, son annulation au stick et la reprise sans double prime. Vérifier la lisibilité des huit rayons de la Tisseuse et des bords de son anneau en portrait et en paysage, y compris avec les mouvements réduits. Comparer les solutions de distribution Android et iOS sur la même scène.
 
 ## Avant diffusion
 

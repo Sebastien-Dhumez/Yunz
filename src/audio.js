@@ -305,6 +305,29 @@ const Sound = (() => {
       ['a',69,-1,72,76,-1,81],['f',77,-1,76,72,-1,69],
       ['h',66,69,72,78,-1,76],['b',75,-1,-1,0,71,75]
     ],
+    // « Les deux visages de l’astre ». Au lever du soleil, le luth
+    // monte de si à ré puis sol. L’orgue lui répond en mi mineur
+    // au crépuscule, en redescendant de si à sol puis mi.
+    dawn:[
+      ['g',71,74,-1,79,-1,78],['d',74,-1,-1,69,-1,71],
+      ['c',72,76,-1,79,-1,76],['g',74,-1,71,67,-1,0],
+      ['a',69,72,-1,76,-1,74],['e',71,-1,-1,67,71,76],
+      ['c',79,-1,76,72,71,69],['d',66,-1,-1,0,69,74],
+      ['g',79,-1,78,74,-1,71],['m',78,-1,74,71,-1,0],
+      ['e',67,71,-1,76,-1,79],['c',84,-1,-1,83,79,76],
+      ['a',81,-1,79,76,-1,72],['g',71,74,79,83,-1,81],
+      ['c',79,76,72,67,-1,69],['d',74,-1,69,66,-1,0]
+    ],
+    dusk:[
+      ['e',0,0,0,71,67,64],['f',65,-1,69,72,-1,71],
+      ['e',67,64,-1,59,-1,55],['b',54,-1,59,63,-1,0],
+      ['a',76,72,-1,69,-1,67],['f',65,-1,-1,60,65,69],
+      ['h',72,69,66,60,-1,64],['b',63,-1,-1,0,66,71],
+      ['e',83,79,-1,76,-1,71],['c',72,-1,76,79,76,72],
+      ['g',71,-1,67,62,-1,67],['d',69,-1,-1,74,78,81],
+      ['a',84,81,-1,76,-1,72],['e',71,67,64,59,-1,55],
+      ['h',54,57,60,66,69,72],['b',71,-1,-1,75,-1,-1]
+    ],
     boss:[
       ['e',59,-1,64,67,-1,66],['f',65,-1,-1,60,-1,57],
       ['e',59,-1,64,71,-1,67],['b',66,-1,-1,63,66,69],
@@ -423,6 +446,38 @@ const Sound = (() => {
       }
       return;
     }
+    if(m==='dawn'||m==='dusk'){
+      const dark=m==='dusk',side=alt?-.23:.23;
+      const v=warnings.size?.5:1;
+      // Une mesure d'ouverture plus nue laisse entendre le basculement.
+      if(!s){
+        n('cello',c[0],dark?3.2:5.7,.105*v);
+        n(dark?'choir':'viol',c[2],5.78,.045*v,-side);
+        if(alt)n('organ',c[4]-12,5.6,.035*v,side);
+      }
+      if(dark&&bar===0&&s<3)return;
+      // Le bourdon se divise en trois pulsations contre les deux frappes
+      // du tambour. Le clavecin joue la figure du luth à rebours.
+      if(dark&&(s===2||s===4))n('cello',s===2?c[1]:c[0],1.45,.078*v);
+      if(s===0||s===3){
+        play(b,'cello',t,s?148:177,s?72:54,.32,(dark?.122:.086)*v);
+        play(b,'hiss',t,s?2300:1180,364,.127,(dark?.087:.054)*v);
+      }else if(bar%4!==3||s<4){
+        const key=(dark?[0,4,3,0,2,1]:[0,1,2,0,3,4])[s];
+        n(dark?'quill':'lute',c[key],dark?1.83:1.04,.047*v,-side);
+      }
+      if(pitch>0){
+        let len=1;while(line[s+1+len]===-1)len++;
+        if(dark)n('organ',pitch,len+.26,.087*v,side);
+        else{
+          const f=hz(pitch);
+          play(b,'lute',t,f*1.003,f,(len+1.6)*d,.109*v,.006,.062,side);
+          if(!s)play(b,'sine',t,f*2.013,f*2,.18,.035*v,.003,0,side);
+        }
+        if(len>=2&&(bar>=8||alt))n('viol',pitch-12,len+.37,.046*v,-side,.036);
+      }
+      return;
+    }
     if(m==='tower'){
       const bells=bar>=8&&bar<16,climb=bar>=20&&bar<30;
       const side=alt?-.26:.26;
@@ -522,7 +577,7 @@ const Sound = (() => {
   const mixes={
     port:[56,.34,.36],talents:[58,.19,0],smithy:[54,.08,.61],forge:[84,.25,.71],
     observatory:[78,.38,0],tower:[92,.25,0],belfry:[100,.3,0],quiet:[96,0,0],
-    default:[96,.25,.31]
+    dawn:[90,.26,.1],dusk:[108,.32,0],default:[96,.25,.31]
   };
   const mix=()=>mixes[sceneName]||mixes.default;
   const eighth=()=>20/mix()[0];
@@ -575,7 +630,7 @@ const Sound = (() => {
   }
   // Les cristaux suivent l'accord audible, en tenant compte des croches
   // déjà programmées. Les rafales progressent dans un seul arpège.
-  const minInterval={crit:.14,heal:.58,hit:.048,drop:.13,pickup:.086,magnet:.5,raven:.32,contract:.35,familiar:.94,chime:.4,wings:1,talent:.17};
+  const minInterval={crit:.14,heal:.58,hit:.048,drop:.13,pickup:.086,magnet:.5,raven:.32,contract:.35,familiar:.94,chime:.4,wings:1,talent:.17,attune:.22,sunset:.95};
   const arpeggio=[0,1,2,3,4,3,2,1];
   let step=0;
   function harmony(t){
@@ -697,6 +752,27 @@ const Sound = (() => {
     if(key==='diveWind'||key==='tollWind'||key==='reviveWind')return warning(key,t,combo);
     if(key==='raven'||key==='familiar')return flight(t,key==='familiar');
     if(key==='contract')return contract(t);
+    if(key==='attune'){
+      const c=harmony(t),ascending=combo===0;
+      // Même contour que le morceau, transposé dans l'accord du menu.
+      const melody=ascending?[c[2],c[4],c[2]+12]:[c[2]+12,c[4],c[2]];
+      melody.forEach((key,i)=>note(effects,ascending?'shiver':'lute',key,t+.068*i,i===2?.29:.11,.09,(i-1)*.19));
+      return;
+    }
+    if(key==='sunset'){
+      // Aspiration, impact grave et résolution en quinte. La même coupure
+      // que les alertes supprime la queue si le joueur quitte l'arène.
+      const cue={owner:'sunset',voices:new Set()};
+      const add=(kind,dt,a,b,d,v,attack=.004,pan=0)=>
+        play(effects,kind,t+dt,a,b,d,v,attack,0,pan,cue);
+      add('hiss',0,305,3120,.353,.245,.238);
+      add('shiver',0,hz(83),hz(71),.37,.099,.085,-.25);
+      add('cello',.248,182,52,.52,.205);
+      add('hiss',.248,2960,240,.42,.193);
+      add('sine',.25,hz(64),hz(64),.8,.14);
+      add('sine',.253,hz(71),hz(71),.58,.086,.005,.25);
+      return;
+    }
     if(key==='learn'||key==='unlearn'){
       const chord=harmony(t),learn=key==='learn';
       const pattern=learn?[chord[3],chord[4],chord[3]+12]:[chord[4],chord[2]];

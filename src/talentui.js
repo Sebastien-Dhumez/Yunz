@@ -1,13 +1,13 @@
 /* Le panneau possède son propre héros. Le seul chemin d’écriture est apply().
-   Les essais travaillent sur une copie de la tenue et une seule voie. */
+   La page éditée peut être inactive. Les essais travaillent sur une copie de la tenue et une seule voie. */
 function TalentUI({$,data,panel,icon}){
  const T=RPG.talents,paths=['Attaque','Écho','Sort'],ranks=['I','II','III'];
- const mask=()=>T.mask(data,hero),level=()=>RPG.progression(data.xp).level;
+ const mask=()=>T.mask(data,hero,slot),level=()=>RPG.progression(data.xp).level;
  const reduced=()=>data.settings.reduced||matchMedia('(prefers-reduced-motion: reduce)').matches;
  const palette=['#ffc16b','#65f5ed','#dfadff'];
  const branch=i=>Math.floor(i/3);
  const points=n=>n+' point'+(n>1?'s':'');
- let hero,selected,back,nodes,reset=false;
+ let hero,selected,back,nodes,slot=0,reset=false;
  function animate(t){
    const sky=$('talentSky');
    if(!sky)return;
@@ -47,9 +47,10 @@ function TalentUI({$,data,panel,icon}){
    const all=T.budget(lvl),spent=T.spent(m);
    $('talentBalance').textContent=points(free)+(free>1?' libres':' libre');
    $('talentLevel').textContent='Niv. '+lvl+' · '+(T.next(lvl)?'+1 au niv. '+T.next(lvl):'Plafond atteint');
-   $('talentReset').disabled=!spent;
+   $('talentReset').textContent=spent?'Réinitialiser':'Conseil';
+   $('talentReset').dataset.do=spent?'talentReset':'talentAdvice';
    for(let h=0;h<3;h++){
-     const n=all-T.spent(T.mask(data,h));
+     const n=all-T.spent(T.mask(data,h,slot));
      $('talentHero'+h).setAttribute('aria-label',RPG.heroes[h]+' · '+points(n)+(n>1?' libres':' libre'));
      $('heroFree'+h).hidden=!n
    }
@@ -68,14 +69,19 @@ function TalentUI({$,data,panel,icon}){
    TalentArt.icon($('talentGlyph').getContext('2d'),hero,i);
    $('talentInfo').textContent=message||(prereq?'Requiert '+nodes[i-1].name+'.':higher?'Retire d’abord '+nodes[i+1].name+'.':
      !on&&!free?'Retire un talent pour libérer un point.':
-     data.run?'Effet au prochain départ.':on?'Tu peux récupérer ton point gratuitement.':'Chaque talent coûte un point.');
+     slot!==T.active(data,hero)?'À activer dans Constellations.':data.run?'Effet au prochain départ.':on?'Tu peux récupérer ton point gratuitement.':'Chaque talent coûte un point.');
    $('talentApply').textContent=on?'Retirer':'Apprendre';
    $('talentApply').disabled=!allowed;
    $('talentApply').dataset.do=on?'talentRemove':'talentLearn';
    $('talentTest').setAttribute('aria-label','Essayer '+name+' et ses prérequis contre le Veilleur');
    $('talentConfirm').hidden=!reset;
    $('talentDetails').hidden=reset;
-   if(reset)$('talentRefund').textContent='Rendre '+(spent===1?'le point':'les '+points(spent))+' de '+RPG.heroes[hero]+' ?';
+   if(reset){
+     const advice=reset==='advice';
+     $('talentRefund').textContent=advice?'Apprendre les talents conseillés ?':'Rendre '+(spent===1?'le point':'les '+points(spent))+' de '+RPG.heroes[hero]+' ?';
+     $('talentReason').textContent=advice?Skies.summary(Skies.preset(slot,all))+' · '+points(all):'Ton autre configuration reste intacte.';
+     $('talentOK').dataset.do=advice?'talentAccept':'talentClear'
+   }
    $('talentStatus').textContent=Profile.available?'':'Sauvegarde locale indisponible'
  }
  function show(message=''){
@@ -86,7 +92,7 @@ function TalentUI({$,data,panel,icon}){
        const i=j*3+k;
        return '<button class="stNode" id="skill'+i+'" data-do="skill'+i+'"><span><canvas aria-hidden="true" width="48" height="48" id="skillIcon'+i+'"></canvas><i aria-hidden="true">'+icon('lock')+'</i></span></button>'
      }).join('')+'</div>').join('');
-   panel('talents','Talents des héros','Constellations',
+   panel('talents','Constellations',Skies.names[slot],
     '<div class="stHeroes" role="group" aria-label="Talents par héros">'+tabs+'</div>'+
     '<div class="stMap"><canvas width="360" height="268" id="talentSky" aria-hidden="true"></canvas>'+map+'</div>'+
     '<div class="stBank"><div><strong><canvas width="32" height="32" id="talentStar" aria-hidden="true"></canvas><span id="talentBalance"></span></strong><small id="talentLevel"></small></div>'+
@@ -95,8 +101,8 @@ function TalentUI({$,data,panel,icon}){
      '<div><div id="talentRank"></div><h3 id="talentName"></h3></div><div id="talentDesc"></div></div>'+
      '<div id="talentInfo" role="status"></div><div class="stActions"><button id="talentTest" class="minor" data-do="talentTest">Essayer</button>'+
        '<button id="talentApply" class="gold"></button></div></div>'+
-    '<div id="talentConfirm" hidden><h3 id="talentRefund"></h3><div>Les autres héros gardent leurs talents.</div>'+
-     '<div class="stActions"><button class="minor" id="talentCancel" data-do="talentCancel">Annuler</button><button class="gold" data-do="talentClear">Confirmer</button></div></div>'+
+    '<div id="talentConfirm" hidden><h3 id="talentRefund"></h3><div id="talentReason"></div>'+
+     '<div class="stActions"><button class="minor" id="talentCancel" data-do="talentCancel">Annuler</button><button class="gold" id="talentOK" data-do="talentClear">Confirmer</button></div></div>'+
     '<div id="talentStatus" role="status"></div>',back,true);
    const gear=RPG.snapshot(data).gear;
    for(let i=0;i<3;i++){
@@ -107,16 +113,16 @@ function TalentUI({$,data,panel,icon}){
    TalentArt.star($('talentStar').getContext('2d'));
    paint();refresh(message);Sound.scene('talents')
  }
- function open(origin='home',id=data.hero){
-   back=origin;hero=id;selected=0;show()
+ function open(origin='home',id=data.hero,page=T.active(data,id)){
+   back=origin;hero=id;slot=page;selected=0;show()
  }
  function apply(m,action){
-   if(m===mask()||!T.set(data,hero,m))return;
+   if(m===mask()||!T.set(data,hero,m,slot))return;
    Profile.save();
-   const add=action==='talentLearn',cleared=action==='talentClear';
+   const add=action==='talentLearn'||action==='talentAccept',cleared=action==='talentClear';
    Sound.sfx(add?'learn':'unlearn');
    reset=false;
-   const msg=cleared?'Points de '+RPG.heroes[hero]+' rendus.':(add?'Talent appris':'Point récupéré')+(data.run?' · Prochain départ':'');
+   const msg=cleared?'Points de '+RPG.heroes[hero]+' rendus.':(action==='talentAccept'?'Conseil appliqué':add?'Talent appris':'Point récupéré')+(slot!==T.active(data,hero)?' · Configuration inactive':data.run?' · Prochain départ':'');
    refresh(msg);
    if(!reduced()&&add){
      $('skill'+selected).animate?.([{filter:'brightness(1.9)',scale:1.14},{filter:'brightness(1)',scale:1}],{duration:420,easing:'ease-out'})
@@ -130,12 +136,17 @@ function TalentUI({$,data,panel,icon}){
    if(/^skill[0-8]$/.test(k)){
      reset=false;selected=+k.at(-1);refresh();return
    }
-   if(k==='talentReset'&&mask()){
-     reset=true;refresh();$('talentCancel').focus({preventScroll:true});return
+   if((k==='talentReset'&&mask())||(k==='talentAdvice'&&!mask())){
+     reset=mask()?'clear':'advice';refresh();$('talentCancel').focus({preventScroll:true});return
    }
    if(reset){
      if(k==='talentCancel'){reset=false;refresh();$('talentReset').focus({preventScroll:true})}
-     else if(k==='talentClear')apply(0,k);
+     else if(k==='talentClear'&&reset==='clear')apply(0,k);
+     else if(k==='talentAccept'&&reset==='advice'&&!mask()){
+       selected=slot?0:6;
+       apply(Skies.preset(slot,T.budget(level())),k);
+       $('skill'+selected).focus({preventScroll:true})
+     }
      return
    }
    const {on,allowed}=state(selected);
@@ -152,6 +163,6 @@ function TalentUI({$,data,panel,icon}){
    if(selected===8)r.hp-=10;
    return r
  }
- return {open,show,action,trial,animate,get confirming(){return reset},get name(){return nodes[selected].name},
+ return {open,show,action,trial,animate,get hero(){return hero},get slot(){return slot},get confirming(){return reset},get name(){return nodes[selected].name},
    get hint(){return ['Enchaîne trois attaques','Frappe puis esquive pour créer un Écho','Lance ton sort près du Veilleur'][branch(selected)]}}
 }

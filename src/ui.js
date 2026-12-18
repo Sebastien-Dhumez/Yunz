@@ -486,6 +486,13 @@ const UI=(()=>{
  }
  function pause(r=data.run){
    if(r.tower){tower.pause(r);return}
+   if(r.eclipse){
+     panel('pause','Éclipse · '+nameOf(r)+' · '+clock(r.time),'Défi en pause',
+       p((r.sunset?'Crépuscule':'Aube')+' · '+r.hp+' / '+r.maxHP+' PV')+
+       hint(Skies.summary(r.loadout.talents))+
+       row(btn('resume','Reprendre',true),btn('smithReturn','Quitter le défi')),'resume');
+     return
+   }
    if(r.belfry){
      panel('pause','Clocher · Vague '+Math.max(1,r.wave)+' / 2 · '+clock(r.time),'Défi en pause',
        p(nameOf(r)+' · '+r.hp+' / '+r.maxHP+' PV')+
@@ -665,14 +672,15 @@ const UI=(()=>{
      '<div class="block"><h3>9. Remplis les contrats</h3>Touche le parchemin en haut de l’écran ou ouvre Contrats depuis le menu Pause. Entre les combats, tu peux rejoindre un coffre ou un corbeau doré. Termine les trois contrats en une expédition pour débloquer Corvin. Il volera à tes côtés dès le prochain départ.</div>'+
      '<div class="block"><h3>10. Monte au Clocher</h3>Sur la place, touche la cloche. Évite le piqué de la Gargouille, puis empêche le Sonneur de ranimer la sentinelle. Un sort ou le troisième coup de ton enchaînement peut interrompre son rituel. Remporte les deux vagues avec ces objectifs pour débloquer les Ailes du guet. Tu peux les porter ou les masquer au Clocher.</div>'+
      '<div class="block"><h3>11. Relève le reliquaire</h3>De retour au village, touche Récolter au-dessus de la fontaine pour recevoir les fragments et les runes accumulés en ton absence.</div>'+
-     '<div class="block"><h3>12. Choisis tes talents</h3>Touche l’étoile du village pour attribuer les points de chaque héros. Tu gagnes un point aux niveaux 1, 2, 3, 5, 8 et 12. Apprends les talents de haut en bas dans chaque voie. Essaie-les librement, même verrouillés. Retire le dernier talent d’une voie pour récupérer son point. La Tour conserve ses règles et son équipement de prêt.</div>'+
+     '<div class="block"><h3>12. Choisis tes talents</h3>Dans Talents, prépare Aube et Crépuscule pour chaque héros. Choisis Modifier pour répartir les points ou Activer pour comparer les changements avant le prochain départ. Conseil propose une répartition sur une page vide. Tu gagnes un point aux niveaux 1, 2, 3, 5, 8 et 12. Apprends les talents de haut en bas dans chaque voie. Essaie-les librement, même verrouillés. Retire le dernier talent d’une voie pour récupérer son point. La Tour garde son équipement de prêt.</div>'+
+     '<div class="block"><h3>13. Le défi de l’Éclipse</h3>Dans Talents, lance le défi pour enchaîner les deux configurations. Repousse la horde à l’aube, puis affronte le Veilleur au crépuscule. Tu gardes tes PV. Ton sort et ton esquive se rechargent entre les vagues. Le défi prête des talents aux pages vides et conserve ton meilleur temps par héros, sans butin.</div>'+
      hint('Clavier · ZQSD, WASD ou flèches pour marcher. J pour frapper, Espace pour esquiver, K pour le sort, B pour le butin, C pour les contrats, M pour la carte, G pour le guidage, P pour le pouvoir, R pour la voie, Échap pour la pause.')+
      row(btn('odds','Rareté du butin'),...(returnTo==='home'?[btn('compareDemo','Comparer deux pièces')]:[]),btn('back','Compris',true)),returnTo)
  }
  function settings(returnTo){
    const check=(k,s)=>'<label class="setting">'+s+'<input type="checkbox" data-pref="'+k+'" '+(prefs[k]?'checked':'')+'></label>';
    const range=(k,s)=>'<label class="setting">'+s+'<input type="range" min="0" max="1" step=".05" data-pref="'+k+'" value="'+prefs[k]+'"></label>';
-   panel('settings','Yunz  ·  0.17.0','Réglages',check('muted','Couper le son')+range('music','Musique')+range('effects','Effets sonores')+range('ambient','Ambiance')+check('aim','Visée assistée')+check('left','Commandes gaucher')+check('reduced','Réduire les mouvements')+check('large','Texte agrandi')+check('low','Limiter à 30 images/s')+('vibrate' in navigator?check('vibe','Vibrations'):'')+
+   panel('settings','Yunz  ·  0.18.0','Réglages',check('muted','Couper le son')+range('music','Musique')+range('effects','Effets sonores')+range('ambient','Ambiance')+check('aim','Visée assistée')+check('left','Commandes gaucher')+check('reduced','Réduire les mouvements')+check('large','Texte agrandi')+check('low','Limiter à 30 images/s')+('vibrate' in navigator?check('vibe','Vibrations'):'')+
    hint(Profile.available?'Sauvegarde automatique dans ce navigateur.':'Stockage indisponible ou autre onglet actif. Exporte ta sauvegarde.')+
    row(btn('export','Exporter'),btn('import','Importer'))+row(btn('back','Terminé',true)),returnTo)
  }
@@ -681,6 +689,7 @@ const UI=(()=>{
  const tower=TowerUI({panel,icon,clock,btn,row,p,hint,drawHeroes});
  const forge=ForgeUI({$,data,panel,icon,art,tone,btn,row,p,hint,clock,mode:()=>mode});
  const talents=TalentUI({$,data,panel,icon});
+ const eclipse=EclipseUI({$,data,panel,icon,btn,talents});
  const belfry=BelfryUI({$,data,panel,icon,btn});
- return {talents,belfry,get huntBack(){return bookBack},runes,elements,forge,tower,...armory,animateDuel,get duelArea(){return duelArea},contracts,animateContracts,lyra,animateLyra,depart,showDrop,bulk,odds,home,port,heroes,duel,duelResult,clock,magnet,recycle,map,atlas,spells,icon,help,bestiary,get folio(){return folio},get huntName(){return entries[folio][1]},get huntHero(){return huntHero??data.hero},animateBook,settings,toast,hide,reward,result,pause,leave,sound,confirmImport,get mode(){return mode},get back(){return back},get prev(){return prev}}
+ return {talents,eclipse,belfry,get huntBack(){return bookBack},runes,elements,forge,tower,...armory,animateDuel,get duelArea(){return duelArea},contracts,animateContracts,lyra,animateLyra,depart,showDrop,bulk,odds,home,port,heroes,duel,duelResult,clock,magnet,recycle,map,atlas,spells,icon,help,bestiary,get folio(){return folio},get huntName(){return entries[folio][1]},get huntHero(){return huntHero??data.hero},animateBook,settings,toast,hide,reward,result,pause,leave,sound,confirmImport,get mode(){return mode},get back(){return back},get prev(){return prev}}
 })();

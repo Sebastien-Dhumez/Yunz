@@ -1238,7 +1238,8 @@ const View=(()=>{
    const t=S.reduced?3:r.time;
    c.save();c.translate(-cam.x,-cam.y);
    if(!S.reduced&&shake>0)c.translate(round(sin(r.time*148)*1.5),round(cos(r.time*123)*1.4));shake=max(0,shake-dt);
-   if(r.belfry)BelfryGround.draw(c,r,cam,t,S.low,S.reduced);
+   if(r.eclipse)EclipseGround.draw(c,r,cam,t,S.low,S.reduced);
+   else if(r.belfry)BelfryGround.draw(c,r,cam,t,S.low,S.reduced);
    else{
      Terrain.draw(c,r,cam);Monuments.draw(c,r,cam,t);
      if(r.tower)towerField(r,t);else destination(r,t)

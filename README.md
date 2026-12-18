@@ -1,4 +1,4 @@
-# Yunz 0.17.0 · Les Cendres de Vesper
+# Yunz 0.18.0 · Les Cendres de Vesper
 
 ## La place de Vesper
 
@@ -14,11 +14,13 @@ Corvin, le Nimbe des Échos et les Ailes du guet apparaissent sur la place une f
 
 Ouvrir **Talents** depuis la place ou le panneau **Héros**, ou ajouter `#talents` à l’adresse du jeu. Choisir un portrait pour régler les talents de ce héros. Ce choix laisse le héros du prochain départ inchangé.
 
-Chaque héros reçoit **un point aux niveaux 1, 2, 3, 5, 8 et 12**. Le niveau du sanctuaire est commun, mais chacun dispose de ses propres points. Au niveau 3, Néri peut donc investir trois points dans l’attaque et Lyra trois dans les sorts.
+Chaque héros garde deux configurations indépendantes, **Aube** et **Crépuscule**. Chacune reçoit **un point aux niveaux 1, 2, 3, 5, 8 et 12** du sanctuaire. Au niveau 3, Lyra peut ainsi consacrer ses trois points d’Aube aux sorts et ses trois points de Crépuscule aux tirs.
 
+- **Modifier** ouvre l’arbre de la configuration choisie. Pour changer de configuration au prochain départ, toucher **Activer**, comparer les talents puis confirmer.
+- Sur une page vide, toucher **Conseil** pour voir la répartition proposée selon le niveau, puis la confirmer ou l’annuler.
 - Toucher une étoile pour lire son effet. Chaque talent coûte un point et demande les rangs précédents de sa voie.
 - **Essayer** permet d’affronter le Veilleur avec l’équipement du prochain départ. Seuls le talent choisi et ses prérequis sont actifs, même si l’étoile est verrouillée. Si nécessaire, le niveau du héros monte temporairement au rang du talent. Le duel est gratuit et sans récompense. Au retour, le même talent reste sélectionné et les choix enregistrés sont intacts.
-- Retirer le dernier talent d’une voie pour récupérer son point. Pour récupérer tous les points du héros affiché, toucher **Réinitialiser** puis confirmer. Ces changements sont gratuits. Avec six points, on peut terminer deux voies ou répartir ses points entre les trois.
+- Retirer le dernier talent d’une voie pour récupérer son point. Pour récupérer tous les points de la seule configuration affichée, toucher **Réinitialiser** puis confirmer. Ces changements sont gratuits. Avec six points, on peut terminer deux voies ou répartir ses points entre les trois.
 
 | Voie et rang | Effet | Néri | Orin | Lyra |
 | --- | --- | ---: | ---: | ---: |
@@ -34,9 +36,21 @@ Chaque héros reçoit **un point aux niveaux 1, 2, 3, 5, 8 et 12**. Le niveau du
 
 Les points de puissance s’ajoutent au pourcentage affiché. Avec **Fil ardent** (Attaque I), Néri passe de 100 % à 108 %. Le soin de Sort III se déclenche une seule fois par lancer, dans la limite des PV maximums.
 
-**Dès le niveau 1**, choisir Lyra, sélectionner **Astre jumeau** (Écho III) puis **Essayer**. Maintenir le tir jusqu’à la salve de trois étoiles et esquiver aussitôt. Le double répète la salve deux fois. En campagne, le pouvoir **Double spectral** porte la seconde répétition à **55 %** de puissance.
+**Dès le niveau 1**, choisir Lyra, toucher **Modifier**, sélectionner **Astre jumeau** (Écho III) puis **Essayer**. Maintenir le tir jusqu’à la salve de trois étoiles et esquiver aussitôt. Le double répète la salve deux fois. En campagne, le pouvoir **Double spectral** porte la seconde répétition à **55 %** de puissance.
 
-En campagne, les changements prennent effet au prochain départ. Une expédition suspendue conserve ses talents. Le Clocher, le bestiaire, les essais de forge et l’essayage de son propre équipement tiennent compte des talents du héros choisi. La Tour et les tenues d’exemple gardent leurs caractéristiques de prêt.
+En campagne, les changements prennent effet au prochain départ. Une expédition suspendue conserve ses talents. Le Clocher, le bestiaire, les essais de forge et l’essayage de son propre équipement utilisent la configuration active du héros choisi. La Tour et les tenues d’exemple gardent leurs caractéristiques de prêt.
+
+## L’Éclipse de Vesper
+
+Ouvrir **Talents → Défi de l’Éclipse** ou ajouter `#eclipse` à l’adresse du jeu. Choisir un héros puis toucher **Combattre**. Le chronomètre couvre les deux vagues. Les configurations se succèdent dans le même ordre quel que soit le choix du prochain départ.
+
+1. À **l’Aube**, affronter quatre sentinelles d’os et deux vampires ailés. Regrouper les sentinelles pour les toucher avec un seul sort.
+2. Pendant les **1,5 s** de transition, se replacer. Le héros conserve ses PV et récupère son sort et son esquive.
+3. Au **Crépuscule**, vaincre le Veilleur et ses deux sentinelles. Profiter du repos du Veilleur après sa frappe pour passer dans son dos.
+
+La mention **Prêt** indique une configuration vide. Le jeu prête alors des talents pour cette vague, dans la limite des points débloqués. À l’Aube, il privilégie la voie Sort puis l’Écho. Au Crépuscule, il privilégie l’Attaque puis l’Écho. Dès qu’un point est attribué, la vague utilise exactement les talents choisis.
+
+Le bilan affiche le temps de chaque vague. La transition est incluse dans le temps de Crépuscule. Toucher **Réessayer** pour tenter de battre son record ou **Talents** pour ajuster ses choix. Le jeu conserve le meilleur temps de victoire de chaque héros au centième de seconde. Le défi est gratuit, sans butin ni expérience. Il préserve les configurations, la campagne et la Tour.
 
 ## Le Clocher de Vesper
 
@@ -343,7 +357,7 @@ Le reliquaire s’ouvre après la première salle. Il recueille un fragment par 
 
 La progression est locale à chaque navigateur et adresse. Pour changer d’appareil ou passer du fichier HTML au site, choisir **Réglages → Exporter** dans la version de départ, puis **Réglages → Importer** dans la nouvelle. Vérifier le fichier avant de confirmer le remplacement.
 
-La version 0.17.0 reprend les sauvegardes de la 0.1 à la 0.16.0 et conserve le schéma 7. À l’ouverture d’une ancienne sauvegarde, chaque héros dispose des points de talent correspondant au niveau déjà atteint. Ils restent libres jusqu’au premier choix. Une expédition lancée avant cette mise à jour se termine sans talents.
+La version 0.18.0 reprend les sauvegardes de la 0.1 à la 0.17.0 et conserve le schéma 7. Les talents de la 0.17.0 deviennent ceux d’**Aube**, active par défaut. Dans **Crépuscule**, tous les points du niveau atteint sont libres. Chaque expédition suspendue garde les talents de son départ, y compris si aucun point n’avait été attribué.
 
 Les records du Clocher, les Ailes du guet et les médailles du bestiaire restent disponibles si le profil les possédait. À l’import d’un profil antérieur au schéma 7, les anciens talismans deviennent des amulettes et quatre emplacements vides s’ajoutent au sanctuaire et à la campagne. Chaque objet conserve son identifiant, ses effets et ses retouches. Les contrats, Corvin, l’ascension en cours, les records et le Nimbe sont conservés. La Tour garde son équipement de prêt.
 
@@ -373,6 +387,8 @@ Utiliser Node.js 20 ou plus récent. Aucun paquet à télécharger. Depuis la ra
 sh tools/check.sh
 ```
 
+Les 34 suites incluent `node tests/talentsets.cjs` pour les configurations et les records, `node tests/eclipsebattle.cjs` pour les deux vagues et `node tests/eclipseui.cjs` pour les écrans de l’Éclipse.
+
 Pour contrôler les points, les prérequis et la sauvegarde, lancer `node tests/talents.cjs`. Pour les effets en combat, lancer `node tests/talentbattle.cjs`. Pour le panneau et les essais, lancer `node tests/talentui.cjs`.
 
 Pour vérifier les deux vagues du Clocher, lancer `node tests/belfry.cjs`. Pour les records et les ailes, lancer `node tests/watch.cjs`. Pour l’accueil, lancer `node tests/village.cjs`.
@@ -387,7 +403,8 @@ Pour une simple reconstruction, `node tools/build.mjs` suffit. Le script histori
 
 - `src/village.js`, `src/villagefx.js` et `src/villagers.js` animent la place. `src/villageicons.js` dessine les icônes et `src/village.css` adapte les commandes à l’écran.
 - `src/talentui.js` et `src/talents.css` présentent les talents et leur essai. `src/talentart.js` dessine les icônes et `src/starvault.js` anime la voûte céleste.
-- `src/belfryui.js` et `src/belfry.css` présentent le défi. `src/belfryart.js`, `src/belfryground.js` et `src/watchwings.js` dessinent le clocher, son cadran et les ailes.
+- `src/eclipseui.js` présente les configurations, leur comparaison et le défi de l’Éclipse. `src/eclipseart.js` dessine les deux ciels et `src/eclipseground.js` le sol de l’arène.
+- `src/belfryui.js` et `src/belfry.css` présentent le défi du Clocher. `src/belfryart.js`, `src/belfryground.js` et `src/watchwings.js` dessinent le clocher, son cadran et les ailes.
 - `src/world.js` décrit les lieux et les trajets. `src/terrain.js`, `src/monuments.js` et `src/atlas.js` dessinent le paysage et les cartes.
 - `src/voyage.js` gère les combats, les tirages par graine et les choix de salle à 60 pas par seconde.
 - `src/arcana.js` applique les effets en combat. `src/runeui.js` et `src/runeui.css` présentent le grimoire des effets et l’essai gratuit.

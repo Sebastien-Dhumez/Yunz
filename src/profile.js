@@ -41,11 +41,12 @@ const Profile = (() => {
     Number.isSafeInteger(x) && x >= 0 && x <= max;
   const obj = x => x !== null && typeof x === 'object' && !Array.isArray(x);
   const own = (o,k) => Object.prototype.hasOwnProperty.call(o,k);
+  const optional = ['talents','dusk','activeSets','eclipse'];
+  const trio = (a,valid) => Array.isArray(a) && a.length === 3 && a.every(valid);
 
   // Les temps sont en centièmes. Zéro indique une victoire encore à obtenir.
   function validWatch(w) {
-    const trio = a => Array.isArray(a) && a.length === 3 && a.every(n => uint(n));
-    return obj(w) && Object.keys(w).length === 3 && trio(w.times) && trio(w.full) &&
+    return obj(w) && Object.keys(w).length === 3 && trio(w.times,n => uint(n)) && trio(w.full,n => uint(n)) &&
       w.full.every((n,i) => n === 0 || (w.times[i] > 0 && n >= w.times[i])) &&
       typeof w.wings === 'boolean' && (!w.wings || w.full.some(Boolean));
   }
@@ -69,10 +70,13 @@ const Profile = (() => {
     // d’une expédition. La Tour conserve exclusivement sa tenue de prêt.
     const kit = d.run?.loadout;
     if (d.tower?.run?.loadout?.talents !== undefined) return false;
-    if (own(d,'talents') || kit?.talents !== undefined) {
+    if (optional.some(key => own(d,key)) || kit?.talents !== undefined) {
       const rules = yunzProgressionRules(), level = rules.progression(d.xp).level;
-      if (own(d,'talents') && (!Array.isArray(d.talents) || d.talents.length !== 3 ||
-          !d.talents.every(mask => rules.valid(mask,level)))) return false;
+      const validMask = mask => rules.valid(mask,level);
+      if ((own(d,'talents') && !trio(d.talents,validMask)) ||
+          (own(d,'dusk') && !trio(d.dusk,validMask)) ||
+          (own(d,'activeSets') && !trio(d.activeSets,rules.validSlot)) ||
+          (own(d,'eclipse') && !trio(d.eclipse,rules.validTime))) return false;
       if (kit?.talents !== undefined && (!uint(kit.hero,2) || kit.level > level ||
           !rules.valid(kit.talents,kit.level))) return false;
     }
@@ -193,8 +197,11 @@ const Profile = (() => {
   function apply(file) {
     const d = file.data;
     for (const k of Object.keys(data)) if (k !== 'settings') data[k] = d[k];
-    if (own(d,'talents')) data.talents = d.talents;
-    else delete data.talents;
+    // Un ancien profil remplace aussi les choix et records facultatifs.
+    for (const key of optional) {
+      if (own(d,key)) data[key] = d[key];
+      else delete data[key];
+    }
     for (const k of Object.keys(defaults)) data.settings[k] = d.settings[k];
     cargo = {...file.cargo};
   }

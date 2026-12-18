@@ -28,6 +28,9 @@ node tests/watch.cjs
 node tests/talents.cjs
 node tests/talentbattle.cjs
 node tests/talentui.cjs
+node tests/talentsets.cjs
+node tests/eclipsebattle.cjs
+node tests/eclipseui.cjs
 node tests/contracts.cjs
 node tests/transitions.cjs
 node tests/guide.cjs

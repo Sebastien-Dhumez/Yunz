@@ -1,6 +1,6 @@
 # Yunz · Les Cendres de Vesper
 
-**Brief de développement à partir de la version 0.17.0**
+**Brief de développement à partir de la version 0.18.0**
 
 Tu poursuis un hack’n’slash roguelite jouable sur navigateur mobile. Lis le README, lance les tests, puis repars des sources existantes. Prends en charge la conception, la programmation, les graphismes, les animations, les effets visuels, les bruitages, la composition musicale, l’interface et l’équilibrage. Travaille en français. Préserve les profils et les expéditions en cours. L’objectif à terme est une sortie sur Google Play et l’App Store. Attends une demande explicite pour engager une publication sur les stores ou activer des transactions.
 
@@ -55,6 +55,12 @@ Conserve des records locaux pour chaque héros. La victoire à l’étage 5 déb
 Conserve l’accès par la cloche du village et `#clocher`. Le héros choisi pour ce défi emprunte la tenue du prochain départ. Garde le sac et les deux fiches du bestiaire accessibles entre les essais. Préserve la campagne et la Tour.
 
 Sur le cadran, fais affronter la Gargouille puis le Sonneur au son de *La ronde du guet*. Conserve deux records par héros, toutes victoires confondues et avec les deux objectifs. Éviter le piqué et empêcher la résurrection dans une même victoire débloque les Ailes du guet. Laisse le joueur les masquer au Clocher. Elles restent purement visuelles.
+
+### L’Éclipse de Vesper depuis la 0.18.0
+
+Ouvre le défi depuis **Talents** et `#eclipse`. Chronomètre les deux vagues avec le thème *Les deux visages de l’astre*. À l’Aube, oppose quatre sentinelles d’os et deux vampires ailés au héros. Au Crépuscule, fais entrer le Veilleur et deux sentinelles. Pendant les 1,5 s de transition, conserve les PV, recharge le sort et l’esquive et laisse le joueur se replacer.
+
+Utilise la configuration correspondant à chaque vague. Pour une configuration vide, prête les rangs de Sort puis d’Écho à l’Aube ou d’Attaque puis d’Écho au Crépuscule, dans la limite des points débloqués. Préserve les choix enregistrés et les deux parties suspendues. Le défi est gratuit et seul un meilleur temps de victoire modifie le profil.
 
 ## 3. Commandes et sensations
 
@@ -144,7 +150,9 @@ Le reliquaire se déverrouille après la première salle. Accorder un fragment p
 
 Ouvre **Talents** depuis le village, le panneau **Héros** ou `#talents`. Accompagne la voûte étoilée du thème *Le fil des constellations*. Conserve le héros du prochain départ quand le joueur consulte les autres portraits. Affiche pour chacun ses points disponibles, ses talents et leurs effets.
 
-Accorde à chaque héros un point aux niveaux 1, 2, 3, 5, 8 et 12 du sanctuaire. Chaque talent coûte un point. Dans chacune des trois voies, exige les rangs précédents et permets de retirer le dernier rang appris. **Réinitialiser** rend les points du seul héros consulté après confirmation. Toute répartition est gratuite.
+Depuis la 0.18.0, garde deux configurations indépendantes par héros, Aube et Crépuscule. **Modifier** ouvre la répartition sélectionnée. **Activer** présente les différences avant confirmation. Utilise la configuration active au prochain départ.
+
+Accorde à chaque configuration un point aux niveaux 1, 2, 3, 5, 8 et 12 du sanctuaire. Chaque talent coûte un point. Dans chacune des trois voies, exige les rangs précédents et permets de retirer le dernier rang appris. **Réinitialiser** rend les points de la seule configuration affichée après confirmation. Toute répartition est gratuite.
 
 Respecte les valeurs par héros du tableau des talents dans le README. Le troisième rang de la voie Attaque renforce le troisième coup ou tir direct. Le troisième rang de la voie Écho rejoue l’attaque une seconde fois à 35 % de puissance. Avec Double spectral, porte cette seconde répétition à 55 % sans en ajouter d’autre. Le troisième rang de la voie Sort soigne le héros une seule fois par lancer qui touche au moins un ennemi.
 
@@ -227,7 +235,7 @@ Permets d’exporter et d’importer une sauvegarde de test au format JSON pour 
 
 Le schéma 7 conserve séparément la campagne et l’ascension en cours. Migre les schémas 1 à 6 en gardant les anciens talismans comme amulettes et en ajoutant quatre emplacements vides aux équipements de campagne. Garde l’équipement de prêt de la Tour, les cinq secteurs, les contrats et le choix d’afficher Corvin. Réserve les identifiants 0 à 17 aux pièces de collection. Garde les identifiants du butin généré à partir de 18, y compris dans les sauvegardes antérieures.
 
-Conserve le champ facultatif `data.talents` du schéma 7. Valide les trois masques de neuf bits, leurs prérequis et le nombre de points débloqués par le niveau. Fige le masque du héros dans `run.loadout.talents` au départ de l’expédition. Une ancienne partie sans ce champ se poursuit sans talent, même après une répartition au village.
+Dans le schéma 7, conserve `data.talents` pour Aube et `data.dusk` pour Crépuscule. Valide pour chacune les trois masques de neuf bits, leurs prérequis et leur limite de points. Garde dans `data.activeSets` le choix de chaque héros, 0 pour Aube par défaut ou 1 pour Crépuscule. Stocke dans `data.eclipse` le meilleur temps de chaque héros en centièmes de seconde, 0 sans victoire. Ces quatre champs sont facultatifs. Fige le masque du héros dans `run.loadout.talents` au départ de l’expédition. Une ancienne partie sans ce champ se poursuit sans talent, même après une répartition au village.
 
 Préserver le bouclier restant, l’énergie du sort, les altérations, les dégâts différés et l’état du générateur propre aux effets en combat. Valider ces données à l’import. Empêcher de recharger le bouclier en retirant puis en remettant une pièce.
 
@@ -270,6 +278,7 @@ Lors du passage dans Codex, commence par reproduire le lancement, exécuter les 
 | 0.15.0 · La place de Vesper | Village animé et accès directs aux menus | Changer de héros sur la place préserve la campagne et la Tour en cours. |
 | 0.16.0 · Le Clocher de Vesper | Défi en deux vagues, records et Ailes du guet | Les objectifs se valident dans un même combat. La fontaine et le sanctuaire partagent la même réserve. |
 | 0.17.0 · Les Constellations de Vesper | Neuf talents par héros, six points à répartir, duel gratuit | Changer de répartition préserve la partie en cours. Essayer un talent verrouillé laisse les points et les choix intacts. |
+| 0.18.0 · L’Éclipse de Vesper | Deux configurations par héros et défi chronométré | Les talents de la 0.17.0 restent dans Aube. Le défi passe à Crépuscule sans modifier les configurations enregistrées. |
 | Alpha mobile | Commandes peaufinées, synchronisation, progression étendue, premiers paquets Android et iOS | Tests de reprise, de stabilité, de consommation et d’accessibilité sur appareils réels |
 | Bêta | Campagne complète, équilibrage, localisation, économie et intégrations en environnement de test | Les achats, les refus, les interruptions et les restaurations ont été éprouvés |
 | 1.0 | Versions candidates, pages de présentation, assistance et suivi des incidents | Validation humaine des versions et des informations de publication avant envoi |
@@ -304,7 +313,8 @@ Exécute les tests disponibles et indique le résultat réel. En l’absence d�
 | Équipement | Lancer `node tests/gear.cjs`. Contrôler les deux anneaux, la reprise des sept emplacements et l’affichage des tenues sur les trois héros. |
 | Sanctuaire | Les rangs 1 à 3 coûtent ensemble 100 fragments. L’achat est enregistré une seule fois, même après un double appui. |
 | Clocher et village | Lance `node tests/belfry.cjs`, `node tests/watch.cjs` et `node tests/village.cjs`. Contrôle les deux records de chaque héros et la visibilité des ailes après reprise. |
-| Talents | Lance `node tests/talents.cjs`, `node tests/talentbattle.cjs` et `node tests/talentui.cjs`. Vérifie les paliers, le retrait, la réinitialisation d’un seul héros, l’essai sans gain et la reprise avec les talents du départ. |
+| Talents | Lance `node tests/talents.cjs`, `node tests/talentbattle.cjs` et `node tests/talentui.cjs`. Vérifie les paliers, le retrait, la réinitialisation d’une seule configuration, l’essai sans gain et la reprise avec les talents du départ. |
+| Éclipse | Lance `node tests/talentsets.cjs`, `node tests/eclipsebattle.cjs` et `node tests/eclipseui.cjs`. Vérifie l’import des six répartitions, les prêts temporaires, la transition et les records par héros. |
 | Absence | Vérifie 0 min, 90 min, 8 h et 36 h, l’horloge reculée, deux collectes rapprochées et la reprise après fermeture. |
 | Affichage et son | Teste notamment 360 × 800 et 844 × 390 en pixels CSS. Aucun bouton essentiel masqué, aucun son doublé après trois mises en pause. |
 | Stabilité | Après dix relances, aucun ennemi résiduel, écouteur dupliqué, son persistant ni hausse continue de mémoire attribuable aux parties terminées. |

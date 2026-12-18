@@ -1,3 +1,9 @@
+# Yunz 0.18.0 · L’Éclipse de Vesper
+
+- **Talents** et `#talents` permettent de préparer **Aube** et **Crépuscule** pour chaque héros. **Activer** montre les différences avant confirmation. Les talents de la 0.17.0 restent dans Aube.
+- **Défi de l’Éclipse** et `#eclipse` lancent la préparation de deux vagues chronométrées. Le décor, les talents et le thème *Les deux visages de l’astre* changent à l’arrivée du Veilleur. Une configuration vide bénéficie d’un prêt limité au défi.
+- Le bilan détaille le temps de chaque vague. Le schéma 7 conserve le meilleur temps de chaque héros au centième de seconde, les deux configurations et le choix du prochain départ.
+
 # Yunz 0.17.0 · Les Constellations de Vesper
 
 - **Talents** ouvre une constellation de neuf talents passifs pour chaque héros. Les six points gagnés entre les niveaux 1 et 12 permettent de combiner attaque, Écho et sort. On peut les réattribuer gratuitement.

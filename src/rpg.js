@@ -23,7 +23,9 @@ function yunzProgressionRules(){
    for(let i=0;i<9;i+=3)if(![0,1,3,7].includes((mask>>i)&7))return false;
    return spent(mask)<=budget(level)
  }
- return {progression,budget,next,spent,has,valid}
+ const validSlot=slot=>slot===0||slot===1;
+ const validTime=n=>Number.isInteger(n)&&n>=0&&n<=1_000_000;
+ return {progression,budget,next,spent,has,valid,validSlot,validTime}
 }
 
 /* Le sanctuaire. Les identifiants sont stables, même si les noms changent. */
@@ -90,15 +92,40 @@ const RPG=(()=>{
    ];
    return names[hero].map((name,i)=>({name,desc:desc[i]}))
  }
- function setTalents(d,hero,mask){
-   if(!isHero(hero)||!points.valid(mask,progression(d.xp).level))return false;
-   if(!mask&&!d.talents)return true;
-   d.talents??=[0,0,0];
-   d.talents[hero]=mask;
+ // Aube garde le champ historique. Un emplacement vide reste indépendant
+ // de l’autre, y compris si on l’active avant d’apprendre le premier talent.
+ const talentKeys=['talents','dusk'];
+ function active(d,hero){
+   return isHero(hero)&&d.activeSets?.[hero]===1?1:0
+ }
+ function activate(d,hero,slot){
+   if(!isHero(hero)||!points.validSlot(slot))return false;
+   if(active(d,hero)===slot)return true;
+   d.activeSets??=[0,0,0];
+   d.activeSets[hero]=slot;
    return true
  }
- const talents={...points,nodes,set:setTalents,
-   mask:(d,hero)=>isHero(hero)?d.talents?.[hero]??0:0,
+ function mask(d,hero,slot=active(d,hero)){
+   if(!isHero(hero)||!points.validSlot(slot))return 0;
+   return d[talentKeys[slot]]?.[hero]??0
+ }
+ function setTalents(d,hero,m,slot=active(d,hero)){
+   if(!isHero(hero)||!points.validSlot(slot)||!points.valid(m,progression(d.xp).level))return false;
+   if(mask(d,hero,slot)===m)return true;
+   const key=talentKeys[slot];
+   d[key]??=[0,0,0];
+   d[key][hero]=m;
+   return true
+ }
+ function record(d,hero,seconds){
+   if(!isHero(hero)||!Number.isFinite(seconds))return false;
+   const time=Math.round(seconds*100),best=d.eclipse?.[hero];
+   if(!points.validTime(time)||!time||(best&&time>=best))return false;
+   d.eclipse??=[0,0,0];
+   d.eclipse[hero]=time;
+   return true
+ }
+ const talents={...points,nodes,active,activate,mask,set:setTalents,record,
    value:(hero,i)=>isHero(hero)&&Number.isInteger(i)?potency[hero][i]??0:0
  };
  const generated=o=>o.id>=items.length;

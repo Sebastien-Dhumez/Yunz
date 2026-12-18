@@ -1,0 +1,181 @@
+/* Le diptyque présente le même nombre de rangs dans les deux ciels. */
+#veil:has(.skies,.attune,.eclipse){
+ padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))
+}
+.sheet:is(.skies,.eclipse,.attune){
+ --pearl:#ffe1a0;--frost:#92f2ea;--sky:#17162e;
+ width:min(100%,476px);max-height:100%;display:grid;grid-template-columns:minmax(0,1fr);
+ gap:13px;align-content:start;color:#fff4e2;padding:19px 18px 22px;
+ background:radial-gradient(ellipse at 42% -20%,#513765,transparent 58%),linear-gradient(152deg,#271c39,#131529 55%,#191128);
+ box-shadow:0 0 0 3px #130914,0 18px 48px #080320aa,inset 0 0 0 3px #140c1c,inset 0 0 0 4px #d8aa605a
+}
+.sheet:is(.skies,.eclipse,.attune) .close{position:absolute;float:none;background:transparent;top:3px;right:4px;margin:0}
+.sheet:is(.skies,.eclipse,.attune) .over{
+ grid-column:1/-1;color:var(--frost);margin:0 32px;line-height:1.15;font-size:.81rem
+}
+.sheet:is(.skies,.eclipse,.attune) h2{
+ grid-column:1/-1;margin:-6px 12px 0;font-size:clamp(1.47rem,6.65vw,2rem);line-height:1.1;color:#ffe4ad
+}
+.sheet:is(.skies,.eclipse) h2:before,.sheet:is(.skies,.eclipse) h2:after{
+ content:'';display:inline-block;width:clamp(12px,4vw,85px);height:1px;
+ vertical-align:middle;margin:0 8px;background:linear-gradient(90deg,transparent,#ffe1a0)
+}
+.sheet:is(.skies,.eclipse) h2:after{rotate:180deg}
+.sheet:is(.skies,.eclipse,.attune) canvas{display:block;image-rendering:pixelated;flex:none}
+.ecPair,.ecDiff{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ecControls{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:15px}
+.sky0{--rim:#ffbf73;--flare:#ffe3a3;--fill:#5e2e3e}
+.sky1{--rim:#bba2ff;--flare:#e3d4ff;--fill:#3a3473}
+.ecCard,.ecChanges{
+ border:1px solid var(--rim);border-radius:8px;
+ display:flex;flex-direction:column;isolation:isolate;
+ background:linear-gradient(180deg,var(--fill),#17142c);
+ box-shadow:0 2px 6px #07021b88,inset 0 0 0 2px #1a102f
+}
+.ecCard{gap:7px;align-items:stretch;padding:3px 3px 6px}
+.ecCard.chosen{box-shadow:0 0 0 1px var(--rim),0 0 12px #ecb85828,inset 0 0 0 2px #1a102f}
+.ecTitle canvas{width:100%;height:auto;border-radius:4px 4px 0 0;border-bottom:1px solid var(--rim)}
+.sheet .ecTitle h3{margin:8px 0 0;font-size:1.36em;color:var(--flare);line-height:1;text-shadow:0 2px #180b22}
+.ecCard>strong{font-size:.92em;line-height:1.1;color:#f2e7fb}
+.ecTracks{display:grid;gap:6px;padding:10px 6%;margin:1px 5%;border-block:1px solid #fff3}
+.ecTrack{display:flex;align-items:center;justify-content:space-between;font-size:.94em;line-height:1.25;color:#ffdea4}
+.ecTrack:nth-child(2){color:#9ff9f3}
+.ecTrack:nth-child(3){color:#e8bcff}
+.ecPips{display:flex;gap:7px}
+.ecPips i{width:10px;height:10px;rotate:45deg;border:1px solid #9891ac;border-radius:1px;background:#1a102b}
+.ecPips .lit{background:currentColor;box-shadow:0 0 6px currentColor,inset 0 0 0 1px #fff5;border-color:#fff9dd}
+.ecCard button,.ecActive{min-height:44px;margin:0 5%;border-radius:5px;font-weight:800;line-height:1.2}
+.ecCard .ecEdit{background:linear-gradient(#fff0cc1a,#180e235c);color:var(--flare);border:1px solid var(--rim);box-shadow:inset 0 0 0 2px #1a102950}
+.ecActivate{background:linear-gradient(180deg,#fae1a3,#efbd6f);color:#27152d;border:1px solid #fff4bf;box-shadow:inset 0 -3px #ba763b}
+.ecActive{display:grid;place-items:center;color:#95fae1;background:#0c1a2e66}
+.ecNote{color:#e6dcef;font-size:.94em;line-height:1.35}
+.ecGuide b{display:block;font:700 1.24em/1.1 Georgia,serif;color:#ffdfa6;margin-bottom:6px}
+#ecChallenge{
+ width:100%;min-height:70px;gap:12px;padding:9px 7px;border-radius:8px;text-align:left;
+ border:1px solid #f1c474;background:linear-gradient(118deg,#723444,#3c1f46 48%,#39336d);
+ box-shadow:0 3px 7px #080318,inset 0 0 0 2px #21142c,inset 0 0 0 3px #ffe6903d
+}
+#ecChallenge canvas{width:48px;filter:drop-shadow(0 1px 6px #ffae4859)}
+#ecChallenge b{color:#ffe8b9;font:700 1.32em/1.1 Georgia,serif;text-shadow:0 2px #281025}
+#ecChallenge small{display:block;font-size:.89em;color:#e5e3fc}
+.ecChanges{text-align:left;padding:10px}
+.ecChanges h3{display:flex;align-items:center;gap:6px;margin:0 0 8px;color:var(--flare)}
+.ecChanges canvas{width:26px}
+.ecChanges div{display:grid;gap:5px;font-size:.92em}
+.ecChanges span{border-top:1px solid #ead8f33b;padding-top:5px}
+.ecButtons{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px;padding:0 4px 4px}
+.ecButtons button{min-width:0;padding:7px 4px;min-height:48px}
+.ecJourney{overflow:hidden;border:1px solid #dfb67c;border-radius:7px;background:#14112a}
+.ecJourney>canvas{width:100%;height:auto}
+.ecPhases{display:grid}
+.ecPhase{display:flex;gap:10px;align-items:center;text-align:left;padding:12px;background:linear-gradient(110deg,var(--fill),#121426 90%);border-top:1px solid #ead8f33b}
+.ecPhase canvas{width:39px}
+.ecPhase b{font:700 1.27em/1.15 Georgia,serif;color:var(--flare)}
+.ecPhase span{font-size:.83em;color:#e5d7f0;margin-left:4px}
+.ecPhase small,.ecPhase strong{font-size:.93em;line-height:1.26;display:block;margin-top:3px}
+.ecPhase strong{color:var(--frost)}
+.ecRecord{display:flex;align-items:center;justify-content:center;gap:8px;color:#ffe0a6;font-variant-numeric:tabular-nums}
+.ecRecord .art{width:1.35em}
+@media (orientation:portrait),(max-width:595px){
+ .skies .ecControls{display:contents}
+ .skies .stHeroes{grid-row:3}
+ .ecGuide b{display:none}
+}
+@media (max-width:380px),(max-height:680px) and (orientation:portrait){
+ .sheet:is(.skies,.eclipse,.attune){gap:10px;padding:15px 12px}
+ .ecPair,.ecDiff{gap:8px}
+ .ecCard{gap:6px;font-size:.96em}
+ .ecTracks{gap:5px;padding:8px 5%}
+ .ecControls{gap:11px}
+ .ecPhase{padding:9px}
+ .ecButtons button{min-height:44px}
+}
+@media (max-width:345px){
+ .ecTracks{margin-inline:2%}
+ .ecPips{gap:6px}
+ .ecPips i{width:8px;height:8px}
+ .ecChanges{padding:8px;font-size:.94em}
+ #ecChallenge{font-size:.94em;gap:7px}
+ #ecChallenge canvas{width:38px}
+ .ecPhase{gap:7px;font-size:.94em}
+ .ecPhase canvas{width:32px}
+ .ecTitle h3{font-size:1.24em}
+ .sheet.attune h2{font-size:1.35rem}
+}
+@media (orientation:portrait) and (max-height:615px){
+ .sheet:is(.skies,.eclipse){padding-block:11px 14px;gap:7px}
+ .sheet.skies .over{display:none}
+ .sheet.skies h2{grid-row:1/3;margin:1px 18px 4px}
+ .ecCard{gap:4px}
+ .ecTracks{gap:4px;padding-block:6px}
+ #ecChallenge{min-height:56px;padding-block:6px}
+ .ecNote{font-size:.88em}
+ .ecPhase{padding-block:7px}
+ .ecControls{gap:8px}
+ .eclipse .ecControls:has(.stHeroes) .ecRecord{font-size:.9em}
+}
+@media (orientation:landscape) and (min-width:596px){
+ .sheet:is(.skies,.eclipse){grid-template-columns:1.24fr 1fr;width:min(100%,895px);gap:13px 22px;padding:21px}
+ .sheet.eclipse{grid-template-columns:1.2fr 1fr}
+ .ecControls .stHeroes canvas{width:min(38px,38%)}
+ .ecControls .stHeroes button{gap:3px}
+}
+@media (orientation:landscape) and (max-height:490px) and (min-width:596px){
+ .sheet:is(.skies,.eclipse){padding:12px 14px 14px;gap:6px 14px}
+ .sheet.skies .over{display:none}
+ .sheet.skies h2{margin:0 28px 4px;font-size:1.53rem}
+ .sheet.eclipse .over{font-size:.77rem}
+ .sheet.eclipse h2{margin:0 25px 3px;font-size:1.47rem}
+ .ecCard{gap:4px;padding-bottom:4px}
+ .ecTitle canvas{height:clamp(40px,14vh,68px);object-fit:cover}
+ .sheet .ecTitle h3{font-size:1.19em;margin-top:5px}
+ .ecTracks{gap:4px;padding-block:6px;font-size:.95em}
+ .ecControls{gap:12px}
+ .ecPhase{padding:7px 10px}
+ .ecPhase b{font-size:1.1em}
+ .ecPhase small,.ecPhase strong{margin-top:1px;font-size:.91em}
+ .ecJourney>canvas{max-height:22vh;object-fit:cover}
+ .ecButtons button{min-height:44px}
+ .ecControls .stHeroes button{height:45px}
+}
+@media (orientation:landscape) and (min-width:556px) and (max-width:595px){
+ .sheet:is(.skies,.eclipse){width:100%;grid-template-columns:1.2fr 1fr;gap:5px 10px;padding:10px}
+ .skies .ecControls{display:flex}
+ .ecControls .stHeroes canvas{width:30px}
+ .ecControls .stHeroes button{height:44px;font-size:.86em;gap:1px}
+ .sheet.skies .over{display:none}
+ .sheet:is(.skies,.eclipse) h2{margin:0 20px 4px;font-size:1.3rem}
+ .ecCard{gap:4px;padding-bottom:4px;font-size:.88em}
+ .ecTracks{padding:5px;margin-inline:1%;gap:3px}
+ .ecPips{gap:5px}
+ .ecPips i{width:8px;height:8px}
+ .ecTitle h3{font-size:1.2em;margin-top:4px}
+ #ecChallenge{font-size:.9em;gap:5px}
+ #ecChallenge canvas{width:36px}
+ .ecPhase{padding:7px;gap:7px;font-size:.88em}
+ .ecPhase canvas{width:28px}
+ .ecPhase b{font-size:1.17em}
+ .ecControls{gap:10px}
+ .ecButtons{gap:8px}
+ .ecButtons button{font-size:.91rem;min-height:44px}
+ .ecNote{font-size:.89em}
+}
+@media (orientation:landscape) and (max-height:355px){
+ .sheet:is(.skies,.eclipse){gap:4px 9px;padding-block:9px}
+ .ecCard{gap:3px}
+ .sheet .ecTitle h3{font-size:1.15em;margin-top:4px}
+ .ecTitle canvas{max-height:37px;object-fit:cover}
+ .ecTracks{padding-block:4px}
+ .ecControls{gap:9px}
+}
+
+@media (orientation:landscape) and (max-height:355px){
+ .sheet.talents #talentConfirm{padding:0;gap:6px}
+ .sheet.talents #talentRefund{font-size:1.04rem;line-height:1.13}
+ .sheet.talents #talentInfo{font-size:.81em}
+ .sheet.attune{gap:7px;padding:12px}
+ .sheet.attune h2{margin-top:0;font-size:1.42rem}
+ .ecChanges{padding:7px}
+ .ecChanges div{gap:2px}
+ .ecChanges span{padding-top:2px}
+}

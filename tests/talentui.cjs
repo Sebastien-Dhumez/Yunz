@@ -3,7 +3,7 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const assert=require('node:assert/strict');
 const src=f=>fs.readFileSync(path.resolve(__dirname,'../src',f+'.js'),'utf8');
-const script=['loot','tower','profile','world','shards','contracts','rpg','arcana','voyage','talentui'].map(src).join('\n');
+const script=['loot','tower','profile','world','shards','contracts','rpg','arcana','voyage','eclipseui','talentui'].map(src).join('\n');
 const {UI,d,G,V,T,P}=vm.runInNewContext(script+'\n;({UI:TalentUI,d:Profile.data,G:RPG,V:Voyage,T:Tower,P:Profile})',{
  Sound:{scene(){},sfx(){}},Sprites:{hero(){}},TalentArt:{icon(){},star(){}},StarVault:{draw(){}},
  matchMedia:()=>({matches:true})
