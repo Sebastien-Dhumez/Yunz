@@ -1,7 +1,7 @@
 /* Adaptateurs du navigateur. Les entrées sont lues une fois par pas du jeu. */
 (()=>{
  const $=s=>document.getElementById(s),data=Profile.data,sets=data.settings;
- let forgeOriginRun=null;
+ let forgeOriginRun=null,forgeFromVillage=false;
  let heroReturn='home',lastResult=null,saveFind=false,bannerUntil=0,ending=false;
  let lastAttune=-Infinity,run=null,pendingImport='',pointers=new Map(),keys=new Set(),stick=null,jx=0,jy=0,
    tap=false,dash=false,wave=false,active=false,t0=0,acc=0,drawAt=0,seenRoom=0,wasTravel=false;
@@ -135,7 +135,8 @@
    }
    if((key==='myElements'||key==='demoElements')&&UI.mode==='elements'){UI.elements.toggle(key);return}
    if(key==='smithy'){
-     if(UI.mode==='port')UI.forge.open();
+     forgeFromVillage=!UI.mode&&!run;
+     if(forgeFromVillage||UI.mode==='port')UI.forge.open();
      if(UI.mode==='elements'&&UI.back!=='pause-panel')UI.forge.open(null,UI.elements.area);
      return
    }
@@ -162,7 +163,10 @@
    if(UI.mode==='smithy'){
      if(key==='smithExit'){
        const id=UI.forge.exit();
-       if(id===null)UI.port();else UI.detail(id)
+       if(id!==null)UI.detail(id);
+       else if(forgeFromVillage)home();
+       else UI.port();
+       forgeFromVillage=false
      }else UI.forge.command(key);
      return
    }
@@ -318,7 +322,11 @@
        if(!active||!run.travel||(key==='power'?!run.cards.length:run.room!==3||run.route))break;
        stop();Sound.scene('quiet');Profile.save();UI.reward(key);break;
      case 'magnet':UI.magnet();break;
-     case 'bag':UI.mode==='port'?UI.bag(0):UI.bag();break;
+     case 'bag':
+       if(!UI.mode&&!run)UI.bag(0,'home');
+       else if(UI.mode==='port')UI.bag(0);
+       else UI.bag();
+       break;
      case 'bilan':if(lastResult&&run&&run.stage!=='combat')UI.result(run,lastResult);break;
      case 'compareDemo':if(UI.mode==='help')UI.demo(0,'guide');break;
      case 'bulk':if(['bag','detail','manage'].includes(UI.mode))UI.bulk();break;
@@ -647,10 +655,11 @@
        UI.animateLyra(now/1000);drawAt=now
      }
    }else if(UI.mode==='creatures'){if(!sets.reduced&&now-drawAt>70){UI.animateBook(now/1000);drawAt=now}}
-   else if(!$('title').hidden&&now-drawAt>42){View.embers(now/1000,data.wins>0);drawAt=now}
+   else if(!UI.mode&&!$('title').hidden)Village.frame(now)
    requestAnimationFrame(frame)
  }
  function resize(){
+   if(!$('title').hidden)Village.resize();
    if(!View.layout(run))return;
    release();
    if(run)View.draw(run,0)

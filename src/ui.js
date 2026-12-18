@@ -65,29 +65,16 @@ const UI=(()=>{
    timer=setTimeout(()=>$('toast').hidden=true,2400)
  }
  function sound(){
-   const p=prefs;Sound.volume(...(p.muted?[0,0,0]:[p.music,p.effects,p.ambient]));
+   const p=prefs; $('game').classList.toggle('still',p.reduced);Sound.volume(...(p.muted?[0,0,0]:[p.music,p.effects,p.ambient]));
    $('sound').innerHTML=icon(p.muted?'mute':'sound');$('sound').setAttribute('aria-label',p.muted?'Activer le son':'Couper le son');
    $('battle').classList.toggle('left',p.left);$('game').classList.toggle('big',p.large)
  }
  const nameOf=r=>RPG.heroes[r.loadout.hero??0];
  const clock=time=>Math.floor(time/60)+':'+String(Math.floor(time%60)).padStart(2,'0');
- function champion(){
-   const i=data.hero,name=RPG.heroes[i],b=$('champion');
-   b.querySelector('span').textContent=name;
-   b.setAttribute('aria-label','Choisir un héros · '+name);
-   b.classList.toggle('orin',i===1);b.classList.toggle('lyra',i===2);
-   const c=$('championIcon').getContext('2d');c.clearRect(0,0,48,48);
-   Sprites.hero(c,22,44,.3,{hero:i,gear:RPG.snapshot(data).gear,blue:data.blue,blade:RPG.stats(RPG.snapshot(data)).blade,dir:1.55,attack:-1})
- }
  function home(){
    $('battle').hidden=true;$('title').hidden=false;hide();
-   $('play').firstChild.textContent=data.run?'Reprendre':'Jouer';$('play').classList.toggle('continue',!!data.run);
-   $('dot').hidden=!(Profile.boat().shards||data.shards>=[20,30,50,100][data.rank]||data.shards>=Shards.costs[data.magnet]);
-   const tower=$('towerHome'),t=data.tower;
-   tower.querySelector('span').textContent=t?'Tour · Étage '+(t.cleared+1):'Tour des Échos';
-   tower.setAttribute('aria-label',t?'Reprendre la Tour des Échos · Étage '+(t.cleared+1):'Tour des Échos');
-   tower.classList.toggle('saved',!!t);
-   champion();Sound.scene('port',data.wins>0)
+   Village.enter(data);
+   Sound.scene('port',data.wins>0)
  }
  function hide(){mode='';back='';$('veil').hidden=true;$('dialog').innerHTML='';$('title').inert=false;$('battle').inert=false}
  function panel(k,over,title,html,close='',wide=false){
@@ -658,7 +645,7 @@ const UI=(()=>{
  function settings(returnTo){
    const check=(k,s)=>'<label class="setting">'+s+'<input type="checkbox" data-pref="'+k+'" '+(prefs[k]?'checked':'')+'></label>';
    const range=(k,s)=>'<label class="setting">'+s+'<input type="range" min="0" max="1" step=".05" data-pref="'+k+'" value="'+prefs[k]+'"></label>';
-   panel('settings','Yunz  ·  0.14.0','Réglages',check('muted','Couper le son')+range('music','Musique')+range('effects','Effets sonores')+range('ambient','Ambiance')+check('aim','Visée assistée')+check('left','Commandes gaucher')+check('reduced','Réduire les mouvements')+check('large','Texte agrandi')+check('low','Limiter à 30 images/s')+('vibrate' in navigator?check('vibe','Vibrations'):'')+
+   panel('settings','Yunz  ·  0.15.0','Réglages',check('muted','Couper le son')+range('music','Musique')+range('effects','Effets sonores')+range('ambient','Ambiance')+check('aim','Visée assistée')+check('left','Commandes gaucher')+check('reduced','Réduire les mouvements')+check('large','Texte agrandi')+check('low','Limiter à 30 images/s')+('vibrate' in navigator?check('vibe','Vibrations'):'')+
    hint(Profile.available?'Sauvegarde automatique dans ce navigateur.':'Stockage indisponible ou autre onglet actif. Exporte ta sauvegarde.')+
    row(btn('export','Exporter'),btn('import','Importer'))+row(btn('back','Terminé',true)),returnTo)
  }

@@ -1,6 +1,6 @@
 # Yunz · Les Cendres de Vesper
 
-**Brief de développement à partir de la version 0.14.0**
+**Brief de développement à partir de la version 0.15.0**
 
 Tu poursuis un hack’n’slash roguelite jouable sur navigateur mobile. Lis le README, lance les tests, puis repars des sources existantes. Prends en charge la conception, la programmation, les graphismes, les animations, les effets visuels, les bruitages, la composition musicale, l’interface et l’équilibrage. Travaille en français. Préserve les profils et les expéditions en cours. L’objectif à terme est une sortie sur Google Play et l’App Store. Attends une demande explicite pour engager une publication sur les stores ou activer des transactions.
 
@@ -11,6 +11,8 @@ Tu poursuis un hack’n’slash roguelite jouable sur navigateur mobile. Lis le 
 Néri franchit les grilles de Vesper pour arracher son nom au registre. Elle porte une longue écharpe rouge, une lame claire et une lanterne. Lorsqu’elle esquive, un double spectral reste derrière elle et répète sa dernière frappe. Le joueur doit pouvoir raconter comment il a attiré un gardien sur son Écho et l’a frappé dans le dos. Préserve ce geste distinctif à travers les futurs chapitres.
 
 ## 2. Déroulé d’une partie
+
+Dès l’ouverture, présente le héros équipé sur la place animée de Vesper. Conserve les huit raccourcis latéraux en portrait et en paysage. Le village reflète les choix du prochain départ. **Reprendre** restaure le héros et la tenue de l’expédition suspendue.
 
 Un appui sur Jouer doit suffire pour se retrouver dans l’arène. Les conseils apparaissent pendant l’action. Vise quelques minutes par expédition. Chaque secteur se joue en cinq salles, avec un choix de pouvoir après les salles 2 et 4. La troisième propose une voie de soin ou le défi de l’Autel du sang. La cinquième accueille un gardien en deux phases. Une victoire déverrouille le secteur suivant. Laisse les lieux déjà vaincus accessibles pour compléter la collection.
 
@@ -245,6 +247,7 @@ Lors du passage dans Codex, commence par reproduire le lancement, exécuter les 
 | 0.12.1 · Caméra de Lyra | Cadrage indépendant des cibles et commandes translucides en bord de carte | Une salve ou l’arrivée du gardien laisse Lyra immobile au même endroit à l’écran. |
 | 0.13.0 · Le grimoire des effets | 39 effets supplémentaires, essai gratuit et forge par famille | Les plafonds affichés correspondent au combat. Tester une combinaison préserve le profil et les deux parties suspendues. |
 | 0.14.0 · Le bestiaire de Vesper | Gargouille, Sonneur et onze entraînements | Les médailles sont propres à chaque héros. La reprise conserve les menaces annoncées. |
+| 0.15.0 · La place de Vesper | Village animé et accès directs aux menus | Changer de héros sur la place préserve la campagne et la Tour en cours. |
 | Alpha mobile | Commandes peaufinées, synchronisation, progression étendue, premiers paquets Android et iOS | Tests de reprise, de stabilité, de consommation et d’accessibilité sur appareils réels |
 | Bêta | Campagne complète, équilibrage, localisation, économie et intégrations en environnement de test | Les achats, les refus, les interruptions et les restaurations ont été éprouvés |
 | 1.0 | Versions candidates, pages de présentation, assistance et suivi des incidents | Validation humaine des versions et des informations de publication avant envoi |

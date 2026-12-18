@@ -43,3 +43,5 @@ Vérifier sur les trois héros la tenue dans le sac (`#equipement`), l’essayag
 Depuis la 0.14.0, vérifier les onze entraînements des trois héros, le piqué et la résurrection avec `node tests/bestiary.cjs`. Préserver les anciennes vagues jusqu’au lieu suivant. Une sentinelle ranimée ne donne aucune seconde récompense. Garder la campagne et la Tour indépendantes des entraînements.
 
 Tester les médailles avec `node tests/medals.cjs`. Le champ facultatif `data.hunts[hero][index]` du schéma 7 conserve le meilleur résultat, 0 sans victoire, 1 pour l’argent et 2 pour l’or. Garder les indices 0 à 8 des adversaires historiques, 9 pour la Gargouille et 10 pour le Sonneur.
+
+Depuis la 0.15.0, vérifier les huit raccourcis du village et le retour à la place dans les deux orientations. Changer de héros et de tenue entre deux visites, puis contrôler que la reprise utilise toujours `run.loadout`. Tester aussi le réglage « Réduire les mouvements », le retour du son après mise en veille et la présence de Corvin quand il est activé.

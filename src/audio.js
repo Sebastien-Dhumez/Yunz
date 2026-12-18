@@ -85,6 +85,7 @@ const Sound = (() => {
     shape('cello',[1,.59,.31,.39,.204,.128,.09,.04,.012,.02]);
     shape('viol',[1,.46,.39,.26,.21,.156,.125,.061,.071,.044,.024,.027]);
     shape('quill',[1,.63,.36,.25,.2,.17,.04,.08,.14,.12,.034,.017,.041,.013]);
+    shape('lute',[1,.37,.24,.046,.09,.062,.015,.029,.012]);
     shape('shiver',[1,.035,.23,0,.18,0,.065,0,.046]);
     clips.hiss=texture(1.2,'hiss');clips.crow=texture(.395,'crow');
     breeze=bed(wind,'wind',11.9,-.22);embers=bed(wind,'fire',5.38,.26);
@@ -182,6 +183,8 @@ const Sound = (() => {
   // Mélodies originales. Une valeur négative prolonge la note précédente,
   // zéro ménage un silence. La seconde reprise enrichit le contrechant.
   const maps={
+    // « Les lanternes de Vesper ». Le thème de l'abbaye passe au luth.
+    // La seconde moitié lui répond dans le grave avant le retour du mi.
     port:[
       ['e',76,-1,71,72,-1,-1],['c',67,-1,-1,64,-1,67],
       ['a',69,-1,72,76,-1,74],['b',75,-1,-1,71,-1,0],
@@ -190,7 +193,15 @@ const Sound = (() => {
       ['c',76,-1,79,84,-1,-1],['d',81,-1,78,74,-1,-1],
       ['g',79,-1,-1,74,71,-1],['e',76,-1,-1,0,0,71],
       ['a',72,-1,69,64,-1,69],['h',72,-1,69,66,-1,-1],
-      ['b',71,-1,69,66,63,-1],['e',64,-1,-1,-1,0,0]
+      ['b',71,-1,69,66,63,-1],['e',64,-1,-1,-1,0,0],
+      ['c',0,64,67,72,-1,71],['g',67,-1,-1,62,-1,59],
+      ['a',60,-1,64,69,-1,67],['e',64,-1,-1,0,59,64],
+      ['f',65,-1,69,72,-1,69],['c',67,-1,-1,64,-1,60],
+      ['h',57,-1,60,66,-1,69],['b',63,-1,-1,0,66,71],
+      ['e',76,-1,71,79,-1,-1],['d',78,-1,74,69,-1,74],
+      ['g',71,-1,74,79,-1,78],['c',76,-1,-1,72,-1,67],
+      ['a',69,-1,72,76,-1,72],['e',71,-1,67,64,-1,59],
+      ['h',60,-1,64,66,-1,69],['b',71,-1,-1,0,0,0]
     ],
     sea:[
       ['e',76,-1,71,72,71,67],['d',66,-1,69,74,-1,78],
@@ -280,10 +291,34 @@ const Sound = (() => {
     ]
   };
   function beat(t,idx,d){
-    const b=phraseBus,m=sceneName,abbey=m==='port',forge=m==='forge',fury=m==='rage',danger=fury||m==='boss';
+    const b=phraseBus,m=sceneName,forge=m==='forge',fury=m==='rage',danger=fury||m==='boss';
     const score=maps[m],bar=Math.floor(idx/6)%score.length,s=idx%6,alt=Math.floor(idx/(score.length*6))%2;
     const line=score[bar],c=chords[line[0]],pitch=line[s+1];
     const n=(kind,key,len,level,pan=0,delay=0)=>note(b,kind,key,t+delay,len*d,level,pan);
+    if(m==='port'){
+      const rest=bar%4===3,side=alt?-.21:.21;
+      if(!s){
+        n('cello',c[0],rest?3.7:5.9,.071);
+        n('choir',c[2]-.035,rest?4.3:6.5,.034,-side,.052);
+        if(lit||alt)n('organ',c[4]-12,5.6,.029,side,.024);
+        if(bar===0||bar===16)bell(b,c[1],t+.09,.035,3.8);
+      }
+      if(bar===15&&s===3)bell(b,59,t,.029,2.95);
+      // Arpèges au clavecin. Le dernier temps de chaque phrase reste ouvert.
+      if(!rest&&(s===1||s===3||s===4)){
+        const key=s===1?1:s===3?2:alt?4:3;
+        n('quill',c[key],2.65,s===3?.041:.031,-side,.014);
+      }
+      if(pitch>0){
+        let len=1;while(line[s+1+len]===-1)len++;
+        const f=hz(pitch),v=s===0?.092:s===3?.081:.069;
+        // La chanterelle s'éteint lentement, le pincement s'efface en premier.
+        play(b,'lute',t,f*1.002,f,(len+2.7)*d,v,.008,.072,side);
+        play(b,'quill',t,f*2.006,f*2,.174,v*.28,.004,0,side);
+        if(alt&&len>=3)n('viol',pitch-12,len+.3,.033,-side,.065);
+      }
+      return;
+    }
     if(m==='smithy'){
       const side=alt?-.23:.23,rest=bar%4===3;
       if(!s){
@@ -359,13 +394,13 @@ const Sound = (() => {
       return;
     }
     if(!s){
-      n('cello',c[0],abbey?5.8:2.8,.115);
-      n('choir',c[2]-.044,6.53,abbey?.051:.040,-.38);
-      n('choir',c[3]+.042,6.42,abbey?.042:.036,.38,.034);
+      n('cello',c[0],2.8,.115);
+      n('choir',c[2]-.044,6.53,.040,-.38);
+      n('choir',c[3]+.042,6.42,.036,.38,.034);
       if(danger||lit)n('organ',c[4]-12,5.75,.046,-.1);
       if(!(bar%8))bell(b,danger?52:c[1],t,.083,3.8);
     }
-    if(!abbey&&(s===3||s===5||danger&&s===2)){
+    if(s===3||s===5||danger&&s===2){
       n('cello',c[0]+(s===3?7:s===5?12:0),s===3?1.7:.9,s===3?.103:.077,.1);
     }
     const key=(forge?[1,2,3,1,2,alt?5:4]:danger?[1,2,1,3,2,4]:[1,2,3,alt?5:4,3,2])[s];
@@ -378,14 +413,13 @@ const Sound = (() => {
         play(b,'sine',t,f*2.731,f*2.703,.19,.026,.002,0,pan);
       }else if(s===4)play(b,'hiss',t,320,1360,d*1.98,.088,d*1.28);
       if(s%3!==1)n('quill',c[key],1.6,.063,.21);
-    }else if(!abbey||bar%4!==3||s===0)n('quill',c[key],abbey?3.5:2.3,s%3?.055:.078,s%2?.28:-.24);
+    }else n('quill',c[key],2.3,s%3?.055:.078,s%2?.28:-.24);
     if(fury&&s%3===2)n('quill',c[4],1.2,.051,.23,d/2);
     if(pitch>0){
       let len=1;while(line[s+1+len]===-1)len++;
-      n(abbey||forge||danger?'organ':'viol',pitch,len+.33,abbey?.062:danger?.098:.091,.14);
+      n(forge||danger?'organ':'viol',pitch,len+.33,danger?.098:.091,.14);
       if((alt||lit||danger)&&s===0)n('viol',pitch-12,len+.8,.048,-.18,.023);
     }
-    if(abbey)return;
     if(s===0||s===3||(fury&&s===5)||(danger&&s===2&&bar%2)){
       play(b,'cello',t,danger?143:168,52,.37,danger?.154:.102);
       play(b,'hiss',t,880,176,.17,.106);
@@ -399,7 +433,7 @@ const Sound = (() => {
   }
   // Tempo à la noire pointée, niveaux du vent et des braises.
   const mixes={
-    port:[59,.46,.48],smithy:[54,.08,.61],forge:[84,.25,.71],
+    port:[56,.34,.36],smithy:[54,.08,.61],forge:[84,.25,.71],
     observatory:[78,.38,0],tower:[92,.25,0],quiet:[96,0,0],
     default:[96,.25,.31]
   };

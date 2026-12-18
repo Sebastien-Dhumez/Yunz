@@ -1,6 +1,4 @@
 /* La Tour des Échos */
-#towerHome{bottom:calc(var(--b) + 60px);padding-inline:14px;color:#b1fffe;background:linear-gradient(#2c4260,#1d273d 55%,#19152c);border-color:#9bdde3}
-#towerHome.saved:after{content:'';position:absolute;right:-5px;top:-5px;width:10px;height:10px;background:#95ffed;box-shadow:0 0 8px #61e6ec;border:2px solid #185162;transform:rotate(45deg)}
 #towerHud{position:absolute;top:var(--t);background:linear-gradient(#1b1b38eb,#170e23ed);color:#e6fdff;left:50%;transform:translateX(-50%);flex-direction:column;gap:1px;line-height:1.15;white-space:nowrap;min-width:166px;padding:5px 12px;border:1px solid #85d8d6b3;border-radius:6px;box-shadow:0 2px 6px #0006}
 #towerHud:active{transform:translate(-50%,1px)}
 #floorName{font:700 1rem Georgia,serif;color:#ffe8b2}
@@ -60,8 +58,6 @@
 .gift:last-child strong{color:#a1ffed}
 .spireCamp .row button,.spireEnd .row button{min-width:0}
 @media(orientation:portrait){
- #towerHome{bottom:auto;top:calc(43.5% + clamp(54px,7vh,70px) + 143px);left:50%;right:auto;transform:translateX(-50%);width:calc(.90 * clamp(200px,57vw,322px));height:46px;font-size:1.05rem}
- #towerHome:active{transform:translate(-50%,2px)}
  #towerHud{top:calc(var(--t) + 51px);flex-direction:row;gap:12px;width:calc(100% - var(--l) - var(--r));padding:5px}
  #battle.ascending #boss{width:calc(100% - var(--l) - var(--r));height:45px}
  .sheet.spire,.sheet.spireCamp{width:min(94vw,504px)}
@@ -74,11 +70,8 @@
  .gift i{width:36px}
  .spireCamp .row button{padding:9px;flex:1}
 }
-@media(orientation:portrait) and (max-height:870px){
- #towerHome{top:calc(43.5% + clamp(54px,7vh,70px) + 80px)}
-}
+
 @media(orientation:portrait) and (max-height:680px){
- #towerHome{top:calc(45% + 121px);height:42px}
  .sheet.spire,.sheet.spireCamp{padding:14px 12px}
  .sheet:is(.spire,.spireCamp) h2{font-size:1.33rem;margin:3px 29px 11px}
  .sheet:is(.spire,.spireCamp) .over{font-size:.68rem}
@@ -118,7 +111,6 @@
  .spireEnd #spireSky{max-height:80px}
 }
 @media(orientation:landscape) and (max-width:680px){
- #towerHome{bottom:calc(var(--b) + 53px);padding-inline:9px;font-size:.88rem}
  .spireSplit{gap:10px;grid-template-columns:44% 1fr}
  .spireHero{min-height:49px;grid-template-columns:27% 1fr auto}
  .spireHero strong{font-size:1rem}
@@ -146,9 +138,7 @@
  .spireHero span{padding-left:5px}
 }
 .newHalo{display:none}
-#towerHome{white-space:nowrap}
 @media(orientation:portrait){
- #towerHome{width:clamp(207px,57vw,322px);padding-inline:7px}
  .sheet.spireCamp .spireTake{gap:7px 11px;font-size:.88rem}
  .sheet.spireCamp .row button{font-size:.92rem;padding:8px 4px;white-space:nowrap}
 }

@@ -22,6 +22,7 @@ node tests/towerbattle.cjs
 node tests/tower.cjs
 node tests/lyra.cjs
 node tests/camera.cjs
+node tests/village.cjs
 node tests/contracts.cjs
 node tests/transitions.cjs
 node tests/guide.cjs

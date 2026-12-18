@@ -1,7 +1,15 @@
 {
-  "version": "0.14.0",
+  "version": "0.15.0",
   "sortie": "dist/index.html",
   "ressources": [
+    {
+      "sources": [
+        "assets/village.webp",
+        "assets/village-mobile.webp"
+      ],
+      "usage": "Place de Vesper en paysage et portrait",
+      "origine": "Deux illustrations originales générées avec OpenAI pour Yunz et encodées en WebP."
+    },
     {
       "sources": [
         "assets/vesper.png",
@@ -9,8 +17,8 @@
         "assets/vesper.webp",
         "assets/vesper-mobile.webp"
       ],
-      "usage": "Accueil de Vesper en paysage et portrait",
-      "origine": "Illustrations originales générées avec OpenAI pour Yunz. Les versions WebP sont intégrées au jeu."
+      "usage": "Anciens écrans de titre, archivés hors du jeu",
+      "origine": "Illustrations originales générées avec OpenAI pour Yunz."
     },
     {
       "sources": [
@@ -28,7 +36,8 @@
         "src/towerui.js",
         "src/contracts.js",
         "src/armory.js",
-        "src/ui.js"
+        "src/ui.js",
+        "src/village.css"
       ],
       "usage": "Titre, panneaux, icônes",
       "origine": "Dessin vectoriel original du projet"
@@ -50,7 +59,11 @@
         "src/world.js",
         "src/terrain.js",
         "src/monuments.js",
-        "src/atlas.js"
+        "src/atlas.js",
+        "src/villageicons.js",
+        "src/villagers.js",
+        "src/villagefx.js",
+        "src/village.js"
       ],
       "usage": "Cartographie, décors, personnages, animations, équipements, cristaux et particules",
       "origine": "Dessins programmés pour Yunz, calculés en mémoire par Canvas 2D"

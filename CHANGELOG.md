@@ -1,3 +1,10 @@
+# Yunz 0.15.0 · La place de Vesper
+
+- Deux décors accueillent le joueur en portrait et en paysage. Les jets de la fontaine, les lanternes et les étoiles s’animent. Des villageois et un chat traversent la place.
+- Le héros porte sa tenue du sanctuaire. Corvin le rejoint si le familier est actif. Le portrait, le niveau et les réserves de fragments et de runes apparaissent en haut de l’écran.
+- Huit raccourcis latéraux ouvrent les menus. **Jouer** ou **Reprendre** mène à la campagne en un geste. Les sauvegardes restent au schéma 7.
+- Le premier appui sur un bouton lance *Les lanternes de Vesper*, un thème original au luth et aux cloches.
+
 # Yunz 0.14.0 · Le bestiaire de Vesper
 
 - Deux adversaires rejoignent les cinq secteurs. La Gargouille plonge sur une cible fixe. Le Sonneur lance une onde ou ranime une sentinelle sans doubler les récompenses.

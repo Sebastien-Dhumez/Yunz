@@ -4,7 +4,6 @@ const View=(()=>{
  const {PI,cos,sin,round,abs,min,max}=Math,TAU=2*PI;
  const clip=Voyage.clamp;
  let shake=0,w=0,h=0,lastText='',lastTime=0;
- const spark=$('sparkles').getContext('2d'),dots=Array.from({length:94},()=>[Math.random(),Math.random(),Math.random()*6.28]);
  let atlasAt=-1,hudAt=-1,nav=null;
  const camera=createCamera(),cam=camera.frame;
  const panels=['player','progress','endhud','towerHud','boss','minimap','crossroads',
@@ -15,7 +14,6 @@ const View=(()=>{
    w=game.clientWidth;h=game.clientHeight;
    const cv=$('arena');cv.width=cam.w;cv.height=cam.h;
    c.imageSmoothingEnabled=false;
-   spark.canvas.width=round(w/2);spark.canvas.height=round(h/2);
    atlasAt=-1;resetPanels();
    return true
  }
@@ -47,18 +45,6 @@ const View=(()=>{
      const ux=(r.x-cam.x)*w/cam.w,uy=(r.y-cam.y-25)*h/cam.h;
      $('minimap').classList.toggle('obscures',!r.stars&&uy<152&&(w>h?ux<194:ux>w-154))
    }
- }
- function embers(t,lit){
-   const W=spark.canvas.width,H=spark.canvas.height;
-   spark.clearRect(0,0,W,H);
-   if(S.reduced)return;
-   for(let i=0;i<dots.length;i++){
-     let [a,b,k]=dots[i],q=(b+t*(.035+k*.009))%1;
-     let y=round((1-q)*H),x=round(a*W+3*sin(t*.81+k)+10*sin(q*5+k));
-     spark.globalAlpha=Math.min(1,Math.sin(q*PI)*(.55+.35*Math.sin(2*t+k)))*(a>.29&&a<.71?.24:1);
-     spark.fillStyle=i%4?'#ff8141':lit?'#fff5b3':'#ffd590';
-     spark.fillRect(x,y,1,1+(i%3===0));if(i%3===0){spark.globalAlpha*=.28;spark.fillStyle='#ff3315';spark.fillRect(x-1,y-1,3,4)}
-   }spark.globalAlpha=1
  }
  function circle(x,y,r,color,stroke='',line=1,a=0,b=TAU){
    c.beginPath();c.arc(x,y,max(.01,r),a,b);
@@ -1393,5 +1379,5 @@ const View=(()=>{
    petX=null;camera.reset();atlasAt=-1;resetPanels();nav=null;chain=pulse=null;
    fx.length=0;shake=0;$('notice').textContent='';lastText=''
  }
- return {draw,drawChest,layout,comet,embers,flash,cue,avatar,stone,nimbus,omen,grave,cam,get nav(){return nav},set nav(p){nav=p},clear}
+ return {draw,drawChest,layout,comet,flash,cue,avatar,stone,nimbus,omen,grave,cam,get nav(){return nav},set nav(p){nav=p},clear}
 })();

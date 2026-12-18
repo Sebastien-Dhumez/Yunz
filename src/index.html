@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#190e23"><title>Yunz • Les Cendres de Vesper</title>
 <meta name="description" content="Guide Néri, Orin ou Lyra à travers les cinq secteurs de Vesper, jusqu’à l’Observatoire de minuit. Une aventure en pixel art à jouer au toucher ou au clavier.">
-<style>@font-face{font-family:Nunito;src:url('@@nunito.ttf@@')}#coast{background-image:url('@@vesper.webp@@')}@media(orientation:portrait){#coast{background-image:url('@@vesper-mobile.webp@@')}}
+<style>@font-face{font-family:Nunito;src:url('@@nunito.ttf@@')}
 @@style.css@@
 @@armory.css@@
 @@contracts.css@@
@@ -12,25 +12,47 @@
 @@forge.css@@
 @@elements.css@@
 @@runeui.css@@
-@@bestiary.css@@</style></head>
+@@bestiary.css@@
+#villageArt{background:url('@@village.webp@@') center / 100% 100% no-repeat}
+#villageArt.tall{background-image:url('@@village-mobile.webp@@')}
+@@village.css@@</style></head>
 <body>
 <main id="game">
-<section id="title" aria-label="Yunz">
-<div id="coast"></div><canvas id="sparkles" aria-hidden="true"></canvas>
-<button id="champion" data-do="heroes" class="navy" aria-label="Choisir un héros"><canvas id="championIcon" width="48" height="48" aria-hidden="true"></canvas><span>Néri</span></button>
-<div class="tools"><button class="round" data-icon="sound" data-do="sound" id="sound" aria-label="Couper le son"></button><button class="round" data-icon="gear" data-do="settings" aria-label="Réglages"></button><button class="round" data-icon="expand" data-do="full" aria-label="Plein écran" id="full"></button></div>
-<div class="brand">
-@@logo.svg@@
-<div class="ribbon">Les Cendres de Vesper</div>
+<section id="title" aria-label="Yunz · Village de Vesper">
+<div id="villageArt" aria-hidden="true"></div>
+<canvas id="villageLife" aria-hidden="true"></canvas>
+<div id="villageMenu">
+<header class="vHeader">
+<button id="champion" data-do="heroes">
+ <canvas id="championIcon" width="42" height="42" aria-hidden="true"></canvas>
+ <b><span>Néri</span><small id="vLevel"></small><i><em id="vXP"></em></i></b>
+</button>
+<button id="vWallet" data-do="port">
+ <i><canvas width="32" height="32" data-emblem="shards" aria-hidden="true"></canvas><span id="vShards">0</span></i><i><canvas width="32" height="32" data-emblem="shells" aria-hidden="true"></canvas><span id="vShells">0</span></i>
+</button>
+<button class="vTool" data-icon="gear" data-do="settings" aria-label="Réglages"></button>
+</header>
+<div id="vBrand">@@logo.svg@@</div>
+<nav class="vDock vLeft" aria-label="Préparatifs">
+<button data-do="heroes"><i><canvas width="32" height="32" data-emblem="hero" aria-hidden="true"></canvas></i><span>Héros</span></button>
+<button data-do="bag"><i><canvas width="32" height="32" data-emblem="gear" aria-hidden="true"></canvas></i><span>Équipement</span></button>
+<button data-do="smithy"><i><canvas width="32" height="32" data-emblem="forge" aria-hidden="true"></canvas></i><span>Forge</span></button>
+<button id="port" data-do="port"><i><canvas width="32" height="32" data-emblem="shrine" aria-hidden="true"></canvas><b id="dot" hidden></b></i><span>Sanctuaire</span></button>
+</nav>
+<nav class="vDock vRight" aria-label="Exploration">
+<button data-do="map"><i><canvas width="32" height="32" data-emblem="map" aria-hidden="true"></canvas></i><span>Aventure</span></button>
+<button id="towerHome" data-do="tower"><i><canvas width="32" height="32" data-emblem="tower" aria-hidden="true"></canvas></i><span>Tour</span></button>
+<button id="contractsHome" data-do="contracts"><i><canvas width="32" height="32" data-emblem="contracts" aria-hidden="true"></canvas></i><span>Contrats</span></button>
+<button data-do="help"><i><canvas width="32" height="32" data-emblem="book" aria-hidden="true"></canvas></i><span>Grimoire</span></button>
+</nav>
+<button id="vModel" data-do="heroes" aria-label="Changer de héros"></button>
+<div class="vLaunch">
+<div id="vPlace"></div>
+<button id="play" data-do="play"><canvas width="32" height="32" data-emblem="swords" aria-hidden="true"></canvas><span>Jouer</span></button>
 </div>
-<div class="launch">
-<button id="play" class="play" data-do="play"><span>Jouer</span></button>
-<button class="navy" id="port" data-do="port"><i data-icon="castle"></i>Sanctuaire<b id="dot" hidden></b></button>
+<button class="vTool" data-icon="sound" data-do="sound" id="sound" aria-label="Couper le son"></button>
+<button class="vTool" data-icon="expand" data-do="full" aria-label="Plein écran" id="full"></button>
 </div>
-<button id="towerHome" class="guide" data-do="tower"><i data-icon="spire"></i><span>Tour des Échos</span></button>
-<button id="contractsHome" class="guide" data-do="contracts"><i data-icon="scroll"></i>Contrats</button>
-<button class="guide map" data-do="map"><i data-icon="map"></i>Campagne</button>
-<button class="guide" data-do="help"><i data-icon="book"></i>Grimoire</button>
 </section>
 <section id="battle" hidden>
 <div id="board"><canvas id="arena" width="480" height="270" aria-label="Royaume de Vesper"></canvas></div>
@@ -90,6 +112,10 @@
 @@towerui.js@@
 @@forgeui.js@@
 @@elements.js@@
+@@villageicons.js@@
+@@villagers.js@@
+@@villagefx.js@@
+@@village.js@@
 @@ui.js@@
 @@main.js@@
 </script></body></html>

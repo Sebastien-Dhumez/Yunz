@@ -1,4 +1,14 @@
-# Yunz 0.14.0 · Les Cendres de Vesper
+# Yunz 0.15.0 · Les Cendres de Vesper
+
+## La place de Vesper
+
+Toucher **Jouer** pour entrer en campagne ou **Reprendre** pour retrouver son expédition. La place montre le héros et la tenue du prochain départ. Une expédition suspendue garde son propre héros et son équipement.
+
+- À gauche, choisir son **Héros**, changer son **Équipement**, retoucher une pièce à la **Forge** ou récupérer les gains du **Sanctuaire**.
+- À droite, ouvrir la carte de campagne avec **Aventure**, gravir la **Tour**, suivre les **Contrats** ou consulter le **Grimoire**.
+- En haut, consulter son niveau, sa barre d’expérience et ses réserves de fragments et de runes.
+
+Corvin et le Nimbe des Échos apparaissent sur la place une fois activés. La musique démarre au premier appui sur un bouton si le son est activé.
 
 ## Le bestiaire de Vesper
 
@@ -105,7 +115,7 @@ Chaque effet tiré sur une pièce de butin a **35 % de chances** d’être élé
 
 ## La Forge des braises
 
-Ouvrir **Sanctuaire → Forge** ou ajouter `#forge` à l’adresse du jeu. Depuis la fiche d’une pièce en réserve, choisir **Gérer → Retoucher un effet**. Seules les trouvailles de campagne déjà en réserve peuvent être retouchées. Les pièces de collection sont exclues. Six exemples gratuits permettent de simuler une retouche, même avec une réserve vide.
+Ouvrir **Forge** depuis la place ou le sanctuaire, ou ajouter `#forge` à l’adresse du jeu. Depuis la fiche d’une pièce en réserve, choisir **Gérer → Retoucher un effet**. Seules les trouvailles de campagne déjà en réserve peuvent être retouchées. Les pièces de collection sont exclues. Six exemples gratuits permettent de simuler une retouche, même avec une réserve vide.
 
 1. Choisir la pièce et l’effet à modifier. Les onglets **Classique**, **Dégâts** et **Résistances** regroupent les bonus historiques. Dans **Attaque**, **Défense**, **Mobilité** et **Altérations**, parcourir les nouveaux effets avec les flèches ou ouvrir la liste pour accéder directement à l’un d’eux. Vérifier la plage de valeurs et le plafond du cumul.
 2. **Graver** remplace l’effet par un autre bonus compatible et absent de la pièce. Sa valeur est la moyenne du minimum et du maximum pour cette rareté, arrondie à l’entier inférieur. **Polir** porte l’effet actuel au maximum de sa rareté s’il ne l’a pas déjà atteint.
@@ -124,7 +134,7 @@ Sur une arme rare, les dégâts de lame varient de +9 % à +12 %. Graver ce bonu
 
 ## La Tour des Échos
 
-Depuis l’accueil, ouvrir **Tour des Échos** ou ajouter `#tour` à l’adresse du jeu. Choisir Néri, Orin ou Lyra. Les trois héros commencent au niveau 10 avec le même équipement de prêt et affrontent les mêmes vagues. Chaque héros a ses propres records locaux de score et d’étage franchi.
+Depuis l’accueil, ouvrir **Tour** ou ajouter `#tour` à l’adresse du jeu. Choisir Néri, Orin ou Lyra. Les trois héros commencent au niveau 10 avec le même équipement de prêt et affrontent les mêmes vagues. Chaque héros a ses propres records locaux de score et d’étage franchi.
 
 L’ascension traverse les cinq secteurs de Vesper et continue aussi longtemps que le héros survit. Tous les cinq étages, un gardien seul remplace les trois vagues de monstres. Sur les autres étages, adapter sa stratégie à la règle annoncée.
 
@@ -290,7 +300,7 @@ Le reliquaire s’ouvre après la première salle. Il recueille un fragment par 
 
 La progression est locale à chaque navigateur et adresse. Pour changer d’appareil ou passer du fichier HTML au site, choisir **Réglages → Exporter** dans la version de départ, puis **Réglages → Importer** dans la nouvelle. Vérifier le fichier avant de confirmer le remplacement.
 
-La version 0.14.0 reprend les sauvegardes de la 0.1 à la 0.13.0 et conserve le schéma 7. Les anciens profils ont accès aux onze entraînements dès la première ouverture du bestiaire. À l’import d’un profil antérieur au schéma 7, les anciens talismans deviennent des amulettes et quatre emplacements vides s’ajoutent au sanctuaire et à la campagne. Chaque objet conserve son identifiant, ses effets et ses retouches. Les contrats, Corvin, l’ascension en cours, les records et le Nimbe sont conservés. La Tour garde son équipement de prêt.
+La version 0.15.0 reprend les sauvegardes de la 0.1 à la 0.14.0 et conserve le schéma 7. Les anciens profils ont accès aux onze entraînements dès la première ouverture du bestiaire. À l’import d’un profil antérieur au schéma 7, les anciens talismans deviennent des amulettes et quatre emplacements vides s’ajoutent au sanctuaire et à la campagne. Chaque objet conserve son identifiant, ses effets et ses retouches. Les contrats, Corvin, l’ascension en cours, les records et le Nimbe sont conservés. La Tour garde son équipement de prêt.
 
 La reprise conserve le bouclier restant, l’énergie du sort et les altérations en cours. Retirer puis remettre une pièce pendant un combat ne restaure pas les points de bouclier consommés. Pour conserver les médailles et reprendre une vague avec la Gargouille ou le Sonneur, utiliser la version 0.14.0 ou une version ultérieure compatible.
 
@@ -326,6 +336,7 @@ Pour vérifier le suivi de Lyra, les bords de carte et la rotation de l’écran
 
 Pour une simple reconstruction, `node tools/build.mjs` suffit. Le script historique `python3 tools/build.py` reproduit également le document. Le résultat est `dist/index.html`. Pour examiner les tailles d’écran, copier ce fichier sous le nom `tests/play.html` puis ouvrir `tests/mobile.html`. Le simulateur facultatif `tests/economie.html` est indépendant. Il ne modifie aucun profil et ne déclenche aucun achat.
 
+- `src/village.js`, `src/villagefx.js` et `src/villagers.js` animent la place. `src/villageicons.js` dessine les icônes et `src/village.css` adapte les commandes à l’écran.
 - `src/world.js` décrit les lieux et les trajets. `src/terrain.js`, `src/monuments.js` et `src/atlas.js` dessinent le paysage et les cartes.
 - `src/voyage.js` gère les combats, les tirages par graine et les choix de salle à 60 pas par seconde.
 - `src/arcana.js` applique les effets en combat. `src/runeui.js` et `src/runeui.css` présentent le grimoire des effets et l’essai gratuit.

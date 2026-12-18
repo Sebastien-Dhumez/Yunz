@@ -47,7 +47,7 @@ const Armory=({$,data,panel,icon,btn,hint,row,art,tone,quality,properties,mode})
      '<div><strong>'+name(o)+'</strong><span>'+grade(o)+protect(o)+'</span></div></div>'
  }
  const listState=()=>({slot:0,order:'tier',scroll:0});
- let bagState=listState(),fieldState=listState(),fieldBack='resume',returnTo='bag',focus=null,exampleBack='home';
+ let bagState=listState(),bagBack='port',fieldState=listState(),fieldBack='resume',returnTo='bag',focus=null,exampleBack='home';
  function context(field){
    const r=field?data.run:null;
    const set=r?r.loadout:RPG.snapshot(data);
@@ -122,7 +122,7 @@ const Armory=({$,data,panel,icon,btn,hint,row,art,tone,quality,properties,mode})
      (filtered.length?filtered.map(({o,rows})=>itemLine(c,o,rows)).join(''):blank)+'</div>';
    shell(field?'finds':'bag',header+'<div class="wardInventory"><section class="wardSetup"><div class="wardTabs">'+tabs+stage+'</div>'+active+
      '<div class="wardReserve" id="wardStatus" role="status">'+(field?c.items.length+' pièce'+(c.items.length>1?'s':'')+' ramassée'+(c.items.length>1?'s':''): 'Réserve de butin · '+cap+' / '+Loot.CAP)+'</div></section>'+
-     '<section class="wardStock"><div class="wardOrder"><strong>À comparer <span>'+filtered.length+'</span></strong>'+orderBy+'</div>'+scroll+'</section></div>'+actions,field?fieldBack:'port');
+     '<section class="wardStock"><div class="wardOrder"><strong>À comparer <span>'+filtered.length+'</span></strong>'+orderBy+'</div>'+scroll+'</section></div>'+actions,field?fieldBack:bagBack);
    dress([['wardHero',set]]);
    $('wardScroll').scrollTop=state.scroll;
    $('gearOrder').onchange=e=>{
@@ -137,8 +137,8 @@ const Armory=({$,data,panel,icon,btn,hint,row,art,tone,quality,properties,mode})
      inventory(c)
    }
  }
- function bag(slot){
-   if(slot!==undefined)bagState={...listState(),slot};
+ function bag(slot,from='port'){
+   if(slot!==undefined){bagState={...listState(),slot};bagBack=from}
    inventory(context(false))
  }
  function finds(from){
